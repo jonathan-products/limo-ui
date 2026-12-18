@@ -2,13 +2,13 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 76 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 79 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
 See the [component research](component-research.md) for the comparison with ten reference sites and the first implementation briefs.
 
-## Current · Live prototypes (45)
+## Current · Live prototypes (48)
 
 ### AI
 
@@ -19,6 +19,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] AI Orb
 - [x] Tool Approval
 - [x] Run Trace
+- [x] Approval Inbox
 
 ### Application
 
@@ -38,6 +39,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Card
 - [x] Separator
 - [x] Sankey Chart
+- [x] Tree View
 
 ### Inputs
 
@@ -55,6 +57,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] One-time Code
 - [x] Hold to Confirm
 - [x] Wheel Picker
+- [x] Date Range Picker
 
 ### Overlays
 
@@ -73,7 +76,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Skeleton
 - [x] Spinner
 
-## Phase 1 · Foundations (69)
+## Phase 1 · Foundations (68)
 
 ### Default design
 
@@ -137,7 +140,6 @@ See the [component research](component-research.md) for the comparison with ten 
 - [ ] Multi-select
 - [ ] Color Picker
 - [ ] Date Picker
-- [ ] Date Range Picker
 - [ ] Time Picker
 - [ ] Time Zone Picker
 - [ ] Rating
@@ -168,7 +170,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Numeric Ticker
 - [x] QR Code
 
-## Phase 2 · Applications (64)
+## Phase 2 · Applications (63)
 
 ### Workspace navigation
 
@@ -185,7 +187,6 @@ See the [component research](component-research.md) for the comparison with ten 
 - [ ] Table
 - [ ] Data Grid
 - [ ] Virtual List
-- [ ] Tree View
 - [ ] Description List
 - [ ] Filter Builder
 - [ ] Saved Views
@@ -255,7 +256,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [ ] Pull to Refresh
 - [ ] Swipe Actions
 
-## Phase 3 · AI interfaces (47)
+## Phase 3 · AI interfaces (46)
 
 ### Prompts and models
 
@@ -295,7 +296,6 @@ See the [component research](component-research.md) for the comparison with ten 
 - [ ] Run Checkpoints
 - [ ] Agent Handoff
 - [ ] Background Task Queue
-- [ ] Approval Inbox
 - [ ] Agent Network
 - [ ] Agent Activity Indicator
 - [ ] Agent Change Ledger

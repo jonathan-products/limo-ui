@@ -334,6 +334,27 @@ export const originalCatalog = [
     "Trace proportional flows through a layered graph. Inspect nodes, connected paths and exact values.",
     "title, nodes, links, formatValue, className",
   ),
+  entry(
+    "DateRangePicker",
+    "Date Range Picker",
+    "Inputs",
+    "Choose an inclusive date range, review the start and end dates, and apply the selection.",
+    "value, defaultValue, onValueChange, disabledDates, defaultMonth, startMonth, endMonth, locale, messages",
+  ),
+  entry(
+    "TreeView",
+    "Tree View",
+    "Display",
+    "Browse and select a nested outline with expandable branches.",
+    "items, label, selectedId, expandedIds, onSelectedChange, onExpandedChange",
+  ),
+  entry(
+    "ApprovalInbox",
+    "Approval Inbox",
+    "AI",
+    "Search pending or reviewed requests, inspect their scope, and submit a decision through your app.",
+    "requests, onDecision, title, className",
+  ),
 ]
 type CatalogDefinition = Parameters<typeof entry>
 const roadmapCatalog = import.meta.glob<CatalogDefinition[]>("./roadmap-catalog/*.json", {
