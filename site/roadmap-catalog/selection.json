@@ -103,5 +103,12 @@
     "Inputs",
     "Fine-tune saturation and brightness on a two-dimensional plane with a fixed hue, then read the exact channels and resulting color.",
     "label, hue, value, defaultValue, onValueChange, disabled, saturationLabel, brightnessLabel"
+  ],
+  [
+    "DateTimeField",
+    "Date Time Field",
+    "Inputs",
+    "Edit a local date and time in one native control and submit a wall-time value with optional bounds.",
+    "label, description, error, value, defaultValue, onValueChange, min, max, step, required, disabled, readOnly, name, form"
   ]
 ]
