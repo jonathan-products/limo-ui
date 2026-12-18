@@ -62,7 +62,6 @@ button {
 .topbar .page,
 .topbar nav,
 .brand,
-.get-started,
 .site-btn,
 .micro,
 .filters,
@@ -114,8 +113,7 @@ button {
   flex: 1;
 }
 .site-btn,
-.micro,
-.get-started {
+.micro {
   box-sizing: border-box;
   justify-content: center;
   white-space: nowrap;
@@ -183,22 +181,9 @@ button {
   background: var(--limo-subtle);
 }
 .site-btn:active,
-.micro:active,
-.get-started:active {
+.micro:active {
   transform: scale(0.94);
   transition-duration: 90ms;
-}
-.get-started {
-  background: var(--limo-primary);
-  color: var(--limo-on-primary);
-  height: 38px;
-  padding: 0 15px;
-}
-.get-started svg {
-  transition: transform 0.24s var(--spring);
-}
-.get-started:hover svg {
-  transform: translate(2px, -2px);
 }
 .search {
   background: var(--limo-subtle);
@@ -222,7 +207,7 @@ button {
 .mobile-drawer nav {
   display: grid;
   gap: 18px;
-  margin-block: 12px 32px;
+  margin-block: 12px;
 }
 .intro {
   position: relative;
@@ -525,8 +510,7 @@ footer a:hover {
     display: flex;
     color: inherit;
   }
-  .topbar nav,
-  .topbar .get-started {
+  .topbar nav {
     display: none;
   }
   .topbar .micro,
@@ -616,8 +600,6 @@ footer a:hover {
 @media (prefers-reduced-motion: reduce) {
   .site-btn,
   .micro,
-  .get-started,
-  .get-started svg,
   .stage,
   .demo-inner,
   .frame,
@@ -627,8 +609,7 @@ footer a:hover {
     animation: none !important;
   }
   .site-btn:active,
-  .micro:active,
-  .get-started:active {
+  .micro:active {
     transform: none;
   }
 }
