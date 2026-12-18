@@ -37,19 +37,26 @@ test("cancels safely or confirms by keyboard at 320 px with reduced motion", asy
 })
 
 test("can confirm a new opening while the previous exit still has the popup mounted", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.goto("/#/components/Popconfirm")
+  // Extend only the exit so reopening always interrupts the transition.
+  await page.addStyleTag({ content: ".limo-popconfirm[data-ending-style] { transition-duration: 10s; }" })
   const trigger = page.getByRole("button", { name: "Remove sample" })
   const popup = page.getByRole("dialog", { name: "Remove the sample draft?" })
   await trigger.press("Enter")
   await expect(popup.getByRole("button", { name: "Cancel" })).toBeFocused()
+  await expect(popup).toHaveCSS("opacity", "1")
   const firstPopup = await popup.elementHandle()
-  await firstPopup!.evaluate((element) => {
-    // Keep the exit around long enough to reopen the very same node.
-    element.style.transitionDuration = "10s"
-  })
   await popup.getByRole("button", { name: "Remove draft" }).press("Enter")
   await expect(page.getByText("Drafts removed: 1.")).toBeVisible()
   await expect(page.locator(".limo-popconfirm")).toHaveAttribute("data-ending-style", "")
+  await expect
+    .poll(() =>
+      firstPopup!.evaluate((element) =>
+        element.getAnimations().some((animation) => animation.playState === "running"),
+      ),
+    )
+    .toBe(true)
 
   await trigger.press("Enter")
   await expect(popup.getByRole("button", { name: "Cancel" })).toBeFocused()
