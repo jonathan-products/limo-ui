@@ -362,5 +362,12 @@ export const catalog = [
     "Compare a confirmed date range with the preceding period or previous year, and show host-provided metrics.",
     "range, defaultRange, mode, defaultMode, onValueChange, getMetrics, messages, pickerMessages",
   ),
+  entry(
+    "FileTree",
+    "File Tree",
+    "Display",
+    "Browse files and directories and read the selected entry’s path.",
+    "entries, label, selectedId, expandedIds, onSelectedChange, onExpandedChange, typeLabels",
+  ),
 ]
 export type Entry = (typeof catalog)[number]

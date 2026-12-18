@@ -181,7 +181,6 @@ export const roadmap: RoadmapGroup[] = [
       "Inline Edit",
       "Code Block",
       "Diff Viewer",
-      "File Tree",
       "Log Explorer",
     ],
   },
