@@ -16,6 +16,8 @@ import { Button, Drawer } from "@limo-ui/react"
 import Wave from "./Wave"
 import { catalog, categories, type Category, type Entry } from "./catalog"
 import { CodeBlock, CopyButton } from "./CodeBlock"
+import { PromptBlock } from "./PromptBlock"
+import { componentPrompt } from "./prompts"
 import { Editor, type ThemeSettings } from "./theme"
 
 function Customize({ theme }: { theme: ThemeSettings }) {
@@ -207,8 +209,16 @@ export function Gallery({ theme, g }: { theme: ThemeSettings; g: GalleryState })
   )
 }
 
-export function Detail({ item, code, theme }: { item: Entry; code: boolean; theme: ThemeSettings }) {
+const detailTabs = [
+  { route: "", label: "Preview" },
+  { route: "/prompt", label: "Prompt" },
+  { route: "/code", label: "Code Example" },
+]
+
+export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme: ThemeSettings }) {
   const [key, setKey] = useState(0)
+  const preview = tab !== "code" && tab !== "prompt"
+  const active = preview ? "" : "/" + tab
   return (
     <main className="page inner-page detail">
       <a href="#/components" className="back">
@@ -217,16 +227,20 @@ export function Detail({ item, code, theme }: { item: Entry; code: boolean; them
       <h1>{item.title}</h1>
       <p className="subtitle">{item.description}</p>
       <div className="detail-controls">
-        <a href={item.url} className="site-btn filter" aria-current={!code ? "page" : undefined}>
-          Preview
-        </a>
-        <a href={item.url + "/code"} className="site-btn filter" aria-current={code ? "page" : undefined}>
-          <CodeXml size={16} />
-          Code
-        </a>
-        <div className="spacer" />
-        {!code && (
-          <>
+        <nav className="page-tabs" aria-label="Component views">
+          {detailTabs.map(({ route, label }) => (
+            <a
+              key={route}
+              href={item.url + route}
+              className="site-btn filter"
+              aria-current={route === active ? "page" : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        {preview && (
+          <div className="preview-actions">
             <button
               className="micro"
               title="Reset preview"
@@ -236,11 +250,29 @@ export function Detail({ item, code, theme }: { item: Entry; code: boolean; them
               <RotateCcw size={16} />
             </button>
             <Customize theme={theme} />
-          </>
+          </div>
         )}
       </div>
-      {code ? (
-        <CodeBlock label={item.id + ".tsx"} text={item.code} />
+      {tab === "code" ? (
+        <section>
+          <h2>Code Example</h2>
+          <CodeBlock label={item.id + ".tsx"} text={item.code} />
+          <p className="example-note">
+            Load <code>@limo-ui/react/styles.css</code> once at your app’s entry point.
+            {item.code.includes('from "lucide-react"') && (
+              <>
+                {" "}
+                This example also imports icons from <code>lucide-react</code>.
+              </>
+            )}
+            {item.code.includes("./photos/") && " Replace the demo image paths with your own assets."}
+          </p>
+        </section>
+      ) : tab === "prompt" ? (
+        <section>
+          <h2>Prompt</h2>
+          <PromptBlock text={componentPrompt(item)} />
+        </section>
       ) : (
         <div className="stage detail-stage">
           <Preview key={key} item={item} />
@@ -257,13 +289,10 @@ export function Detail({ item, code, theme }: { item: Entry; code: boolean; them
         </div>
       </div>
       <p>
-        See the <a href="#/docs">installation guide</a> for setup. Import{" "}
+        See the <a href="#/docs/installation">installation guide</a> for setup. Import{" "}
         <code>{item.id === "Toast" ? "ToastProvider, useToast" : item.id}</code> from{" "}
         <code>@limo-ui/react</code>.
       </p>
-      {item.code.includes("./photos/") && (
-        <p>This example uses demo photos. Replace the image paths with your own assets.</p>
-      )}
     </main>
   )
 }

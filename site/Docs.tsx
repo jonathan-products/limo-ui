@@ -1,22 +1,20 @@
+import { version } from "../package.json"
 import { CodeBlock } from "./CodeBlock"
+import { SetupPrompt } from "./PromptBlock"
+import { buildPackage, setupPrompt } from "./prompts"
 
 export default function Docs() {
   return (
     <main className="page inner-page docs">
-      <h1>Get started</h1>
-      <p className="subtitle">
-        Limo UI is an open-source React library built on Base UI. It ships with TypeScript declarations and
-        plain CSS.
-      </p>
-      <h2>Install the package</h2>
-      <p>
-        Use React 18.2 or 19. This build is distributed locally. From the Limo UI source directory, create a
-        package archive.
-      </p>
-      <CodeBlock label="Terminal" text={"npm ci\nnpm pack"} />
-      <p>Move the archive to your app directory. Install it there with your package manager.</p>
-      <CodeBlock label="Terminal" text={"npm install ./limo-ui-react-0.1.0.tgz"} />
-      <h2>Render a component</h2>
+      <h1>Prompt</h1>
+      <SetupPrompt text={setupPrompt} />
+      <h2>Manual Installation</h2>
+      <h3>Install the package</h3>
+      <p>Use React 18.2 or 19. Build the preview package from source with Node.js 24 and npm.</p>
+      <CodeBlock label="Terminal" text={buildPackage} />
+      <p>Copy the generated archive into your app directory and install it there.</p>
+      <CodeBlock label="Terminal" text={`npm install ./limo-ui-react-${version}.tgz`} />
+      <h3>Render a component</h3>
       <p>
         Import the stylesheet once in your entry point. Use a client component for interactions in React
         Server Components frameworks.

@@ -168,3 +168,16 @@ it("moves focus to a surviving filter after removal", async () => {
   )
   expect(screen.getByRole("button", { name: "Remove Two" })).toHaveFocus()
 })
+
+it("dismisses an open emoji picker when disabled and stays closed on re-enable", async () => {
+  const user = userEvent.setup()
+  const onSelect = vi.fn()
+  const { rerender } = render(<EmojiPicker onSelect={onSelect} />)
+  await user.click(screen.getByRole("button", { name: "Choose emoji" }))
+  expect(await screen.findByRole("searchbox")).toBeVisible()
+  rerender(<EmojiPicker disabled onSelect={onSelect} />)
+  expect(screen.queryByRole("searchbox")).toBeNull()
+  rerender(<EmojiPicker onSelect={onSelect} />)
+  expect(screen.queryByRole("searchbox")).toBeNull()
+  expect(onSelect).not.toHaveBeenCalled()
+})

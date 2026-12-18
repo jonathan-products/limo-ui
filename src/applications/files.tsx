@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx"
 import { File, Folder, RotateCcw, X } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
 import { Badge, Progress, type Tone } from "../controls/status.js"
 
@@ -30,6 +30,7 @@ export interface FileBrowserProps {
   label: string
   items: readonly FileEntryItem[]
   onFileOpen?: (file: FileEntry) => void
+  typeLabels?: Partial<Record<FileEntryItem["kind"], string>>
   emptyMessage?: ReactNode
   className?: string
 }
@@ -50,13 +51,29 @@ export function FileBrowser({
   label,
   items,
   onFileOpen,
+  typeLabels,
   emptyMessage = "This folder is empty.",
   className,
 }: FileBrowserProps) {
   const [path, setPath] = useState<string[]>([])
   const { folders, current } = browseTo(items, path)
+  const typeId = useId()
+  const currentFolder = useRef<HTMLButtonElement>(null)
+  const focusFolder = useRef(false)
+  useLayoutEffect(() => {
+    if (!focusFolder.current) return
+    focusFolder.current = false
+    currentFolder.current?.focus()
+  }, [path])
+
   return (
     <section className={clsx("limo-file-browser", className)} aria-label={label}>
+      <span hidden id={typeId + "-file"}>
+        {typeLabels?.file ?? "File"}
+      </span>
+      <span hidden id={typeId + "-folder"}>
+        {typeLabels?.folder ?? "Folder"}
+      </span>
       <nav aria-label="Folder path" className="limo-file-path">
         <Button
           size="sm"
@@ -69,6 +86,7 @@ export function FileBrowser({
         {folders.map((folder, index) => (
           <Button
             key={folder.id}
+            ref={index === folders.length - 1 ? currentFolder : undefined}
             size="sm"
             variant="ghost"
             aria-current={index === folders.length - 1 ? "location" : undefined}
@@ -87,9 +105,15 @@ export function FileBrowser({
                 <Button
                   variant="ghost"
                   aria-label={item.name}
-                  onClick={() => {
-                    if (item.kind === "folder") setPath([...folders.map(({ id }) => id), item.id])
-                    else onFileOpen?.(item)
+                  aria-describedby={typeId + "-" + item.kind}
+                  onClick={(event) => {
+                    if (item.kind === "file") {
+                      onFileOpen?.(item)
+                      return
+                    }
+                    focusFolder.current =
+                      event.currentTarget === event.currentTarget.ownerDocument.activeElement
+                    setPath([...folders.map(({ id }) => id), item.id])
                   }}
                 >
                   <Icon size={16} aria-hidden="true" /> <span>{item.name}</span>

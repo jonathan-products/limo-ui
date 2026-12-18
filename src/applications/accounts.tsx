@@ -1,7 +1,7 @@
 "use client"
 
 import { clsx } from "clsx"
-import { useId, useRef, useState, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
 import { Checkbox, Select, type ChoiceOption } from "../controls/choices.js"
 import { Field, Input, Textarea } from "../controls/fields.js"
@@ -33,6 +33,9 @@ function AccountForm({
   terminal,
   children,
 }: AccountFormProps) {
+  // The host callback is the only submission target. Block native form submissions before hydration.
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => setHydrated(true), [])
   const lock = useRef(false)
   const [state, setState] = useState<"idle" | "pending" | "error" | "complete">("idle")
 
@@ -54,6 +57,7 @@ function AccountForm({
 
   return (
     <Form
+      method="post"
       aria-label={label}
       aria-busy={state === "pending" || undefined}
       onSubmit={(event) => {
@@ -64,7 +68,7 @@ function AccountForm({
     >
       <fieldset
         className="limo-account-fields"
-        disabled={state === "pending"}
+        disabled={!hydrated || state === "pending"}
         onChange={() => {
           if (state !== "pending") setState("idle")
         }}
@@ -73,7 +77,7 @@ function AccountForm({
       </fieldset>
       {state === "error" && <Alert tone="danger">{failure}</Alert>}
       {state === "complete" && <Alert tone="success">{success}</Alert>}
-      <Button type="submit" loading={state === "pending"}>
+      <Button type="submit" disabled={!hydrated} loading={state === "pending"}>
         {submitLabel}
       </Button>
     </Form>

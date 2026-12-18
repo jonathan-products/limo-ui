@@ -42,13 +42,6 @@
     "label, value, min, max, low, high, optimum"
   ],
   [
-    "EmptyState",
-    "Empty State",
-    "Feedback",
-    "Explain an empty collection and make the next action available.",
-    "title, icon, action, children"
-  ],
-  [
     "ErrorState",
     "Error State",
     "Feedback",

@@ -173,7 +173,7 @@
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: calc(var(--limo-slide-progress) * (100% - var(--limo-slide-size)));
-  transform: translateY(-50%);
+  translate: 0 -50%;
   inline-size: min(100%, var(--limo-slide-size));
   block-size: var(--limo-slide-size);
   border-radius: var(--limo-radius-full);

@@ -78,6 +78,24 @@ describe("agent execution", () => {
     expect(onAnswer).toHaveBeenCalledWith({ optionId: "team", note: undefined })
   })
 
+  it("starts each new question without the previous choice or private note", async () => {
+    const user = userEvent.setup()
+    const props = {
+      allowNote: true,
+      options: [{ id: "yes", label: "Yes" }],
+      onAnswer: vi.fn(),
+    }
+    const { rerender } = render(<ClarificationRequest {...props} question="Save a draft?" />)
+    await user.click(screen.getByRole("radio", { name: "Yes" }))
+    await user.type(screen.getByRole("textbox"), "Internal only")
+    rerender(<ClarificationRequest {...props} question="Save a draft?" busy />)
+    expect(screen.getByRole("textbox")).toHaveValue("Internal only")
+    rerender(<ClarificationRequest {...props} question="Share with the team?" />)
+    expect(screen.getByRole("radio", { name: "Yes" })).not.toBeChecked()
+    expect(screen.getByRole("textbox")).toHaveValue("")
+    expect(screen.getByRole("button", { name: "Submit answer" })).toBeDisabled()
+  })
+
   it("confirms checkpoint restoration and lists dependent changes before rollback", async () => {
     const user = userEvent.setup()
     const onRestore = vi.fn()

@@ -1,6 +1,7 @@
 import { expect, it } from "vitest"
 import { act, screen } from "@testing-library/react"
 
+// A cold worker transforms the full gallery while importing the real entry.
 it("boots the real application entry into the HTML root", async () => {
   document.body.innerHTML = '<div id="root"></div>'
   await act(async () => {
@@ -9,4 +10,4 @@ it("boots the real application entry into the HTML root", async () => {
   expect(await screen.findByRole("heading", { name: "Design playground" })).toBeVisible()
   expect(screen.getAllByRole("article")).toHaveLength(6)
   expect(screen.getByRole("button", { name: "Soft" })).toHaveAttribute("aria-pressed", "true")
-})
+}, 60_000)

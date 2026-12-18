@@ -67,6 +67,16 @@ it("reviews edits individually without mutating the proposal", async () => {
   expect(edits[0]).toEqual({ id: "t", title: "Improve title", before: "First", after: "Revised" })
 })
 
+it.each(["constructor", "__proto__"])("tracks decisions for the literal edit id %s", async (id) => {
+  const edits = [{ id, title: "Title", before: "Draft", after: "Revised" }]
+  const decide = vi.fn()
+  render(<SuggestedEditReview label="Suggested edits" edits={edits} onDecisionChange={decide} />)
+  expect(screen.getByRole("status")).toHaveTextContent("Pending")
+  await userEvent.click(screen.getByRole("button", { name: "Accept Title" }))
+  expect(decide).toHaveBeenCalledExactlyOnceWith(id, "accepted")
+  expect(screen.getByRole("status")).toHaveTextContent("Accepted")
+})
+
 it("shows nested JSON values in native disclosures and handles a circular reference", async () => {
   const user = userEvent.setup()
   const schema: Record<string, unknown> = { payload: { count: 5 }, markup: "<em>plain</em>" }
