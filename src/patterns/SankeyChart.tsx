@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useId, useMemo, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import { clsx } from "clsx"
@@ -46,6 +47,7 @@ function exists(layout: SankeyLayout, selection?: SankeySelection) {
 }
 
 interface ChartInteractions {
+  focus: (selection: SankeySelection | undefined) => void
   preview: (selection: SankeySelection | undefined) => void
   toggle: (selection: SankeySelection) => void
   selected?: SankeySelection
@@ -107,6 +109,7 @@ function MarkButton({
   item,
   children,
   colorIndex,
+  focus,
   preview,
   toggle,
   selected,
@@ -120,8 +123,8 @@ function MarkButton({
       type="button"
       className="limo-sankey-mark"
       aria-pressed={sameSelection(selected, item)}
-      onFocus={() => preview(item)}
-      onBlur={() => preview(undefined)}
+      onFocus={() => focus(item)}
+      onBlur={() => focus(undefined)}
       onPointerEnter={() => preview(item)}
       onPointerLeave={() => preview(undefined)}
       onClick={() => toggle(item)}
@@ -178,11 +181,16 @@ export function SankeyChart({
   const layout = useMemo(() => layoutSankey(nodes, links), [nodes, links])
   const [selected, setSelected] = useState<SankeySelection>()
   const [highlight, setHighlight] = useState<SankeySelection>()
-  const active = exists(layout, highlight) ?? exists(layout, selected)
+  const [focused, setFocused] = useState<SankeySelection>()
+  const active = exists(layout, highlight) ?? exists(layout, focused) ?? exists(layout, selected)
   const omitted = links.length - layout.links.size
 
   const interactions: ChartInteractions = {
     preview: setHighlight,
+    focus(item) {
+      if (item) setHighlight(undefined)
+      setFocused(item)
+    },
     selected,
     toggle(item) {
       setSelected((prior) => (sameSelection(prior, item) ? undefined : item))
@@ -197,53 +205,56 @@ export function SankeyChart({
         event.stopPropagation()
         setSelected(undefined)
         setHighlight(undefined)
+        setFocused(undefined)
       }}
     >
-      <header className="limo-sankey-header">
-        <strong id={id}>{title}</strong>
-        {omitted > 0 && (
-          <span>
-            {omitted} {omitted === 1 ? "link" : "links"} omitted
-          </span>
-        )}
-      </header>
-      {layout.links.size === 0 ? (
-        <p className="limo-sankey-summary">No flow data</p>
-      ) : (
-        <>
-          <FlowPlot {...interactions} layout={layout} active={active} />
-          <ul className="limo-sankey-keys" role="list" aria-label="Nodes">
-            {[...layout.nodes.values()].map((node) => (
-              <li key={node.id}>
-                <MarkButton
-                  {...interactions}
-                  item={{ type: "node", id: node.id }}
-                  colorIndex={node.colorIndex}
-                >
-                  {node.label}
-                </MarkButton>
-              </li>
-            ))}
-          </ul>
-          <FlowSummary layout={layout} selection={active} formatValue={formatValue} />
-          <details className="limo-sankey-values">
-            <summary>Flow values</summary>
-            <ul role="list" aria-label="Flows">
-              {[...layout.links.values()].map((link) => (
-                <li key={link.id}>
+      <AdaptiveHeight contentClassName="limo-sankey-layout">
+        <header className="limo-sankey-header">
+          <strong id={id}>{title}</strong>
+          {omitted > 0 && (
+            <span>
+              {omitted} {omitted === 1 ? "link" : "links"} omitted
+            </span>
+          )}
+        </header>
+        {layout.links.size === 0 ? (
+          <p className="limo-sankey-summary">No flow data</p>
+        ) : (
+          <>
+            <FlowPlot {...interactions} layout={layout} active={active} />
+            <ul className="limo-sankey-keys" role="list" aria-label="Nodes">
+              {[...layout.nodes.values()].map((node) => (
+                <li key={node.id}>
                   <MarkButton
                     {...interactions}
-                    item={{ type: "link", id: link.id }}
-                    colorIndex={link.sourceNode.colorIndex}
+                    item={{ type: "node", id: node.id }}
+                    colorIndex={node.colorIndex}
                   >
-                    <span>{caption(link)}</span> <strong>{formatValue(link.value)}</strong>
+                    {node.label}
                   </MarkButton>
                 </li>
               ))}
             </ul>
-          </details>
-        </>
-      )}
+            <FlowSummary layout={layout} selection={active} formatValue={formatValue} />
+            <details className="limo-sankey-values">
+              <summary>Flow values</summary>
+              <ul role="list" aria-label="Flows">
+                {[...layout.links.values()].map((link) => (
+                  <li key={link.id}>
+                    <MarkButton
+                      {...interactions}
+                      item={{ type: "link", id: link.id }}
+                      colorIndex={link.sourceNode.colorIndex}
+                    >
+                      <span>{caption(link)}</span> <strong>{formatValue(link.value)}</strong>
+                    </MarkButton>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }

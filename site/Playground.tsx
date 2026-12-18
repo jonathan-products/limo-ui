@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type CSSProperties } from "react"
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from "react"
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react"
 import {
   Bell,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import { Button, Drawer, Switch, AnimatedText, Slider, DropdownMenu } from "@limo-ui/react"
 import { catalog } from "./catalog"
+import { AdaptiveHeight } from "../src/AdaptiveHeight"
 import { Preview } from "./Gallery"
 import { Editor, curves, type Feel, type ThemeSettings } from "./theme"
 import Wave from "./Wave"
@@ -76,6 +77,19 @@ const Sync = createContext<boolean | undefined>(undefined)
 type Demo = (typeof demos)[number]
 type Preset = (typeof presets)[number]
 function Preferences({ feel, speed }: { feel: Feel; speed: number }) {
+  const card = useRef<HTMLDivElement>(null)
+  const release = useRef(0)
+  useEffect(() => () => cancelAnimationFrame(release.current), [])
+  function startResize() {
+    cancelAnimationFrame(release.current)
+    card.current?.setAttribute("data-limo-resizing", "")
+  }
+  function finishResize() {
+    // Keep the frame at natural height through the last spring sample and observer flush.
+    release.current = requestAnimationFrame(() => {
+      release.current = requestAnimationFrame(() => card.current?.removeAttribute("data-limo-resizing"))
+    })
+  }
   const [enabled, setEnabled] = useState(true)
   const synced = useContext(Sync)
   useEffect(() => {
@@ -89,7 +103,7 @@ function Preferences({ feel, speed }: { feel: Feel; speed: number }) {
       ? { duration: 0 }
       : { type: "spring" as const, stiffness: 425 / (speed * speed), damping: curves[feel].damping / speed }
   return (
-    <div className="pref-card">
+    <div className="pref-card" ref={card}>
       <div className="pref-title">
         <Bell size={17} />
         <strong>Notifications</strong>
@@ -102,6 +116,8 @@ function Preferences({ feel, speed }: { feel: Feel; speed: number }) {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={transition}
+            onAnimationStart={startResize}
+            onAnimationComplete={finishResize}
             style={{ overflow: "clip", overflowClipMargin: "5px" }}
           >
             <div className="pref-body">
@@ -184,12 +200,16 @@ function Frame({
     return () => window.removeEventListener("keydown", collapse)
   }, [open])
   const body = (
-    <div className="demo-inner" key={reset}>
-      <Sample
-        demo={demo}
-        feel={compare ? preset.feel : theme.values.feel}
-        speed={compare ? preset.speed : theme.values.speed}
-      />
+    <div className="demo-inner">
+      <AdaptiveHeight>
+        <div key={reset}>
+          <Sample
+            demo={demo}
+            feel={compare ? preset.feel : theme.values.feel}
+            speed={compare ? preset.speed : theme.values.speed}
+          />
+        </div>
+      </AdaptiveHeight>
     </div>
   )
   return (
@@ -370,7 +390,7 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
           <Sync.Provider value={sync}>
             <div className="grid comparison">
               {presets.map((p) => (
-                <Frame key={p.name + sample.id} demo={sample} preset={p} compare theme={theme} />
+                <Frame key={p.name} demo={sample} preset={p} compare theme={theme} />
               ))}
             </div>
           </Sync.Provider>

@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx"
 import { useId, useRef, useState, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Select } from "../controls/choices.js"
 import { Textarea } from "../controls/fields.js"
@@ -113,41 +114,43 @@ export function CommentThread({
   const replyTo = comments.find(({ id }) => id === replyId)
   return (
     <section aria-label={label} className={clsx("limo-comment-thread", className)}>
-      {comments.length ? (
-        <ol>
-          {comments.map((comment) => (
-            <li key={comment.id}>
-              <CommentContent comment={comment} />
-              {onComment && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`Reply to ${comment.author}`}
-                  onClick={() => {
-                    setReplyId(comment.id)
-                    input.current?.focus()
-                  }}
-                >
-                  Reply
-                </Button>
-              )}
-              {!!comment.replies?.length && (
-                <ol>
-                  {comment.replies.map((reply) => (
-                    <li key={reply.id}>
-                      <CommentContent comment={reply} />
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <Text size="sm" tone="muted">
-          {emptyLabel}
-        </Text>
-      )}
+      <AdaptiveHeight>
+        {comments.length ? (
+          <ol>
+            {comments.map((comment) => (
+              <li key={comment.id}>
+                <CommentContent comment={comment} />
+                {onComment && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`Reply to ${comment.author}`}
+                    onClick={() => {
+                      setReplyId(comment.id)
+                      input.current?.focus()
+                    }}
+                  >
+                    Reply
+                  </Button>
+                )}
+                {!!comment.replies?.length && (
+                  <ol>
+                    {comment.replies.map((reply) => (
+                      <li key={reply.id}>
+                        <CommentContent comment={reply} />
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <Text size="sm" tone="muted">
+            {emptyLabel}
+          </Text>
+        )}
+      </AdaptiveHeight>
       {onComment && (
         <form
           className="limo-comment-form"
@@ -326,50 +329,52 @@ export function NotificationCenter({
           Unread
         </Button>
       </div>
-      {filtered.length ? (
-        <ul>
-          {filtered.map((item) => (
-            <li key={item.id} tabIndex={-1}>
-              <div>
-                <Text weight="semibold" size="sm">
-                  {item.href ? <Link href={item.href}>{item.title}</Link> : item.title}
-                </Text>
-                {item.time && (
-                  <Text size="xs" tone="muted">
-                    <time dateTime={item.time.dateTime}>{item.time.label}</time>
+      <AdaptiveHeight>
+        {filtered.length ? (
+          <ul>
+            {filtered.map((item) => (
+              <li key={item.id} tabIndex={-1}>
+                <div>
+                  <Text weight="semibold" size="sm">
+                    {item.href ? <Link href={item.href}>{item.title}</Link> : item.title}
                   </Text>
-                )}
-                {item.detail != null && (
-                  <Text size="sm" tone="muted">
-                    {item.detail}
-                  </Text>
-                )}
-              </div>
-              {!item.read &&
-                (onMarkRead ? (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    aria-label={`Mark ${item.title} as read`}
-                    onClick={(event) => {
-                      if (unreadOnly) unreadButton.current?.focus()
-                      else event.currentTarget.closest("li")?.focus()
-                      onMarkRead(item.id)
-                    }}
-                  >
-                    Mark read
-                  </Button>
-                ) : (
-                  <Badge tone="accent">Unread</Badge>
-                ))}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Text size="sm" tone="muted" role="status">
-          {unreadOnly ? "No unread notifications" : "No notifications"}
-        </Text>
-      )}
+                  {item.time && (
+                    <Text size="xs" tone="muted">
+                      <time dateTime={item.time.dateTime}>{item.time.label}</time>
+                    </Text>
+                  )}
+                  {item.detail != null && (
+                    <Text size="sm" tone="muted">
+                      {item.detail}
+                    </Text>
+                  )}
+                </div>
+                {!item.read &&
+                  (onMarkRead ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Mark ${item.title} as read`}
+                      onClick={(event) => {
+                        if (unreadOnly) unreadButton.current?.focus()
+                        else event.currentTarget.closest("li")?.focus()
+                        onMarkRead(item.id)
+                      }}
+                    >
+                      Mark read
+                    </Button>
+                  ) : (
+                    <Badge tone="accent">Unread</Badge>
+                  ))}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Text size="sm" tone="muted" role="status">
+            {unreadOnly ? "No unread notifications" : "No notifications"}
+          </Text>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }

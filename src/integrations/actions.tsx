@@ -2,6 +2,7 @@
 
 import { AlertDialog as Alert } from "@base-ui/react/alert-dialog"
 import { useRef, useState, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 
 type ActionState = "idle" | "pending" | "complete" | "failed"
@@ -67,23 +68,25 @@ export function SettingsConfirmation({
       <Alert.Portal>
         <Alert.Backdrop className="limo-backdrop" />
         <Alert.Popup className="limo-overlay limo-dialog" initialFocus={cancel}>
-          <div>
-            <Alert.Title className="limo-overlay-title">{title}</Alert.Title>
-            <Alert.Description className="limo-overlay-description">{description}</Alert.Description>
-          </div>
-          {action.state === "failed" && (
-            <p className="limo-integration-error" role="alert">
-              Could not complete this action. Try again.
-            </p>
-          )}
-          <div className="limo-overlay-footer">
-            <Alert.Close ref={cancel} render={<Button variant="secondary" disabled={pending} />}>
-              Cancel
-            </Alert.Close>
-            <Button variant="danger" loading={pending} onClick={confirm}>
-              {confirmLabel}
-            </Button>
-          </div>
+          <AdaptiveHeight className="limo-surface-size" contentClassName="limo-surface-layout">
+            <div>
+              <Alert.Title className="limo-overlay-title">{title}</Alert.Title>
+              <Alert.Description className="limo-overlay-description">{description}</Alert.Description>
+            </div>
+            {action.state === "failed" && (
+              <p className="limo-integration-error" role="alert">
+                Could not complete this action. Try again.
+              </p>
+            )}
+            <div className="limo-overlay-footer">
+              <Alert.Close ref={cancel} render={<Button variant="secondary" disabled={pending} />}>
+                Cancel
+              </Alert.Close>
+              <Button variant="danger" loading={pending} onClick={confirm}>
+                {confirmLabel}
+              </Button>
+            </div>
+          </AdaptiveHeight>
         </Alert.Popup>
       </Alert.Portal>
     </Alert.Root>

@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { ArrowDown, ArrowUp } from "lucide-react"
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
@@ -52,7 +53,7 @@ export function AgentPlanEditor({
     setFocusId(id)
   }
 
-  return (
+  const editor = (
     <section aria-label="Agent plan" className={clsx("limo-agent-plan-editor", className)}>
       {!steps.length && (
         <Text size="sm" tone="muted">
@@ -206,6 +207,7 @@ export function AgentPlanEditor({
       )}
     </section>
   )
+  return <AdaptiveHeight className="limo-execution-size">{editor}</AdaptiveHeight>
 }
 
 export interface ClarificationOption {
@@ -232,7 +234,11 @@ export interface ClarificationRequestProps {
 }
 
 export function ClarificationRequest(props: ClarificationRequestProps) {
-  return <ClarificationForm key={props.question} {...props} />
+  return (
+    <AdaptiveHeight className="limo-execution-size">
+      <ClarificationForm key={props.question} {...props} />
+    </AdaptiveHeight>
+  )
 }
 
 function ClarificationForm({
@@ -349,7 +355,7 @@ export function AgentSteering({
   const selectId = useId()
   const ready = text.trim().length > 0 && text.length <= 2000
 
-  return (
+  const form = (
     <form
       aria-label="Agent steering"
       className={clsx("limo-execution-form", className)}
@@ -397,4 +403,5 @@ export function AgentSteering({
       )}
     </form>
   )
+  return <AdaptiveHeight className="limo-execution-size">{form}</AdaptiveHeight>
 }

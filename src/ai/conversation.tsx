@@ -1,7 +1,9 @@
 "use client"
 
-import { useId, useState, type ReactNode } from "react"
+import { useId, useRef, useState, type ReactNode } from "react"
 import { ChevronLeft, ChevronRight, ThumbsDown, ThumbsUp } from "lucide-react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useRowSelection } from "../useRowSelection.js"
 import { Button } from "../controls/actions.js"
 import { Field, Textarea } from "../controls/fields.js"
 import { CopyButton } from "../foundations/content.js"
@@ -35,30 +37,34 @@ export function ConversationHistory({
   const visible = items.filter((item) =>
     [item.title, item.detail].some((text) => text?.toLowerCase().includes(normalized)),
   )
+  const history = useRef<HTMLUListElement>(null)
+  useRowSelection(history, "li:has([aria-current=true])", currentId, visible)
   return (
     <nav className="limo-prompt-stack" aria-label={label}>
       <Field label="Search conversations">
         <SearchField value={query} onValueChange={setQuery} />
       </Field>
-      {visible.length > 0 ? (
-        <ul className="limo-prompt-list limo-conversation-history">
-          {visible.map((item) => (
-            <li key={item.id}>
-              <Button
-                aria-current={item.id === currentId || undefined}
-                variant={item.id === currentId ? "secondary" : "ghost"}
-                size="sm"
-                onClick={() => onSelect(item.id)}
-              >
-                {item.title}
-              </Button>
-              {item.detail && <span>{item.detail}</span>}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div role="status">{normalized ? "No matching conversations." : "No conversations yet."}</div>
-      )}
+      <AdaptiveHeight className="limo-history-results">
+        {visible.length > 0 ? (
+          <ul ref={history} className="limo-prompt-list limo-conversation-history">
+            {visible.map((item) => (
+              <li key={item.id}>
+                <Button
+                  aria-current={item.id === currentId || undefined}
+                  variant={item.id === currentId ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => onSelect(item.id)}
+                >
+                  {item.title}
+                </Button>
+                {item.detail && <span>{item.detail}</span>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div role="status">{normalized ? "No matching conversations." : "No conversations yet."}</div>
+        )}
+      </AdaptiveHeight>
     </nav>
   )
 }
@@ -120,7 +126,11 @@ export function MessageBranches({ branches, value, defaultValue, onValueChange }
 
   return (
     <div className="limo-prompt-stack">
-      <div key={branch.id}>{branch.content}</div>
+      <AdaptiveHeight className="limo-branch-panel">
+        <div className="limo-branch-content" key={branch.id}>
+          {branch.content}
+        </div>
+      </AdaptiveHeight>
       <div className="limo-prompt-actions limo-message-branches" role="group" aria-label="Message branch">
         <Button
           size="sm"
@@ -186,6 +196,7 @@ export function ResponseFeedback({ value, onValueChange, onDetailSubmit }: Respo
   const [local, setLocal] = useState<ResponseRating>(null)
   const [comment, setComment] = useState("")
   const [sent, setSent] = useState(false)
+  const negative = useRef<HTMLButtonElement>(null)
   const rating = value === undefined ? local : value
   function choose(next: ResponseRating) {
     const selected = rating === next ? null : next
@@ -195,7 +206,7 @@ export function ResponseFeedback({ value, onValueChange, onDetailSubmit }: Respo
   }
 
   return (
-    <div className="limo-prompt-stack" aria-label="Response feedback" role="group">
+    <div className="limo-prompt-stack limo-response-feedback" aria-label="Response feedback" role="group">
       <div className="limo-prompt-actions">
         <Button
           size="sm"
@@ -208,31 +219,37 @@ export function ResponseFeedback({ value, onValueChange, onDetailSubmit }: Respo
         <Button
           size="sm"
           variant="ghost"
+          ref={negative}
           aria-pressed={rating === "negative"}
           onClick={() => choose("negative")}
         >
           <ThumbsDown size={15} aria-hidden="true" /> Not helpful
         </Button>
       </div>
-      {rating === "negative" && onDetailSubmit && !sent && (
-        <>
-          <Field label="What could be better?">
-            <Textarea rows={2} value={comment} onValueChange={setComment} maxLength={1000} />
-          </Field>
-          <Button
-            size="sm"
-            disabled={!comment.trim()}
-            onClick={() => {
-              onDetailSubmit(comment.trim())
-              setComment("")
-              setSent(true)
-            }}
-          >
-            Send feedback
-          </Button>
-        </>
-      )}
-      {sent && rating === "negative" && <div role="status">Feedback sent.</div>}
+      <AdaptiveHeight className="limo-feedback-detail" contentClassName="limo-prompt-stack">
+        {rating === "negative" && onDetailSubmit && !sent && (
+          <>
+            <Field label="What could be better?">
+              <Textarea rows={2} value={comment} onValueChange={setComment} maxLength={1000} />
+            </Field>
+            <Button
+              size="sm"
+              disabled={!comment.trim()}
+              onClick={(event) => {
+                if (event.currentTarget.ownerDocument.activeElement === event.currentTarget) {
+                  negative.current?.focus({ preventScroll: true })
+                }
+                onDetailSubmit(comment.trim())
+                setComment("")
+                setSent(true)
+              }}
+            >
+              Send feedback
+            </Button>
+          </>
+        )}
+        {sent && rating === "negative" && <div role="status">Feedback sent.</div>}
+      </AdaptiveHeight>
     </div>
   )
 }
@@ -258,7 +275,7 @@ export function ResponseComparison({
 }: ResponseComparisonProps) {
   const id = useId()
   const [local, setLocal] = useState(defaultValue)
-  return (
+  const comparison = (
     <fieldset className="limo-comparison">
       <legend>Compare responses</legend>
       {variants.map((variant, index) => {
@@ -284,6 +301,7 @@ export function ResponseComparison({
       {!variants.length && <div role="status">No responses to compare.</div>}
     </fieldset>
   )
+  return <AdaptiveHeight>{comparison}</AdaptiveHeight>
 }
 
 export interface CollaborationEvent {
@@ -307,23 +325,25 @@ export function CollaborationStream({
 }: CollaborationStreamProps) {
   return (
     <div role="log" aria-label={label} aria-relevant="additions text" className="limo-prompt-stack">
-      {events.length ? (
-        <ol className="limo-prompt-list limo-collaboration-list">
-          {events.map((event) => (
-            <li key={event.id}>
-              <div className="limo-collaboration-meta">
-                <strong>{event.author}</strong>
-                {event.recipient && <span>to {event.recipient}</span>}
-                {event.kind && <span>{event.kind}</span>}
-                {event.time && <time dateTime={event.dateTime}>{event.time}</time>}
-              </div>
-              <div>{event.content}</div>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <div>No activity yet.</div>
-      )}
+      <AdaptiveHeight className="limo-collaboration-stream">
+        {events.length ? (
+          <ol className="limo-prompt-list limo-collaboration-list">
+            {events.map((event) => (
+              <li key={event.id}>
+                <div className="limo-collaboration-meta">
+                  <strong>{event.author}</strong>
+                  {event.recipient && <span>to {event.recipient}</span>}
+                  {event.kind && <span>{event.kind}</span>}
+                  {event.time && <time dateTime={event.dateTime}>{event.time}</time>}
+                </div>
+                <div>{event.content}</div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div>No activity yet.</div>
+        )}
+      </AdaptiveHeight>
     </div>
   )
 }

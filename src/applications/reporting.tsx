@@ -76,7 +76,7 @@ function Matrix({
               <th scope="row">{row.label}</th>
               {size && <td>{size(i)}</td>}
               {values.map(({ text, amount }, column) => (
-                <td key={column} style={heatStyle(amount, max)}>
+                <td key={column} tabIndex={amount == null ? undefined : 0} style={heatStyle(amount, max)}>
                   {amount == null ? <span aria-label="Unavailable">—</span> : text}
                 </td>
               ))}

@@ -14,8 +14,9 @@ function selected() {
   return screen.getByRole("option", { selected: true })
 }
 
-function wheel(element: HTMLElement, deltaY: number, flags = {}) {
+function wheel(element: HTMLElement, deltaY: number, flags = {}, timeStamp?: number) {
   const event = createEvent.wheel(element, { deltaY, cancelable: true, ...flags })
+  if (timeStamp !== undefined) Object.defineProperty(event, "timeStamp", { value: timeStamp })
   fireEvent(element, event)
   return event
 }
@@ -64,9 +65,11 @@ describe("WheelPicker", () => {
     expect(wheel(picker, -90).defaultPrevented).toBe(false)
     expect(wheel(picker, 50, { ctrlKey: true }).defaultPrevented).toBe(false)
     expect(wheel(picker, 50, { deltaX: 80 }).defaultPrevented).toBe(false)
-    expect(wheel(picker, 14).defaultPrevented).toBe(true)
+    // Accessibility queries may take longer than the pause between wheel gestures.
+    expect(wheel(picker, 14, {}, 100).defaultPrevented).toBe(true)
+    expect(wheel(picker, 14, {}, 500).defaultPrevented).toBe(true)
     expect(selected()).toHaveTextContent("Daily")
-    wheel(picker, 15)
+    wheel(picker, 15, {}, 516)
     expect(selected()).toHaveTextContent("Weekly")
     wheel(picker, 1, { deltaMode: 1 })
     expect(selected()).toHaveTextContent("Monthly")

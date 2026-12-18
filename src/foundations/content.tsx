@@ -132,7 +132,7 @@ export function Meter({ label, value, min = 0, max = 100, className, ...props }:
   const upper = Number.isFinite(max) ? Math.max(lower, max) : lower
   const bounded = Number.isFinite(value) ? Math.min(upper, Math.max(lower, value)) : lower
   return (
-    <label className={clsx("limo-meter", className)}>
+    <label className={clsx("limo-value-meter", className)}>
       <span>{label}</span>
       <meter {...props} min={lower} max={upper} value={bounded}>
         {bounded}

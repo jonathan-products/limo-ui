@@ -1,10 +1,12 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
-import { useState, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import { CodeBlock, DiffViewer } from "../applications/files-edit.js"
 import { Button } from "../controls/actions.js"
 import { Badge, type Tone } from "../controls/status.js"
+import { useRowSelection } from "../useRowSelection.js"
 import { GeneratedImageReveal } from "./artifacts-images.js"
 
 export * from "./artifacts-images.js"
@@ -60,7 +62,7 @@ export function ArtifactPanel({
 }: ArtifactPanelProps) {
   const [local, setLocal] = useState(defaultValue)
   const shown = artifacts.find((artifact) => artifact.id === (value ?? local)) ?? artifacts[0]
-  return (
+  const panel = (
     <section className={clsx("limo-artifact-panel", className)} aria-label={label}>
       {shown ? (
         <>
@@ -90,6 +92,7 @@ export function ArtifactPanel({
       )}
     </section>
   )
+  return <AdaptiveHeight>{panel}</AdaptiveHeight>
 }
 
 export interface ArtifactVersion {
@@ -125,11 +128,13 @@ export function ArtifactVersionHistory({
 }: ArtifactVersionHistoryProps) {
   const [local, setLocal] = useState(defaultValue)
   const shown = versions.find((version) => version.id === (value ?? local ?? currentId)) ?? versions[0]
-  return (
+  const list = useRef<HTMLUListElement>(null)
+  useRowSelection(list, '.limo-button[aria-pressed="true"]', shown?.id, versions)
+  const history = (
     <section className={clsx("limo-artifact-history", className)} aria-label={label}>
       {shown ? (
         <>
-          <ul className="limo-version-options">
+          <ul ref={list} className="limo-version-options">
             {versions.map((version) => (
               <li key={version.id}>
                 <Button
@@ -162,6 +167,7 @@ export function ArtifactVersionHistory({
       )}
     </section>
   )
+  return <AdaptiveHeight>{history}</AdaptiveHeight>
 }
 
 export type SuggestedEditDecision = "pending" | "accepted" | "rejected"
@@ -205,7 +211,7 @@ export function SuggestedEditReview({
     if (decisions === undefined) setLocal((previous) => ({ ...previous, [id]: decision }))
     onDecisionChange?.(id, decision)
   }
-  return (
+  const review = (
     <section className={clsx("limo-edit-review", className)} aria-label={label}>
       {edits.map((edit) => {
         const decision = Object.hasOwn(choices, edit.id) ? choices[edit.id] : undefined
@@ -258,4 +264,5 @@ export function SuggestedEditReview({
       {!edits.length && <div role="status">{emptyMessage}</div>}
     </section>
   )
+  return <AdaptiveHeight>{review}</AdaptiveHeight>
 }

@@ -306,6 +306,7 @@ h1 {
   gap: 24px 20px;
 }
 .stage {
+  transition: min-height var(--limo-duration) var(--limo-ease);
   background: var(--stage);
   position: relative;
   min-height: clamp(300px, 23.7vw, 354px);
@@ -323,21 +324,25 @@ h1 {
   max-width: 100%;
   min-width: 0;
 }
-.preview {
+.preview-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   font-size: 14px;
   overflow-wrap: anywhere;
+}
+.preview {
   --limo-chat-height: 122px;
 }
-.preview > :is(.limo-calendar, .limo-radio-group, .limo-button, .limo-tabs, .limo-check-label, .limo-orb),
+.preview-content
+  > :is(.limo-calendar, .limo-radio-group, .limo-button, .limo-tabs, .limo-check-label, .limo-orb),
 .preview:is(
     [data-component="AIOrb"],
     [data-component="Switch"],
     [data-component="Checkbox"],
     [data-component="Skeleton"]
   )
+  .preview-content
   > div {
   justify-self: center;
 }
@@ -360,7 +365,7 @@ h1 {
 .preview[data-component="AIChat"] .limo-chat {
   gap: 12px;
 }
-.preview[data-component="AIChat"] .limo-chat > strong {
+.preview[data-component="AIChat"] .limo-history-content > strong {
   margin-bottom: 6px;
 }
 .preview[data-component="AIChat"] .limo-composer button.limo-send:disabled {

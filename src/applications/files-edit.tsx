@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { Pencil } from "lucide-react"
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
@@ -85,7 +86,7 @@ export function InlineEdit({
   }
 
   return (
-    <div className={clsx("limo-inline-edit", className)}>
+    <AdaptiveHeight className={clsx("limo-inline-edit", className)}>
       {editing ? (
         <>
           <div className="limo-inline-edit-controls">
@@ -139,7 +140,7 @@ export function InlineEdit({
           {current || placeholder} <Pencil size={14} aria-hidden="true" />
         </Button>
       )}
-    </div>
+    </AdaptiveHeight>
   )
 }
 
@@ -160,7 +161,7 @@ export function CodeBlock({
   onCopy,
   className,
 }: CodeBlockProps) {
-  return (
+  const block = (
     <figure className={clsx("limo-app-code", className)}>
       <figcaption>
         <span>{filename ?? language ?? "Code"}</span>
@@ -173,6 +174,7 @@ export function CodeBlock({
       </pre>
     </figure>
   )
+  return <AdaptiveHeight>{block}</AdaptiveHeight>
 }
 
 type LineDiff = { kind: "same" | "added" | "removed"; text: string }
@@ -253,7 +255,7 @@ export function DiffViewer({
   const lines = useMemo(() => diffLines(before, after), [before, after])
   let oldLine = 0
   let newLine = 0
-  return (
+  const comparison = (
     <div className={clsx("limo-diff-wrapper", className)} role="region" aria-label={label} tabIndex={0}>
       <table className="limo-diff-table" aria-label={label}>
         <thead>
@@ -286,4 +288,5 @@ export function DiffViewer({
       </table>
     </div>
   )
+  return <AdaptiveHeight>{comparison}</AdaptiveHeight>
 }

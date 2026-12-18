@@ -5,6 +5,7 @@ import { Drawer as Sheet } from "@base-ui/react/drawer"
 import { clsx } from "clsx"
 import { X } from "lucide-react"
 import { forwardRef, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { rootProps, type FocusProps, type OverlayProps } from "./shared.js"
 
 export interface DialogProps extends OverlayProps, FocusProps {
@@ -50,9 +51,11 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(function Dialog(pr
           className={clsx("limo-overlay limo-dialog", className)}
           style={style}
         >
-          <Header {...props} />
-          {children}
-          {footer != null && <div className="limo-overlay-footer">{footer}</div>}
+          <AdaptiveHeight className="limo-surface-size" contentClassName="limo-surface-layout">
+            <Header {...props} />
+            {children}
+            {footer != null && <div className="limo-overlay-footer">{footer}</div>}
+          </AdaptiveHeight>
         </Modal.Popup>
       </Modal.Portal>
     </Modal.Root>
@@ -75,9 +78,11 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(pr
             className={clsx("limo-overlay limo-drawer", className)}
             style={style}
           >
-            <Header {...props} drawer />
-            <Sheet.Content>{children}</Sheet.Content>
-            {footer != null && <div className="limo-overlay-footer">{footer}</div>}
+            <AdaptiveHeight className="limo-surface-size" contentClassName="limo-surface-layout">
+              <Header {...props} drawer />
+              <Sheet.Content>{children}</Sheet.Content>
+              {footer != null && <div className="limo-overlay-footer">{footer}</div>}
+            </AdaptiveHeight>
           </Sheet.Popup>
         </Sheet.Viewport>
       </Sheet.Portal>

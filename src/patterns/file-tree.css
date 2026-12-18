@@ -1,18 +1,28 @@
 .limo-file-tree-folder {
-  display: inline-flex;
+  display: inline-grid;
   color: var(--limo-accent);
 }
 
+.limo-file-tree-folder > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--limo-fast) var(--limo-ease),
+    visibility var(--limo-fast);
+}
+
 .limo-file-tree-folder > :last-child {
-  display: none;
+  visibility: hidden;
+  opacity: 0;
 }
 
 .limo-file-tree [aria-expanded="true"] > .limo-tree-row .limo-file-tree-folder > :first-child {
-  display: none;
+  visibility: hidden;
+  opacity: 0;
 }
 
 .limo-file-tree [aria-expanded="true"] > .limo-tree-row .limo-file-tree-folder > :last-child {
-  display: block;
+  visibility: visible;
+  opacity: 1;
 }
 
 .limo-file-tree .limo-tree-row > :last-child {

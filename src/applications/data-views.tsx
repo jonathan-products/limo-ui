@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { Plus, X } from "lucide-react"
 import { useId, useState, type ReactNode } from "react"
@@ -56,57 +57,59 @@ export function FilterBuilder({
   return (
     <fieldset className={clsx("limo-filter-builder", className)}>
       <legend className="limo-field-label">{legend}</legend>
-      {rules.map((rule, index) => {
-        const fieldLabel = "Filter " + (index + 1)
-        return (
-          <div key={index} className="limo-filter-rule" role="group" aria-label={fieldLabel}>
-            <select
-              className="limo-data-select"
-              aria-label={fieldLabel + " field"}
-              value={rule.field}
-              onChange={(event) => update(index, { ...rule, field: event.currentTarget.value })}
-            >
-              {!fields.some(({ id }) => id === rule.field) && (
-                <option value={rule.field}>Unknown field</option>
-              )}
-              {fields.map((field) => (
-                <option key={field.id} value={field.id}>
-                  {field.label}
-                </option>
-              ))}
-            </select>
-            <select
-              className="limo-data-select"
-              aria-label={fieldLabel + " operator"}
-              value={rule.operator}
-              onChange={(event) => {
-                const operator = filterOperators.find((item) => item.value === event.currentTarget.value)
-                if (operator) update(index, { ...rule, operator: operator.value })
-              }}
-            >
-              {filterOperators.map((operator) => (
-                <option key={operator.value} value={operator.value}>
-                  {operator.label}
-                </option>
-              ))}
-            </select>
-            <Input
-              aria-label={fieldLabel + " value"}
-              value={rule.value}
-              onValueChange={(next) => update(index, { ...rule, value: next })}
-            />
-            <Button
-              size="sm"
-              variant="ghost"
-              iconOnly
-              aria-label={"Remove filter " + (index + 1)}
-              onClick={() => change(rules.filter((_, ruleIndex) => ruleIndex !== index))}
-            >
-              <X size={16} aria-hidden="true" />
-            </Button>
-          </div>
-        )
-      })}
+      <AdaptiveHeight>
+        {rules.map((rule, index) => {
+          const fieldLabel = "Filter " + (index + 1)
+          return (
+            <div key={index} className="limo-filter-rule" role="group" aria-label={fieldLabel}>
+              <select
+                className="limo-data-select"
+                aria-label={fieldLabel + " field"}
+                value={rule.field}
+                onChange={(event) => update(index, { ...rule, field: event.currentTarget.value })}
+              >
+                {!fields.some(({ id }) => id === rule.field) && (
+                  <option value={rule.field}>Unknown field</option>
+                )}
+                {fields.map((field) => (
+                  <option key={field.id} value={field.id}>
+                    {field.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="limo-data-select"
+                aria-label={fieldLabel + " operator"}
+                value={rule.operator}
+                onChange={(event) => {
+                  const operator = filterOperators.find((item) => item.value === event.currentTarget.value)
+                  if (operator) update(index, { ...rule, operator: operator.value })
+                }}
+              >
+                {filterOperators.map((operator) => (
+                  <option key={operator.value} value={operator.value}>
+                    {operator.label}
+                  </option>
+                ))}
+              </select>
+              <Input
+                aria-label={fieldLabel + " value"}
+                value={rule.value}
+                onValueChange={(next) => update(index, { ...rule, value: next })}
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                iconOnly
+                aria-label={"Remove filter " + (index + 1)}
+                onClick={() => change(rules.filter((_, ruleIndex) => ruleIndex !== index))}
+              >
+                <X size={16} aria-hidden="true" />
+              </Button>
+            </div>
+          )
+        })}
+      </AdaptiveHeight>
       <Button
         size="sm"
         variant="secondary"
@@ -157,7 +160,7 @@ export function SavedViews({
     setDraft("")
   }
   return (
-    <div className={clsx("limo-saved-views", className)}>
+    <AdaptiveHeight className={clsx("limo-saved-views", className)}>
       <label htmlFor={id} className="limo-field-label">
         {label}
       </label>
@@ -205,7 +208,7 @@ export function SavedViews({
           </Button>
         </div>
       )}
-    </div>
+    </AdaptiveHeight>
   )
 }
 
@@ -236,26 +239,27 @@ export function BulkActionBar({
   onClear,
   className,
 }: BulkActionBarProps) {
-  if (!Number.isFinite(count) || count <= 0) return null
-  return (
-    <div role="group" aria-label={label} className={clsx("limo-bulk-actions", className)}>
-      <span role="status">{formatCount(count)}</span>
-      {actions.map((action) => (
-        <Button
-          key={action.id}
-          size="sm"
-          variant={action.danger ? "danger" : "secondary"}
-          disabled={action.disabled}
-          onClick={action.onSelect}
-        >
-          {action.label}
-        </Button>
-      ))}
-      {onClear && (
-        <Button size="sm" variant="ghost" onClick={onClear}>
-          Clear selection
-        </Button>
-      )}
-    </div>
-  )
+  const bar =
+    Number.isFinite(count) && count > 0 ? (
+      <div role="group" aria-label={label} className={clsx("limo-bulk-actions", className)}>
+        <span role="status">{formatCount(count)}</span>
+        {actions.map((action) => (
+          <Button
+            key={action.id}
+            size="sm"
+            variant={action.danger ? "danger" : "secondary"}
+            disabled={action.disabled}
+            onClick={action.onSelect}
+          >
+            {action.label}
+          </Button>
+        ))}
+        {onClear && (
+          <Button size="sm" variant="ghost" onClick={onClear}>
+            Clear selection
+          </Button>
+        )}
+      </div>
+    ) : null
+  return <AdaptiveHeight>{bar}</AdaptiveHeight>
 }

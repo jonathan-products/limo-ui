@@ -37,11 +37,17 @@
   border-radius: var(--limo-radius-sm);
 }
 
-.limo-multi-select {
+.limo-multi-values {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--limo-space-1);
+}
+
+.limo-multi-select {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
   min-block-size: var(--limo-control-md);
   padding-block: var(--limo-space-1);
   padding-inline-start: var(--limo-space-2);
@@ -103,7 +109,7 @@
 }
 
 .limo-selection-positioner {
-  z-index: 60;
+  z-index: var(--limo-z-overlay, 1000);
 }
 
 .limo-selection-popup {
@@ -357,4 +363,52 @@
 .limo-seat-row button:focus-visible {
   outline: 2px solid var(--limo-ring);
   outline-offset: 2px;
+}
+
+.limo-selection-empty:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .limo-selection-popup:not([data-limo-instant]) {
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--limo-fast) var(--limo-ease),
+      transform var(--limo-duration) var(--limo-ease);
+  }
+  .limo-selection-popup:not([data-limo-instant]):is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  .limo-selection-popup:not([data-limo-instant])[data-ending-style] {
+    transition-duration: var(--limo-fast);
+    pointer-events: none;
+  }
+  :is(
+    .limo-seat-row button,
+    .limo-rating-option,
+    .limo-color-swatch,
+    .limo-selection-chip,
+    .limo-selection-trigger,
+    .limo-selection-chip-remove
+  ) {
+    transition:
+      background-color var(--limo-fast) var(--limo-ease),
+      border-color var(--limo-fast) var(--limo-ease),
+      color var(--limo-fast) var(--limo-ease);
+  }
+}
+
+.limo-selection-trigger[data-limo-instant] svg {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-selection-trigger svg {
+    transition: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .limo-selection-option:hover:not([data-disabled]) {
+    transition: background-color var(--limo-fast) var(--limo-ease);
+  }
 }

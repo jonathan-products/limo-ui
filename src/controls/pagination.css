@@ -1,10 +1,15 @@
 .limo-pagination {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.limo-pagination-items {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--limo-unit);
-  width: fit-content;
-  max-width: 100%;
 }
 
 .limo-pagination-page {
@@ -31,4 +36,12 @@
 
 .limo-pagination-arrow:dir(rtl) {
   transform: scaleX(-1);
+}
+
+@media (forced-colors: none) {
+  .limo-pagination-items[data-limo-row-selection] .limo-pagination-page[aria-current] {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
 }

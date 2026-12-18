@@ -1,5 +1,7 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+
 import { clsx } from "clsx"
 import { Inbox } from "lucide-react"
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react"
@@ -36,16 +38,18 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function E
 
   return (
     <div {...props} ref={ref} className={clsx("limo-empty-state", className)}>
-      {hasContent(icon) && (
-        <span className="limo-empty-state-icon" aria-hidden="true">
-          {icon}
-        </span>
-      )}
-      <div className="limo-empty-state-content">
-        <Heading className="limo-empty-state-title">{title}</Heading>
-        {hasContent(description) && <div className="limo-empty-state-description">{description}</div>}
-      </div>
-      {hasContent(action) && <div className="limo-empty-state-action">{action}</div>}
+      <AdaptiveHeight contentClassName="limo-empty-state-layout">
+        {hasContent(icon) && (
+          <span className="limo-empty-state-icon" aria-hidden="true">
+            {icon}
+          </span>
+        )}
+        <div className="limo-empty-state-content">
+          <Heading className="limo-empty-state-title">{title}</Heading>
+          {hasContent(description) && <div className="limo-empty-state-description">{description}</div>}
+        </div>
+        {hasContent(action) && <div className="limo-empty-state-action">{action}</div>}
+      </AdaptiveHeight>
     </div>
   )
 })

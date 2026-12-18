@@ -46,6 +46,21 @@
   overflow: auto;
 }
 
+/* Measure all regions together so optional descriptions and footers
+   participate in the same transition. The popup itself owns scrolling. */
+.limo-surface-size {
+  /* The close control extends 4px into the padding, plus its focus ring. */
+  overflow-clip-margin: 8px;
+  flex: none;
+  gap: inherit;
+}
+
+.limo-surface-layout {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
 .limo-dialog {
   position: fixed;
   top: 50%;
@@ -110,9 +125,11 @@
     transform var(--limo-fast);
 }
 
-.limo-overlay-close:hover {
-  background: var(--limo-hover);
-  color: var(--limo-fg);
+@media (hover: hover) and (pointer: fine) {
+  .limo-overlay-close:hover {
+    background: var(--limo-hover);
+    color: var(--limo-fg);
+  }
 }
 .limo-overlay-close:focus-visible,
 .limo-toast:focus-visible {
@@ -136,6 +153,12 @@
   pointer-events: auto;
   border-radius: 0;
   transform: translate(var(--drawer-swipe-movement-x, 0), var(--drawer-swipe-movement-y, 0));
+}
+
+/* Keep the same DOM across edge changes. Side drawers lay out the regions directly in the scrollport. */
+.limo-drawer:not([data-side="bottom"]) > .limo-surface-size,
+.limo-drawer:not([data-side="bottom"]) > .limo-surface-size > .limo-surface-layout {
+  display: contents;
 }
 
 .limo-drawer[data-side="left"] {
@@ -187,9 +210,13 @@
 
 .limo-popover {
   width: 18rem;
-  display: grid;
   gap: var(--limo-space-3);
   padding: var(--limo-space-4);
+}
+
+.limo-popover .limo-surface-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .limo-popover .limo-overlay-title {
@@ -256,21 +283,42 @@
   font: 400 0.75rem/1.5 var(--limo-font);
 }
 
+/* Shortcuts and Escape must not wait for the modal entrance or exit. */
+.limo-command,
+.limo-command-backdrop {
+  transition: none;
+}
+
 .limo-command {
+  --limo-command-limit: min(70dvh, 31rem);
   width: min(34rem, calc(100% - 2rem));
   top: min(15dvh, 9rem);
-  max-height: min(70dvh, 31rem);
+  max-height: var(--limo-command-limit);
   transform: translateX(-50%);
   gap: 0;
   padding: 0;
 }
 
 .limo-command:is([data-starting-style], [data-ending-style]) {
-  transform: translate(-50%, 4px) scale(0.99);
+  transform: translateX(-50%);
+  opacity: 1;
+}
+
+.limo-command-backdrop[data-starting-style] {
+  opacity: 1;
+}
+
+/* Bound the measured box, keeping the search field fixed while the list
+   scrolls. A large result set then resizes from its visible height. */
+.limo-command-layout {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--limo-command-limit) - 2px);
 }
 
 .limo-command-search {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--limo-space-3);
   padding: var(--limo-space-4);
@@ -300,6 +348,7 @@
 }
 
 .limo-command-empty {
+  overflow: auto;
   padding: var(--limo-space-6);
   text-align: center;
   color: var(--limo-muted);
@@ -335,9 +384,6 @@
   bottom: max(var(--limo-space-4), env(safe-area-inset-bottom));
   z-index: var(--limo-z-toast, 1100);
   isolation: isolate;
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--limo-space-2);
   width: min(22rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   overflow: visible;
@@ -345,7 +391,17 @@
   outline: none;
 }
 
+/* Base UI measures each toast and all preceding heights. Keep stack
+   movement independent of the horizontal transform owned by swiping. */
 .limo-toast {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  translate: 0 calc(-1 * (var(--toast-offset-y) + var(--toast-index) * var(--limo-space-2)));
+  transition:
+    translate var(--limo-duration) var(--limo-ease),
+    opacity var(--limo-fast) var(--limo-ease),
+    transform var(--limo-duration) var(--limo-ease);
   display: flex;
   align-items: start;
   gap: var(--limo-space-3);
@@ -367,6 +423,11 @@
 }
 .limo-toast[data-ending-style][data-swipe-direction="left"] {
   transform: translateX(-100%);
+}
+/* An older toast already receives a measured offset every frame as its
+   neighbor resizes, so it can track that offset without another transition. */
+.limo-toast:has([data-limo-resizing]) ~ .limo-toast {
+  transition-property: opacity, transform;
 }
 .limo-toast-content {
   flex: 1;
@@ -426,7 +487,7 @@
   }
 }
 /* Entrance can overshoot slightly. Dismissal and dragging should never bounce. */
-.limo-overlay[data-ending-style] {
+.limo-overlay:where(:not(.limo-command))[data-ending-style] {
   transition-timing-function: var(--limo-ease);
   transition-duration: var(--limo-fast);
 }

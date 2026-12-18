@@ -9,7 +9,13 @@
   font: 500 0.9375rem / 1.35 var(--limo-font);
 }
 
-.limo-wheel-picker > span {
+.limo-wheel-content {
+  display: grid;
+  gap: var(--limo-space-2);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.limo-wheel-content > span {
   overflow-wrap: anywhere;
 }
 
@@ -54,7 +60,7 @@
 .limo-wheel-picker-track {
   position: relative;
   transform: translateY(calc((2 - var(--limo-wheel-center)) * var(--limo-wheel-row)));
-  transition: transform var(--limo-duration) var(--limo-ease);
+  transition: transform var(--limo-fast) var(--limo-ease);
 }
 
 .limo-wheel-picker-option {

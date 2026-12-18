@@ -1,6 +1,7 @@
 "use client"
 
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
@@ -39,7 +40,7 @@ export function Table<Row extends TableRow>({
   emptyMessage = "No rows",
   className,
 }: TableProps<Row>) {
-  return (
+  const table = (
     <div className={clsx("limo-data-scroll", className)}>
       <table className="limo-data-table" aria-label={label}>
         <thead>
@@ -68,6 +69,7 @@ export function Table<Row extends TableRow>({
       </table>
     </div>
   )
+  return <AdaptiveHeight>{table}</AdaptiveHeight>
 }
 
 export interface DataSort {
@@ -247,7 +249,7 @@ export function DataGrid<Row extends TableRow>({
       ?.focus()
   }
 
-  return (
+  const table = (
     <div className={clsx("limo-data-scroll", className)}>
       <table
         ref={tableRef}
@@ -326,6 +328,7 @@ export function DataGrid<Row extends TableRow>({
       </table>
     </div>
   )
+  return <AdaptiveHeight>{table}</AdaptiveHeight>
 }
 
 export interface VirtualListProps<Item> {
@@ -413,7 +416,7 @@ export interface DescriptionListProps {
 }
 
 export function DescriptionList({ items, className }: DescriptionListProps) {
-  return (
+  const list = (
     <dl className={clsx("limo-description-list", className)}>
       {items.map((item) => (
         <div key={item.id}>
@@ -423,4 +426,5 @@ export function DescriptionList({ items, className }: DescriptionListProps) {
       ))}
     </dl>
   )
+  return <AdaptiveHeight>{list}</AdaptiveHeight>
 }

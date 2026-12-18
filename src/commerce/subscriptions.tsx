@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx"
 import { useRef, useState, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Badge, type Tone } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
@@ -63,23 +64,25 @@ export function SubscriptionManagement({
 
   return (
     <section aria-label="Subscription" className={clsx("limo-subscription-manager", className)}>
-      <div className="limo-subscription-heading">
-        <Heading level={3} size="sm">
-          {planName}
-        </Heading>
-        <Badge tone={state.tone}>{state.title}</Badge>
-      </div>
-      {price != null && <Text size="sm">{price}</Text>}
-      {nextDate && (
-        <Text size="sm" tone="muted">
-          {nextDate.reason} <time dateTime={nextDate.dateTime}>{nextDate.label}</time>
-        </Text>
-      )}
-      {error && (
-        <Text role="alert" size="sm" tone="danger">
-          {error}
-        </Text>
-      )}
+      <AdaptiveHeight contentClassName="limo-commerce-stack">
+        <div className="limo-subscription-heading">
+          <Heading level={3} size="sm">
+            {planName}
+          </Heading>
+          <Badge tone={state.tone}>{state.title}</Badge>
+        </div>
+        {price != null && <Text size="sm">{price}</Text>}
+        {nextDate && (
+          <Text size="sm" tone="muted">
+            {nextDate.reason} <time dateTime={nextDate.dateTime}>{nextDate.label}</time>
+          </Text>
+        )}
+        {error && (
+          <Text role="alert" size="sm" tone="danger">
+            {error}
+          </Text>
+        )}
+      </AdaptiveHeight>
       <div className="limo-commerce-actions">
         {actions.map((entry) => (
           <Button
@@ -182,41 +185,43 @@ export function OrderTracking({
           </Text>
         )}
       </div>
-      {milestones.length ? (
-        <ol aria-label="Tracking updates">
-          {milestones.map((milestone) => {
-            const state = milestoneStates[milestone.status]
-            return (
-              <li
-                key={milestone.id}
-                aria-current={current?.id === milestone.id ? "step" : undefined}
-                data-status={milestone.status}
-              >
-                <div className="limo-subscription-heading">
-                  <Text as="span" size="sm" weight="semibold">
-                    {milestone.title}
-                  </Text>
-                  <Badge tone={state.tone}>{state.label}</Badge>
-                </div>
-                {milestone.time && (
-                  <Text tone="muted" size="xs">
-                    <time dateTime={milestone.time.dateTime}>{milestone.time.label}</time>
-                  </Text>
-                )}
-                {milestone.details != null && (
-                  <Text tone="muted" size="sm">
-                    {milestone.details}
-                  </Text>
-                )}
-              </li>
-            )
-          })}
-        </ol>
-      ) : (
-        <Text size="sm" tone="muted">
-          {emptyLabel}
-        </Text>
-      )}
+      <AdaptiveHeight>
+        {milestones.length ? (
+          <ol className="limo-tracking-updates" aria-label="Tracking updates">
+            {milestones.map((milestone) => {
+              const state = milestoneStates[milestone.status]
+              return (
+                <li
+                  key={milestone.id}
+                  aria-current={current?.id === milestone.id ? "step" : undefined}
+                  data-status={milestone.status}
+                >
+                  <div className="limo-subscription-heading">
+                    <Text as="span" size="sm" weight="semibold">
+                      {milestone.title}
+                    </Text>
+                    <Badge tone={state.tone}>{state.label}</Badge>
+                  </div>
+                  {milestone.time && (
+                    <Text tone="muted" size="xs">
+                      <time dateTime={milestone.time.dateTime}>{milestone.time.label}</time>
+                    </Text>
+                  )}
+                  {milestone.details != null && (
+                    <Text tone="muted" size="sm">
+                      {milestone.details}
+                    </Text>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        ) : (
+          <Text size="sm" tone="muted">
+            {emptyLabel}
+          </Text>
+        )}
+      </AdaptiveHeight>
       {onHelp && (
         <div>
           <Button size="sm" variant="secondary" onClick={onHelp}>

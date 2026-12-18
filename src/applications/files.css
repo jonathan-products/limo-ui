@@ -125,7 +125,7 @@
   padding: var(--limo-space-3);
 }
 
-.limo-inline-edit {
+.limo-inline-edit > .limo-natural {
   display: grid;
   justify-items: start;
   gap: var(--limo-space-1);
@@ -249,4 +249,14 @@
 .limo-file-preview pre:focus-visible {
   outline: 2px solid var(--limo-ring);
   outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .limo-file-browser-list,
+  .limo-files-empty {
+    transition: opacity var(--limo-fast) var(--limo-ease);
+    @starting-style {
+      opacity: 0.55;
+    }
+  }
 }

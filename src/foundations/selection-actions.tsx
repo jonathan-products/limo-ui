@@ -3,6 +3,7 @@
 import { clsx } from "clsx"
 import { Smile, Star, X } from "lucide-react"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { Popover } from "../overlays/anchored.js"
@@ -323,31 +324,33 @@ export function SeatMap({
   }
   return (
     <section aria-label={label} className={clsx("limo-seat-map", className)}>
-      <div className="limo-seat-rows">
-        {rows.map((row) => (
-          <div className="limo-seat-row" key={row.label} role="group" aria-label={row.label}>
-            <span aria-hidden="true">{row.label}</span>
-            {row.seats.map((seat) => {
-              const pressed = selected.has(seat.id)
-              return (
-                <button
-                  key={seat.id}
-                  type="button"
-                  aria-label={formatSeatLabel(seat)}
-                  aria-pressed={pressed}
-                  disabled={
-                    !available.has(seat.id) || (!pressed && limit !== undefined && selected.size >= limit)
-                  }
-                  data-status={seat.status}
-                  onClick={() => toggle(seat.id)}
-                >
-                  {seat.label}
-                </button>
-              )
-            })}
-          </div>
-        ))}
-      </div>
+      <AdaptiveHeight>
+        <div className="limo-seat-rows">
+          {rows.map((row) => (
+            <div className="limo-seat-row" key={row.label} role="group" aria-label={row.label}>
+              <span aria-hidden="true">{row.label}</span>
+              {row.seats.map((seat) => {
+                const pressed = selected.has(seat.id)
+                return (
+                  <button
+                    key={seat.id}
+                    type="button"
+                    aria-label={formatSeatLabel(seat)}
+                    aria-pressed={pressed}
+                    disabled={
+                      !available.has(seat.id) || (!pressed && limit !== undefined && selected.size >= limit)
+                    }
+                    data-status={seat.status}
+                    onClick={() => toggle(seat.id)}
+                  >
+                    {seat.label}
+                  </button>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+      </AdaptiveHeight>
       <span className="limo-seat-summary" role="status">
         {formatSelection(selected.size, limit)}
       </span>
@@ -390,31 +393,33 @@ export function FilterChips({
     next.focus()
   }, [filters])
   return (
-    <div
-      ref={list}
-      className={clsx("limo-filter-chips", className)}
-      role="group"
-      aria-label={label}
-      tabIndex={-1}
-    >
-      {filters.map((filter, index) => (
-        <button
-          key={filter.id}
-          className="limo-selection-chip"
-          type="button"
-          aria-label={formatRemoveLabel(filter)}
-          onClick={(event) => {
-            pendingFocus.current =
-              event.currentTarget === event.currentTarget.ownerDocument.activeElement
-                ? { id: filter.id, index }
-                : null
-            onRemove(filter.id)
-          }}
-        >
-          {filter.label}
-          <X size={14} aria-hidden="true" />
-        </button>
-      ))}
-    </div>
+    <AdaptiveHeight>
+      <div
+        ref={list}
+        className={clsx("limo-filter-chips", className)}
+        role="group"
+        aria-label={label}
+        tabIndex={-1}
+      >
+        {filters.map((filter, index) => (
+          <button
+            key={filter.id}
+            className="limo-selection-chip"
+            type="button"
+            aria-label={formatRemoveLabel(filter)}
+            onClick={(event) => {
+              pendingFocus.current =
+                event.currentTarget === event.currentTarget.ownerDocument.activeElement
+                  ? { id: filter.id, index }
+                  : null
+              onRemove(filter.id)
+            }}
+          >
+            {filter.label}
+            <X size={14} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </AdaptiveHeight>
   )
 }

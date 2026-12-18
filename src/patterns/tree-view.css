@@ -1,14 +1,19 @@
 .limo-tree {
-  display: grid;
+  display: block;
   box-sizing: border-box;
   min-inline-size: 0;
-  gap: var(--limo-space-1);
   padding: var(--limo-space-2);
   border: 1px solid var(--limo-border);
   border-radius: var(--limo-radius-lg);
   background: var(--limo-surface);
   color: var(--limo-fg);
   font: 0.875rem/1.4 var(--limo-font);
+}
+
+.limo-tree-items {
+  display: grid;
+  gap: var(--limo-space-1);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .limo-tree:focus {
@@ -23,7 +28,7 @@
 .limo-tree [role="group"] {
   display: grid;
   gap: var(--limo-space-1);
-  margin-block-start: var(--limo-space-1);
+  padding-block-start: var(--limo-space-1);
 }
 
 .limo-tree-row {
@@ -41,14 +46,30 @@
   transition: background-color var(--limo-fast) var(--limo-ease);
 }
 
-.limo-tree-row:hover {
-  background: var(--limo-hover);
+.limo-tree-branch {
+  height: var(--collapsible-panel-height);
+  overflow: clip;
+  transition:
+    height var(--limo-duration) var(--limo-ease),
+    opacity var(--limo-fast) var(--limo-ease);
+}
+
+.limo-tree-branch:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .limo-tree-row:hover {
+    background: var(--limo-hover);
+  }
 }
 
 .limo-tree-row[data-selected] {
   border-color: var(--limo-control-border);
   background: var(--limo-subtle);
-  font-weight: 600;
+  color: var(--limo-fg);
 }
 
 .limo-tree:focus-visible .limo-tree-row[data-active] {
@@ -68,11 +89,16 @@
 
 .limo-tree-disclosure {
   border-radius: var(--limo-radius-sm);
+  transition:
+    background-color var(--limo-fast) var(--limo-ease),
+    color var(--limo-fast) var(--limo-ease);
 }
 
-.limo-tree-disclosure:hover {
-  color: var(--limo-fg);
-  background: var(--limo-surface);
+@media (hover: hover) and (pointer: fine) {
+  .limo-tree-disclosure:hover {
+    color: var(--limo-fg);
+    background: var(--limo-surface);
+  }
 }
 
 .limo-tree-disclosure > svg {
@@ -109,6 +135,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .limo-tree-branch,
   .limo-tree-row,
   .limo-tree-disclosure > svg {
     transition: none;

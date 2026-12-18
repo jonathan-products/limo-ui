@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import {
   useCallback,
   useEffect,
@@ -157,71 +158,73 @@ export function WheelPicker({
   const unavailable = Boolean(disabled || first === undefined)
   return (
     <div className={clsx("limo-wheel-picker", className)} data-empty={!options.length || undefined}>
-      <span id={id + "-label"}>{label}</span>
-      <div className="limo-wheel-picker-body">
-        <div
-          ref={viewport}
-          role="listbox"
-          aria-labelledby={id + "-label"}
-          aria-activedescendant={selected === undefined ? undefined : id + "-" + selected}
-          aria-disabled={unavailable || undefined}
-          tabIndex={unavailable ? -1 : 0}
-          className="limo-wheel-picker-viewport"
-          onKeyDown={onKeyDown}
-        >
-          <div className="limo-wheel-picker-band" aria-hidden />
+      <AdaptiveHeight contentClassName="limo-wheel-content">
+        <span id={id + "-label"}>{label}</span>
+        <div className="limo-wheel-picker-body">
           <div
-            className="limo-wheel-picker-track"
-            style={{ "--limo-wheel-center": center } as CSSProperties}
+            ref={viewport}
+            role="listbox"
+            aria-labelledby={id + "-label"}
+            aria-activedescendant={selected === undefined ? undefined : id + "-" + selected}
+            aria-disabled={unavailable || undefined}
+            tabIndex={unavailable ? -1 : 0}
+            className="limo-wheel-picker-viewport"
+            onKeyDown={onKeyDown}
           >
-            {options.map((option, index) => (
-              <div
-                role="option"
-                id={id + "-" + index}
-                key={option.value}
-                aria-selected={index === selected}
-                aria-disabled={option.disabled || undefined}
-                data-near={Math.abs(center - index) <= 1}
-                className="limo-wheel-picker-option"
-                onClick={() => {
-                  if (unavailable || option.disabled) return
-                  viewport.current?.focus({ preventScroll: true })
-                  choose(index)
-                }}
-              >
-                <span title={option.label}>{option.label}</span>
-              </div>
-            ))}
+            <div className="limo-wheel-picker-band" aria-hidden />
+            <div
+              className="limo-wheel-picker-track"
+              style={{ "--limo-wheel-center": center } as CSSProperties}
+            >
+              {options.map((option, index) => (
+                <div
+                  role="option"
+                  id={id + "-" + index}
+                  key={option.value}
+                  aria-selected={index === selected}
+                  aria-disabled={option.disabled || undefined}
+                  data-near={Math.abs(center - index) <= 1}
+                  className="limo-wheel-picker-option"
+                  onClick={() => {
+                    if (unavailable || option.disabled) return
+                    viewport.current?.focus({ preventScroll: true })
+                    choose(index)
+                  }}
+                >
+                  <span title={option.label}>{option.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="limo-wheel-picker-actions">
+            <Button
+              variant="ghost"
+              iconOnly
+              aria-label={"Previous " + label}
+              aria-disabled={previous === undefined}
+              disabled={unavailable}
+              onClick={() => choose(previous)}
+            >
+              <ChevronUp size={17} aria-hidden />
+            </Button>
+            <Button
+              variant="ghost"
+              iconOnly
+              aria-label={"Next " + label}
+              aria-disabled={next === undefined}
+              disabled={unavailable}
+              onClick={() => choose(next)}
+            >
+              <ChevronDown size={17} aria-hidden />
+            </Button>
           </div>
         </div>
-        <div className="limo-wheel-picker-actions">
-          <Button
-            variant="ghost"
-            iconOnly
-            aria-label={"Previous " + label}
-            aria-disabled={previous === undefined}
-            disabled={unavailable}
-            onClick={() => choose(previous)}
-          >
-            <ChevronUp size={17} aria-hidden />
-          </Button>
-          <Button
-            variant="ghost"
-            iconOnly
-            aria-label={"Next " + label}
-            aria-disabled={next === undefined}
-            disabled={unavailable}
-            onClick={() => choose(next)}
-          >
-            <ChevronDown size={17} aria-hidden />
-          </Button>
-        </div>
-      </div>
-      {!options.length && (
-        <p className="limo-wheel-picker-empty" role="status">
-          No options available
-        </p>
-      )}
+        {!options.length && (
+          <p className="limo-wheel-picker-empty" role="status">
+            No options available
+          </p>
+        )}
+      </AdaptiveHeight>
     </div>
   )
 }

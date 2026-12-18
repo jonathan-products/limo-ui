@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useState, type ReactNode } from "react"
 import { ChevronsLeftRight, UserPlus } from "lucide-react"
 import { clsx } from "clsx"
@@ -41,35 +42,37 @@ export function TeamAccess({
           </button>
         )}
       </div>
-      {!members.length && <span>No members yet</span>}
-      <ul>
-        {members.map((member) => (
-          <li key={member.id}>
-            <Avatar size="md" src={member.image} fallback={member.name.trim().slice(0, 1)} />
-            <div className="limo-identity">
-              <strong>{member.name}</strong>
-              {member.email && <span>{member.email}</span>}
-            </div>
-            {member.readOnly || !onRoleChange || !roles.length ? (
-              <span className="limo-fixed-role">{member.role}</span>
-            ) : (
-              <Select
-                className="limo-role"
-                size="sm"
-                popupAlign="end"
-                aria-label={"Role for " + member.name}
-                value={member.role}
-                options={
-                  roles.includes(member.role)
-                    ? options
-                    : [{ value: member.role, label: member.role, disabled: true }, ...options]
-                }
-                onValueChange={(role) => onRoleChange(member.id, role)}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
+      <AdaptiveHeight>
+        {!members.length && <span>No members yet</span>}
+        <ul>
+          {members.map((member) => (
+            <li key={member.id}>
+              <Avatar size="md" src={member.image} fallback={member.name.trim().slice(0, 1)} />
+              <div className="limo-identity">
+                <strong>{member.name}</strong>
+                {member.email && <span>{member.email}</span>}
+              </div>
+              {member.readOnly || !onRoleChange || !roles.length ? (
+                <span className="limo-fixed-role">{member.role}</span>
+              ) : (
+                <Select
+                  className="limo-role"
+                  size="sm"
+                  popupAlign="end"
+                  aria-label={"Role for " + member.name}
+                  value={member.role}
+                  options={
+                    roles.includes(member.role)
+                      ? options
+                      : [{ value: member.role, label: member.role, disabled: true }, ...options]
+                  }
+                  onValueChange={(role) => onRoleChange(member.id, role)}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      </AdaptiveHeight>
     </div>
   )
 }
