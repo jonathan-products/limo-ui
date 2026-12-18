@@ -62,13 +62,20 @@ describe("Limo UI design review", () => {
   })
   it("visits the gallery, filters, bookmarks and shows source from the same component", async () => {
     const user = userEvent.setup()
-    render(<App />)
+    const { container } = render(<App />)
     await user.click(screen.getByRole("link", { name: "Components" }))
-    const filters = await screen.findByRole("navigation", { name: "Filter components" })
-    expect(screen.getByRole("main").querySelectorAll("article")).toHaveLength(catalog.length)
+    await waitFor(() =>
+      expect(container.querySelectorAll(".gallery .grid > article")).toHaveLength(catalog.length),
+    )
+    const filters = screen.getByRole("navigation", { name: "Filter components" })
     await user.click(within(filters).getByRole("button", { name: "AI" }))
-    await user.click(screen.getByRole("button", { name: "Bookmark AI Task" }))
-    await user.click(screen.getByRole("button", { name: "Show bookmarks" }))
+    expect(container.querySelectorAll(".gallery .grid > article")).toHaveLength(
+      catalog.filter(({ category }) => category === "AI").length,
+    )
+    const task = container.querySelector('[data-component="AITask"]')!.closest("article")!
+    await user.click(within(task).getByRole("button", { name: "Bookmark AI Task" }))
+    const toolbar = container.querySelector<HTMLElement>(".gallery .filter-actions")!
+    await user.click(within(toolbar).getByRole("button", { name: "Show bookmarks" }))
     const row = screen.getByRole("article")
     await user.click(within(row).getByRole("link", { name: "View AI Task code" }))
     await waitFor(() => expect(document.querySelector("pre")).toHaveTextContent("AITask"))

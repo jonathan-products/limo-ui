@@ -1,0 +1,103 @@
+.limo-ops-panel,
+.limo-ops-list,
+.limo-flame {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--limo-space-3);
+  font-family: var(--limo-font);
+  color: var(--limo-fg);
+}
+.limo-ops-panel > :is(button, .limo-badge) {
+  justify-self: start;
+}
+.limo-ops-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  gap: var(--limo-space-1);
+}
+.limo-ops-list li {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--limo-space-2);
+  padding: var(--limo-space-2);
+  border-block-end: 1px solid var(--limo-border);
+  overflow-wrap: anywhere;
+}
+.limo-ops-list p,
+.limo-ops-panel p {
+  margin: var(--limo-space-1) 0 0;
+}
+.limo-ops-scroll,
+.limo-flame-scroll {
+  overflow: auto;
+  max-inline-size: 100%;
+}
+.limo-ops-table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.limo-ops-table caption,
+.limo-flame figcaption {
+  text-align: start;
+  font-weight: 600;
+  margin-block-end: var(--limo-space-1);
+}
+.limo-ops-table :is(th, td) {
+  text-align: start;
+  padding: var(--limo-space-2);
+  border-block-end: 1px solid var(--limo-border);
+}
+.limo-flame {
+  margin: 0;
+}
+.limo-flame ol {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  min-inline-size: 220px;
+  margin: 0;
+  padding: var(--limo-space-1);
+  list-style: none;
+}
+.limo-flame li {
+  position: relative;
+  block-size: calc(var(--limo-control-sm) + 2px);
+  --limo-flame-color: var(--limo-accent);
+  background: var(--limo-subtle);
+  border-radius: var(--limo-radius-sm);
+}
+.limo-flame li[data-tone="1"] {
+  --limo-flame-color: var(--limo-success);
+}
+.limo-flame li[data-tone="2"] {
+  --limo-flame-color: var(--limo-warning);
+}
+.limo-flame button {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: min(var(--limo-flame-start), calc(100% - 4px));
+  inline-size: max(4px, var(--limo-flame-width));
+  max-inline-size: calc(100% - min(var(--limo-flame-start), calc(100% - 4px)));
+  border: 1px solid var(--limo-flame-color);
+  border-radius: var(--limo-radius-sm);
+  background: color-mix(in srgb, var(--limo-flame-color) 23%, var(--limo-surface));
+  color: var(--limo-fg);
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 0 var(--limo-space-1);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: start;
+  cursor: pointer;
+}
+.limo-flame button:is(:hover, [aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--limo-flame-color) 36%, var(--limo-surface));
+}
+.limo-flame button:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--limo-ring);
+}

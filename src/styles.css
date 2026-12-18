@@ -34,3 +34,5 @@
 @import "./applications/planning.css";
 @import "./applications/accounts.css";
 @import "./applications/guidance.css";
+@import "./ai/execution.css";
+@import "./ai/operations.css";
