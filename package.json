@@ -4,6 +4,12 @@
   "description": "Themeable React controls, multi-step workflows and AI interfaces built on Base UI.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jonathan-products/limi-ui.git"
+  },
+  "homepage": "https://github.com/jonathan-products/limi-ui#readme",
+  "bugs": "https://github.com/jonathan-products/limi-ui/issues",
   "files": [
     "dist"
   ],

@@ -46,9 +46,11 @@ This is a design preview. The [roadmap](docs/roadmap.md) distinguishes the 39 wo
 
 ## Quick start
 
-**1 · Run the playground.** From the repository root, use Node.js 24 and npm.
+**1 · Run the playground.** Use Node.js 24 and npm.
 
 ```sh
+git clone https://github.com/jonathan-products/limi-ui.git
+cd limi-ui
 npm ci
 npm run dev
 ```
