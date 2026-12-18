@@ -10,7 +10,7 @@
 ### React components that move with your content.
 
 **From a single input to a multi-step form, a chat composer, or a live task.**<br>
-Try 40 working examples, tune the design tokens, and take the CSS back to your app.<br>
+Try 41 working examples, tune the design tokens, and take the CSS back to your app.<br>
 Built with TypeScript, Base UI, and plain CSS.
 
 [![Preview](https://img.shields.io/badge/preview-0.1.0-111111)](package.json)
@@ -42,7 +42,7 @@ Limo UI gives those decisions a shared home.
 - **Change the feel.** Compare three presets, resize a preview, or tune spacing, corners, shadows, color, and motion independently. Copy the resulting CSS from the Tokens page.
 - **Bring your own data.** The [chat](site/examples/AIChat.tsx) and [task](site/examples/AITask.tsx) demos run locally. Your application controls messages, files, progress, cancellation, and permissions.
 
-This is a design preview. The [roadmap](docs/roadmap.md) distinguishes the 40 working examples from proposed components and patterns. APIs may change before a stable release.
+This is a design preview. The [roadmap](docs/roadmap.md) distinguishes the 41 working examples from proposed components and patterns. APIs may change before a stable release.
 
 ## Quick start
 

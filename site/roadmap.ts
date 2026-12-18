@@ -263,7 +263,6 @@ export const roadmap: RoadmapGroup[] = [
     items: [
       "Agent Plan Editor",
       "Tool Call Inspector",
-      "Tool Approval",
       "Clarification Request",
       "Run Checkpoints",
       "Agent Handoff",

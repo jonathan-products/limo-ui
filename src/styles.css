@@ -5,4 +5,5 @@
 @import "./ai/styles.css";
 @import "./patterns/styles.css";
 @import "./controls/one-time-code.css";
+@import "./ai/tool-approval.css";
 @import "./interaction.css";
