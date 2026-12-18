@@ -20,3 +20,7 @@
 @import "./patterns/result.css";
 @import "./controls/segmented.css";
 @import "./interaction.css";
+@import "./foundations/layout.css";
+@import "./foundations/content.css";
+@import "./foundations/disclosure.css";
+@import "./foundations/form.css";

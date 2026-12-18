@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 249 components and product patterns, plus 8 decisions about the design system. The 54 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 249 components and product patterns, plus 8 decisions about the design system. The 84 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -97,14 +97,14 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Layout and typography
 
-- [ ] Text
-- [ ] Heading
-- [ ] Link
-- [ ] Stack
-- [ ] Grid
-- [ ] Container
-- [ ] Scroll Area
-- [ ] Aspect Ratio
+- [x] Text
+- [x] Heading
+- [x] Link
+- [x] Stack
+- [x] Grid
+- [x] Container
+- [x] Scroll Area
+- [x] Aspect Ratio
 
 ### Actions and navigation
 
@@ -121,12 +121,12 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Form structure and validation
 
-- [ ] Form
-- [ ] Fieldset
-- [ ] Input Group
-- [ ] Checkbox Group
-- [ ] Repeating Fields
-- [ ] Error Summary
+- [x] Form
+- [x] Fieldset
+- [x] Input Group
+- [x] Checkbox Group
+- [x] Repeating Fields
+- [x] Error Summary
 
 ### Text and numeric inputs
 
@@ -155,25 +155,25 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Menus and disclosure
 
-- [ ] Alert Dialog
-- [ ] Context Menu
-- [ ] Menubar
-- [ ] Hover Card
-- [ ] Collapsible
-- [ ] Bottom Sheet
+- [x] Alert Dialog
+- [x] Context Menu
+- [x] Menubar
+- [x] Hover Card
+- [x] Collapsible
+- [x] Bottom Sheet
 
 ### Content and feedback
 
-- [ ] Avatar Group
-- [ ] Keyboard Shortcut
-- [ ] Inline Code
-- [ ] Copy Button
-- [ ] Status Indicator
-- [ ] Meter
-- [ ] Error State
-- [ ] Live Region
-- [ ] Numeric Ticker
-- [ ] QR Code
+- [x] Avatar Group
+- [x] Keyboard Shortcut
+- [x] Inline Code
+- [x] Copy Button
+- [x] Status Indicator
+- [x] Meter
+- [x] Error State
+- [x] Live Region
+- [x] Numeric Ticker
+- [x] QR Code
 
 ## Phase 2 · Applications (61)
 
