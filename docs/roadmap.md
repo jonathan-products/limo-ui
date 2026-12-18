@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 248 components and product patterns, plus 8 decisions about the design system. The 217 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 248 components and product patterns, plus 8 decisions about the design system. The 248 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -113,7 +113,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Toolbar
 - [x] Breadcrumbs
 - [x] Navigation Menu
-- [ ] Pagination
+- [x] Pagination
 - [x] Skip Link
 - [x] Slide to Confirm
 - [x] Floating Table of Contents
@@ -327,42 +327,42 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Specialized editors
 
-- [ ] Rich Text Editor
-- [ ] Code Editor
-- [ ] Workflow Canvas
-- [ ] JSON Tree Editor
-- [ ] Signature Pad
+- [x] Rich Text Editor
+- [x] Code Editor
+- [x] Workflow Canvas
+- [x] JSON Tree Editor
+- [x] Signature Pad
 
 ### Media and voice
 
-- [ ] Carousel
-- [ ] Image Cropper
-- [ ] Image Lightbox
-- [ ] Audio Recorder
-- [ ] Waveform Player
-- [ ] Voice Conversation
-- [ ] Live Transcript
-- [ ] Audio Trim
-- [ ] Chapter Scrubber
-- [ ] Media Player
-- [ ] Voice Activity Indicator
-- [ ] Image Gallery Picker
+- [x] Carousel
+- [x] Image Cropper
+- [x] Image Lightbox
+- [x] Audio Recorder
+- [x] Waveform Player
+- [x] Voice Conversation
+- [x] Live Transcript
+- [x] Audio Trim
+- [x] Chapter Scrubber
+- [x] Media Player
+- [x] Voice Activity Indicator
+- [x] Image Gallery Picker
 
 ### Commerce and subscriptions
 
-- [ ] Pricing Table
-- [ ] Plan Comparison
-- [ ] Checkout Summary
-- [ ] Payment Method Picker
-- [ ] Invoice History
-- [ ] Subscription Management
-- [ ] Order Tracking
+- [x] Pricing Table
+- [x] Plan Comparison
+- [x] Checkout Summary
+- [x] Payment Method Picker
+- [x] Invoice History
+- [x] Subscription Management
+- [x] Order Tracking
 
 ### Integration settings
 
-- [ ] Integration Directory
-- [ ] Connected Accounts
-- [ ] API Key Manager
-- [ ] Webhook Editor
-- [ ] MCP Server Setup
-- [ ] Audit Log
+- [x] Integration Directory
+- [x] Connected Accounts
+- [x] API Key Manager
+- [x] Webhook Editor
+- [x] MCP Server Setup
+- [x] Audit Log

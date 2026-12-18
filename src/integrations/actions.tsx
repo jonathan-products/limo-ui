@@ -1,0 +1,91 @@
+"use client"
+
+import { AlertDialog as Alert } from "@base-ui/react/alert-dialog"
+import { useRef, useState, type ReactNode } from "react"
+import { Button } from "../controls/actions.js"
+
+type ActionState = "idle" | "pending" | "complete" | "failed"
+
+export function useIntegrationAction() {
+  const active = useRef(false)
+  const [state, setState] = useState<ActionState>("idle")
+  async function run(action: () => void | Promise<void>) {
+    if (active.current) return false
+    active.current = true
+    setState("pending")
+    try {
+      await action()
+      setState("complete")
+      return true
+    } catch {
+      setState("failed")
+      return false
+    } finally {
+      active.current = false
+    }
+  }
+  return {
+    state,
+    run,
+    clear: () => {
+      if (!active.current) setState("idle")
+    },
+  }
+}
+
+export function SettingsConfirmation({
+  title,
+  description,
+  triggerLabel,
+  confirmLabel,
+  onConfirm,
+}: {
+  title: string
+  description: ReactNode
+  triggerLabel: string
+  confirmLabel: string
+  onConfirm: () => void | Promise<void>
+}) {
+  const [open, setOpen] = useState(false)
+  const cancel = useRef<HTMLButtonElement>(null)
+  const action = useIntegrationAction()
+  const pending = action.state === "pending"
+  async function confirm() {
+    if (await action.run(onConfirm)) setOpen(false)
+  }
+
+  return (
+    <Alert.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (pending) return
+        if (next) action.clear()
+        setOpen(next)
+      }}
+    >
+      <Alert.Trigger render={<Button size="sm" variant="ghost" />}>{triggerLabel}</Alert.Trigger>
+      <Alert.Portal>
+        <Alert.Backdrop className="limo-backdrop" />
+        <Alert.Popup className="limo-overlay limo-dialog" initialFocus={cancel}>
+          <div>
+            <Alert.Title className="limo-overlay-title">{title}</Alert.Title>
+            <Alert.Description className="limo-overlay-description">{description}</Alert.Description>
+          </div>
+          {action.state === "failed" && (
+            <p className="limo-integration-error" role="alert">
+              Could not complete this action. Try again.
+            </p>
+          )}
+          <div className="limo-overlay-footer">
+            <Alert.Close ref={cancel} render={<Button variant="secondary" disabled={pending} />}>
+              Cancel
+            </Alert.Close>
+            <Button variant="danger" loading={pending} onClick={confirm}>
+              {confirmLabel}
+            </Button>
+          </div>
+        </Alert.Popup>
+      </Alert.Portal>
+    </Alert.Root>
+  )
+}

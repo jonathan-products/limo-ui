@@ -1,0 +1,167 @@
+:where(.limo-editor-stack, .limo-editor-actions) {
+  min-inline-size: 0;
+  color: var(--limo-fg);
+  font: 400 0.875rem/1.45 var(--limo-font);
+}
+
+.limo-editor-stack {
+  display: grid;
+  gap: var(--limo-space-2);
+}
+
+.limo-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+  align-items: center;
+}
+
+.limo-edit-surface,
+.limo-code-editor,
+.limo-json-tree,
+.limo-workflow-canvas,
+.limo-signature-surface {
+  box-sizing: border-box;
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-surface);
+  min-inline-size: 0;
+}
+
+.limo-edit-surface {
+  min-block-size: 6rem;
+  padding: var(--limo-space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.limo-edit-surface:focus-visible,
+.limo-code-editor:focus-within {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 1px;
+}
+
+.limo-code-editor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  overflow: hidden;
+  font:
+    400 0.8125rem/1.5 ui-monospace,
+    monospace;
+}
+
+.limo-code-editor > textarea {
+  box-sizing: border-box;
+  resize: vertical;
+  border: 0;
+  color: inherit;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  padding: var(--limo-space-2);
+}
+
+.limo-code-lines {
+  overflow: hidden;
+  min-inline-size: 1.6rem;
+  padding: var(--limo-space-2);
+  background: var(--limo-subtle);
+  text-align: end;
+  color: var(--limo-muted);
+  max-block-size: 0;
+  min-block-size: 100%;
+  box-sizing: border-box;
+}
+
+.limo-json-tree {
+  overflow: auto;
+  max-block-size: 18rem;
+  margin: 0;
+  padding: var(--limo-space-2);
+}
+
+.limo-json-tree ul {
+  padding-inline-start: var(--limo-space-3);
+}
+
+.limo-json-tree li {
+  list-style: none;
+}
+
+.limo-json-tree summary {
+  cursor: pointer;
+  padding-block: var(--limo-space-1);
+}
+
+.limo-json-tree summary span {
+  color: var(--limo-muted);
+  font-size: 0.8125rem;
+}
+
+.limo-json-leaf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--limo-space-1);
+  overflow-wrap: anywhere;
+}
+
+.limo-workflow-canvas {
+  position: relative;
+  min-block-size: 12rem;
+  overflow: hidden;
+  background: radial-gradient(var(--limo-border) 1px, transparent 1px) 0 0 / 12px 12px var(--limo-subtle);
+}
+
+.limo-workflow-canvas > svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.limo-workflow-canvas line {
+  stroke: var(--limo-muted);
+  stroke-width: 1.5;
+}
+
+.limo-workflow-canvas line[data-active] {
+  stroke: var(--limo-accent);
+}
+
+.limo-workflow-node {
+  position: absolute;
+  translate: -50% -50%;
+  touch-action: none;
+  max-inline-size: 30%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.limo-workflow-links {
+  margin: 0;
+  padding-inline-start: var(--limo-space-4);
+  color: var(--limo-muted);
+  overflow-wrap: anywhere;
+}
+
+.limo-signature-surface {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(5rem, 23vw, 9rem);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.limo-signature-stroke circle {
+  fill: var(--limo-fg);
+}
+
+.limo-signature-stroke polyline {
+  fill: none;
+  stroke: var(--limo-fg);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
