@@ -67,6 +67,23 @@ test("edits, validates and submits one local date and time at 320 px in dark mod
   await field.fill("2028-02-29T14:30")
   await field.press("Enter")
   await expect(form.getByRole("status")).toHaveText("Handoff time: 2028-02-29T14:30")
+
+  await field.evaluate((input: HTMLInputElement) => {
+    document.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+    input.form!.addEventListener("reset", (event) => {
+      // Wait one task so a premature example reset cannot pass the assertion.
+      setTimeout(() => {
+        input.dataset.canceledReset = String(event.defaultPrevented)
+      }, 0)
+    }, { once: true })
+  })
+  await reset.click()
+  await expect(field).toHaveAttribute("data-canceled-reset", "true")
+  await expect(field).toHaveValue("2028-02-29T14:30")
+  await expect(form.getByRole("status")).toHaveText("Handoff time: 2028-02-29T14:30")
+  await reset.click()
+  await expect(field).toHaveValue(initial)
+  await expect(form.getByRole("status")).toHaveCount(0)
 })
 
 test.describe("touch and forced colors", () => {
