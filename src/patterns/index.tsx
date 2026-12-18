@@ -129,3 +129,4 @@ export function ImageCompare({
     </div>
   )
 }
+export * from "./SankeyChart.js"

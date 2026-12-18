@@ -327,5 +327,12 @@ export const catalog = [
     "Choose a centered option by scrolling, swiping, or using the arrow keys. Disabled options are skipped.",
     "label, options, value, defaultValue, onValueChange, disabled",
   ),
+  entry(
+    "SankeyChart",
+    "Sankey Chart",
+    "Display",
+    "Trace proportional flows through a layered graph. Inspect nodes, connected paths and exact values.",
+    "title, nodes, links, formatValue, className",
+  ),
 ]
 export type Entry = (typeof catalog)[number]
