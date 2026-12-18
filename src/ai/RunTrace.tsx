@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useMemo, useState } from "react"
+import { useCallback, useId, useMemo, useRef, useState } from "react"
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react"
 import { clsx } from "clsx"
 import { Input } from "../controls/fields.js"
@@ -134,10 +134,30 @@ interface SpanButtonProps {
   inspectId: string
   onSelect: (id: string) => void
   onNavigate: (event: KeyboardEvent<HTMLButtonElement>) => void
+  onFocusedRemoval: (button: HTMLButtonElement) => void
 }
 
-function SpanButton({ row, range, selected, inspectId, onSelect, onNavigate }: SpanButtonProps) {
+function SpanButton({
+  row,
+  range,
+  selected,
+  inspectId,
+  onSelect,
+  onNavigate,
+  onFocusedRemoval,
+}: SpanButtonProps) {
   const id = useId()
+  const button = useRef<HTMLButtonElement | null>(null)
+  const setButton = useCallback(
+    (node: HTMLButtonElement | null) => {
+      const previous = button.current
+      if (!node && previous && previous.ownerDocument.activeElement === previous) {
+        onFocusedRemoval(previous)
+      }
+      button.current = node
+    },
+    [onFocusedRemoval],
+  )
   const { span, depth, parent } = row
   const scale = range || 1
   const barStyle = {
@@ -152,6 +172,7 @@ function SpanButton({ row, range, selected, inspectId, onSelect, onNavigate }: S
 
   return (
     <button
+      ref={setButton}
       type="button"
       className="limo-trace-row"
       aria-describedby={id + "-timing"}
@@ -218,8 +239,20 @@ function spanCount(total: number, visible: number) {
 export function RunTrace({ title, spans, className }: RunTraceProps) {
   const id = useId()
   const inspectId = id + "-details"
+  const heading = useRef<HTMLElement>(null)
+  const list = useRef<HTMLOListElement>(null)
   const [query, setQuery] = useState("")
   const [selectedId, setSelectedId] = useState<string>()
+  const restoreFocus = useCallback((removed: HTMLButtonElement) => {
+    // The commit has finished updating the list and the selected row when this runs.
+    queueMicrotask(() => {
+      const { ownerDocument } = removed
+      if (removed.isConnected || ownerDocument.activeElement !== ownerDocument.body) return
+      const selectedButton = list.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')
+      const target = selectedButton ?? heading.current
+      target?.focus()
+    })
+  }, [])
   const rows = useMemo(() => orderSpans(spans), [spans])
   const filtered = useMemo(() => filterSpans(rows, query), [rows, query])
   const selected = filtered.find(({ span }) => span.id === selectedId) ?? filtered[0]
@@ -228,7 +261,9 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
   return (
     <section aria-labelledby={id} className={clsx("limo-trace", className)}>
       <div className="limo-trace-header">
-        <strong id={id}>{title}</strong>
+        <strong ref={heading} id={id} tabIndex={-1}>
+          {title}
+        </strong>
         <span role="status">{spanCount(rows.length, filtered.length)}</span>
       </div>
       {rows.length > 0 && (
@@ -250,7 +285,7 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
                 {duration > 0 && <span>{timeLabel(duration)}</span>}
               </span>
             </div>
-            <ol className="limo-trace-list" role="list" aria-label="Spans">
+            <ol ref={list} className="limo-trace-list" role="list" aria-label="Spans">
               {filtered.map((row, index) => (
                 <li key={row.span.id}>
                   <SpanButton
@@ -260,6 +295,7 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
                     inspectId={inspectId}
                     onSelect={setSelectedId}
                     onNavigate={(event) => navigateSpans(event, index, filtered.length)}
+                    onFocusedRemoval={restoreFocus}
                   />
                 </li>
               ))}
