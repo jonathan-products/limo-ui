@@ -1,0 +1,65 @@
+[
+  [
+    "UsageBudget",
+    "Usage Budget",
+    "AI",
+    "Track current usage against a budget and label remaining or excess usage.",
+    "label, used, limit, format"
+  ],
+  [
+    "CostBreakdown",
+    "Cost Breakdown",
+    "AI",
+    "Itemize costs and display a total in the format chosen by the caller.",
+    "costs, label, format"
+  ],
+  [
+    "RateLimitNotice",
+    "Rate Limit Notice",
+    "AI",
+    "Show the retry time and restore the retry action when the wait ends.",
+    "title, resetAt, now, onRetry"
+  ],
+  [
+    "MemoryManager",
+    "Memory Manager",
+    "AI",
+    "Search saved context and confirm removal of an entry.",
+    "memories, onRemove"
+  ],
+  [
+    "EvaluationResults",
+    "Evaluation Results",
+    "AI",
+    "Inspect passing, failing and skipped evaluation cases and filter for failures.",
+    "results"
+  ],
+  [
+    "ContextBreakdown",
+    "Context Breakdown",
+    "AI",
+    "See context usage by source and each source’s share of the token budget.",
+    "limit, sources"
+  ],
+  [
+    "AgentSchedules",
+    "Agent Schedules",
+    "AI",
+    "Read scheduled times and enable or pause local schedule entries.",
+    "schedules, onEnabledChange"
+  ],
+  [
+    "TraceFlameGraph",
+    "Trace Flame Graph",
+    "AI",
+    "Inspect nested spans and their duration on a shared time axis.",
+    "label, spans, selectedId, onSelect"
+  ],
+  [
+    "ModelTraffic",
+    "Model Traffic",
+    "AI",
+    "Compare per-model request and error counts.",
+    "models, label"
+  ]
+]

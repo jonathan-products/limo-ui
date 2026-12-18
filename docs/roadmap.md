@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 171 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 189 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -291,15 +291,15 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Agent execution
 
-- [ ] Agent Plan Editor
-- [ ] Tool Call Inspector
-- [ ] Clarification Request
-- [ ] Run Checkpoints
-- [ ] Agent Handoff
-- [ ] Background Task Queue
-- [ ] Agent Activity Indicator
-- [ ] Agent Change Ledger
-- [ ] Agent Steering
+- [x] Agent Plan Editor
+- [x] Tool Call Inspector
+- [x] Clarification Request
+- [x] Run Checkpoints
+- [x] Agent Handoff
+- [x] Background Task Queue
+- [x] Agent Activity Indicator
+- [x] Agent Change Ledger
+- [x] Agent Steering
 
 ### Generated content
 
@@ -312,15 +312,15 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Agent operations
 
-- [ ] Usage Budget
-- [ ] Cost Breakdown
-- [ ] Rate Limit Notice
-- [ ] Memory Manager
-- [ ] Evaluation Results
-- [ ] Context Breakdown
-- [ ] Agent Schedules
-- [ ] Trace Flame Graph
-- [ ] Model Traffic
+- [x] Usage Budget
+- [x] Cost Breakdown
+- [x] Rate Limit Notice
+- [x] Memory Manager
+- [x] Evaluation Results
+- [x] Context Breakdown
+- [x] Agent Schedules
+- [x] Trace Flame Graph
+- [x] Model Traffic
 
 ## Phase 4 · Specialized (30)
 

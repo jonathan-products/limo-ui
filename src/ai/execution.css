@@ -1,0 +1,171 @@
+.limo-agent-plan-editor,
+.limo-execution-form,
+.limo-execution-history,
+.limo-tool-inspector,
+.limo-background-task-queue,
+.limo-agent-handoff {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--limo-fg);
+  font: 0.875rem/1.5 var(--limo-font);
+}
+
+.limo-execution-form,
+.limo-agent-plan-editor,
+.limo-tool-inspector-details,
+.limo-agent-handoff,
+.limo-background-task-queue {
+  display: grid;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+}
+
+.limo-execution-form label {
+  font-weight: 500;
+}
+.limo-execution-form fieldset {
+  display: grid;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--limo-space-2);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-sm);
+}
+.limo-execution-form fieldset label {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-2);
+  min-block-size: var(--limo-control-sm);
+}
+.limo-execution-form input[type="radio"] {
+  accent-color: var(--limo-accent);
+}
+.limo-execution-select {
+  padding: var(--limo-space-2);
+  inline-size: 100%;
+  min-block-size: var(--limo-control-sm);
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-sm);
+  background: var(--limo-surface);
+  color: var(--limo-fg);
+  font: inherit;
+}
+
+.limo-execution-actions,
+.limo-execution-row,
+.limo-agent-handoff-route,
+.limo-agent-activity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-1);
+}
+
+.limo-execution-row {
+  justify-content: space-between;
+}
+.limo-agent-activity {
+  display: inline-flex;
+  color: var(--limo-accent);
+}
+.limo-agent-plan-editor .limo-execution-actions .limo-button[data-icon-only][aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.limo-agent-plan-editor > ol,
+.limo-execution-history,
+.limo-tool-inspector > ul,
+.limo-background-task-queue > ul {
+  display: grid;
+  gap: var(--limo-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.limo-agent-plan-editor > ol > li,
+.limo-execution-history > li,
+.limo-background-task-queue > ul > li,
+.limo-agent-handoff,
+.limo-tool-inspector-details,
+.limo-clarification-request {
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-surface);
+  min-inline-size: 0;
+}
+
+.limo-agent-plan-editor > ol > li,
+.limo-execution-history > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--limo-space-2);
+}
+.limo-agent-plan-editor > ol > li:has(form) > div {
+  flex: 1 1 100%;
+}
+.limo-background-task-queue > ul > li {
+  display: grid;
+  gap: var(--limo-space-2);
+}
+.limo-tool-inspector {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--limo-space-2);
+  align-items: start;
+  container-type: inline-size;
+}
+
+.limo-tool-inspector > ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.limo-tool-inspector > ul .limo-button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  block-size: auto;
+  min-block-size: var(--limo-control-sm);
+  padding-block: var(--limo-space-1);
+  inline-size: 100%;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.limo-tool-inspector pre {
+  padding: var(--limo-space-2);
+  max-block-size: 14rem;
+  max-inline-size: 100%;
+  margin: 0;
+  overflow: auto;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-sm);
+  background: var(--limo-subtle);
+  font-size: 0.8125rem;
+}
+
+.limo-agent-handoff-route {
+  gap: var(--limo-space-2);
+}
+.limo-agent-handoff-route:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.limo-agent-handoff-route > .limo-badge {
+  margin-inline-start: auto;
+}
+
+.limo-execution-affected {
+  margin: var(--limo-space-2) 0;
+  padding-inline-start: var(--limo-space-4);
+}
+
+.limo-execution-select:focus-visible,
+.limo-tool-inspector pre:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
