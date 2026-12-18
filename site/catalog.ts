@@ -306,5 +306,12 @@ export const catalog = [
     "Review a tool’s scope and risk, submit one decision, and retry if the host can’t save it.",
     "request, onDecision, resolvedDecision, disabled",
   ),
+  entry(
+    "RunTrace",
+    "Run Trace",
+    "AI",
+    "Inspect nested spans on a shared timeline, filter by name or status, and view the selected span’s details.",
+    "title, spans, className",
+  ),
 ]
 export type Entry = (typeof catalog)[number]

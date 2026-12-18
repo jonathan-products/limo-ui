@@ -1,0 +1,211 @@
+.limo-trace {
+  --limo-trace-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  display: grid;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  gap: var(--limo-space-3);
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-xl);
+  background: var(--limo-surface);
+  color: var(--limo-fg);
+  font: 0.875rem/1.4 var(--limo-font);
+  container: limo-trace / inline-size;
+}
+
+.limo-trace-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--limo-space-1) var(--limo-space-3);
+  overflow-wrap: anywhere;
+}
+
+.limo-trace-header [role="status"],
+.limo-trace-axis,
+.limo-trace-status,
+.limo-trace-details dt {
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+}
+
+.limo-trace-body {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--limo-space-3);
+  align-items: start;
+}
+
+.limo-trace-body > * {
+  min-inline-size: 0;
+}
+
+.limo-trace-axis,
+.limo-trace-row {
+  display: grid;
+  grid-template-columns: var(--limo-trace-columns);
+  gap: var(--limo-space-2);
+  padding-inline: var(--limo-space-2);
+}
+
+.limo-trace-axis {
+  margin-block-end: var(--limo-space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-trace-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--limo-space-1);
+}
+
+.limo-trace-ticks > :nth-child(2) {
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.limo-trace-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limo-trace-list > li + li {
+  margin-block-start: var(--limo-space-1);
+}
+
+.limo-trace-row {
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: max(44px, var(--limo-control-md));
+  align-items: center;
+  padding-block: var(--limo-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--limo-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--limo-fast) var(--limo-ease);
+}
+
+.limo-trace-row:hover {
+  background: var(--limo-hover);
+}
+
+.limo-trace-row[aria-pressed="true"] {
+  border-color: var(--limo-border);
+  background: var(--limo-subtle);
+}
+
+.limo-trace-row:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 1px;
+}
+
+.limo-trace-label {
+  display: grid;
+  justify-items: start;
+  padding-inline-start: calc(var(--limo-trace-depth) * var(--limo-space-2));
+  overflow-wrap: anywhere;
+}
+
+.limo-trace-status {
+  display: inline-flex;
+  gap: var(--limo-space-1);
+  align-items: baseline;
+}
+
+.limo-trace-status > span {
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-trace-ink, var(--limo-muted));
+}
+
+.limo-trace [data-status="complete"] {
+  --limo-trace-ink: var(--limo-success);
+}
+
+.limo-trace [data-status="running"] {
+  --limo-trace-ink: var(--limo-accent);
+}
+
+.limo-trace [data-status="error"] {
+  --limo-trace-ink: var(--limo-danger);
+}
+
+.limo-trace-lane {
+  position: relative;
+  block-size: var(--limo-space-3);
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-hover);
+}
+
+.limo-trace-bar {
+  position: absolute;
+  inset-inline-start: var(--limo-trace-start);
+  inset-block: var(--limo-space-1);
+  inline-size: var(--limo-trace-width);
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-trace-ink, var(--limo-muted));
+}
+
+.limo-trace-bar[data-instant] {
+  inset-inline-start: clamp(0px, calc(var(--limo-trace-start) - 3px), calc(100% - 6px));
+  inset-block: auto;
+  inset-block-start: calc(50% - 3px);
+  inline-size: 6px;
+  block-size: 6px;
+}
+
+.limo-trace-details {
+  display: grid;
+  justify-items: start;
+  gap: var(--limo-space-1);
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  background: var(--limo-subtle);
+  overflow-wrap: anywhere;
+}
+
+.limo-trace-details dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-1) var(--limo-space-4);
+  margin-block: var(--limo-space-2);
+}
+
+.limo-trace-details dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@container limo-trace (min-width: 42rem) {
+  .limo-trace-body {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .limo-trace-bar {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .limo-trace-row[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limo-trace-row {
+    transition: none;
+  }
+}

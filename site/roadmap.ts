@@ -290,7 +290,6 @@ export const roadmap: RoadmapGroup[] = [
     phase: 3,
     group: "Agent operations",
     items: [
-      "Run Trace",
       "Usage Budget",
       "Cost Breakdown",
       "Rate Limit Notice",

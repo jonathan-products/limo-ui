@@ -6,4 +6,5 @@
 @import "./patterns/styles.css";
 @import "./controls/one-time-code.css";
 @import "./ai/tool-approval.css";
+@import "./ai/run-trace.css";
 @import "./interaction.css";
