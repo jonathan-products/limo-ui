@@ -1,0 +1,126 @@
+.limo-code {
+  --limo-code-gap: var(--limo-space-1);
+  --limo-code-height: calc(var(--limo-control-lg) + var(--limo-space-2));
+  --limo-code-font: 600 20px / 1 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --limo-code-border: var(--limo-control-border);
+  --limo-code-focus: var(--limo-ring);
+  display: block;
+  position: relative;
+  overflow: clip;
+  container-type: inline-size;
+  inline-size: 100%;
+  max-inline-size: calc(
+    var(--limo-code-length) * (var(--limo-code-height) + var(--limo-code-gap)) - var(--limo-code-gap)
+  );
+}
+
+.limo-code:has(.limo-code-input[aria-invalid="true"]) {
+  --limo-code-border: var(--limo-danger);
+  --limo-code-focus: var(--limo-danger);
+}
+
+.limo-code:has(.limo-code-input:disabled) {
+  opacity: 0.5;
+}
+
+.limo-code-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--limo-code-length), minmax(0, 1fr));
+  gap: var(--limo-code-gap);
+  pointer-events: none;
+  direction: ltr;
+}
+
+.limo-code-cell {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-block-size: var(--limo-code-height);
+  border: 1px solid var(--limo-code-border);
+  border-radius: var(--limo-radius-sm);
+  background: var(--limo-surface);
+  color: var(--limo-muted);
+  font: var(--limo-code-font);
+  transition:
+    border-color var(--limo-fast),
+    background-color var(--limo-fast),
+    box-shadow var(--limo-duration) var(--limo-ease);
+}
+
+.limo-code-cell[data-filled] {
+  background: var(--limo-subtle);
+  color: var(--limo-fg);
+}
+
+.limo-code-cell[data-filled] .limo-code-digit {
+  animation: limo-code-digit var(--limo-fast) var(--limo-ease) both;
+}
+
+.limo-code:focus-within .limo-code-cell[data-current] {
+  border-color: var(--limo-code-focus);
+  box-shadow: inset 0 0 0 1px var(--limo-code-focus);
+}
+
+/* Align the native text advance with the grid, so selection, taps and the
+   caret stay native. The extra width accommodates trailing letter-spacing. */
+.limo-code-input {
+  --limo-code-stride: calc((100cqi + var(--limo-code-gap)) / var(--limo-code-length));
+  --limo-code-extra: calc(var(--limo-code-stride) / 2 + var(--limo-code-gap));
+  box-sizing: border-box;
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  inline-size: calc(100% + var(--limo-code-extra));
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0 0 0 max(0px, calc((var(--limo-code-stride) - var(--limo-code-gap) - 1ch) / 2));
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--limo-fg);
+  font: var(--limo-code-font);
+  letter-spacing: calc(var(--limo-code-stride) - 1ch);
+}
+
+.limo-code-input::selection {
+  background: color-mix(in srgb, var(--limo-accent) 25%, transparent);
+  color: transparent;
+}
+
+.limo-code-input:disabled {
+  cursor: not-allowed;
+}
+
+@keyframes limo-code-digit {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .limo-code-input {
+    forced-color-adjust: none;
+    caret-color: CanvasText;
+  }
+  .limo-code-input::selection {
+    background: color-mix(in srgb, Highlight 35%, transparent);
+  }
+  .limo-code:focus-within .limo-code-cell[data-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limo-code-cell {
+    transition: none;
+  }
+  .limo-code-cell[data-filled] .limo-code-digit {
+    animation: none;
+  }
+}

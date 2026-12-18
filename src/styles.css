@@ -4,4 +4,5 @@
 @import "./workflows/styles.css";
 @import "./ai/styles.css";
 @import "./patterns/styles.css";
+@import "./controls/one-time-code.css";
 @import "./interaction.css";

@@ -2,13 +2,13 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 39 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 40 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
 See the [component research](component-research.md) for the comparison with ten reference sites and the first implementation briefs.
 
-## Current · Live prototypes (39)
+## Current · Live prototypes (40)
 
 ### AI
 
@@ -49,6 +49,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Textarea
 - [x] Toggle
 - [x] Radio Group
+- [x] One-time Code
 
 ### Overlays
 
@@ -67,7 +68,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Skeleton
 - [x] Spinner
 
-## Phase 1 · Foundations (72)
+## Phase 1 · Foundations (71)
 
 ### Default design
 
@@ -121,7 +122,6 @@ See the [component research](component-research.md) for the comparison with ten 
 - [ ] Number Field
 - [ ] Currency Field
 - [ ] Phone Field
-- [ ] One-time Code
 - [ ] Tag Input
 - [ ] Range Slider
 

@@ -292,5 +292,12 @@ export const catalog = [
     "Divide related sections along either axis.",
     "orientation, className",
   ),
+  entry(
+    "OneTimeCode",
+    "One-time Code",
+    "Inputs",
+    "Enter or paste a verification code through one native field with segmented feedback.",
+    "length, name, value, defaultValue, onValueChange, onComplete, invalid, disabled",
+  ),
 ]
 export type Entry = (typeof catalog)[number]
