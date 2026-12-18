@@ -125,6 +125,11 @@ export const Mentions = forwardRef<HTMLTextAreaElement, MentionsProps>(function 
       inputRef.current?.setSelectionRange(replacement.caret, replacement.caret)
   })
 
+  useEffect(() => {
+    // Keep an Escape dismissal until the text changes, even if an edit was attempted.
+    setDismissed((previous) => (previous?.text === text ? previous : null))
+  }, [text])
+
   const token =
     !disabled && !readOnly && cursor?.text === text && !sameCursor(cursor, dismissed)
       ? currentToken(cursor)

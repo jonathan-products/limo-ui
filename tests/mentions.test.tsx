@@ -79,9 +79,41 @@ describe("Mentions", () => {
     expect(suggestions()).toBeNull()
     await user.keyboard("i")
     expect(suggestions()).toBeVisible()
+    await user.keyboard("{Backspace}")
+    expect(input).toHaveValue("me@alex.com @al")
+    expect(input).toHaveFocus()
+    expect(suggestions()).toBeVisible()
     await user.tab()
     expect(suggestions()).toBeNull()
   })
+
+  it.each(["prevented", "rejected"] as const)(
+    "keeps suggestions dismissed when a text edit is %s",
+    async (behavior) => {
+      const user = userEvent.setup()
+      const changed = vi.fn()
+      render(
+        <Mentions
+          aria-label="Message"
+          options={options}
+          defaultValue="@al"
+          value={behavior === "rejected" ? "@al" : undefined}
+          onChange={(event) => {
+            if (behavior === "prevented") event.preventDefault()
+          }}
+          onValueChange={changed}
+        />,
+      )
+      const input = textbox()
+      moveCaret(input, 3)
+      expect(suggestions()).toBeVisible()
+      await user.keyboard("{Escape}i")
+      moveCaret(input, 3)
+      expect(input).toHaveValue("@al")
+      expect(changed).toHaveBeenCalledTimes(behavior === "rejected" ? 1 : 0)
+      expect(suggestions()).toBeNull()
+    },
+  )
 
   it("dismisses suggestions before allowing Escape to close a containing Dialog", async () => {
     const user = userEvent.setup()
