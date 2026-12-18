@@ -45,6 +45,18 @@ describe("EmptyState", () => {
     expect(onClear).toHaveBeenCalledOnce()
   })
 
+  it("supports children as body content while giving an explicit description precedence", () => {
+    const { rerender } = render(<EmptyState title="No orders">Start an order</EmptyState>)
+    expect(screen.getByText("Start an order")).toBeVisible()
+    rerender(
+      <EmptyState title="No orders" description={0}>
+        Start an order
+      </EmptyState>,
+    )
+    expect(screen.getByText("0")).toBeVisible()
+    expect(screen.queryByText("Start an order")).toBeNull()
+  })
+
   it("supports a custom decorative illustration and can omit the icon", () => {
     const { container, rerender } = render(
       <EmptyState title="No results" icon={<img src="/folder.png" alt="Folder icon" />} />,

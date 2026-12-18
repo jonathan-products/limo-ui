@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { catalog } from "./catalog"
+import { catalogByTitle } from "./catalog"
 import { roadmap } from "./roadmap"
 export const phases = ["Live prototypes", "Foundations", "Applications", "AI interfaces", "Specialized"]
 export function Roadmap() {
@@ -17,10 +17,7 @@ export function Roadmap() {
   return (
     <main className="page inner-page roadmap">
       <h1>Roadmap</h1>
-      <p className="subtitle">
-        The current priority is the design language. Live prototypes are available to try. Planned work
-        begins after design review.
-      </p>
+      <p className="subtitle">Open a linked component to try its prototype and see the React example.</p>
       <div className="filters">
         <nav>
           {["All", ...phases].map((name, i) => (
@@ -53,11 +50,10 @@ export function Roadmap() {
                 <div key={g.group}>
                   <h3>{g.group}</h3>
                   <ul>
-                    {g.items.map((item) => (
-                      <li key={item}>
-                        {i === 0 ? <a href={catalog.find((c) => c.title === item)?.url}>{item}</a> : item}
-                      </li>
-                    ))}
+                    {g.items.map((item) => {
+                      const example = catalogByTitle.get(item)
+                      return <li key={item}>{example ? <a href={example.url}>{item}</a> : item}</li>
+                    })}
                   </ul>
                 </div>
               ))}
