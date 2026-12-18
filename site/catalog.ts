@@ -367,7 +367,7 @@ export const catalog = [
     "File Tree",
     "Display",
     "Browse files and directories and read the selected entry’s path.",
-    "entries, label, selectedId, expandedIds, onSelectedChange, onExpandedChange",
+    "entries, label, selectedId, expandedIds, onSelectedChange, onExpandedChange, typeLabels",
   ),
   entry(
     "AgentNetwork",

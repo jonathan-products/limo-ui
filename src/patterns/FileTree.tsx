@@ -41,6 +41,8 @@ export interface FileTreeProps extends Pick<
 > {
   entries: readonly FileTreeEntry[]
   label?: string
+  /** Override the accessible descriptions for files or folders. */
+  typeLabels?: Partial<Record<FileTreeEntry["kind"], string>>
   onSelectedChange?: (id: string, selection: FileTreeSelection) => void
 }
 
@@ -48,6 +50,8 @@ interface IndexedEntry {
   entry: FileTreeEntry
   parent?: FileTreeDirectory
 }
+
+const defaultTypeLabels = { file: "File", directory: "Folder" }
 
 function fileIcon(kind: FileTreeEntry["kind"]) {
   if (kind === "file") return <File size={16} data-file-kind="file" />
@@ -59,7 +63,7 @@ function fileIcon(kind: FileTreeEntry["kind"]) {
   )
 }
 
-function fileModel(entries: readonly FileTreeEntry[]) {
+function fileModel(entries: readonly FileTreeEntry[], typeLabels: FileTreeProps["typeLabels"]) {
   const byId = new Map<string, IndexedEntry>()
   function convert(entries: readonly FileTreeEntry[], parent?: FileTreeDirectory): TreeViewItem[] {
     const items: TreeViewItem[] = []
@@ -69,6 +73,7 @@ function fileModel(entries: readonly FileTreeEntry[]) {
       items.push({
         id: entry.id,
         label: entry.name,
+        description: typeLabels?.[entry.kind] ?? defaultTypeLabels[entry.kind],
         icon: fileIcon(entry.kind),
         children: entry.kind === "directory" && entry.children ? convert(entry.children, entry) : undefined,
       })
@@ -93,11 +98,12 @@ function fileSelection(indexed: IndexedEntry, byId: ReadonlyMap<string, IndexedE
 export function FileTree({
   entries,
   label = "Files",
+  typeLabels,
   onSelectedChange,
   className,
   ...props
 }: FileTreeProps) {
-  const { items, byId } = useMemo(() => fileModel(entries), [entries])
+  const { items, byId } = useMemo(() => fileModel(entries, typeLabels), [entries, typeLabels])
   return (
     <TreeView
       {...props}
