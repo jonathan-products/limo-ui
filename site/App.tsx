@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 
 import { MotionConfig } from "motion/react"
-import { ArrowUpRight, Search, Sun, Moon, Menu, Star } from "lucide-react"
+import { ArrowUpRight, Search, Sun, Moon, Menu } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
 import { catalog } from "./catalog"
 import { Gallery, Detail, useGallery } from "./Gallery"
@@ -12,6 +12,7 @@ import Playground from "./Playground"
 
 const githubRepo = "https://github.com/jonathan-products/limo-ui"
 const githubApi = "https://api.github.com/repos/jonathan-products/limo-ui"
+const compactStars = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 })
 
 function GitHubLink() {
   const [stars, setStars] = useState<number>()
@@ -42,9 +43,10 @@ function GitHubLink() {
       : `Limo UI on GitHub, ${count} ${stars === 1 ? "star" : "stars"}`
   return (
     <a className="site-btn github-link" href={githubRepo} aria-label={label} title={label}>
-      <span className="github-label">GitHub</span>
-      <Star aria-hidden="true" size={15} />
-      {count !== undefined && <span className="github-count">{count}</span>}
+      <img src="./github-mark.svg" width={16} height={16} alt="" />
+      {stars !== undefined && (
+        <span className="github-count">{compactStars.format(stars).toLowerCase()}</span>
+      )}
     </a>
   )
 }

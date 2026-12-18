@@ -26,7 +26,11 @@ function uri(path, type) {
   return "data:" + type + ";base64," + readFileSync("public/" + path).toString("base64")
 }
 const logo = uri("limo.svg", "image/svg+xml")
-const script = code.code.replaceAll("./limo.svg", logo).replace(/<\/script/gi, "<\\/script")
+const githubMark = uri("github-mark.svg", "image/svg+xml")
+const script = code.code
+  .replaceAll("./limo.svg", logo)
+  .replaceAll("./github-mark.svg", githubMark)
+  .replace(/<\/script/gi, "<\\/script")
 const page = String(html.source)
   .replaceAll("./limo.svg", logo)
   .replace(/<script type="module"[^>]+><\/script>/, "")

@@ -137,10 +137,22 @@ button {
 }
 .github-link {
   flex: none;
-  padding-inline: 10px;
-  gap: 5px;
-  color: var(--limo-muted);
-  font-size: 13px;
+  height: 32px;
+  min-width: 34px;
+  padding-inline: 9px;
+  gap: 6px;
+  border: 1px solid #59636e;
+  background: #24292f;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.site-btn.github-link:hover {
+  background: #38414a;
+  color: #fff;
+}
+.github-link img {
+  flex: none;
 }
 .github-count {
   font-variant-numeric: tabular-nums;
@@ -148,15 +160,6 @@ button {
 @media (min-width: 1001px) and (max-width: 1280px) {
   .topbar .search {
     width: 142px;
-  }
-}
-@media (max-width: 560px) {
-  .github-link {
-    padding-inline: 5px;
-    min-width: 36px;
-  }
-  .github-label {
-    display: none;
   }
 }
 .micro {

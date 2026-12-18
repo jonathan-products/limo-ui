@@ -59,7 +59,8 @@ test("shows the real zero-star count and keeps the repository link usable on mob
   await page.goto("/")
   const github = page.getByRole("link", { name: "Limo UI on GitHub, 0 stars" })
   await expect(github).toBeVisible()
-  await expect(github).toHaveText("GitHub0")
+  await expect(github).toHaveText("0")
+  await expect(github.locator("img")).toHaveAttribute("src", "./github-mark.svg")
   await expect(github).toHaveAttribute("href", repository)
   await expect(page.getByRole("button", { name: "Open navigation" })).toBeInViewport()
 })
@@ -77,6 +78,23 @@ test("keeps the GitHub link without inventing a count when GitHub rate limits", 
   expect((await response).status()).toBe(403)
   const github = page.getByRole("link", { name: "Limo UI on GitHub", exact: true })
   await expect(github).toBeVisible()
-  await expect(github).toHaveText("GitHub")
+  await expect(github).toHaveText("")
+  await expect(github.locator("img")).toBeVisible()
   await expect(github).toHaveAttribute("href", repository)
+})
+
+test("uses a compact star count visually and retains the exact number for assistive technology", async ({
+  page,
+}) => {
+  await page.route(repositoryApi, (route) =>
+    route.fulfill({
+      headers: { "access-control-allow-origin": "*" },
+      json: { stargazers_count: 5542 },
+    }),
+  )
+  await page.goto("/")
+  const github = page.getByRole("link", { name: "Limo UI on GitHub, 5,542 stars" })
+  await expect(github).toBeVisible()
+  await expect(github).toHaveText("5.5k")
+  await expect(github.locator("img")).toBeVisible()
 })
