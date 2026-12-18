@@ -1,0 +1,112 @@
+.limo-avatar-group,
+.limo-shortcut,
+.limo-copy-action,
+.limo-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+}
+.limo-avatar-group {
+  gap: var(--limo-space-1);
+}
+.limo-shortcut kbd,
+.limo-inline-code {
+  padding: 2px var(--limo-space-1);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-sm);
+  background: var(--limo-subtle);
+  color: var(--limo-fg);
+  font:
+    0.875em ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.limo-status-dot {
+  border-radius: 50%;
+  width: 0.65em;
+  height: 0.65em;
+  background: var(--limo-muted);
+}
+.limo-status-indicator[data-tone="success"] .limo-status-dot {
+  background: var(--limo-success);
+}
+.limo-status-indicator[data-tone="warning"] .limo-status-dot {
+  background: var(--limo-warning);
+}
+.limo-status-indicator[data-tone="danger"] .limo-status-dot {
+  background: var(--limo-danger);
+}
+.limo-status-indicator[data-tone="accent"] .limo-status-dot {
+  background: var(--limo-accent);
+}
+.limo-meter,
+.limo-content-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--limo-space-2);
+  font-family: var(--limo-font);
+  color: var(--limo-fg);
+}
+.limo-meter meter {
+  width: 100%;
+  min-height: var(--limo-space-4);
+}
+.limo-content-state {
+  gap: var(--limo-space-3);
+  padding: var(--limo-space-4);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  background: var(--limo-surface);
+}
+.limo-content-state-body {
+  color: var(--limo-muted);
+  margin-top: var(--limo-space-1);
+  overflow-wrap: anywhere;
+}
+.limo-content-state-icon {
+  color: var(--limo-accent);
+}
+.limo-content-state[role="alert"] .limo-content-state-icon {
+  color: var(--limo-danger);
+}
+.limo-live-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.limo-numeric-ticker {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.limo-numeric-ticker [data-changed] {
+  animation: limo-numeric-enter var(--limo-duration) var(--limo-ease);
+}
+@keyframes limo-numeric-enter {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.limo-qr-code {
+  margin: 0;
+  display: grid;
+  justify-items: start;
+  gap: var(--limo-space-2);
+}
+.limo-qr-code svg {
+  background: var(--limo-white);
+  fill: var(--limo-gray-950);
+  max-inline-size: 100%;
+  height: auto;
+}
+.limo-qr-code figcaption {
+  color: var(--limo-muted);
+  overflow-wrap: anywhere;
+}

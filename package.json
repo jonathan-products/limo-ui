@@ -50,6 +50,7 @@
     "@base-ui/react": "^1.9.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.94.0",
+    "qrcode-generator": "^2.0.4",
     "react-day-picker": "^9.11.1"
   },
   "devDependencies": {
