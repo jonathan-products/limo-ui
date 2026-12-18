@@ -119,16 +119,33 @@ describe("ToolApproval", () => {
     )
     const { rerender } = render(card())
     fireEvent.click(screen.getByRole("button", { name: "Approve" }))
-    rerender(card("reject"))
     const next = screen.getByRole("button", { name: "Next request" })
     next.focus()
+    rerender(card("reject"))
 
     expect(onDecision.mock.calls[0][0].signal.aborted).toBe(true)
+    expect(next).toHaveFocus()
     await act(async () => finish())
     expect(screen.getByRole("status")).toHaveTextContent("Request rejected")
     expect(next).toHaveFocus()
     rerender(card())
     expect(screen.getByRole("status")).toHaveTextContent("Request rejected")
+  })
+
+  it("keeps focus in the review when a decision from the host replaces the focused action", async () => {
+    const user = userEvent.setup()
+    const onDecision = vi.fn(() => new Promise<void>(() => {}))
+    const props = { request, onDecision }
+    const { rerender } = render(<ToolApproval {...props} />)
+    const approve = screen.getByRole("button", { name: "Approve" })
+    approve.focus()
+    await user.keyboard("{Enter}")
+    expect(approve).toHaveFocus()
+    expect(screen.getByRole("status")).toHaveTextContent("Submitting approval…")
+
+    rerender(<ToolApproval {...props} resolvedDecision="approve" />)
+    expect(screen.getByRole("heading", { name: request.tool })).toHaveFocus()
+    expect(screen.getByRole("status")).toHaveTextContent("Request approved")
   })
 
   it("supports disabled actions and a read-only decision from the host", () => {
