@@ -3,6 +3,7 @@
 import { clsx } from "clsx"
 import { ArrowUpRight, BookOpen, RotateCcw } from "lucide-react"
 import { useId, useState, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { Badge, Progress, type Tone } from "../controls/status.js"
@@ -67,38 +68,40 @@ export function SourceList({
   className,
 }: SourceListProps) {
   return (
-    <ol className={clsx("limo-source-list", className)} aria-label={label}>
-      {sources.map((source) => {
-        const url = sourceUrl(source.url)
-        return (
-          <li key={source.id}>
-            <div className="limo-source-heading">
-              {url ? (
-                <a href={url}>
-                  {source.title} <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
-              ) : (
-                <strong>{source.title}</strong>
-              )}
-              {onPreview && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  iconOnly
-                  aria-label={"Preview " + source.title}
-                  onClick={(event) => onPreview(source, event.currentTarget)}
-                >
-                  <BookOpen size={15} aria-hidden="true" />
-                </Button>
-              )}
-            </div>
-            {source.publisher && <small>{source.publisher}</small>}
-            {source.excerpt && <p>{source.excerpt}</p>}
-          </li>
-        )
-      })}
-      {!sources.length && <li>{emptyMessage}</li>}
-    </ol>
+    <AdaptiveHeight>
+      <ol className={clsx("limo-source-list", className)} aria-label={label}>
+        {sources.map((source) => {
+          const url = sourceUrl(source.url)
+          return (
+            <li key={source.id}>
+              <div className="limo-source-heading">
+                {url ? (
+                  <a href={url}>
+                    {source.title} <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <strong>{source.title}</strong>
+                )}
+                {onPreview && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    iconOnly
+                    aria-label={"Preview " + source.title}
+                    onClick={(event) => onPreview(source, event.currentTarget)}
+                  >
+                    <BookOpen size={15} aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
+              {source.publisher && <small>{source.publisher}</small>}
+              {source.excerpt && <p>{source.excerpt}</p>}
+            </li>
+          )
+        })}
+        {!sources.length && <li>{emptyMessage}</li>}
+      </ol>
+    </AdaptiveHeight>
   )
 }
 
@@ -180,38 +183,42 @@ export function ResearchProgress({
   const failed = steps.filter((step) => step.status === "failed").length
   return (
     <section className={clsx("limo-research-progress", className)} aria-label={label}>
-      {steps.length ? (
-        <>
-          <Progress aria-label={label} value={complete} max={steps.length} />
-          <div className="limo-research-summary" role="status">
-            {complete} of {steps.length} complete{failed > 0 ? " · " + failed + " failed" : ""}
-          </div>
-          <ol>
-            {steps.map((step) => (
-              <li key={step.id} aria-current={step.status === "running" ? "step" : undefined}>
-                <div className="limo-source-heading">
-                  <span>{step.label}</span>
-                  <Badge tone={researchStatus[step.status].tone}>{researchStatus[step.status].label}</Badge>
-                  {step.status === "failed" && onRetry && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      iconOnly
-                      aria-label={"Retry " + step.label}
-                      onClick={() => onRetry(step.id)}
-                    >
-                      <RotateCcw size={15} aria-hidden="true" />
-                    </Button>
-                  )}
-                </div>
-                {step.detail && <div className="limo-research-detail">{step.detail}</div>}
-              </li>
-            ))}
-          </ol>
-        </>
-      ) : (
-        <span role="status">{emptyMessage}</span>
-      )}
+      <AdaptiveHeight contentClassName="limo-research-layout">
+        {steps.length ? (
+          <>
+            <Progress aria-label={label} value={complete} max={steps.length} />
+            <div className="limo-research-summary" role="status">
+              {complete} of {steps.length} complete{failed > 0 ? " · " + failed + " failed" : ""}
+            </div>
+            <ol>
+              {steps.map((step) => (
+                <li key={step.id} aria-current={step.status === "running" ? "step" : undefined}>
+                  <div className="limo-source-heading">
+                    <span>{step.label}</span>
+                    <Badge tone={researchStatus[step.status].tone}>
+                      {researchStatus[step.status].label}
+                    </Badge>
+                    {step.status === "failed" && onRetry && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        iconOnly
+                        aria-label={"Retry " + step.label}
+                        onClick={() => onRetry(step.id)}
+                      >
+                        <RotateCcw size={15} aria-hidden="true" />
+                      </Button>
+                    )}
+                  </div>
+                  {step.detail && <div className="limo-research-detail">{step.detail}</div>}
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : (
+          <span role="status">{emptyMessage}</span>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }
@@ -286,24 +293,26 @@ export function KnowledgeBaseBrowser({
           </>
         )}
       </div>
-      {results.length ? (
-        <ul>
-          {results.map((document) => (
-            <li key={document.id}>
-              <Button variant="ghost" aria-label={document.title} onClick={() => onSelect(document)}>
-                <BookOpen size={16} aria-hidden="true" />
-                <span>
-                  <strong>{document.title}</strong>
-                  {document.description && <small>{document.description}</small>}
-                </span>
-                {document.collection && <Badge>{document.collection}</Badge>}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p role="status">{emptyMessage}</p>
-      )}
+      <AdaptiveHeight className="limo-knowledge-results">
+        {results.length ? (
+          <ul>
+            {results.map((document) => (
+              <li key={document.id}>
+                <Button variant="ghost" aria-label={document.title} onClick={() => onSelect(document)}>
+                  <BookOpen size={16} aria-hidden="true" />
+                  <span>
+                    <strong>{document.title}</strong>
+                    {document.description && <small>{document.description}</small>}
+                  </span>
+                  {document.collection && <Badge>{document.collection}</Badge>}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p role="status">{emptyMessage}</p>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }
@@ -339,23 +348,25 @@ export function DocumentIndexingStatus({
     progress !== undefined && Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : null
   return (
     <div className={clsx("limo-document-indexing", className)}>
-      <div className="limo-source-heading">
-        <strong>{title}</strong>
-        <Badge tone={state.tone} role="status">
-          {state.label}
-        </Badge>
-      </div>
-      {status === "indexing" && <Progress aria-label={title + " indexing"} value={amount} />}
-      {status === "failed" && (error || onRetry) && (
-        <div className="limo-index-error">
-          {error && <div>{error}</div>}
-          {onRetry && (
-            <Button variant="secondary" size="sm" onClick={onRetry}>
-              Retry indexing
-            </Button>
-          )}
+      <AdaptiveHeight contentClassName="limo-research-layout">
+        <div className="limo-source-heading">
+          <strong>{title}</strong>
+          <Badge tone={state.tone} role="status">
+            {state.label}
+          </Badge>
         </div>
-      )}
+        {status === "indexing" && <Progress aria-label={title + " indexing"} value={amount} />}
+        {status === "failed" && (error || onRetry) && (
+          <div className="limo-index-error">
+            {error && <div>{error}</div>}
+            {onRetry && (
+              <Button variant="secondary" size="sm" onClick={onRetry}>
+                Retry indexing
+              </Button>
+            )}
+          </div>
+        )}
+      </AdaptiveHeight>
     </div>
   )
 }

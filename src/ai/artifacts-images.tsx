@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { Image as ImageIcon } from "lucide-react"
 import { useState, type ReactNode } from "react"
@@ -107,7 +108,7 @@ export function GeneratedImageGallery({
 }: GeneratedImageGalleryProps) {
   const [local, setLocal] = useState(defaultValue)
   const shown = images.find((image) => image.id === (value ?? local)) ?? images[0]
-  return (
+  const gallery = (
     <section className={clsx("limo-generated-gallery", className)} aria-label={label}>
       {shown ? (
         <>
@@ -138,4 +139,5 @@ export function GeneratedImageGallery({
       )}
     </section>
   )
+  return <AdaptiveHeight>{gallery}</AdaptiveHeight>
 }
