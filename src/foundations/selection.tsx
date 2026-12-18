@@ -6,6 +6,9 @@ import { clsx } from "clsx"
 import { Check, ChevronDown, X } from "lucide-react"
 import { useId, type ReactNode } from "react"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { usePopupMotion } from "../usePopupMotion.js"
+
 export * from "./selection-actions.js"
 
 export interface SelectionOption {
@@ -81,27 +84,35 @@ export interface ComboboxProps extends SearchableOptions {
 
 const equalOption = (a: SelectionOption, b: SelectionOption) => a.value === b.value
 
-function OptionsPopup({ emptyMessage = "No matching options" }: { emptyMessage?: ReactNode }) {
+function OptionsPopup({
+  emptyMessage = "No matching options",
+  instant,
+}: {
+  emptyMessage?: ReactNode
+  instant?: string
+}) {
   return (
     <BaseCombobox.Portal>
       <BaseCombobox.Positioner sideOffset={5} align="start" className="limo-selection-positioner">
-        <BaseCombobox.Popup className="limo-selection-popup">
-          <BaseCombobox.Empty className="limo-selection-empty">{emptyMessage}</BaseCombobox.Empty>
-          <BaseCombobox.List className="limo-selection-list">
-            {(option: SelectionOption) => (
-              <BaseCombobox.Item
-                key={option.value}
-                value={option}
-                disabled={option.disabled}
-                className="limo-selection-option"
-              >
-                {option.label}
-                <BaseCombobox.ItemIndicator>
-                  <Check aria-hidden="true" size={16} />
-                </BaseCombobox.ItemIndicator>
-              </BaseCombobox.Item>
-            )}
-          </BaseCombobox.List>
+        <BaseCombobox.Popup className="limo-selection-popup" data-limo-instant={instant}>
+          <AdaptiveHeight>
+            <BaseCombobox.Empty className="limo-selection-empty">{emptyMessage}</BaseCombobox.Empty>
+            <BaseCombobox.List className="limo-selection-list">
+              {(option: SelectionOption) => (
+                <BaseCombobox.Item
+                  key={option.value}
+                  value={option}
+                  disabled={option.disabled}
+                  className="limo-selection-option"
+                >
+                  {option.label}
+                  <BaseCombobox.ItemIndicator>
+                    <Check aria-hidden="true" size={16} />
+                  </BaseCombobox.ItemIndicator>
+                </BaseCombobox.Item>
+              )}
+            </BaseCombobox.List>
+          </AdaptiveHeight>
         </BaseCombobox.Popup>
       </BaseCombobox.Positioner>
     </BaseCombobox.Portal>
@@ -120,9 +131,11 @@ export function Combobox({
   ...props
 }: ComboboxProps) {
   const id = useId()
+  const { change, instant } = usePopupMotion()
   return (
     <BaseCombobox.Root<SelectionOption>
       {...props}
+      onOpenChange={change}
       items={options}
       value={value === undefined ? undefined : (options.find((option) => option.value === value) ?? null)}
       defaultValue={options.find((option) => option.value === defaultValue)}
@@ -135,12 +148,16 @@ export function Combobox({
         </label>
         <div className="limo-selection-anchor">
           <BaseCombobox.Input id={id} className="limo-input" placeholder={placeholder} />
-          <BaseCombobox.Trigger className="limo-selection-trigger" aria-label="Show options">
+          <BaseCombobox.Trigger
+            className="limo-selection-trigger"
+            data-limo-instant={instant}
+            aria-label="Show options"
+          >
             <ChevronDown size={15} aria-hidden="true" />
           </BaseCombobox.Trigger>
         </div>
       </div>
-      <OptionsPopup emptyMessage={emptyMessage} />
+      <OptionsPopup emptyMessage={emptyMessage} instant={instant} />
     </BaseCombobox.Root>
   )
 }
@@ -163,8 +180,9 @@ export function Autocomplete({
   ...props
 }: AutocompleteProps) {
   const id = useId()
+  const { change, instant } = usePopupMotion()
   return (
-    <BaseAutocomplete.Root<string> items={options} openOnInputClick {...props}>
+    <BaseAutocomplete.Root<string> items={options} onOpenChange={change} openOnInputClick {...props}>
       <div className={clsx("limo-selection-field", className)}>
         <label htmlFor={id} className="limo-field-label">
           {label}
@@ -173,20 +191,24 @@ export function Autocomplete({
       </div>
       <BaseAutocomplete.Portal>
         <BaseAutocomplete.Positioner sideOffset={5} align="start" className="limo-selection-positioner">
-          <BaseAutocomplete.Popup className="limo-selection-popup">
-            <BaseAutocomplete.Empty className="limo-selection-empty">{emptyMessage}</BaseAutocomplete.Empty>
-            <BaseAutocomplete.List className="limo-selection-list">
-              {(option: string) => (
-                <BaseAutocomplete.Item
-                  key={option}
-                  value={option}
-                  className="limo-selection-option"
-                  onClick={() => onSelect?.(option)}
-                >
-                  {option}
-                </BaseAutocomplete.Item>
-              )}
-            </BaseAutocomplete.List>
+          <BaseAutocomplete.Popup className="limo-selection-popup" data-limo-instant={instant}>
+            <AdaptiveHeight>
+              <BaseAutocomplete.Empty className="limo-selection-empty">
+                {emptyMessage}
+              </BaseAutocomplete.Empty>
+              <BaseAutocomplete.List className="limo-selection-list">
+                {(option: string) => (
+                  <BaseAutocomplete.Item
+                    key={option}
+                    value={option}
+                    className="limo-selection-option"
+                    onClick={() => onSelect?.(option)}
+                  >
+                    {option}
+                  </BaseAutocomplete.Item>
+                )}
+              </BaseAutocomplete.List>
+            </AdaptiveHeight>
           </BaseAutocomplete.Popup>
         </BaseAutocomplete.Positioner>
       </BaseAutocomplete.Portal>
@@ -222,11 +244,13 @@ export function MultiSelect({
   ...props
 }: MultiSelectProps) {
   const id = useId()
+  const { change, instant } = usePopupMotion()
   return (
     <BaseCombobox.Root<SelectionOption, true>
       {...props}
       multiple
       disabled={disabled}
+      onOpenChange={change}
       items={options}
       value={selectedOptions(options, value)}
       defaultValue={selectedOptions(options, defaultValue)}
@@ -242,29 +266,35 @@ export function MultiSelect({
           className="limo-multi-select"
           aria-disabled={disabled || undefined}
         >
-          <BaseCombobox.Value>
-            {(selected: SelectionOption[]) =>
-              selected.map((option) => (
-                <BaseCombobox.Chip key={option.value} className="limo-selection-chip">
-                  {option.label}
-                  <BaseCombobox.ChipRemove
-                    aria-label={removeLabel(option)}
-                    disabled={disabled}
-                    className="limo-selection-chip-remove"
-                  >
-                    <X size={14} aria-hidden="true" />
-                  </BaseCombobox.ChipRemove>
-                </BaseCombobox.Chip>
-              ))
-            }
-          </BaseCombobox.Value>
-          <BaseCombobox.Input id={id} className="limo-multi-select-input" placeholder={placeholder} />
-          <BaseCombobox.Trigger className="limo-selection-trigger" aria-label="Show options">
+          <AdaptiveHeight contentClassName="limo-multi-values">
+            <BaseCombobox.Value>
+              {(selected: SelectionOption[]) =>
+                selected.map((option) => (
+                  <BaseCombobox.Chip key={option.value} className="limo-selection-chip">
+                    {option.label}
+                    <BaseCombobox.ChipRemove
+                      aria-label={removeLabel(option)}
+                      disabled={disabled}
+                      className="limo-selection-chip-remove"
+                    >
+                      <X size={14} aria-hidden="true" />
+                    </BaseCombobox.ChipRemove>
+                  </BaseCombobox.Chip>
+                ))
+              }
+            </BaseCombobox.Value>
+            <BaseCombobox.Input id={id} className="limo-multi-select-input" placeholder={placeholder} />
+          </AdaptiveHeight>
+          <BaseCombobox.Trigger
+            className="limo-selection-trigger"
+            data-limo-instant={instant}
+            aria-label="Show options"
+          >
             <ChevronDown size={15} aria-hidden="true" />
           </BaseCombobox.Trigger>
         </BaseCombobox.Chips>
       </div>
-      <OptionsPopup emptyMessage={emptyMessage} />
+      <OptionsPopup emptyMessage={emptyMessage} instant={instant} />
     </BaseCombobox.Root>
   )
 }

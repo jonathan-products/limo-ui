@@ -50,9 +50,7 @@ function CodeCell({ index, character, cursor }: CodeCellProps) {
       data-filled={character ? "" : undefined}
       data-current={cursor === index ? "" : undefined}
     >
-      <span className="limo-code-digit" key={character}>
-        {character ?? "·"}
-      </span>
+      <span className="limo-code-digit">{character ?? "·"}</span>
     </span>
   )
 }
@@ -84,6 +82,7 @@ export const OneTimeCode = forwardRef<HTMLInputElement, OneTimeCodeProps>(functi
   if (!controlled && code !== localValue) setLocalValue(code)
   const inputRef = useRef<HTMLInputElement>(null)
   const [cursor, setCursor] = useState(code.length)
+  const current = Math.min(cursor, code.length, count - 1)
   const status = ariaInvalid ?? (invalid || undefined)
   useImperativeHandle(ref, () => inputRef.current!, [])
 
@@ -137,13 +136,9 @@ export const OneTimeCode = forwardRef<HTMLInputElement, OneTimeCodeProps>(functi
     <span className={clsx("limo-code", className)} style={{ "--limo-code-length": count } as CSSProperties}>
       <span className="limo-code-cells" aria-hidden="true">
         {Array.from({ length: count }, (_, index) => (
-          <CodeCell
-            key={index}
-            index={index}
-            character={code[index]}
-            cursor={Math.min(cursor, code.length, count - 1)}
-          />
+          <CodeCell key={index} index={index} character={code[index]} cursor={current} />
         ))}
+        <span className="limo-code-indicator" style={{ "--limo-code-index": current } as CSSProperties} />
       </span>
       <input
         {...props}

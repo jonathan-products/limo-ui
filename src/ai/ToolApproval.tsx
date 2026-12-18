@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { clsx } from "clsx"
 import { ChevronDown, ShieldCheck } from "lucide-react"
@@ -124,53 +125,55 @@ function ApprovalCard(props: ToolApprovalProps) {
 
   return (
     <section className={clsx("limo-tool-approval", className)} aria-labelledby={titleId}>
-      <header>
-        <ShieldCheck size={18} aria-hidden />
-        <h2 id={titleId} tabIndex={-1} ref={heading}>
-          {request.tool}
-        </h2>
-        <span className="limo-tool-approval-risk" data-risk={request.risk}>
-          {riskLabels[request.risk]}
-        </span>
-      </header>
-      {request.summary && <p className="limo-tool-approval-summary">{request.summary}</p>}
-      {request.details != null && (
-        <details className="limo-tool-approval-details">
-          <summary>
-            <ChevronDown size={14} aria-hidden /> Review details
-          </summary>
-          <div>{request.details}</div>
-        </details>
-      )}
-      <div className="limo-tool-approval-footer">
-        <p className="limo-tool-approval-status" role="status" data-decision={decision}>
-          {statusText(state, decision)}
-        </p>
-        {error && (
-          <p className="limo-tool-approval-error" role="alert">
-            {error}
+      <AdaptiveHeight contentClassName="limo-tool-layout">
+        <header>
+          <ShieldCheck size={18} aria-hidden />
+          <h2 id={titleId} tabIndex={-1} ref={heading}>
+            {request.tool}
+          </h2>
+          <span className="limo-tool-approval-risk" data-risk={request.risk}>
+            {riskLabels[request.risk]}
+          </span>
+        </header>
+        {request.summary && <p className="limo-tool-approval-summary">{request.summary}</p>}
+        {request.details != null && (
+          <details className="limo-tool-approval-details">
+            <summary>
+              <ChevronDown size={14} aria-hidden /> Review details
+            </summary>
+            <div>{request.details}</div>
+          </details>
+        )}
+        <div className="limo-tool-approval-footer">
+          <p className="limo-tool-approval-status" role="status" data-decision={decision}>
+            {statusText(state, decision)}
           </p>
-        )}
-        {!decision && (
-          <div className="limo-tool-approval-actions" ref={setActions}>
-            <Button
-              variant="secondary"
-              disabled={disabled}
-              aria-disabled={working || undefined}
-              onClick={() => void submit("reject")}
-            >
-              Reject
-            </Button>
-            <Button
-              disabled={disabled}
-              aria-disabled={working || undefined}
-              onClick={() => void submit("approve")}
-            >
-              Approve
-            </Button>
-          </div>
-        )}
-      </div>
+          {error && (
+            <p className="limo-tool-approval-error" role="alert">
+              {error}
+            </p>
+          )}
+          {!decision && (
+            <div className="limo-tool-approval-actions" ref={setActions}>
+              <Button
+                variant="secondary"
+                disabled={disabled}
+                aria-disabled={working || undefined}
+                onClick={() => void submit("reject")}
+              >
+                Reject
+              </Button>
+              <Button
+                disabled={disabled}
+                aria-disabled={working || undefined}
+                onClick={() => void submit("approve")}
+              >
+                Approve
+              </Button>
+            </div>
+          )}
+        </div>
+      </AdaptiveHeight>
     </section>
   )
 }

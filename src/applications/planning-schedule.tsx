@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx"
 import { useState, type CSSProperties, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Heading, Link, Text } from "../foundations/layout.js"
 import { Calendar, type CalendarProps } from "../workflows/Calendar.js"
@@ -51,31 +52,33 @@ export function EventCalendar({
         <Heading level={3} size="sm">
           {agendaLabel}
         </Heading>
-        {date && Number.isFinite(date.getTime()) && (
-          <Text size="sm" tone="muted">
-            {new Intl.DateTimeFormat(props.locale?.code, { dateStyle: "long" }).format(date)}
-          </Text>
-        )}
-        {matches.length ? (
-          <ul>
-            {matches.map((event) => (
-              <li key={event.id}>
-                <Text size="sm" weight="semibold">
-                  {event.href ? <Link href={event.href}>{event.title}</Link> : event.title}
-                </Text>
-                {event.details != null && (
-                  <Text size="sm" tone="muted">
-                    {event.details}
+        <AdaptiveHeight contentClassName="limo-agenda-content">
+          {date && Number.isFinite(date.getTime()) && (
+            <Text size="sm" tone="muted">
+              {new Intl.DateTimeFormat(props.locale?.code, { dateStyle: "long" }).format(date)}
+            </Text>
+          )}
+          {matches.length ? (
+            <ul>
+              {matches.map((event) => (
+                <li key={event.id}>
+                  <Text size="sm" weight="semibold">
+                    {event.href ? <Link href={event.href}>{event.title}</Link> : event.title}
                   </Text>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Text size="sm" tone="muted">
-            {emptyLabel}
-          </Text>
-        )}
+                  {event.details != null && (
+                    <Text size="sm" tone="muted">
+                      {event.details}
+                    </Text>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Text size="sm" tone="muted">
+              {emptyLabel}
+            </Text>
+          )}
+        </AdaptiveHeight>
       </section>
     </div>
   )
@@ -144,15 +147,17 @@ export function GanttTimeline({
       <ol>
         {rows.map(({ task, start, end }) => (
           <li key={task.id}>
-            <details>
-              <summary>
-                <strong>{task.title}</strong>
-                <span>{format.formatRange(start, end)}</span>
-              </summary>
-              <Text size="sm" tone="muted">
-                {task.description ?? `${(end - start) / DAY + 1} scheduled day(s)`}
-              </Text>
-            </details>
+            <AdaptiveHeight>
+              <details>
+                <summary>
+                  <strong>{task.title}</strong>
+                  <span>{format.formatRange(start, end)}</span>
+                </summary>
+                <Text size="sm" tone="muted">
+                  {task.description ?? `${(end - start) / DAY + 1} scheduled day(s)`}
+                </Text>
+              </details>
+            </AdaptiveHeight>
             <span className="limo-gantt-track" aria-hidden="true">
               <span
                 className="limo-gantt-bar"
@@ -271,27 +276,29 @@ export function MeetingScheduler({
         <Text size="sm" tone="muted">
           {zone}
         </Text>
-        {matches.length ? (
-          <div className="limo-meeting-slots" role="group" aria-label="Meeting times">
-            {matches.map(({ slot, start, end }, index) => (
-              <Button
-                key={slot.id}
-                size="sm"
-                variant={slot.id === selected ? "accent" : "secondary"}
-                disabled={slot.disabled || busy}
-                aria-pressed={slot.id === selected}
-                onClick={() => setSelected(slot.id)}
-              >
-                {offsetTimes ? offsetTimes.format(start) + "–" + offsetTimes.format(end) : labels[index]}
-                {slot.disabled ? ` · ${unavailableLabel}` : ""}
-              </Button>
-            ))}
-          </div>
-        ) : (
-          <Text size="sm" tone="muted">
-            {emptyLabel}
-          </Text>
-        )}
+        <AdaptiveHeight>
+          {matches.length ? (
+            <div className="limo-meeting-slots" role="group" aria-label="Meeting times">
+              {matches.map(({ slot, start, end }, index) => (
+                <Button
+                  key={slot.id}
+                  size="sm"
+                  variant={slot.id === selected ? "accent" : "secondary"}
+                  disabled={slot.disabled || busy}
+                  aria-pressed={slot.id === selected}
+                  onClick={() => setSelected(slot.id)}
+                >
+                  {offsetTimes ? offsetTimes.format(start) + "–" + offsetTimes.format(end) : labels[index]}
+                  {slot.disabled ? ` · ${unavailableLabel}` : ""}
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <Text size="sm" tone="muted">
+              {emptyLabel}
+            </Text>
+          )}
+        </AdaptiveHeight>
         <div>
           <Button
             disabled={!ready}

@@ -5,6 +5,7 @@ import { Dialog } from "@base-ui/react/dialog"
 import { clsx } from "clsx"
 import { Search, X } from "lucide-react"
 import { forwardRef, useMemo, useRef, type ReactNode, type RefObject } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { ActionLabel, rootProps, type ActionItem, type OverlayProps } from "./shared.js"
 
 export interface CommandItem extends ActionItem {
@@ -128,7 +129,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       <Dialog.Root {...rootProps(props)} actionsRef={actions}>
         {trigger && <Dialog.Trigger render={trigger} />}
         <Dialog.Portal>
-          <Dialog.Backdrop className="limo-backdrop" />
+          <Dialog.Backdrop className="limo-backdrop limo-command-backdrop" />
           <Dialog.Popup
             ref={ref}
             aria-label={title}
@@ -136,7 +137,9 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
             className={clsx("limo-overlay limo-dialog limo-command", className)}
             style={style}
           >
-            <CommandSearch {...props} input={input} select={select} />
+            <AdaptiveHeight className="limo-surface-size" contentClassName="limo-command-layout">
+              <CommandSearch {...props} input={input} select={select} />
+            </AdaptiveHeight>
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>

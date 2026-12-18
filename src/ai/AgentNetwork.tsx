@@ -1,5 +1,7 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+
 import { clsx } from "clsx"
 import { useCallback, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import {
@@ -248,39 +250,41 @@ export function AgentNetwork({
       <h2 id={id} ref={titleRef} tabIndex={-1}>
         {title}
       </h2>
-      {active ? (
-        <>
-          <div className="limo-agent-network-viewport">
-            <div
-              className="limo-agent-network-map"
-              style={
-                {
-                  "--agent-columns": layout.columns,
-                  "--agent-min-columns": layout.width / networkCellWidth,
-                  "--agent-rail-ratio": layout.railWidth / layout.width,
-                } as CSSProperties
-              }
-            >
-              <Connections layout={layout} active={active.id} />
-              <ul ref={listRef} className="limo-agent-network-nodes" role="list" aria-label="Agents">
-                {layout.nodes.map((node) => (
-                  <AgentNode
-                    key={node.agent.id}
-                    node={node}
-                    active={node.agent.id === active.id}
-                    detailsId={detailsId}
-                    choose={choose}
-                    restoreFocus={restoreFocus}
-                  />
-                ))}
-              </ul>
+      <AdaptiveHeight contentClassName="limo-agent-network-content">
+        {active ? (
+          <>
+            <div className="limo-agent-network-viewport">
+              <div
+                className="limo-agent-network-map"
+                style={
+                  {
+                    "--agent-columns": layout.columns,
+                    "--agent-min-columns": layout.width / networkCellWidth,
+                    "--agent-rail-ratio": layout.railWidth / layout.width,
+                  } as CSSProperties
+                }
+              >
+                <Connections layout={layout} active={active.id} />
+                <ul ref={listRef} className="limo-agent-network-nodes" role="list" aria-label="Agents">
+                  {layout.nodes.map((node) => (
+                    <AgentNode
+                      key={node.agent.id}
+                      node={node}
+                      active={node.agent.id === active.id}
+                      detailsId={detailsId}
+                      choose={choose}
+                      restoreFocus={restoreFocus}
+                    />
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
-          <AgentDetails agent={active} id={detailsId} layout={layout} />
-        </>
-      ) : (
-        <p role="status">No agents</p>
-      )}
+            <AgentDetails key={active.id} agent={active} id={detailsId} layout={layout} />
+          </>
+        ) : (
+          <p role="status">No agents</p>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }

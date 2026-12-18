@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, useState, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Checkbox, Select } from "../controls/choices.js"
 import { Field, Input } from "../controls/fields.js"
@@ -58,19 +59,21 @@ export function PromptSuggestions({
 }: PromptSuggestionsProps) {
   if (!suggestions.length) return null
   return (
-    <div role="group" aria-label={label} className="limo-prompt-actions">
-      {suggestions.map((item) => (
-        <Button
-          key={item.id}
-          size="sm"
-          variant="secondary"
-          disabled={item.disabled}
-          onClick={() => onSelect(item.prompt, item.id)}
-        >
-          {item.label}
-        </Button>
-      ))}
-    </div>
+    <AdaptiveHeight>
+      <div role="group" aria-label={label} className="limo-prompt-actions">
+        {suggestions.map((item) => (
+          <Button
+            key={item.id}
+            size="sm"
+            variant="secondary"
+            disabled={item.disabled}
+            onClick={() => onSelect(item.prompt, item.id)}
+          >
+            {item.label}
+          </Button>
+        ))}
+      </div>
+    </AdaptiveHeight>
   )
 }
 
@@ -100,31 +103,37 @@ export function PromptLibrary({ prompts, onUse, defaultSelection }: PromptLibrar
       <Field label="Search prompts">
         <SearchField value={query} onValueChange={setQuery} placeholder="Title, topic or text" />
       </Field>
-      {active ? (
-        <>
-          <ul className="limo-prompt-list">
-            {visible.map((item) => (
-              <li key={item.id} className="limo-prompt-choice">
-                <Button
-                  size="sm"
-                  variant={item.id === active.id ? "secondary" : "ghost"}
-                  aria-pressed={item.id === active.id}
-                  onClick={() => setSelection(item.id)}
-                >
-                  {item.title}
-                </Button>
-                {item.category && <span>{item.category}</span>}
-              </li>
-            ))}
-          </ul>
-          <pre className="limo-prompt-preview">{active.prompt}</pre>
-          <Button size="sm" onClick={() => onUse(active.prompt, active.id)}>
-            Use prompt
-          </Button>
-        </>
-      ) : (
-        <div role="status">{query.trim() ? "No prompts match." : "No saved prompts."}</div>
-      )}
+      <AdaptiveHeight className="limo-prompt-results" contentClassName="limo-prompt-stack">
+        {active ? (
+          <>
+            <AdaptiveHeight>
+              <ul className="limo-prompt-list">
+                {visible.map((item) => (
+                  <li key={item.id} className="limo-prompt-choice">
+                    <Button
+                      size="sm"
+                      variant={item.id === active.id ? "secondary" : "ghost"}
+                      aria-pressed={item.id === active.id}
+                      onClick={() => setSelection(item.id)}
+                    >
+                      {item.title}
+                    </Button>
+                    {item.category && <span>{item.category}</span>}
+                  </li>
+                ))}
+              </ul>
+            </AdaptiveHeight>
+            <AdaptiveHeight className="limo-prompt-preview-frame">
+              <pre className="limo-prompt-preview">{active.prompt}</pre>
+            </AdaptiveHeight>
+            <Button size="sm" onClick={() => onUse(active.prompt, active.id)}>
+              Use prompt
+            </Button>
+          </>
+        ) : (
+          <div role="status">{query.trim() ? "No prompts match." : "No saved prompts."}</div>
+        )}
+      </AdaptiveHeight>
     </div>
   )
 }
@@ -172,9 +181,11 @@ export function PromptVariables({
           />
         </Field>
       ))}
-      <pre className="limo-prompt-preview" aria-label="Prompt preview">
-        {fillTemplate(template, values)}
-      </pre>
+      <AdaptiveHeight className="limo-prompt-preview-frame">
+        <pre className="limo-prompt-preview" aria-label="Prompt preview">
+          {fillTemplate(template, values)}
+        </pre>
+      </AdaptiveHeight>
     </div>
   )
 }
@@ -197,33 +208,37 @@ function SourceSelection({ options, value, onValueChange, label }: SourceSelecti
   const baseId = useId()
   return (
     <Fieldset legend={label} className="limo-source-picker">
-      {options.length > 0 ? (
-        <ul className="limo-prompt-list">
-          {options.map((option, index) => {
-            const descriptionId = option.detail ? baseId + "-" + index : undefined
-            return (
-              <li key={option.id}>
-                <Checkbox
-                  label={option.label}
-                  checked={value.includes(option.id)}
-                  disabled={option.disabled}
-                  aria-describedby={descriptionId}
-                  onCheckedChange={(checked) =>
-                    onValueChange(checked ? [...value, option.id] : value.filter((id) => id !== option.id))
-                  }
-                />
-                {descriptionId && (
-                  <div className="limo-source-detail" id={descriptionId}>
-                    {option.detail}
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <div role="status">No options available.</div>
-      )}
+      <AdaptiveHeight>
+        {options.length > 0 ? (
+          <ul className="limo-prompt-list">
+            {options.map((option, index) => {
+              const descriptionId = option.detail ? baseId + "-" + index : undefined
+              return (
+                <li key={option.id}>
+                  <Checkbox
+                    label={option.label}
+                    checked={value.includes(option.id)}
+                    disabled={option.disabled}
+                    aria-describedby={descriptionId}
+                    onCheckedChange={(checked) =>
+                      onValueChange(
+                        checked ? [...value, option.id] : value.filter((id) => id !== option.id),
+                      )
+                    }
+                  />
+                  {descriptionId && (
+                    <div className="limo-source-detail" id={descriptionId}>
+                      {option.detail}
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <div role="status">No options available.</div>
+        )}
+      </AdaptiveHeight>
     </Fieldset>
   )
 }

@@ -2,7 +2,9 @@
 
 import { clsx } from "clsx"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { forwardRef, useState, type ComponentPropsWithoutRef } from "react"
+import { forwardRef, useRef, useState, type ComponentPropsWithoutRef } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useRowSelection } from "../useRowSelection.js"
 import { Button, type ControlSize } from "./actions.js"
 
 export interface PaginationProps extends Omit<ComponentPropsWithoutRef<"nav">, "children"> {
@@ -54,6 +56,10 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     ? Math.max(1, Math.min(Math.trunc(requestedPage), count))
     : 1
 
+  const items = useRef<HTMLDivElement>(null)
+  const pages = visiblePages(currentPage, count)
+  useRowSelection(items, '[aria-current="page"]', String(currentPage), pages, "item")
+
   // Retain the clamped page when an uncontrolled result set grows again.
   if (page === undefined && count > 0 && localPage !== currentPage) setLocalPage(currentPage)
   if (count === 0) return null
@@ -68,50 +74,54 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
 
   return (
     <nav aria-label="Pagination" {...props} ref={ref} className={clsx("limo-pagination", className)}>
-      <Button
-        aria-label={previousLabel}
-        aria-disabled={atStart || undefined}
-        tabIndex={atStart ? -1 : undefined}
-        variant="ghost"
-        size={size}
-        iconOnly
-        disabled={disabled}
-        onClick={() => changePage(currentPage - 1)}
-      >
-        <ChevronLeft aria-hidden="true" className="limo-pagination-arrow" size={16} />
-      </Button>
-      {visiblePages(currentPage, count).map((item) =>
-        typeof item === "number" ? (
+      <AdaptiveHeight>
+        <div ref={items} className="limo-pagination-items">
           <Button
-            key={item}
-            className="limo-pagination-page"
+            aria-label={previousLabel}
+            aria-disabled={atStart || undefined}
+            tabIndex={atStart ? -1 : undefined}
+            variant="ghost"
             size={size}
-            variant={item === currentPage ? "secondary" : "ghost"}
-            aria-current={item === currentPage ? "page" : undefined}
-            aria-label={getPageLabel(item)}
+            iconOnly
             disabled={disabled}
-            onClick={() => changePage(item)}
+            onClick={() => changePage(currentPage - 1)}
           >
-            {item}
+            <ChevronLeft aria-hidden="true" className="limo-pagination-arrow" size={16} />
           </Button>
-        ) : (
-          <span key={item} aria-hidden="true" className="limo-pagination-gap">
-            …
-          </span>
-        ),
-      )}
-      <Button
-        aria-label={nextLabel}
-        aria-disabled={atEnd || undefined}
-        tabIndex={atEnd ? -1 : undefined}
-        variant="ghost"
-        size={size}
-        iconOnly
-        disabled={disabled}
-        onClick={() => changePage(currentPage + 1)}
-      >
-        <ChevronRight aria-hidden="true" className="limo-pagination-arrow" size={16} />
-      </Button>
+          {pages.map((item) =>
+            typeof item === "number" ? (
+              <Button
+                key={item}
+                className="limo-pagination-page"
+                size={size}
+                variant={item === currentPage ? "secondary" : "ghost"}
+                aria-current={item === currentPage ? "page" : undefined}
+                aria-label={getPageLabel(item)}
+                disabled={disabled}
+                onClick={() => changePage(item)}
+              >
+                {item}
+              </Button>
+            ) : (
+              <span key={item} aria-hidden="true" className="limo-pagination-gap">
+                …
+              </span>
+            ),
+          )}
+          <Button
+            aria-label={nextLabel}
+            aria-disabled={atEnd || undefined}
+            tabIndex={atEnd ? -1 : undefined}
+            variant="ghost"
+            size={size}
+            iconOnly
+            disabled={disabled}
+            onClick={() => changePage(currentPage + 1)}
+          >
+            <ChevronRight aria-hidden="true" className="limo-pagination-arrow" size={16} />
+          </Button>
+        </div>
+      </AdaptiveHeight>
     </nav>
   )
 })

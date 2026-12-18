@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useEffect, useState } from "react"
 import { Button } from "../controls/actions.js"
 import { Switch } from "../controls/choices.js"
@@ -55,7 +56,7 @@ export function CostBreakdown({
   format = (amount) => dollars.format(amount),
 }: CostBreakdownProps) {
   const rows = costs.filter(({ amount }) => Number.isFinite(amount))
-  return (
+  const table = (
     <div className="limo-ops-scroll">
       <table className="limo-ops-table">
         <caption>{label}</caption>
@@ -82,6 +83,7 @@ export function CostBreakdown({
       </table>
     </div>
   )
+  return <AdaptiveHeight>{table}</AdaptiveHeight>
 }
 
 export interface RateLimitNoticeProps {
@@ -105,7 +107,7 @@ export function RateLimitNotice({
     const timer = window.setTimeout(() => setCurrent(Date.now()), remaining)
     return () => window.clearTimeout(timer)
   }, [current, future, now, time])
-  return (
+  const notice = (
     <div className="limo-card limo-ops-panel">
       <div role="status">
         <strong>{title}</strong>
@@ -122,6 +124,7 @@ export function RateLimitNotice({
       )}
     </div>
   )
+  return <AdaptiveHeight>{notice}</AdaptiveHeight>
 }
 
 export interface MemoryEntry {
@@ -139,7 +142,7 @@ export function MemoryManager({ memories, onRemove }: MemoryManagerProps) {
   const visible = memories.filter(({ label, text }) =>
     (label + " " + text).toLocaleLowerCase().includes(filter),
   )
-  return (
+  const manager = (
     <div className="limo-ops-panel">
       <label>
         Find memories
@@ -179,6 +182,7 @@ export function MemoryManager({ memories, onRemove }: MemoryManagerProps) {
       )}
     </div>
   )
+  return <AdaptiveHeight>{manager}</AdaptiveHeight>
 }
 
 export interface EvaluationCase {
@@ -192,7 +196,7 @@ export function EvaluationResults({ results }: { results: readonly EvaluationCas
   const failures = results.filter(({ status }) => status === "failed")
   const passed = results.filter(({ status }) => status === "passed").length
   const visible = onlyFailures ? failures : results
-  return (
+  const panel = (
     <div className="limo-ops-panel">
       <p role="status">
         {passed} passed · {failures.length} failed · {results.length - passed - failures.length} skipped
@@ -224,6 +228,7 @@ export function EvaluationResults({ results }: { results: readonly EvaluationCas
       )}
     </div>
   )
+  return <AdaptiveHeight>{panel}</AdaptiveHeight>
 }
 
 export interface ContextSource {
@@ -236,7 +241,7 @@ export function ContextBreakdown({ limit, sources }: { limit: number; sources: r
   const used = sources.reduce((sum, source) => sum + quantity(source.tokens), 0)
   const percent = (tokens: number) =>
     budget > 0 ? Math.round((quantity(tokens) / budget) * 100) + "%" : "—"
-  return (
+  const breakdown = (
     <div className="limo-ops-panel">
       <Meter label="Context usage" value={used} max={budget} />
       <span>
@@ -265,6 +270,7 @@ export function ContextBreakdown({ limit, sources }: { limit: number; sources: r
       </div>
     </div>
   )
+  return <AdaptiveHeight>{breakdown}</AdaptiveHeight>
 }
 
 export interface AgentSchedule {
@@ -278,8 +284,13 @@ export interface AgentSchedulesProps {
   onEnabledChange?: (id: string, enabled: boolean) => void
 }
 export function AgentSchedules({ schedules, onEnabledChange }: AgentSchedulesProps) {
-  if (!schedules.length) return <EmptyState title="No schedules" />
-  return (
+  if (!schedules.length)
+    return (
+      <AdaptiveHeight>
+        <EmptyState title="No schedules" />
+      </AdaptiveHeight>
+    )
+  const list = (
     <ul className="limo-ops-list">
       {schedules.map(({ id, label, timing, enabled }) => (
         <li key={id}>
@@ -297,6 +308,7 @@ export function AgentSchedules({ schedules, onEnabledChange }: AgentSchedulesPro
       ))}
     </ul>
   )
+  return <AdaptiveHeight>{list}</AdaptiveHeight>
 }
 export interface ModelTrafficRow {
   id: string
@@ -311,7 +323,7 @@ export function ModelTraffic({
   models: readonly ModelTrafficRow[]
   label?: string
 }) {
-  return (
+  const table = (
     <div className="limo-ops-scroll">
       <table className="limo-ops-table">
         <caption>{label}</caption>
@@ -334,4 +346,5 @@ export function ModelTraffic({
       </table>
     </div>
   )
+  return <AdaptiveHeight>{table}</AdaptiveHeight>
 }

@@ -14,6 +14,7 @@ import {
   type ReactNode,
   type RefAttributes,
 } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Checkbox, type ChoiceOption } from "../controls/choices.js"
 
@@ -26,8 +27,15 @@ export interface FormProps<Values extends FormValues = FormValues> extends Omit<
   className?: string
 }
 
-export const Form = forwardRef<HTMLFormElement, FormProps>(function Form({ className, ...props }, ref) {
-  return <BaseForm {...props} ref={ref} className={clsx("limo-form", className)} />
+export const Form = forwardRef<HTMLFormElement, FormProps>(function Form(
+  { className, children, ...props },
+  ref,
+) {
+  return (
+    <BaseForm {...props} ref={ref} className={clsx("limo-form", className)}>
+      <AdaptiveHeight contentClassName="limo-form-content">{children}</AdaptiveHeight>
+    </BaseForm>
+  )
 }) as <Values extends FormValues = FormValues>(
   props: FormProps<Values> & RefAttributes<HTMLFormElement>,
 ) => ReactElement
@@ -80,18 +88,20 @@ export const CheckboxGroup = forwardRef<HTMLFieldSetElement, CheckboxGroupProps>
   const controlled = useMemo(() => value && [...value], [value])
   return (
     <Fieldset {...props} disabled={disabled} ref={ref}>
-      <BaseCheckboxGroup
-        role={undefined}
-        className="limo-checkbox-group"
-        value={controlled}
-        defaultValue={defaultValue && [...defaultValue]}
-        onValueChange={(selected) => onValueChange?.(selected)}
-        disabled={disabled}
-      >
-        {options.map((option) => (
-          <Checkbox key={option.value} {...option} name={name} />
-        ))}
-      </BaseCheckboxGroup>
+      <AdaptiveHeight>
+        <BaseCheckboxGroup
+          role={undefined}
+          className="limo-checkbox-group"
+          value={controlled}
+          defaultValue={defaultValue && [...defaultValue]}
+          onValueChange={(selected) => onValueChange?.(selected)}
+          disabled={disabled}
+        >
+          {options.map((option) => (
+            <Checkbox key={option.value} {...option} name={name} />
+          ))}
+        </BaseCheckboxGroup>
+      </AdaptiveHeight>
     </Fieldset>
   )
 })
@@ -164,26 +174,28 @@ export function RepeatingFields<Item extends RepeatingFieldItem>({
 
   return (
     <Fieldset {...props} disabled={disabled}>
-      <ul className="limo-repeating-fields" ref={listRef}>
-        {items.map((item, index) => {
-          const label = removeLabel(item, index)
-          return (
-            <li key={item.id} data-limo-repeat-row={item.id} tabIndex={-1}>
-              <div>{renderItem(item, index)}</div>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={label}
-                data-limo-remove=""
-                disabled={disabled || items.length <= minItems}
-                onClick={() => remove(item, index)}
-              >
-                Remove
-              </Button>
-            </li>
-          )
-        })}
-      </ul>
+      <AdaptiveHeight className="limo-repeat-slot">
+        <ul className="limo-repeating-fields" ref={listRef}>
+          {items.map((item, index) => {
+            const label = removeLabel(item, index)
+            return (
+              <li key={item.id} data-limo-repeat-row={item.id} tabIndex={-1}>
+                <div>{renderItem(item, index)}</div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={label}
+                  data-limo-remove=""
+                  disabled={disabled || items.length <= minItems}
+                  onClick={() => remove(item, index)}
+                >
+                  Remove
+                </Button>
+              </li>
+            )
+          })}
+        </ul>
+      </AdaptiveHeight>
       <Button
         variant="secondary"
         size="sm"
@@ -222,33 +234,36 @@ export function ErrorSummary({
     if (hasIssues && focusOnShow) ref.current?.focus()
   }, [focusOnShow, hasIssues])
 
-  if (!hasIssues) return null
   return (
-    <section
-      {...props}
-      ref={ref}
-      className={clsx("limo-error-summary", className)}
-      aria-labelledby={headingId}
-      tabIndex={-1}
-    >
-      <strong id={headingId}>{heading}</strong>
-      <ul>
-        {issues.map(({ fieldId, message }, index) => (
-          <li key={index}>
-            <a
-              href={"#" + encodeURIComponent(fieldId)}
-              onClick={(event) => {
-                const target = event.currentTarget.ownerDocument.getElementById(fieldId)
-                if (!target) return
-                event.preventDefault()
-                target.focus()
-              }}
-            >
-              {message}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <AdaptiveHeight className="limo-error-slot">
+      {hasIssues && (
+        <section
+          {...props}
+          ref={ref}
+          className={clsx("limo-error-summary", className)}
+          aria-labelledby={headingId}
+          tabIndex={-1}
+        >
+          <strong id={headingId}>{heading}</strong>
+          <ul>
+            {issues.map(({ fieldId, message }, index) => (
+              <li key={index}>
+                <a
+                  href={"#" + encodeURIComponent(fieldId)}
+                  onClick={(event) => {
+                    const target = event.currentTarget.ownerDocument.getElementById(fieldId)
+                    if (!target) return
+                    event.preventDefault()
+                    target.focus()
+                  }}
+                >
+                  {message}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </AdaptiveHeight>
   )
 }

@@ -1,5 +1,7 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+
 import { useId, useState, type ReactNode } from "react"
 import { clsx } from "clsx"
 import { defaultDateLib } from "react-day-picker"
@@ -177,44 +179,46 @@ export function DateRangeComparison({
       aria-label={words.label}
       dir={pickerProps.dir}
     >
-      <div className="limo-date-comparison-controls">
-        <DateRangePicker
-          {...pickerProps}
-          value={state.range}
-          onValueChange={changeRange}
-          messages={pickerMessages}
-        />
-        <div className="limo-date-comparison-mode">
-          <span id={modeId}>{words.compareWith}</span>
-          <Select
-            aria-labelledby={modeId}
-            value={state.mode}
-            options={options}
-            onValueChange={changeMode}
-            dir={pickerProps.dir}
+      <AdaptiveHeight contentClassName="limo-date-comparison-layout">
+        <div className="limo-date-comparison-controls">
+          <DateRangePicker
+            {...pickerProps}
+            value={state.range}
+            onValueChange={changeRange}
+            messages={pickerMessages}
           />
+          <div className="limo-date-comparison-mode">
+            <span id={modeId}>{words.compareWith}</span>
+            <Select
+              aria-labelledby={modeId}
+              value={state.mode}
+              options={options}
+              onValueChange={changeMode}
+              dir={pickerProps.dir}
+            />
+          </div>
         </div>
-      </div>
-      <div
-        className="limo-date-comparison-status"
-        role="status"
-        aria-atomic="true"
-        data-comparing={!!comparisonRange}
-      >
-        {comparisonRange ? (
-          <>
-            <span>{words.comparisonRange}</span>{" "}
-            <strong>{dates.formatRange(comparisonRange.from, comparisonRange.to)}</strong>
-          </>
-        ) : (
-          <span>{state.mode === "off" ? words.comparisonOff : words.unavailable}</span>
-        )}
-      </div>
-      <ComparisonMetrics
-        metrics={metrics}
-        words={words}
-        comparisonLabel={comparisonRange ? activeLabel : undefined}
-      />
+        <div
+          className="limo-date-comparison-status"
+          role="status"
+          aria-atomic="true"
+          data-comparing={!!comparisonRange}
+        >
+          {comparisonRange ? (
+            <>
+              <span>{words.comparisonRange}</span>{" "}
+              <strong>{dates.formatRange(comparisonRange.from, comparisonRange.to)}</strong>
+            </>
+          ) : (
+            <span>{state.mode === "off" ? words.comparisonOff : words.unavailable}</span>
+          )}
+        </div>
+        <ComparisonMetrics
+          metrics={metrics}
+          words={words}
+          comparisonLabel={comparisonRange ? activeLabel : undefined}
+        />
+      </AdaptiveHeight>
     </section>
   )
 }

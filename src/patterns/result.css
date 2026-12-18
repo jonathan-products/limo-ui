@@ -1,10 +1,8 @@
 .limo-result {
   --limo-result-tone: var(--limo-accent);
-  display: grid;
   box-sizing: border-box;
   min-inline-size: 0;
   inline-size: 100%;
-  gap: var(--limo-space-4);
   color: var(--limo-fg);
   overflow-wrap: anywhere;
 }
@@ -17,6 +15,11 @@
 }
 .limo-result[data-status="error"] {
   --limo-result-tone: var(--limo-danger);
+}
+
+.limo-result-body {
+  display: grid;
+  gap: var(--limo-space-4);
 }
 
 .limo-result-intro {

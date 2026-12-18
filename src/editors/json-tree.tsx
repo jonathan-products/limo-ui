@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useEffect, useState } from "react"
 import { Button } from "../controls/actions.js"
 import { Field, Textarea } from "../controls/fields.js"
@@ -165,7 +166,7 @@ export function JsonTreeEditor({ value, defaultValue = empty, onValueChange }: J
     if (value === undefined) setLocal(next)
     onValueChange?.(next)
   }
-  return (
+  const editor = (
     <div className="limo-editor-stack">
       <ul className="limo-json-tree" aria-label="JSON structure">
         <JsonNode name="Root" value={document} path={[]} selected={selectionKey} choose={setSelected} />
@@ -185,4 +186,5 @@ export function JsonTreeEditor({ value, defaultValue = empty, onValueChange }: J
       />
     </div>
   )
+  return <AdaptiveHeight>{editor}</AdaptiveHeight>
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { LiveRegion } from "../foundations/content.js"
 
@@ -15,7 +16,11 @@ function release(stream?: MediaStream) {
 }
 export function AudioRecorder(props: AudioRecorderProps) {
   // A disabled recorder must relinquish its stream, including pending permission requests.
-  return <RecordingSession key={props.disabled ? "disabled" : "enabled"} {...props} />
+  return (
+    <AdaptiveHeight>
+      <RecordingSession key={props.disabled ? "disabled" : "enabled"} {...props} />
+    </AdaptiveHeight>
+  )
 }
 
 function RecordingSession({ onRecording, disabled, mimeType }: AudioRecorderProps) {
@@ -183,7 +188,7 @@ export interface VoiceConversationProps extends VoiceActivityIndicatorProps {
 }
 export function VoiceConversation({ state, onStart, onStop, error, ...props }: VoiceConversationProps) {
   const activeState = state !== "idle" && state !== "error"
-  return (
+  const conversation = (
     <div className="limo-voice-conversation">
       <VoiceActivityIndicator state={state} {...props} />
       <Button
@@ -196,6 +201,7 @@ export function VoiceConversation({ state, onStart, onStop, error, ...props }: V
       {error && <p role="alert">{error}</p>}
     </div>
   )
+  return <AdaptiveHeight>{conversation}</AdaptiveHeight>
 }
 export interface TranscriptLine {
   id: string
@@ -213,15 +219,17 @@ export function LiveTranscript({
   const last = [...lines].reverse().find((line) => !line.provisional)
   return (
     <section aria-label={label} className="limo-transcript">
-      <ol>
-        {lines.map(({ id, speaker, text, provisional }) => (
-          <li key={id} data-provisional={provisional || undefined}>
-            <strong>{speaker}</strong>
-            <p>{text}</p>
-          </li>
-        ))}
-      </ol>
-      {lines.length === 0 && <p>No speech yet.</p>}
+      <AdaptiveHeight>
+        <ol>
+          {lines.map(({ id, speaker, text, provisional }) => (
+            <li key={id} data-provisional={provisional || undefined}>
+              <strong>{speaker}</strong>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+        {lines.length === 0 && <p>No speech yet.</p>}
+      </AdaptiveHeight>
       <LiveRegion visuallyHidden>{last ? last.speaker + ": " + last.text : ""}</LiveRegion>
     </section>
   )

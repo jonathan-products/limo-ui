@@ -7,7 +7,8 @@ import { Menubar as Bar } from "@base-ui/react/menubar"
 import { PreviewCard } from "@base-ui/react/preview-card"
 import { clsx } from "clsx"
 import { ChevronDown } from "lucide-react"
-import { useRef, type ReactElement, type ReactNode } from "react"
+import { useRef, useState, type ReactElement, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Drawer, type DrawerProps } from "../overlays/surfaces.js"
 import {
@@ -52,21 +53,23 @@ export function AlertDialog({
           initialFocus={cancel}
           finalFocus={finalFocus}
         >
-          <div>
-            <Alert.Title className="limo-overlay-title">{title}</Alert.Title>
-            {description && (
-              <Alert.Description className="limo-overlay-description">{description}</Alert.Description>
-            )}
-          </div>
-          {children}
-          <div className="limo-overlay-footer">
-            <Alert.Close ref={cancel} render={<Button variant="secondary" />}>
-              {cancelLabel}
-            </Alert.Close>
-            <Alert.Close render={<Button variant="danger" />} onClick={onConfirm}>
-              {confirmLabel}
-            </Alert.Close>
-          </div>
+          <AdaptiveHeight className="limo-surface-size" contentClassName="limo-surface-layout">
+            <div>
+              <Alert.Title className="limo-overlay-title">{title}</Alert.Title>
+              {description && (
+                <Alert.Description className="limo-overlay-description">{description}</Alert.Description>
+              )}
+            </div>
+            {children}
+            <div className="limo-overlay-footer">
+              <Alert.Close ref={cancel} render={<Button variant="secondary" />}>
+                {cancelLabel}
+              </Alert.Close>
+              <Alert.Close render={<Button variant="danger" />} onClick={onConfirm}>
+                {confirmLabel}
+              </Alert.Close>
+            </div>
+          </AdaptiveHeight>
         </Alert.Popup>
       </Alert.Portal>
     </Alert.Root>
@@ -80,15 +83,19 @@ export interface ContextMenuProps {
 }
 export function ContextMenu({ children, items, onSelect }: ContextMenuProps) {
   const trigger = useRef<HTMLDivElement>(null)
+  // The keyboard fallback below dispatches a MouseEvent. Keep its original modality.
+  const [keyboard, setKeyboard] = useState(false)
   return (
     <Context.Root>
       <Context.Trigger
         ref={trigger}
         render={children}
         aria-haspopup="menu"
+        onPointerDown={() => setKeyboard(false)}
         onKeyDown={(event) => {
           if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return
           event.preventDefault()
+          setKeyboard(true)
           const element = event.currentTarget
           const { left, bottom } = element.getBoundingClientRect()
           const view = element.ownerDocument.defaultView
@@ -105,22 +112,28 @@ export function ContextMenu({ children, items, onSelect }: ContextMenuProps) {
       />
       <Context.Portal>
         <Context.Positioner className="limo-positioner">
-          <Context.Popup className="limo-overlay limo-menu" finalFocus={trigger}>
-            {items.map((item) => (
-              <Context.Item
-                key={item.id}
-                className="limo-action-item"
-                label={item.label}
-                disabled={item.disabled}
-                data-danger={item.danger || undefined}
-                onClick={() => {
-                  item.onSelect?.()
-                  onSelect?.(item.id)
-                }}
-              >
-                <ActionLabel item={item} />
-              </Context.Item>
-            ))}
+          <Context.Popup
+            className="limo-overlay limo-menu"
+            finalFocus={trigger}
+            data-limo-instant={keyboard ? "" : undefined}
+          >
+            <AdaptiveHeight>
+              {items.map((item) => (
+                <Context.Item
+                  key={item.id}
+                  className="limo-action-item"
+                  label={item.label}
+                  disabled={item.disabled}
+                  data-danger={item.danger || undefined}
+                  onClick={() => {
+                    item.onSelect?.()
+                    onSelect?.(item.id)
+                  }}
+                >
+                  <ActionLabel item={item} />
+                </Context.Item>
+              ))}
+            </AdaptiveHeight>
           </Context.Popup>
         </Context.Positioner>
       </Context.Portal>
@@ -178,7 +191,9 @@ export function HoverCard({
       <PreviewCard.Portal>
         <PreviewCard.Positioner className="limo-positioner" side={side} align={align} sideOffset={8}>
           <PreviewCard.Popup className={clsx("limo-overlay limo-popover", className)} style={style}>
-            {children}
+            <AdaptiveHeight className="limo-surface-size" contentClassName="limo-surface-layout">
+              {children}
+            </AdaptiveHeight>
           </PreviewCard.Popup>
         </PreviewCard.Positioner>
       </PreviewCard.Portal>
@@ -205,7 +220,11 @@ export function Collapsible({ label, children, className, disabled, ...props }: 
         {label}
         <ChevronDown aria-hidden="true" size={16} />
       </Disclosure.Trigger>
-      <Disclosure.Panel className="limo-collapsible-panel">{children}</Disclosure.Panel>
+      <Disclosure.Panel className="limo-collapsible-panel">
+        <AdaptiveHeight>
+          <div className="limo-collapsible-content">{children}</div>
+        </AdaptiveHeight>
+      </Disclosure.Panel>
     </Disclosure.Root>
   )
 }

@@ -18,13 +18,34 @@
   text-align: start;
   white-space: normal;
 }
-.limo-collapsible-trigger svg {
+.limo-collapsible-trigger > svg:last-child {
   flex: none;
   transition: transform var(--limo-duration) var(--limo-ease);
 }
-.limo-collapsible-trigger[data-panel-open] svg {
+.limo-collapsible-trigger[aria-expanded="true"] > svg:last-child {
   transform: rotate(180deg);
 }
+/* Base UI measures the open and closed endpoints. Once open, the inner
+   panel owns reflow from wrapping, validation and asynchronous content. */
 .limo-collapsible-panel {
+  overflow: clip;
+  height: var(--collapsible-panel-height);
+  transition:
+    height var(--limo-duration) var(--limo-ease),
+    opacity var(--limo-fast) var(--limo-ease);
+}
+.limo-collapsible-panel:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+  opacity: 0;
+}
+.limo-collapsible-content {
+  overflow-wrap: anywhere;
   padding: var(--limo-space-2) var(--limo-space-3) var(--limo-space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limo-collapsible-panel,
+  .limo-collapsible-trigger > svg:last-child {
+    transition: none;
+  }
 }

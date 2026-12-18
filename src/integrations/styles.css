@@ -101,7 +101,8 @@
   border-block-start: none;
 }
 
-.limo-key-create {
+.limo-key-create,
+.limo-key-layout {
   display: grid;
   min-inline-size: 0;
   gap: var(--limo-space-2);

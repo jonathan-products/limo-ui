@@ -56,13 +56,14 @@
 }
 .demo-inner {
   container-type: inline-size;
-  transition: width 0.18s cubic-bezier(0.2, 0.8, 0.24, 1);
 }
-.frame .caption button:hover svg {
-  transform: rotate(-60deg);
+@media (hover: hover) and (pointer: fine) {
+  .frame .caption button:hover svg {
+    transform: rotate(-60deg);
+  }
 }
 .frame .caption button svg {
-  transition: transform 280ms var(--spring);
+  transition: transform var(--limo-duration) var(--limo-ease);
 }
 .frame[data-style="Fluid"],
 .stage[data-style="Fluid"] {

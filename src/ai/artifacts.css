@@ -62,8 +62,16 @@
   list-style: none;
 }
 
+.limo-version-options {
+  position: relative;
+  isolation: isolate;
+}
+
 .limo-version-options .limo-button {
   inline-size: 100%;
+  block-size: auto;
+  min-block-size: var(--limo-size);
+  padding-block: var(--limo-space-1);
   justify-content: flex-start;
   flex-wrap: wrap;
   text-align: start;
@@ -208,5 +216,23 @@
 @media (prefers-reduced-motion: reduce) {
   .limo-generated-reveal[data-loaded] > img {
     animation: none;
+  }
+}
+
+@media (forced-colors: none) {
+  .limo-version-options[data-limo-row-selection] .limo-button[aria-pressed="true"] {
+    background: transparent;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .limo-generated-options button:hover {
+    border-color: var(--limo-accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .limo-generated-options button {
+    transition:
+      border-color var(--limo-fast) var(--limo-ease),
+      background-color var(--limo-fast) var(--limo-ease);
   }
 }

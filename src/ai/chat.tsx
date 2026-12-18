@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowUp, Paperclip, Plus, Square, X } from "lucide-react"
 import { clsx } from "clsx"
@@ -81,74 +82,76 @@ export function ChatComposer({
   }
   return (
     <div className={clsx("limo-composer", className)}>
-      {pending.length > 0 && (
-        <Attachments
-          files={pending}
+      <AdaptiveHeight contentClassName="limo-draft-content">
+        {pending.length > 0 && (
+          <Attachments
+            files={pending}
+            disabled={disabled}
+            onRemove={(index) => {
+              setFiles((current) => current.filter((_, i) => index !== i))
+              if (index === pending.length - 1) input.current?.focus()
+            }}
+          />
+        )}
+        <textarea
+          rows={2}
+          ref={input}
+          aria-label={label}
+          placeholder={placeholder}
           disabled={disabled}
-          onRemove={(index) => {
-            setFiles((current) => current.filter((_, i) => index !== i))
-            if (index === pending.length - 1) input.current?.focus()
+          value={text}
+          onChange={(e) => edit(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
+            e.preventDefault()
+            send()
           }}
         />
-      )}
-      <textarea
-        rows={2}
-        ref={input}
-        aria-label={label}
-        placeholder={placeholder}
-        disabled={disabled}
-        value={text}
-        onChange={(e) => edit(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
-          e.preventDefault()
-          send()
-        }}
-      />
-      <div className="limo-composer-row">
-        {allowAttachments && (
-          <>
-            <input
-              hidden
-              type="file"
-              multiple
-              aria-label="Attach files"
-              accept={accept}
-              ref={picker}
-              disabled={disabled}
-              onChange={(e) => {
-                setFiles([...files, ...Array.from(e.target.files ?? [])])
-                e.target.value = ""
-              }}
-            />
-            <button
-              className="limo-composer-add"
-              type="button"
-              disabled={disabled}
-              aria-label="Add attachment"
-              onClick={() => picker.current?.click()}
-            >
-              <Plus size={18} />
+        <div className="limo-composer-row">
+          {allowAttachments && (
+            <>
+              <input
+                hidden
+                type="file"
+                multiple
+                aria-label="Attach files"
+                accept={accept}
+                ref={picker}
+                disabled={disabled}
+                onChange={(e) => {
+                  setFiles([...files, ...Array.from(e.target.files ?? [])])
+                  e.target.value = ""
+                }}
+              />
+              <button
+                className="limo-composer-add"
+                type="button"
+                disabled={disabled}
+                aria-label="Add attachment"
+                onClick={() => picker.current?.click()}
+              >
+                <Plus size={18} />
+              </button>
+            </>
+          )}
+          {actions}
+          {loading && onStop ? (
+            <button className="limo-send" type="button" onClick={onStop} aria-label="Stop response">
+              <Square size={12} fill="currentColor" />
             </button>
-          </>
-        )}
-        {actions}
-        {loading && onStop ? (
-          <button className="limo-send" type="button" onClick={onStop} aria-label="Stop response">
-            <Square size={12} fill="currentColor" />
-          </button>
-        ) : (
-          <button
-            className="limo-send"
-            type="button"
-            onClick={send}
-            aria-label="Send message"
-            disabled={!canSend}
-          >
-            <ArrowUp size={19} strokeWidth={2.3} />
-          </button>
-        )}
-      </div>
+          ) : (
+            <button
+              className="limo-send"
+              type="button"
+              onClick={send}
+              aria-label="Send message"
+              disabled={!canSend}
+            >
+              <ArrowUp size={19} strokeWidth={2.3} />
+            </button>
+          )}
+        </div>
+      </AdaptiveHeight>
     </div>
   )
 }
@@ -182,43 +185,45 @@ export function AIChat({
   }, [messages, composer.loading])
   return (
     <div className={clsx("limo-chat", className)}>
-      {!messages.length && !composer.loading ? (
-        emptyState
-      ) : (
-        <div
-          className="limo-chat-log"
-          role="log"
-          aria-label={conversationLabel}
-          tabIndex={0}
-          ref={log}
-          onScroll={(e) => {
-            const { scrollTop, scrollHeight, clientHeight } = e.currentTarget
-            atBottom.current = scrollHeight - clientHeight - scrollTop < 24
-          }}
-        >
-          {messages.map((message) => (
-            <div key={message.id} className="limo-message" data-role={message.role}>
-              <span className="limo-visually-hidden">{message.role}: </span>
-              {message.content}
-            </div>
-          ))}
-          {composer.loading && (
-            <span className="limo-thinking" role="status">
-              Thinking…
-            </span>
-          )}
-        </div>
-      )}
-      {error && (
-        <div role="alert" className="limo-chat-error">
-          {error}{" "}
-          {onRetry && (
-            <button type="button" onClick={onRetry}>
-              Retry
-            </button>
-          )}
-        </div>
-      )}
+      <AdaptiveHeight className="limo-history" contentClassName="limo-history-content">
+        {!messages.length && !composer.loading ? (
+          emptyState
+        ) : (
+          <div
+            className="limo-chat-log"
+            role="log"
+            aria-label={conversationLabel}
+            tabIndex={0}
+            ref={log}
+            onScroll={(e) => {
+              const { scrollTop, scrollHeight, clientHeight } = e.currentTarget
+              atBottom.current = scrollHeight - clientHeight - scrollTop < 24
+            }}
+          >
+            {messages.map((message) => (
+              <div key={message.id} className="limo-message" data-role={message.role}>
+                <span className="limo-visually-hidden">{message.role}: </span>
+                {message.content}
+              </div>
+            ))}
+            {composer.loading && (
+              <span className="limo-thinking" role="status">
+                Thinking…
+              </span>
+            )}
+          </div>
+        )}
+        {error && (
+          <div role="alert" className="limo-chat-error">
+            {error}{" "}
+            {onRetry && (
+              <button type="button" onClick={onRetry}>
+                Retry
+              </button>
+            )}
+          </div>
+        )}
+      </AdaptiveHeight>
       <ChatComposer {...composer} />
     </div>
   )

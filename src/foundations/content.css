@@ -40,7 +40,7 @@
 .limo-status-indicator[data-tone="accent"] .limo-status-dot {
   background: var(--limo-accent);
 }
-.limo-meter,
+.limo-value-meter,
 .limo-content-state {
   display: grid;
   justify-items: start;
@@ -48,7 +48,7 @@
   font-family: var(--limo-font);
   color: var(--limo-fg);
 }
-.limo-meter meter {
+.limo-value-meter meter {
   width: 100%;
   min-height: var(--limo-space-4);
 }
@@ -83,15 +83,27 @@
   display: inline-block;
   font-variant-numeric: tabular-nums;
 }
-.limo-numeric-ticker [data-changed] {
-  animation: limo-numeric-enter var(--limo-duration) var(--limo-ease);
-}
-@keyframes limo-numeric-enter {
-  from {
-    opacity: 0.5;
+@media (prefers-reduced-motion: no-preference) {
+  .limo-status-dot {
+    transition: background-color var(--limo-fast) var(--limo-ease);
   }
-  to {
-    opacity: 1;
+  .limo-numeric-ticker [data-changed],
+  .limo-copy-action > [aria-live]:not(:empty) {
+    animation: limo-value-highlight var(--limo-fast) var(--limo-ease);
+  }
+  /* Keep native thresholds, colors and forced-color rendering. */
+  .limo-value-meter meter::-webkit-meter-optimum-value,
+  .limo-value-meter meter::-webkit-meter-suboptimum-value,
+  .limo-value-meter meter::-webkit-meter-even-less-good-value {
+    transition: width var(--limo-duration) var(--limo-ease);
+  }
+  .limo-value-meter meter::-moz-meter-bar {
+    transition: width var(--limo-duration) var(--limo-ease);
+  }
+}
+@keyframes limo-value-highlight {
+  from {
+    background-color: color-mix(in srgb, var(--limo-accent) 12%, transparent);
   }
 }
 .limo-qr-code {

@@ -58,14 +58,16 @@
 .limo-chart-mark[role="button"] {
   cursor: pointer;
 }
-.limo-chart-mark:focus-visible {
-  outline: none;
+.limo-chart-mark:focus-visible,
+.limo-report-chart summary:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
 }
-.limo-chart-mark:is(:hover, :focus-visible) :is(.limo-chart-dot, .limo-chart-bar, .limo-chart-region) {
+.limo-chart-mark[data-active] :is(.limo-chart-dot, .limo-chart-bar, .limo-chart-region) {
   stroke: var(--limo-fg);
   stroke-width: 2;
 }
-.limo-chart-mark:is(:hover, :focus-visible) .limo-chart-arc {
+.limo-chart-mark[data-active] .limo-chart-arc {
   stroke: var(--limo-fg);
 }
 .limo-chart-line {
@@ -110,4 +112,54 @@
 .limo-metric-card strong {
   font-size: 1.75rem;
   font-variant-numeric: tabular-nums;
+}
+
+.limo-report-body {
+  display: grid;
+  gap: var(--limo-space-2);
+  grid-template-columns: minmax(0, 1fr);
+}
+.limo-report-body details {
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+.limo-report-chart figcaption {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.limo-report-chart figcaption:has([role="tooltip"]) > span:first-child {
+  opacity: 0;
+}
+.limo-report-chart [role="tooltip"] {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  background: var(--limo-surface);
+}
+.limo-report-chart svg:has([data-active]) .limo-chart-mark:not([data-active]) {
+  opacity: 0.55;
+}
+.limo-report-chart tr[data-active] {
+  background-color: var(--limo-subtle);
+}
+.limo-report-matrix td:focus {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .limo-report-matrix td[tabindex]:hover {
+    outline: 2px solid var(--limo-ring);
+    outline-offset: -2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .limo-chart-mark {
+    transition: opacity var(--limo-fast) var(--limo-ease);
+  }
+  .limo-report-chart tr,
+  .limo-report-matrix td {
+    transition: background-color var(--limo-fast) var(--limo-ease);
+  }
 }

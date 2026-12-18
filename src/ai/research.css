@@ -89,6 +89,7 @@ a.limo-inline-citation:hover {
   color: var(--limo-muted);
 }
 
+.limo-research-layout,
 .limo-research-progress ol,
 .limo-knowledge-browser ul {
   display: grid;

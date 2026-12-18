@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx"
 import { useId, useState, type FormEvent } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Checkbox, Switch } from "../controls/choices.js"
 import { Field, Input, Textarea } from "../controls/fields.js"
@@ -102,57 +103,59 @@ export function WebhookEditor({ events, defaultValue, onSave, className }: Webho
       noValidate
       onSubmit={submit}
     >
-      <fieldset className="limo-integration-fields" disabled={busy}>
-        <Field label="Name">
-          <Input
-            required
-            maxLength={100}
-            value={name}
-            onValueChange={(next) => {
-              setName(next)
-              clearFeedback()
-            }}
-          />
-        </Field>
-        <Field label="Endpoint URL" description="Use HTTPS without URL credentials.">
-          <Input
-            type="url"
-            required
-            value={url}
-            placeholder="https://example.com/webhook"
-            onValueChange={(next) => {
-              setUrl(next)
-              clearFeedback()
-            }}
-          />
-        </Field>
-        <fieldset className="limo-integration-events" aria-describedby={!events.length ? id : undefined}>
-          <legend className="limo-field-label">Events</legend>
-          {events.map((option) => (
-            <Checkbox
-              key={option.id}
-              label={option.label}
-              checked={selected.includes(option.id)}
-              onCheckedChange={(checked) => {
-                setSelected((items) =>
-                  checked ? [...items, option.id] : items.filter((item) => item !== option.id),
-                )
+      <AdaptiveHeight contentClassName="limo-integration-fields">
+        <fieldset className="limo-integration-fields" disabled={busy}>
+          <Field label="Name">
+            <Input
+              required
+              maxLength={100}
+              value={name}
+              onValueChange={(next) => {
+                setName(next)
                 clearFeedback()
               }}
             />
-          ))}
-          {!events.length && <div id={id}>No available events.</div>}
+          </Field>
+          <Field label="Endpoint URL" description="Use HTTPS without URL credentials.">
+            <Input
+              type="url"
+              required
+              value={url}
+              placeholder="https://example.com/webhook"
+              onValueChange={(next) => {
+                setUrl(next)
+                clearFeedback()
+              }}
+            />
+          </Field>
+          <fieldset className="limo-integration-events" aria-describedby={!events.length ? id : undefined}>
+            <legend className="limo-field-label">Events</legend>
+            {events.map((option) => (
+              <Checkbox
+                key={option.id}
+                label={option.label}
+                checked={selected.includes(option.id)}
+                onCheckedChange={(checked) => {
+                  setSelected((items) =>
+                    checked ? [...items, option.id] : items.filter((item) => item !== option.id),
+                  )
+                  clearFeedback()
+                }}
+              />
+            ))}
+            {!events.length && <div id={id}>No available events.</div>}
+          </fieldset>
+          <Switch
+            label="Enabled"
+            checked={enabled}
+            onCheckedChange={(checked) => {
+              setEnabled(checked)
+              clearFeedback()
+            }}
+          />
         </fieldset>
-        <Switch
-          label="Enabled"
-          checked={enabled}
-          onCheckedChange={(checked) => {
-            setEnabled(checked)
-            clearFeedback()
-          }}
-        />
-      </fieldset>
-      <SaveFeedback state={action.state} error={error} success="Webhook settings saved." />
+        <SaveFeedback state={action.state} error={error} success="Webhook settings saved." />
+      </AdaptiveHeight>
       <Button type="submit" size="sm" loading={busy}>
         Save webhook
       </Button>
@@ -224,73 +227,75 @@ export function MCPServerSetup({ defaultValue, onSave, className }: MCPServerSet
       noValidate
       onSubmit={submit}
     >
-      <fieldset className="limo-integration-fields" disabled={busy}>
-        <Field label="Server name">
-          <Input
-            required
-            maxLength={100}
-            value={name}
-            onValueChange={(next) => {
-              setName(next)
-              clearFeedback()
-            }}
-          />
-        </Field>
-        <div className="limo-integration-fields">
-          <label className="limo-field-label" htmlFor={selectId}>
-            Transport
-          </label>
-          <select
-            className="limo-integration-select"
-            id={selectId}
-            value={transport}
-            onChange={(event) => {
-              setTransport(event.currentTarget.value === "stdio" ? "stdio" : "streamable-http")
-              clearFeedback()
-            }}
-          >
-            <option value="streamable-http">Streamable HTTP</option>
-            <option value="stdio">Standard I/O</option>
-          </select>
-        </div>
-        {transport === "streamable-http" ? (
-          <Field label="Endpoint URL" description="Use HTTPS without URL credentials.">
+      <AdaptiveHeight contentClassName="limo-integration-fields">
+        <fieldset className="limo-integration-fields" disabled={busy}>
+          <Field label="Server name">
             <Input
-              type="url"
               required
-              value={url}
+              maxLength={100}
+              value={name}
               onValueChange={(next) => {
-                setUrl(next)
+                setName(next)
                 clearFeedback()
               }}
             />
           </Field>
-        ) : (
-          <>
-            <Field label="Command">
+          <div className="limo-integration-fields">
+            <label className="limo-field-label" htmlFor={selectId}>
+              Transport
+            </label>
+            <select
+              className="limo-integration-select"
+              id={selectId}
+              value={transport}
+              onChange={(event) => {
+                setTransport(event.currentTarget.value === "stdio" ? "stdio" : "streamable-http")
+                clearFeedback()
+              }}
+            >
+              <option value="streamable-http">Streamable HTTP</option>
+              <option value="stdio">Standard I/O</option>
+            </select>
+          </div>
+          {transport === "streamable-http" ? (
+            <Field label="Endpoint URL" description="Use HTTPS without URL credentials.">
               <Input
+                type="url"
                 required
-                value={command}
+                value={url}
                 onValueChange={(next) => {
-                  setCommand(next)
+                  setUrl(next)
                   clearFeedback()
                 }}
               />
             </Field>
-            <Field label="Arguments, one per line">
-              <Textarea
-                rows={3}
-                value={args}
-                onValueChange={(next) => {
-                  setArgs(next)
-                  clearFeedback()
-                }}
-              />
-            </Field>
-          </>
-        )}
-      </fieldset>
-      <SaveFeedback state={action.state} error={error} success="Server settings saved." />
+          ) : (
+            <>
+              <Field label="Command">
+                <Input
+                  required
+                  value={command}
+                  onValueChange={(next) => {
+                    setCommand(next)
+                    clearFeedback()
+                  }}
+                />
+              </Field>
+              <Field label="Arguments, one per line">
+                <Textarea
+                  rows={3}
+                  value={args}
+                  onValueChange={(next) => {
+                    setArgs(next)
+                    clearFeedback()
+                  }}
+                />
+              </Field>
+            </>
+          )}
+        </fieldset>
+        <SaveFeedback state={action.state} error={error} success="Server settings saved." />
+      </AdaptiveHeight>
       <Button type="submit" size="sm" loading={busy}>
         Save server
       </Button>

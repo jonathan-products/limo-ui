@@ -14,6 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { ActionLabel, rootProps, type ActionItem, type AnchoredProps, type FocusProps } from "./shared.js"
 import { usePopupMotion } from "../usePopupMotion.js"
 
@@ -37,15 +38,17 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
             className={clsx("limo-overlay limo-popover", className)}
             style={style}
           >
-            <div>
-              <Floating.Title className="limo-overlay-title">{title}</Floating.Title>
-              {description != null && (
-                <Floating.Description className="limo-overlay-description">
-                  {description}
-                </Floating.Description>
-              )}
-            </div>
-            {children}
+            <AdaptiveHeight className="limo-surface-size" contentClassName="limo-surface-layout">
+              <div>
+                <Floating.Title className="limo-overlay-title">{title}</Floating.Title>
+                {description != null && (
+                  <Floating.Description className="limo-overlay-description">
+                    {description}
+                  </Floating.Description>
+                )}
+              </div>
+              {children}
+            </AdaptiveHeight>
           </Floating.Popup>
         </Floating.Positioner>
       </Floating.Portal>
@@ -89,7 +92,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
             className={clsx("limo-overlay limo-tooltip", className)}
             style={style}
           >
-            {content}
+            <AdaptiveHeight>{content}</AdaptiveHeight>
           </Hint.Popup>
         </Hint.Positioner>
       </Hint.Portal>
@@ -121,21 +124,23 @@ export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
               style={style}
               data-limo-instant={instant}
             >
-              {items.map((item) => (
-                <Menu.Item
-                  key={item.id}
-                  className="limo-action-item"
-                  label={item.label}
-                  disabled={item.disabled}
-                  data-danger={item.danger || undefined}
-                  onClick={() => {
-                    item.onSelect?.()
-                    onSelect?.(item.id)
-                  }}
-                >
-                  <ActionLabel item={item} />
-                </Menu.Item>
-              ))}
+              <AdaptiveHeight>
+                {items.map((item) => (
+                  <Menu.Item
+                    key={item.id}
+                    className="limo-action-item"
+                    label={item.label}
+                    disabled={item.disabled}
+                    data-danger={item.danger || undefined}
+                    onClick={() => {
+                      item.onSelect?.()
+                      onSelect?.(item.id)
+                    }}
+                  >
+                    <ActionLabel item={item} />
+                  </Menu.Item>
+                ))}
+              </AdaptiveHeight>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
