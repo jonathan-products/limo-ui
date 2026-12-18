@@ -79,7 +79,8 @@ export function ResizablePanels({
   function start(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0 || drag.current || !root.current) return
     const bounds = root.current.getBoundingClientRect()
-    const axisSize = vertical ? bounds.height : bounds.width
+    const handle = event.currentTarget.getBoundingClientRect()
+    const axisSize = vertical ? bounds.height - handle.height : bounds.width - handle.width
     if (!(axisSize > 0)) return
     event.currentTarget.focus()
     event.currentTarget.setPointerCapture(event.pointerId)

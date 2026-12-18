@@ -203,6 +203,9 @@ export function EmojiPicker({
   const [query, setQuery] = useState("")
   const trigger = useRef<HTMLButtonElement>(null)
   const search = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (disabled) setOpen(false)
+  }, [disabled])
   const searchText = query.trim().toLocaleLowerCase()
   const results = emoji.filter((item) =>
     [item.glyph, item.label, ...(item.keywords ?? [])].some((text) =>
@@ -218,7 +221,7 @@ export function EmojiPicker({
         </Button>
       }
       title={label}
-      open={open}
+      open={open && !disabled}
       onOpenChange={(next) => {
         setOpen(next)
         if (next) setQuery("")
@@ -241,6 +244,7 @@ export function EmojiPicker({
             variant="ghost"
             size="sm"
             aria-label={item.label}
+            disabled={disabled}
             onClick={() => {
               setOpen(false)
               onSelect(item)

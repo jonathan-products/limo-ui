@@ -50,3 +50,40 @@ test("tracks heading visibility without steering keyboard focus", async ({ page 
   await expect(article.getByRole("heading", { name: "History" })).toBeFocused()
   await expect(page).toHaveURL(/#\/components\/FloatingTableOfContents$/)
 })
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  for (const [component, name] of [
+    ["SlideToConfirm", "Slide to archive"],
+    ["PasswordField", "Show password"],
+    ["SearchField", "Clear search"],
+  ]) {
+    test(`${component} stays centered during press with motion ${reducedMotion}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 800 })
+      await page.emulateMedia({ reducedMotion })
+      await page.goto(`/#/components/${component}`)
+      if (component === "SearchField")
+        await page.getByRole("searchbox", { name: "Filter topics" }).fill("color")
+      const handle = page.getByRole("button", { name })
+      await handle.scrollIntoViewIfNeeded()
+      const offset = () =>
+        handle.evaluate(async (button) => {
+          await Promise.all(button.getAnimations().map((animation) => animation.finished))
+          const rect = button.getBoundingClientRect()
+          const track = button.parentElement!.getBoundingClientRect()
+          return Math.abs(rect.top + rect.height / 2 - (track.top + track.height / 2))
+        })
+      expect(await offset()).toBeLessThanOrEqual(1)
+      const rect = (await handle.boundingBox())!
+      const x = rect.x + rect.width / 2
+      const y = rect.y + rect.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      expect(await offset()).toBeLessThanOrEqual(1)
+      if (component === "SlideToConfirm") {
+        await page.mouse.move(x + 65, y, { steps: 4 })
+        expect(await offset()).toBeLessThanOrEqual(1)
+      }
+      await page.mouse.up()
+    })
+  }
+}

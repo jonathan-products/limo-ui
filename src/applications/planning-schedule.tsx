@@ -234,7 +234,8 @@ export function MeetingScheduler({
     day: "numeric",
     timeZone: zone,
   })
-  const times = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: zone })
+  const options = { hour: "numeric", minute: "2-digit", timeZone: zone } as const
+  const times = new Intl.DateTimeFormat(locale, options)
   const available = slots
     .map((slot) => ({ slot, start: timestamp(slot.start), end: timestamp(slot.end) }))
     .filter(({ start, end }) => Number.isFinite(start) && Number.isFinite(end) && start < end)
@@ -247,6 +248,12 @@ export function MeetingScheduler({
     ({ start }) => localDateKey(localDateAt(start, days)) === localDateKey(day),
   )
   const ready = matches.some(({ slot }) => slot.id === selected && !slot.disabled)
+  // A fall-back transition can repeat an hour. Distinguish otherwise identical choices.
+  const labels = matches.map(({ start, end }) => times.format(start) + "–" + times.format(end))
+  const showOffset = new Set(labels).size !== labels.length
+  const offsetTimes = showOffset
+    ? new Intl.DateTimeFormat(locale, { ...options, timeZoneName: "shortOffset" })
+    : undefined
 
   return (
     <div className={clsx("limo-event-calendar", className)}>
@@ -266,7 +273,7 @@ export function MeetingScheduler({
         </Text>
         {matches.length ? (
           <div className="limo-meeting-slots" role="group" aria-label="Meeting times">
-            {matches.map(({ slot, start, end }) => (
+            {matches.map(({ slot, start, end }, index) => (
               <Button
                 key={slot.id}
                 size="sm"
@@ -275,7 +282,7 @@ export function MeetingScheduler({
                 aria-pressed={slot.id === selected}
                 onClick={() => setSelected(slot.id)}
               >
-                {times.format(start)}–{times.format(end)}
+                {offsetTimes ? offsetTimes.format(start) + "–" + offsetTimes.format(end) : labels[index]}
                 {slot.disabled ? ` · ${unavailableLabel}` : ""}
               </Button>
             ))}

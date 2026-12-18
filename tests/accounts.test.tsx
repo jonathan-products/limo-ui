@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react"
+import { renderToString } from "react-dom/server"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import {
@@ -12,6 +13,19 @@ import {
 } from "../src/applications/accounts.js"
 
 describe("Account forms", () => {
+  it.each([
+    ["sign in", <SignIn onSubmit={vi.fn()} />, "password"],
+    ["sign up", <SignUp onSubmit={vi.fn()} />, "password"],
+    ["verification", <TwoFactorSetup setupKey="example" onVerify={vi.fn()} />, "code"],
+  ] as const)("protects %s values before hydration", (_, component, field) => {
+    const doc = new DOMParser().parseFromString(renderToString(component), "text/html")
+    const form = doc.forms[0]
+    expect(form.elements.namedItem(field)).toBeInstanceOf(HTMLInputElement)
+    expect(form.method).toBe("post")
+    expect(new FormData(form).has(field)).toBe(false)
+    expect(form.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true)
+  })
+
   it("passes credentials to the host once while the request is pending, and offers retry on failure", async () => {
     const user = userEvent.setup()
     let finish!: (accepted: boolean) => void

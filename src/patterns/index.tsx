@@ -131,3 +131,4 @@ export function ImageCompare({
 }
 export * from "./SankeyChart.js"
 export * from "./TreeView.js"
+export * from "./FileTree.js"

@@ -112,6 +112,23 @@ describe("ResizablePanels", () => {
     expect(screen.getByText("Preview")).toBeVisible()
   })
 
+  it.each(["horizontal", "vertical"] as const)("excludes the %s handle from pane travel", (orientation) => {
+    render(<ResizablePanels label="Resize" primary="List" secondary="Preview" orientation={orientation} />)
+    const handle = screen.getByRole("separator")
+    const vertical = orientation === "vertical"
+    vi.spyOn(handle.parentElement!, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ width: 224, height: 224 }),
+    )
+    vi.spyOn(handle, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ width: vertical ? 224 : 24, height: vertical ? 24 : 224 }),
+    )
+    const pointer = { isPrimary: true, pointerId: 4, button: 0, clientX: 112, clientY: 112 }
+    fireEvent.pointerDown(handle, pointer)
+    fireEvent.pointerMove(handle, { ...pointer, [vertical ? "clientY" : "clientX"]: 172 })
+    expect(handle).toHaveAttribute("aria-valuenow", "80")
+    fireEvent.pointerUp(handle, pointer)
+  })
+
   it("resizes on pointer movement and restores the starting split on cancellation", () => {
     const change = vi.fn()
     render(
