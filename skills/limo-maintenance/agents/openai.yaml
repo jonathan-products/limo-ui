@@ -1,0 +1,4 @@
+interface:
+  display_name: "Limo UI maintenance"
+  short_description: "Triage issues, review PRs and audit daily regressions"
+  default_prompt: "Use $limo-maintenance to inspect the Limo UI queues and report the next verified action."
