@@ -1,5 +1,14 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
+
+async function expectSpectrumDirection(slider: Locator, direction: "ltr" | "rtl") {
+  await expect(slider).toHaveCSS("direction", direction)
+  await expect
+    .poll(() =>
+      slider.evaluate((node) => getComputedStyle(node).getPropertyValue("--limo-hue-slider-flow").trim()),
+    )
+    .toBe(direction === "rtl" ? "to left" : "to right")
+}
 
 test("mirrors the spectrum and native drag in RTL while keeping the color preview in sync", async ({
   page,
@@ -17,11 +26,7 @@ test("mirrors the spectrum and native drag in RTL while keeping the color previe
     node.setAttribute("dir", "rtl")
   })
   await expect(slider).toHaveValue("217")
-  expect(
-    await slider.evaluate((node) =>
-      getComputedStyle(node).getPropertyValue("--limo-hue-slider-flow").trim(),
-    ),
-  ).toBe("to left")
+  await expectSpectrumDirection(slider, "rtl")
   await slider.press("ArrowLeft")
   await expect(slider).toHaveValue("218")
   await expect(slider).toHaveAttribute("aria-valuetext", "218°")
@@ -83,12 +88,7 @@ test("mirrors the spectrum and native drag in RTL while keeping the color previe
     node.ownerDocument.documentElement.dir = "rtl"
     node.setAttribute("dir", "ltr")
   })
-  await expect(slider).toHaveCSS("direction", "ltr")
-  expect(
-    await slider.evaluate((node) =>
-      getComputedStyle(node).getPropertyValue("--limo-hue-slider-flow").trim(),
-    ),
-  ).toBe("to right")
+  await expectSpectrumDirection(slider, "ltr")
   await slider.press("ArrowRight")
   await expect(slider).toHaveValue("1")
 })
@@ -123,3 +123,37 @@ test("follows a held touch and clamps at the edge without scrolling the page", a
     await page.close()
   }
 })
+
+for (const source of ["auto", "body auto", "css"] as const) {
+  test(`keeps native keys and the spectrum aligned when ${source} direction changes`, async ({ page }) => {
+    await page.goto("/#/components/HueSlider")
+    const host = page.locator(".limo-hue-slider")
+    const slider = page.getByRole("slider", { name: "Hue" })
+    await host.evaluate((node, kind) => {
+      if (kind === "css") {
+        node.parentElement!.style.direction = "rtl"
+      } else {
+        const scope = kind === "body auto" ? document.body : node
+        scope.setAttribute("dir", "auto")
+        scope.prepend(document.createTextNode("مرحبا "))
+      }
+    }, source)
+
+    await expectSpectrumDirection(slider, "rtl")
+    await slider.press("Home")
+    await slider.press("ArrowLeft")
+    await expect(slider).toHaveValue("1")
+    await host.evaluate((node, kind) => {
+      if (kind === "css") {
+        node.parentElement!.style.direction = "ltr"
+      } else {
+        const scope = kind === "body auto" ? document.body : node
+        scope.firstChild!.nodeValue = "Hello "
+      }
+    }, source)
+    await expectSpectrumDirection(slider, "ltr")
+    await slider.press("Home")
+    await slider.press("ArrowRight")
+    await expect(slider).toHaveValue("1")
+  })
+}

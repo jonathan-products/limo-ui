@@ -27,11 +27,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-[dir="ltr" i] {
+[dir="ltr" i],
+.limo-hue-slider-control[data-direction="ltr"] {
   --limo-hue-slider-flow: to right;
 }
 
-[dir="rtl" i] {
+[dir="rtl" i],
+.limo-hue-slider-control[data-direction="rtl"] {
   --limo-hue-slider-flow: to left;
 }
 

@@ -1,8 +1,10 @@
 "use client"
 
 import { clsx } from "clsx"
-import { useId, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 import { useFormReset } from "./form-reset.js"
+
+const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect
 
 export interface HueSliderProps {
   label: string
@@ -34,8 +36,48 @@ export function HueSlider({
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const [localHue, setLocalHue] = useState(() => normalizeHue(defaultValue))
+  const [direction, setDirection] = useState<"ltr" | "rtl">()
   const hue = value === undefined ? localHue : normalizeHue(value)
   useFormReset(input, form, value === undefined ? () => setLocalHue(normalizeHue(defaultValue)) : undefined)
+
+  useLayout(() => {
+    const control = input.current
+    if (!control) return
+    const document = control.ownerDocument
+    const view = document.defaultView
+    if (!view) return
+
+    const readDirection = () => {
+      const next = view.getComputedStyle(control).direction
+      setDirection(next === "ltr" || next === "rtl" ? next : undefined)
+    }
+
+    const text = new view.MutationObserver(readDirection)
+    let textScope: Element | null = null
+    const refresh = () => {
+      readDirection()
+      const ancestor = control.closest('[dir="ltr" i], [dir="rtl" i], [dir="auto" i]')
+      // An automatic direction can reverse when the first strong letter changes.
+      const scope = ancestor?.matches('[dir="auto" i]') ? ancestor : null
+      if (scope === textScope) return
+      text.disconnect()
+      textScope = scope
+      if (scope) text.observe(scope, { subtree: true, childList: true, characterData: true })
+    }
+
+    const attributes = new view.MutationObserver(refresh)
+    attributes.observe(control, { attributes: true, attributeFilter: ["dir", "class"] })
+    for (let parent = control.parentElement; parent; parent = parent.parentElement) {
+      attributes.observe(parent, { attributes: true, attributeFilter: ["dir", "class", "style"] })
+    }
+    view.addEventListener("resize", readDirection)
+    refresh()
+    return () => {
+      attributes.disconnect()
+      text.disconnect()
+      view.removeEventListener("resize", readDirection)
+    }
+  }, [])
 
   return (
     <div className={clsx("limo-hue-slider", className)}>
@@ -50,6 +92,7 @@ export function HueSlider({
       <input
         ref={input}
         className="limo-hue-slider-control"
+        data-direction={direction}
         id={id}
         name={name}
         form={form}
