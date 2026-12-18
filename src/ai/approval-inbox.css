@@ -1,0 +1,135 @@
+.limo-approval-inbox {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--limo-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--limo-fg);
+  font: 400 0.875rem / 1.45 var(--limo-font);
+}
+
+.limo-approval-inbox > h2 {
+  margin: 0;
+  font: 650 1rem / 1.3 var(--limo-font);
+  overflow-wrap: anywhere;
+}
+
+.limo-approval-inbox-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--limo-space-3);
+}
+
+@container (min-width: 36rem) {
+  .limo-approval-inbox-content:has(.limo-approval-inbox-detail) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+
+.limo-approval-inbox-queue {
+  display: grid;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-xl);
+  background: var(--limo-surface);
+  box-shadow: var(--limo-shadow-sm);
+}
+
+.limo-approval-inbox-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-1);
+}
+
+.limo-approval-inbox-filters .limo-button {
+  min-inline-size: 0;
+  padding-inline: var(--limo-space-2);
+}
+
+.limo-approval-inbox-queue > .limo-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.limo-approval-inbox-count {
+  margin: 0;
+  padding-inline: var(--limo-space-1);
+  color: var(--limo-muted);
+  font-size: 0.8125rem;
+}
+
+.limo-approval-inbox-list {
+  display: grid;
+  gap: var(--limo-space-1);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.limo-approval-inbox-list button {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-1) var(--limo-space-2);
+  inline-size: 100%;
+  min-block-size: var(--limo-control-lg);
+  padding: var(--limo-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-surface);
+  color: var(--limo-fg);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background-color var(--limo-fast) var(--limo-ease),
+    border-color var(--limo-fast) var(--limo-ease);
+}
+
+.limo-approval-inbox-list button:hover {
+  background: var(--limo-subtle);
+}
+
+.limo-approval-inbox-list button:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+
+.limo-approval-inbox-list button[aria-pressed="true"] {
+  border-color: var(--limo-border);
+  background: var(--limo-subtle);
+}
+
+.limo-approval-inbox-list button > :first-child {
+  display: grid;
+  flex: 1 1 6rem;
+  min-inline-size: 0;
+}
+
+.limo-approval-inbox-list small,
+.limo-approval-inbox-state {
+  font-size: 0.75rem;
+  color: var(--limo-muted);
+}
+
+.limo-approval-inbox-state {
+  font-weight: 600;
+}
+
+.limo-approval-inbox-state[data-decision="approve"] {
+  color: var(--limo-success);
+}
+
+.limo-approval-inbox-detail {
+  min-inline-size: 0;
+}
+
+.limo-approval-inbox-detail > .limo-tool-approval {
+  max-inline-size: none;
+}
