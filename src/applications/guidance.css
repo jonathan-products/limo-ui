@@ -1,0 +1,143 @@
+:where(.limo-checklist, .limo-guidance-stack, .limo-guidance-actions, .limo-swipe) {
+  color: var(--limo-fg);
+  font: 400 0.875rem/1.45 var(--limo-font);
+  min-inline-size: 0;
+}
+
+.limo-checklist,
+.limo-guidance-stack {
+  display: grid;
+  gap: var(--limo-space-2);
+}
+
+.limo-checklist ul {
+  display: grid;
+  gap: var(--limo-space-2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.limo-checklist li {
+  padding: var(--limo-space-2);
+  background: var(--limo-subtle);
+  border-radius: var(--limo-radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.limo-guidance-note {
+  color: var(--limo-muted);
+}
+
+.limo-guidance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+  align-items: center;
+}
+
+.limo-tour-content {
+  margin-block: var(--limo-space-3);
+}
+
+.limo-tour-content img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.limo-offline-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.limo-pull-region {
+  position: relative;
+  max-block-size: 22rem;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+}
+
+.limo-pull-content {
+  min-inline-size: 0;
+  padding: var(--limo-space-3);
+}
+
+.limo-pull-indicator {
+  position: absolute;
+  z-index: 1;
+  inset: var(--limo-space-1) var(--limo-space-3) auto;
+  display: flex;
+  gap: var(--limo-space-2);
+  align-items: center;
+  max-inline-size: 100%;
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+.limo-pull-indicator progress {
+  inline-size: 3rem;
+  accent-color: var(--limo-accent);
+}
+
+.limo-swipe {
+  --limo-swipe-direction: -1;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+}
+
+.limo-swipe:dir(rtl) {
+  --limo-swipe-direction: 1;
+}
+
+.limo-swipe-row,
+.limo-swipe-actions {
+  display: flex;
+  align-items: center;
+  padding: var(--limo-space-2);
+  gap: var(--limo-space-2);
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.limo-swipe-row {
+  z-index: 1;
+  background: var(--limo-surface);
+  transform: translateX(calc(var(--limo-swipe-direction) * var(--limo-swipe-distance, 0px)));
+  transition: transform var(--limo-fast) var(--limo-ease);
+}
+
+.limo-swipe[data-open]:not([data-dragging]) .limo-swipe-row {
+  transform: none;
+  margin-inline-end: var(--limo-swipe-width, 0px);
+}
+
+.limo-swipe[data-dragging] .limo-swipe-row {
+  transition: none;
+}
+
+.limo-swipe-content {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.limo-swipe-actions {
+  justify-self: end;
+  max-inline-size: 65%;
+  flex-wrap: wrap;
+  background: var(--limo-subtle);
+}
+
+.limo-swipe-actions[aria-hidden="true"] {
+  pointer-events: none;
+}
