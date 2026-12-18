@@ -1,11 +1,11 @@
 import { useState } from "react"
-import { AgentHandoff, Button, Stack, type HandoffStatus } from "@limo-ui/react"
+import { AgentHandoffCard, Button, Stack, type HandoffStatus } from "@limo-ui/react"
 
 export default function Example() {
   const [status, setStatus] = useState<HandoffStatus>("pending")
   return (
     <Stack align="start" style={{ width: "100%" }}>
-      <AgentHandoff
+      <AgentHandoffCard
         from="Researcher"
         to="Editor"
         title="Check the source notes"
