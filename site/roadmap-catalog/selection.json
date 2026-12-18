@@ -89,5 +89,12 @@
     "Inputs",
     "Enter a calendar date directly using the native date control and submit a date-only value with optional bounds.",
     "label, description, error, value, defaultValue, onValueChange, min, max, required, disabled, readOnly, name"
+  ],
+  [
+    "ColorField",
+    "Color Field",
+    "Inputs",
+    "Type or paste a hexadecimal color with a live swatch and canonical form value.",
+    "label, description, value, defaultValue, onValueChange, name, form, required, disabled, placeholder, messages, className"
   ]
 ]

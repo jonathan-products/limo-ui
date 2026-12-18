@@ -1,0 +1,31 @@
+.limo-color-field-editor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--limo-space-2);
+}
+
+.limo-color-field-preview {
+  box-sizing: border-box;
+  inline-size: var(--limo-control-md);
+  block-size: var(--limo-control-md);
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-md);
+  background-color: var(--limo-subtle);
+}
+
+.limo-color-field-preview[data-empty] {
+  border-style: dashed;
+}
+
+.limo-color-field-editor .limo-input {
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .limo-color-field-preview:not([data-empty]) {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+}
