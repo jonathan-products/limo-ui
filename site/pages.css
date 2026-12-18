@@ -1,0 +1,238 @@
+.inner-page.page {
+  max-width: 1020px;
+  padding-top: 56px;
+}
+.inner-page h2,
+.empty h2 {
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+.inner-page :is(p, li) {
+  line-height: 1.7;
+  color: var(--limo-muted);
+  font-size: 15px;
+  max-width: 70ch;
+}
+.inner-page p a,
+.roadmap li a:hover {
+  color: var(--limo-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.inner-page h2 {
+  margin-top: 35px;
+}
+.inner-page .filters {
+  margin-top: 30px;
+}
+.docs.page {
+  max-width: 780px;
+}
+.detail .back,
+.api h2,
+.custom-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.back {
+  color: var(--limo-muted);
+  margin-bottom: 26px;
+}
+.detail-controls {
+  margin-block: 30px 14px;
+  gap: 8px;
+}
+.detail-stage.stage {
+  min-height: 395px;
+}
+.detail-stage .preview {
+  --limo-chat-height: 22rem;
+  --demo-width: 382px;
+}
+.api code,
+p code {
+  background: var(--limo-subtle);
+  font-size: 13px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: var(--limo-fg);
+}
+.api div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 8px 16px;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 48px;
+  margin-top: 35px;
+}
+.split > * {
+  min-width: 0;
+}
+.editor {
+  display: grid;
+  gap: 22px;
+}
+.editor-heading {
+  font-weight: 550;
+}
+.editor .site-btn,
+.copy {
+  font-size: 13px;
+  color: var(--limo-muted);
+  height: 30px;
+  padding-inline: 10px;
+}
+.custom-actions {
+  justify-content: space-between;
+  margin-top: 26px;
+  font-size: 13px;
+}
+.swatches {
+  display: flex;
+  gap: 12px;
+}
+.swatches button {
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--limo-on-accent);
+}
+.swatches button[aria-pressed="true"] {
+  outline: 1px solid var(--limo-control-border);
+  outline-offset: 3px;
+}
+.token-preview.stage {
+  position: sticky;
+  top: 24px;
+  min-height: 450px;
+}
+.token-preview .limo-card {
+  width: min(100%, 320px);
+  display: grid;
+  gap: 20px;
+}
+.token-preview h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.code {
+  background: var(--stage);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-top: 15px;
+}
+.code > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--limo-muted);
+  font-size: 13px;
+  border-bottom: 1px solid var(--limo-border);
+  padding: 8px 10px 8px 18px;
+}
+.code pre {
+  margin: 0;
+  padding: 18px;
+  overflow: auto;
+  line-height: 1.75;
+  font-size: 13px;
+  tab-size: 2;
+}
+code,
+kbd {
+  font-family: "Geist Mono Variable", monospace;
+}
+.code [data-token="string"] {
+  color: var(--limo-success);
+}
+.code [data-token="keyword"] {
+  color: var(--limo-muted);
+}
+.roadmap input {
+  background: var(--limo-subtle);
+  border: 0;
+  color: var(--limo-fg);
+  padding: 9px 15px;
+  border-radius: 999px;
+}
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+.roadmap h2 {
+  border-bottom: 1px solid var(--limo-border);
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+.roadmap h3 {
+  font-size: 15px;
+  font-weight: 570;
+}
+.roadmap ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.roadmap li {
+  font-size: 14px;
+}
+@media (max-width: 800px) {
+  .roadmap-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .inner-page.page {
+    padding-top: 34px;
+  }
+  .roadmap .filters {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .detail-controls .customize {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 500px) {
+  .roadmap-grid {
+    grid-template-columns: 1fr;
+  }
+  .detail-controls {
+    gap: 3px;
+  }
+}
+.feel {
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.feel > div {
+  display: flex;
+  background: var(--limo-subtle);
+  padding: 3px;
+  border-radius: 20px;
+}
+.feel .site-btn {
+  flex: 1;
+  min-width: 0;
+}
+.feel [aria-pressed="true"] {
+  background: var(--limo-surface);
+  box-shadow: var(--limo-shadow-sm);
+  color: var(--limo-fg);
+}

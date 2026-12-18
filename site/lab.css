@@ -1,0 +1,304 @@
+.playground .preset-bar {
+  background: var(--limo-subtle);
+  padding: 4px;
+}
+.preset-bar button {
+  position: relative;
+  isolation: isolate;
+  color: var(--limo-muted);
+  padding: 0 18px;
+  height: 34px;
+  font-size: 13.5px;
+}
+.preset-bar button[aria-pressed="true"] {
+  color: var(--limo-fg);
+}
+.active-preset {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--limo-surface);
+  box-shadow:
+    0 1px 5px #00000017,
+    0 0 0 1px #00000005;
+  z-index: -1;
+}
+.preset-bar i {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1.55px solid;
+  border-radius: 5px;
+}
+.preset-bar i[data-shape="Precise"] {
+  border-radius: 2px;
+}
+.preset-bar i[data-shape="Fluid"] {
+  border-radius: 50% 43% 53% 41%;
+  transform: rotate(-33deg);
+}
+.size-control {
+  gap: 10px;
+  margin-right: 12px;
+  color: var(--limo-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.size-control input {
+  width: 90px;
+  margin: 0;
+  cursor: ew-resize;
+  accent-color: var(--limo-fg);
+  height: 22px;
+}
+.size-control span {
+  width: 36px;
+}
+.demo-inner {
+  container-type: inline-size;
+  transition: width 0.18s cubic-bezier(0.2, 0.8, 0.24, 1);
+}
+.frame .caption button:hover svg {
+  transform: rotate(-60deg);
+}
+.frame .caption button svg {
+  transition: transform 280ms var(--spring);
+}
+.frame[data-style="Fluid"],
+.stage[data-style="Fluid"] {
+  --limo-button-radius: var(--limo-radius-full);
+}
+.frame :is(.limo-input, .limo-composer) {
+  --limo-field-resize: var(--limo-duration);
+}
+.frame
+  :is(
+    .limo-task,
+    .limo-team,
+    .limo-step-form,
+    .pref-card,
+    .limo-button,
+    .limo-step-marker,
+    .limo-chat,
+    .limo-stepper
+  ) {
+  transition-property: padding, box-shadow, border-radius, gap, background-color, height, transform;
+  transition-duration: var(--limo-duration);
+  transition-timing-function: var(--limo-ease);
+}
+.pref-card {
+  font-size: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--limo-surface);
+  padding: var(--limo-space-5);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-xl);
+  box-shadow: var(--limo-shadow-md);
+}
+.pref-title,
+.pref-choice,
+.editor-label,
+.editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pref-title strong {
+  font-size: 15px;
+  font-weight: 570;
+  letter-spacing: -0.02em;
+  margin-right: auto;
+}
+.pref-body {
+  padding: var(--limo-space-5) 4px 2px;
+  margin-inline: -4px;
+  display: grid;
+  gap: var(--limo-space-4);
+  font-size: 13px;
+}
+.pref-choice {
+  flex-wrap: wrap;
+  font-weight: 480;
+}
+.pref-choice .limo-button {
+  font-weight: 450;
+  letter-spacing: -0.01em;
+}
+.pref-card .limo-slider-thumb {
+  box-shadow: 0 1px 4px #0002;
+}
+.editor-label span {
+  color: var(--limo-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.word-demo {
+  text-align: center;
+}
+.word-demo p {
+  font-size: clamp(23px, 10cqw, 32px);
+  line-height: 1.22;
+  margin: 0 auto 24px;
+  max-width: 8.1em;
+  font-weight: 540;
+  letter-spacing: -0.045em;
+  --limo-highlight: var(--limo-border);
+}
+.compare-choose {
+  margin-top: 28px;
+  justify-items: center;
+}
+.comparison p {
+  color: var(--limo-muted);
+  margin: 6px 5px;
+}
+@container (max-width:278px) {
+  .demo-inner .limo-team,
+  .demo-inner .limo-step-form,
+  .demo-inner .limo-task,
+  .demo-inner .pref-card {
+    padding: 14px;
+  }
+  .demo-inner .limo-team li {
+    gap: 6px;
+  }
+  .demo-inner .limo-stepper {
+    font-size: 11px;
+  }
+  .demo-inner .limo-team .limo-avatar {
+    width: 30px;
+    height: 30px;
+  }
+  .demo-inner .limo-team .limo-team-head {
+    gap: 5px;
+  }
+  .demo-inner .limo-task-head {
+    flex-wrap: wrap;
+  }
+  .demo-inner .limo-task-head strong {
+    font-size: 14px;
+  }
+  .demo-inner .limo-step-actions {
+    justify-content: center;
+  }
+}
+@media (max-width: 1000px) {
+  .size-control {
+    margin: 0;
+  }
+  .size-control input {
+    width: 70px;
+  }
+  .preset-bar button {
+    padding-inline: 12px;
+  }
+  .comparison.grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 790px) {
+  .playground .filters {
+    gap: 14px;
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .playground .preset-bar button {
+    flex: 1;
+    padding-inline: 5px;
+  }
+  .playground .filter-actions {
+    gap: 6px;
+  }
+  .size-control {
+    margin-right: auto;
+  }
+  .compare-choose {
+    gap: 8px;
+    flex-wrap: wrap;
+    display: flex;
+  }
+}
+@media (max-width: 470px) {
+  .size-control {
+    gap: 5px;
+  }
+  .size-control input {
+    width: clamp(44px, 16vw, 80px);
+  }
+  .size-control svg {
+    display: none;
+  }
+  .playground .bordered {
+    padding: 0 10px;
+    gap: 5px;
+  }
+}
+@media (max-width: 360px) {
+  .playground .bordered svg,
+  .preset-bar i {
+    display: none;
+  }
+}
+.grid:has(.frame[data-expanded="true"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.grid:has(.frame[data-expanded="true"]) .frame[data-expanded="false"] {
+  display: none;
+}
+.frame[data-expanded="true"] .stage {
+  min-height: 430px;
+}
+.frame[data-expanded="true"] .demo-inner {
+  width: min(100%, calc(var(--demo-width) * 1.4));
+}
+.frame[data-expanded="true"] .expand {
+  opacity: 1;
+}
+.frame[data-expanded="true"] p {
+  color: var(--limo-muted);
+  margin-left: 5px;
+}
+.frame .limo-step-actions .limo-button,
+.frame .pref-choice .limo-button {
+  border-radius: var(--limo-button-radius, calc(var(--limo-radius-sm) * 1.4));
+}
+.frame .limo-step-actions .limo-button {
+  padding-inline: var(--limo-space-3);
+  height: calc(var(--limo-control-sm) + 2px);
+}
+@media (max-width: 470px) {
+  .playground .filter-actions:has(.compare[aria-pressed="true"]) {
+    flex-wrap: wrap;
+  }
+}
+/* Keep controls reachable when a preview shrinks to a narrow container. */
+@container (max-width:260px) {
+  .demo-inner .limo-composer-row {
+    gap: 4px;
+  }
+  .demo-inner .limo-composer-row button:not(.limo-send, .limo-composer-add) {
+    font-size: 12px !important;
+    padding-inline: 3px !important;
+    gap: 3px !important;
+  }
+  .demo-inner .pref-choice {
+    align-items: start;
+    flex-direction: column;
+  }
+  .demo-inner .limo-stepper > li {
+    font-size: 11px;
+  }
+  .demo-inner .limo-step-form .limo-step-actions .limo-button {
+    padding-inline: 9px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame .limo-step-actions .limo-button:active:not(:disabled) {
+    transition-duration: calc(85ms * var(--limo-speed));
+  }
+  .frame .limo-step-actions .limo-button {
+    transition-timing-function: var(--limo-spring);
+  }
+}

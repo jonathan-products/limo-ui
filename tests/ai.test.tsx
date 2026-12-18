@@ -1,0 +1,140 @@
+import { describe, it, expect, vi } from "vitest"
+import { fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { AIChat, ChatComposer, AITask, AnimatedText, ContextMeter } from "../src/ai/index.js"
+
+describe("Composing messages", () => {
+  it("handles keyboard submission, multiline input and IME composition", async () => {
+    const user = userEvent.setup()
+    const send = vi.fn()
+    render(<ChatComposer onSend={send} />)
+    const input = screen.getByRole("textbox")
+    await user.type(input, "  {Enter}Hi{Shift>}{Enter}{/Shift}there ")
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true })
+    expect(send).not.toHaveBeenCalled()
+    await user.keyboard("{Enter}")
+    expect(send).toHaveBeenCalledWith("Hi\nthere", [])
+    expect(input).toHaveValue("")
+  })
+  it("provides user-selected files without uploading and allows removal", async () => {
+    const user = userEvent.setup(),
+      send = vi.fn()
+    render(<ChatComposer onSend={send} allowAttachments />)
+    const file = new File(["Hi"], "note.txt", { type: "text/plain" })
+    const upload = screen.getByLabelText("Attach files")
+    await user.click(screen.getByRole("button", { name: "Add attachment" }))
+    await user.upload(upload, file)
+    await user.click(screen.getByRole("button", { name: "Remove note.txt" }))
+    expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled()
+    await user.upload(upload, file)
+    await user.click(screen.getByRole("button", { name: "Send message" }))
+    expect(send).toHaveBeenCalledWith("", [file])
+    expect(screen.queryByText("note.txt")).toBeNull()
+  })
+  it("supports external drafts, actions, disabled and stopping", async () => {
+    const send = vi.fn(),
+      stop = vi.fn(),
+      change = vi.fn()
+    const { rerender } = render(
+      <ChatComposer value="draft" onValueChange={change} onSend={send} actions={<button>Model</button>} />,
+    )
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "message" } })
+    expect(change).toHaveBeenCalledWith("message")
+    fireEvent.click(screen.getByLabelText("Send message"))
+    expect(send).toHaveBeenCalledWith("draft", [])
+    rerender(<ChatComposer onSend={send} loading onStop={stop} />)
+    fireEvent.click(screen.getByLabelText("Stop response"))
+    expect(stop).toHaveBeenCalledOnce()
+    rerender(<ChatComposer onSend={send} disabled />)
+    expect(screen.getByRole("textbox")).toBeDisabled()
+  })
+  it("protects pending attachments while disabled and restores focus after removal", async () => {
+    const user = userEvent.setup()
+    const props = { allowAttachments: true, onSend: vi.fn() }
+    const { rerender } = render(<ChatComposer {...props} />)
+    await user.upload(screen.getByLabelText("Attach files"), new File(["x"], "notes.txt"))
+    rerender(<ChatComposer {...props} disabled />)
+    const remove = screen.getByRole("button", { name: "Remove notes.txt" })
+    expect(remove).toBeDisabled()
+    await user.click(remove)
+    expect(remove).toBeInTheDocument()
+    rerender(<ChatComposer {...props} />)
+    await user.click(remove)
+    expect(remove).not.toBeInTheDocument()
+    expect(screen.getByRole("textbox")).toHaveFocus()
+  })
+  it("shows a conversation, pending state, retry and literal untrusted text", () => {
+    const retry = vi.fn()
+    const props = {
+      onSend: vi.fn(),
+      messages: [
+        { id: "u", role: "user" as const, content: "<script/>" },
+        { id: "a", role: "assistant" as const, content: "Reply" },
+      ],
+    }
+    const { rerender } = render(<AIChat messages={[]} onSend={vi.fn()} emptyState="Start here" />)
+    expect(screen.getByText("Start here")).toBeVisible()
+    rerender(<AIChat {...props} loading />)
+    expect(screen.getByRole("log")).toHaveTextContent("<script/>")
+    expect(screen.getByText("Reply")).toBeVisible()
+    rerender(<AIChat {...props} error="Try later" onRetry={retry} />)
+    fireEvent.click(screen.getByText("Retry"))
+    expect(retry).toHaveBeenCalledOnce()
+  })
+})
+
+describe("AI display", () => {
+  it("announces completion, allows inspecting steps and controlling execution", () => {
+    const pause = vi.fn(),
+      resume = vi.fn(),
+      retry = vi.fn()
+    const props = {
+      title: "Prepare report",
+      steps: [
+        { id: "a", label: "Find sources", status: "complete" as const, details: "Four files" },
+        { id: "b", label: "Summarize", status: "running" as const },
+        { id: "c", label: "Deliver", status: "pending" as const },
+      ],
+      onPause: pause,
+      onResume: resume,
+      onRetry: retry,
+    }
+    const { rerender } = render(<AITask {...props} />)
+    expect(screen.getByText("1 of 3")).toBeVisible()
+    fireEvent.click(screen.getByText("Find sources"))
+    expect(screen.getByText("Four files")).toBeVisible()
+    fireEvent.click(screen.getByLabelText("Pause task"))
+    expect(pause).toHaveBeenCalledOnce()
+    rerender(<AITask {...props} paused />)
+    fireEvent.click(screen.getByLabelText("Resume task"))
+    expect(resume).toHaveBeenCalledOnce()
+    rerender(<AITask {...props} steps={[{ id: "e", label: "Upload failed", status: "error" }]} />)
+    fireEvent.click(screen.getByLabelText("Retry task"))
+    expect(retry).toHaveBeenCalledOnce()
+    rerender(<AITask title="Publish" steps={[]} />)
+    expect(screen.getByText("0 of 0")).toBeVisible()
+  })
+  it("keeps text accessible and supports custom highlight and transitions", () => {
+    const { rerender } = render(<AnimatedText text="Built with care" highlight={["care"]} />)
+    expect(screen.getByText("care").tagName).toBe("MARK")
+    rerender(<AnimatedText text="Hello!" effect="roll" alternate="World" />)
+    expect(screen.getByText("World")).toHaveAttribute("aria-hidden", "true")
+    rerender(<AnimatedText text="Hello!" effect="blur" />)
+    expect(screen.getByText("Hello!", { selector: "[aria-hidden] > span" })).toBeVisible()
+  })
+  it("clamps usage and handles invalid limits and weights", () => {
+    const { rerender } = render(
+      <ContextMeter
+        segments={[
+          { label: "Files", value: 9 },
+          { label: "Tools", value: -2 },
+        ]}
+        max={6}
+      />,
+    )
+    expect(screen.getByRole("meter")).toHaveAttribute("aria-valuenow", "6")
+    expect(screen.getByText("Files")).toBeVisible()
+    rerender(<ContextMeter segments={[]} max={0} />)
+    expect(screen.getByRole("meter")).toHaveAttribute("aria-valuenow", "0")
+  })
+})

@@ -1,0 +1,45 @@
+# Limo UI
+
+A React component library in design review. Explore the [six design samples](design-review.md) and [phased inventory](roadmap.md). The examples are working prototypes and their APIs may change.
+
+## Run locally
+
+Use Node.js 24 with npm. From the project root run `npm ci` and `npm run dev`. Start in Playground. Choose Compare to run three notification panels together. Try the other samples through the component dropdown. Customize changes the palette, shape, spacing, motion and elevation independently. The Tokens page exports the corresponding CSS.
+
+Use `npm run build` to produce the ESM package in `dist`, the static site in `site-dist` and a self-contained `site-dist/Limo-UI.html` that can be opened without a server. No credentials are needed.
+
+## Try the local package
+
+Run `npm pack` in this project. In a React app, install the resulting tarball with `npm install /path/to/limo-ui-react-0.1.0.tgz`. No registry release is assumed. The peer range targets React 18.2 and 19.
+
+```tsx
+"use client"
+
+import { Button, Dialog } from "@limo-ui/react"
+import "@limo-ui/react/styles.css"
+
+export default function Welcome() {
+  return (
+    <Dialog title="Welcome" trigger={<Button>Open dialog</Button>}>
+      Your first Limo UI component.
+    </Dialog>
+  )
+}
+```
+
+Load the stylesheet once. Add `data-limo-theme="dark"` to the HTML element to theme portaled content. Override `--limo-*` properties after the stylesheet. The default font stack follows Geist and system fonts. The site bundles Geist separately.
+
+## Development
+
+- Run `npm test` for unit and integration tests or `npm run coverage` for library coverage with 80% minimum thresholds.
+- Install Chromium with `npx playwright install chromium`. Run `npm run e2e` to build and test an isolated production preview on port 4173. Use `LIMO_TEST_PORT` to change that port.
+- Run `npm run check:dev` to verify the development module graph on port 5188 or set `LIMO_PORT` for a different port. If file changes do not appear in a virtualized workspace, restart with `CHOKIDAR_USEPOLLING=1 npm run dev`.
+- Run `npm run check:package` to inspect the tarball and test server rendering in clean React 18.2 and 19 apps. Run `npm run docs:images` to regenerate the light and dark README screenshots from the offline build.
+- The gallery renders each module in `site/examples` and reads the same file for its code view. Register a prototype in `site/catalog.ts`. Run `npm run roadmap` after editing the inventory.
+- Keep API keys and permission checks on the server. Examples use in-memory chat, permissions and task data. File selection sends nothing. Validate all submitted files and fields in the receiving application.
+
+## Credits
+
+Component code uses the MIT license. Built with [Base UI](https://base-ui.com/), [DayPicker](https://daypicker.dev/), [Lucide](https://lucide.dev/) and [clsx](https://github.com/lukeed/clsx). The playground uses [Motion](https://motion.dev/) and [Geist](https://vercel.com/font).
+
+The demonstration photos remain under the [Unsplash License](https://unsplash.com/license). The lake is [Luca Bravo’s boathouse](https://unsplash.com/photos/zAjdgNXsMeg). The sample member portraits are [portrait one](https://images.unsplash.com/photo-1494790108377-be9c29b29330), [portrait two](https://images.unsplash.com/photo-1500648767791-00dcc994a43e) and [portrait three](https://images.unsplash.com/photo-1534528741775-53994a69daeb). Names and addresses are fictional. No endorsement is implied. The photos are excluded from the npm package.

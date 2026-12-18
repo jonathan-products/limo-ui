@@ -1,0 +1,392 @@
+.limo-step-form,
+.limo-stepper,
+.limo-calendar,
+.limo-dropzone {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  color: var(--limo-fg);
+  font: 400 14px/1.4 var(--limo-font);
+}
+
+.limo-step-form,
+.limo-calendar {
+  background: var(--limo-surface);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-xl);
+  box-shadow: var(--limo-shadow-md);
+}
+
+.limo-workflow-error {
+  font-size: 13px;
+  color: var(--limo-danger);
+  overflow-wrap: anywhere;
+}
+
+.limo-stepper button,
+.limo-dropzone button,
+.limo-calendar button {
+  box-sizing: border-box;
+  cursor: pointer;
+  appearance: none;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  transition:
+    color var(--limo-fast) var(--limo-ease),
+    background-color var(--limo-fast) var(--limo-ease),
+    transform var(--limo-fast) var(--limo-ease);
+}
+
+.limo-stepper button:focus-visible,
+.limo-dropzone button:focus-visible,
+.limo-calendar button:focus-visible,
+.limo-step-body:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+
+.limo-stepper {
+  --limo-step-marker: 24px;
+  display: flex;
+  inline-size: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  color: var(--limo-muted);
+  font-size: 12px;
+}
+
+.limo-stepper > li {
+  min-inline-size: 0;
+  flex: 1 1 0;
+  position: relative;
+  text-align: center;
+}
+
+.limo-stepper > li:not(:last-child)::after {
+  --limo-step-offset: calc(var(--limo-step-marker) / 2 + var(--limo-space-2));
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--limo-step-marker) / 2);
+  inset-inline-start: calc(50% + var(--limo-step-offset));
+  inline-size: calc(100% - 2 * var(--limo-step-offset));
+  border-block-start: 1px solid var(--limo-border);
+}
+
+.limo-stepper > li[data-complete]::after {
+  border-color: var(--limo-success);
+}
+
+.limo-stepper .limo-step {
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  gap: var(--limo-space-1);
+  inline-size: 100%;
+  border-radius: var(--limo-radius-sm);
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.limo-step-marker {
+  display: grid;
+  place-items: center;
+  inline-size: var(--limo-step-marker);
+  block-size: var(--limo-step-marker);
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-subtle);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--limo-duration) var(--limo-ease);
+}
+
+.limo-stepper [data-complete] .limo-step-marker {
+  background: var(--limo-success);
+  color: var(--limo-surface);
+}
+
+.limo-stepper button:hover,
+.limo-stepper [aria-current] {
+  color: var(--limo-fg);
+}
+
+.limo-stepper [aria-current] .limo-step-marker {
+  background: var(--limo-primary);
+  color: var(--limo-on-primary);
+}
+
+.limo-step-form {
+  display: grid;
+  gap: var(--limo-space-5);
+  padding: var(--limo-space-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.limo-step-form .limo-step-body {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: var(--limo-radius-sm);
+}
+
+.limo-step-body[hidden] {
+  display: none;
+}
+
+.limo-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--limo-space-2);
+}
+
+.limo-step-actions:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+
+.limo-dropzone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--limo-space-3);
+}
+
+.limo-drop-area {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--limo-space-2);
+  transition:
+    background-color var(--limo-fast) var(--limo-ease),
+    border-color var(--limo-fast) var(--limo-ease);
+  background: var(--limo-surface);
+  padding: var(--limo-space-6) var(--limo-space-4);
+  border: 1px dashed var(--limo-control-border);
+  border-radius: var(--limo-radius-lg);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.limo-dropzone .limo-drop-target {
+  display: grid;
+  justify-items: center;
+  font-weight: 500;
+  gap: var(--limo-space-2);
+  border-radius: var(--limo-radius-sm);
+}
+
+.limo-drop-target::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.limo-drop-area:has(.limo-drop-target:enabled:hover),
+.limo-drop-area:has([data-dragging]) {
+  background: color-mix(in srgb, var(--limo-accent) 5%, var(--limo-surface));
+  border-color: var(--limo-accent);
+}
+
+.limo-dropzone .limo-drop-target[data-dragging] {
+  transform: scale(0.99);
+}
+
+.limo-drop-browse {
+  color: var(--limo-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.limo-drop-hint,
+.limo-file-size {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--limo-muted);
+}
+
+.limo-drop-hint:empty,
+.limo-file-list:empty {
+  display: none;
+}
+
+.limo-file-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limo-file-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: var(--limo-space-2);
+  align-items: center;
+  padding: var(--limo-space-1) 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.limo-file-list button,
+.limo-calendar button {
+  display: grid;
+  place-items: center;
+  inline-size: var(--limo-control-sm);
+  block-size: var(--limo-control-sm);
+  border-radius: var(--limo-radius-full);
+}
+
+.limo-file-list button:enabled:hover,
+.limo-calendar button:enabled:hover {
+  background: var(--limo-subtle);
+}
+
+.limo-dropzone button:disabled,
+.limo-calendar button:disabled,
+.limo-calendar button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.limo-calendar {
+  inline-size: 282px;
+  padding: var(--limo-space-3) var(--limo-space-4);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-calendar-months {
+  position: relative;
+}
+
+.limo-calendar-nav {
+  display: flex;
+  gap: var(--limo-space-1);
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 0;
+}
+
+.limo-calendar-chevron {
+  inline-size: 15px;
+  block-size: 15px;
+  fill: currentColor;
+}
+
+.limo-calendar-month_caption {
+  display: flex;
+  align-items: center;
+  block-size: var(--limo-control-sm);
+  padding-inline-start: var(--limo-space-2);
+  margin-block-end: var(--limo-space-2);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.limo-calendar-month_grid {
+  font: inherit;
+  color: inherit;
+  inline-size: 100%;
+  border-spacing: 0;
+  border: none;
+  table-layout: fixed;
+}
+
+.limo-calendar-weekday {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--limo-muted);
+  height: 24px;
+  text-align: center;
+}
+
+.limo-calendar-day {
+  padding: 1px 0;
+}
+
+.limo-calendar-day button {
+  margin: auto;
+  max-width: 100%;
+}
+
+.limo-calendar-outside {
+  color: var(--limo-muted);
+}
+
+.limo-calendar-today button {
+  font-weight: 600;
+  color: var(--limo-accent);
+}
+
+.limo-calendar-selected button,
+.limo-calendar-selected button:enabled:hover {
+  color: var(--limo-on-primary);
+  background: var(--limo-primary);
+  font-weight: 550;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .limo-stepper button:active,
+  .limo-calendar button:enabled:active {
+    transform: scale(0.96);
+  }
+}
+
+.limo-step-content {
+  display: grid;
+  gap: var(--limo-space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+.limo-adaptive {
+  min-width: 0;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+  transition: height calc(1.25 * var(--limo-duration)) var(--limo-ease);
+}
+.limo-adaptive[data-direction="forward"] {
+  --limo-step-offset: 16px;
+}
+.limo-adaptive[data-direction="back"] {
+  --limo-step-offset: -16px;
+}
+.limo-adaptive[data-direction="forward"]:dir(rtl) {
+  --limo-step-offset: -16px;
+}
+.limo-adaptive[data-direction="back"]:dir(rtl) {
+  --limo-step-offset: 16px;
+}
+.limo-adaptive:not([data-direction="still"]) .limo-step-body:not([hidden]) {
+  animation: limo-step-in calc(1.38 * var(--limo-duration)) var(--limo-ease);
+}
+@keyframes limo-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--limo-step-offset));
+  }
+}
+@keyframes limo-step-tick {
+  from {
+    transform: scale(0.4) rotate(-22deg);
+  }
+}
+.limo-stepper [data-complete] .limo-step-marker svg {
+  animation: limo-step-tick calc(1.3 * var(--limo-duration)) var(--limo-spring);
+}
+.limo-step-actions .limo-button svg {
+  transition: translate var(--limo-duration) var(--limo-spring);
+}
+.limo-step-actions .limo-button:hover svg {
+  translate: 2px 0;
+}
+.limo-step-actions:dir(rtl) .limo-button:hover svg {
+  translate: -2px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-adaptive {
+    height: auto !important;
+  }
+  .limo-step-actions .limo-button:hover svg {
+    translate: none;
+  }
+}

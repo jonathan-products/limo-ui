@@ -1,0 +1,411 @@
+.limo-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.limo-chat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--limo-space-4);
+  min-width: 0;
+  width: 100%;
+  font: 400 14px/1.5 var(--limo-font);
+  color: var(--limo-fg);
+}
+.limo-chat-log {
+  max-height: var(--limo-chat-height, 20rem);
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--limo-space-3);
+  scrollbar-width: thin;
+}
+.limo-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: limo-appear var(--limo-duration) var(--limo-ease);
+}
+.limo-message[data-role="user"] {
+  box-sizing: border-box;
+  max-width: 88%;
+  align-self: flex-end;
+  background: var(--limo-subtle);
+  padding: var(--limo-space-2) var(--limo-space-3);
+  border-radius: var(--limo-radius-lg);
+}
+.limo-message[data-role="system"],
+.limo-thinking {
+  font-size: 12px;
+  color: var(--limo-muted);
+}
+.limo-chat-error {
+  color: var(--limo-danger);
+  font-size: 13px;
+}
+.limo-chat-error button {
+  text-decoration: underline;
+}
+.limo-composer {
+  --limo-panel-radius: var(--limo-composer-radius, calc(var(--limo-radius-xl) + 3px));
+  padding: var(--limo-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--limo-space-2);
+  --limo-focus-shadow: var(--limo-shadow-md);
+}
+.limo-composer textarea {
+  padding: 3px var(--limo-space-1);
+  font: inherit;
+  color: inherit;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  background: transparent;
+  resize: none;
+  field-sizing: content;
+  min-height: 3.2em;
+  max-height: 8em;
+}
+.limo-composer textarea::placeholder {
+  color: var(--limo-muted);
+  opacity: 1;
+}
+.limo-composer-row,
+.limo-files {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-2);
+}
+.limo-files {
+  flex-wrap: wrap;
+}
+.limo-files button {
+  max-width: 100%;
+  font-size: 12px;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--limo-border);
+}
+.limo-files button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.limo-composer button.limo-send,
+.limo-composer button.limo-composer-add {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+.limo-composer button.limo-composer-add {
+  border: 1px solid var(--limo-border);
+}
+.limo-composer button.limo-send {
+  margin-inline-start: auto;
+  background: var(--limo-primary);
+  color: var(--limo-on-primary);
+}
+.limo-composer button.limo-send:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.limo-composer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.limo-task-head {
+  gap: var(--limo-space-2);
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+.limo-task-head > svg {
+  color: var(--limo-accent);
+}
+.limo-task-head strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.limo-task-head span {
+  font-size: 12px;
+  color: var(--limo-muted);
+}
+.limo-task-head button {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--limo-border);
+  border-radius: 50%;
+  padding: 0;
+}
+.limo-task ol {
+  list-style: none;
+  padding: 0;
+  margin: var(--limo-space-3) 0 0;
+  display: grid;
+  font-size: 13px;
+}
+.limo-task li > div,
+.limo-task summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+.limo-task summary {
+  list-style: none;
+  cursor: pointer;
+}
+.limo-task summary::-webkit-details-marker {
+  display: none;
+}
+.limo-task summary > svg {
+  margin-inline-start: auto;
+  color: var(--limo-muted);
+  transition: transform var(--limo-duration) var(--limo-ease);
+}
+.limo-task [open] summary > svg {
+  transform: rotate(180deg);
+}
+.limo-task details > div {
+  padding-inline-start: 26px;
+  font-size: 12px;
+  color: var(--limo-muted);
+}
+.limo-step-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--limo-success);
+  color: var(--limo-bg);
+}
+.limo-task [data-state="pending"],
+.limo-task[data-paused="true"] [data-state="running"] {
+  color: var(--limo-muted);
+}
+.limo-task [data-state="pending"] .limo-step-icon {
+  background: none;
+  border: 1px dashed var(--limo-muted);
+}
+.limo-task [data-state="error"] .limo-step-icon {
+  color: var(--limo-danger);
+  background: none;
+}
+.limo-task [data-state="running"] .limo-step-icon {
+  background: none;
+  border: 2px solid var(--limo-accent);
+  border-inline-end-color: transparent;
+  animation: limo-rotate calc(900ms * var(--limo-speed)) linear infinite;
+}
+.limo-task[data-paused="true"] .limo-step-icon {
+  animation: none;
+}
+.limo-context {
+  text-align: start;
+}
+.limo-capacity {
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  margin: var(--limo-space-2) 0;
+}
+.limo-capacity small {
+  font-size: 13px;
+  color: var(--limo-muted);
+  letter-spacing: normal;
+}
+.limo-meter {
+  display: flex;
+  height: 34px;
+  gap: 3px;
+}
+.limo-meter span {
+  border-radius: var(--limo-radius-sm);
+  background: var(--limo-subtle);
+  transition: flex-grow var(--limo-duration) var(--limo-ease);
+}
+.limo-key {
+  display: flex;
+  gap: var(--limo-space-3);
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin-top: var(--limo-space-3);
+  font-variant-numeric: tabular-nums;
+}
+.limo-key > span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.limo-key i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+.limo-words > span[aria-hidden] > * {
+  display: inline-block;
+  animation: limo-appear calc(var(--limo-duration) * 2.2) var(--limo-ease) both;
+}
+.limo-words > span[aria-hidden] > mark {
+  color: inherit;
+  background: none;
+  position: relative;
+  isolation: isolate;
+}
+.limo-words mark::before {
+  content: "";
+  position: absolute;
+  inset: 12% -2% 3%;
+  z-index: -1;
+  transform-origin: left;
+  background: var(--limo-highlight, color-mix(in srgb, var(--limo-accent) 22%, transparent));
+  border-radius: 4px;
+  animation: limo-highlight calc(var(--limo-duration) * 3) var(--limo-ease) both;
+  animation-delay: inherit;
+}
+.limo-words[data-effect="blur"] > span[aria-hidden] > * {
+  animation-name: limo-blur;
+}
+.limo-roll {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.limo-roll > span {
+  grid-area: 1/1;
+  transition:
+    transform calc(1.5 * var(--limo-duration)) var(--limo-ease),
+    opacity var(--limo-duration);
+  text-align: center;
+}
+.limo-roll > span + span {
+  transform: translateY(110%);
+  opacity: 0;
+}
+:is(button, a):hover .limo-roll > span:first-child,
+.limo-roll:hover > span:first-child,
+:focus-visible .limo-roll > span:first-child {
+  transform: translateY(-110%);
+  opacity: 0;
+}
+:is(button, a):hover .limo-roll > span + span,
+.limo-roll:hover > span + span,
+:focus-visible .limo-roll > span + span {
+  transform: none;
+  opacity: 1;
+}
+@keyframes limo-appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes limo-blur {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(5px);
+  }
+}
+@keyframes limo-highlight {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes limo-rotate {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-task [data-state="running"] .limo-step-icon,
+  .limo-words > span[aria-hidden] > *,
+  .limo-words mark::before {
+    animation: none;
+  }
+}
+.limo-orb {
+  display: block;
+  flex-shrink: 0;
+  transition: transform calc(var(--limo-duration) * 2) var(--limo-ease);
+}
+.limo-orb:hover {
+  transform: rotate(24deg) scale(1.045);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .limo-orb[data-active="true"] {
+    animation: limo-rotate calc(4s * var(--limo-speed)) linear infinite;
+  }
+}
+/* Animate intrinsic details height where supported. Older engines use native disclosure. */
+@supports (interpolate-size: allow-keywords) {
+  .limo-task details {
+    interpolate-size: allow-keywords;
+  }
+  .limo-task details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size calc(1.2 * var(--limo-duration)) var(--limo-ease),
+      content-visibility calc(1.2 * var(--limo-duration)) allow-discrete;
+  }
+  .limo-task details[open]::details-content {
+    block-size: auto;
+  }
+}
+.limo-task summary > svg {
+  transition-timing-function: var(--limo-spring);
+}
+.limo-task li[data-state="complete"] .limo-step-icon {
+  animation: limo-step-tick calc(var(--limo-duration) * 1.3) var(--limo-spring);
+}
+.limo-composer textarea {
+  transition: height var(--limo-duration) var(--limo-ease);
+}
+.limo-composer .limo-send:enabled svg {
+  animation: limo-send-in var(--limo-duration) var(--limo-spring);
+}
+@keyframes limo-send-in {
+  from {
+    opacity: 0;
+    transform: scale(0.58) translateY(4px);
+  }
+}
+@media (pointer: coarse) {
+  .limo-composer textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-orb:hover {
+    transform: none;
+  }
+}
+.limo-send:disabled svg {
+  opacity: 0.9;
+}
+.limo-files {
+  max-height: 8rem;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.limo-files button:focus-visible {
+  outline-offset: -2px;
+}
+.limo-composer-row {
+  flex-wrap: wrap;
+}
+.limo-roll:focus-visible > span + span {
+  transform: none;
+  opacity: 1;
+}

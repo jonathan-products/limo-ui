@@ -1,0 +1,82 @@
+import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
+import { mkdirSync, mkdtempDisposableSync, readdirSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, sep } from "node:path"
+
+function pack(destination) {
+  const raw = execFileSync("npm", ["pack", "--pack-destination", destination, "--json", "--silent"], {
+    encoding: "utf8",
+  })
+  const [archive] = JSON.parse(raw)
+  const outputs = readdirSync("src", { recursive: true })
+    .filter((path) => /\.tsx?$/.test(path))
+    .flatMap((path) => {
+      const stem = path
+        .split(sep)
+        .join("/")
+        .replace(/\.tsx?$/, "")
+      return ["dist/" + stem + ".js", "dist/" + stem + ".d.ts"]
+    })
+  const expected = [
+    "LICENSE",
+    "README.md",
+    "package.json",
+    "dist/styles.css",
+    "dist/tokens.css",
+    ...outputs,
+  ]
+  assert.deepEqual(
+    new Set(archive.files.map(({ path }) => path)),
+    new Set(expected),
+    "Unexpected package contents",
+  )
+  return join(destination, archive.filename)
+}
+
+const consumer = `
+  import assert from "node:assert/strict"
+  import { readFileSync } from "node:fs"
+  import { createElement as h, version } from "react"
+  import { renderToString } from "react-dom/server"
+  import { Button, AIChat, MultiStepForm, TeamAccess } from "@limo-ui/react"
+
+  const css = readFileSync(new URL(import.meta.resolve("@limo-ui/react/styles.css")), "utf8")
+  assert.ok(css.includes(".limo-composer") && css.includes(".limo-select-popup") && !css.includes("@import"))
+  const html = renderToString(h("div", {},
+    h(Button, {}, "Ready"),
+    h(AIChat, { messages: [], onSend: () => {} }),
+    h(MultiStepForm, { steps: [{ label: "Start", content: "Hello" }], onComplete: () => {} }),
+    h(TeamAccess, { members: [{ id: "1", name: "Ava", role: "Editor" }], roles: ["Editor", "Viewer"], onRoleChange: () => {} }),
+  ))
+  for (const word of ["Ready", "Ask anything", "Start", "Finish", "Role for Ava", "limo-select"]) {
+    assert.ok(html.includes(word), "Missing " + word)
+  }
+  console.log("Verified the packed library with React " + version)
+`
+
+function verify(archive, version, cwd) {
+  mkdirSync(cwd)
+  const run = (bin, args) => execFileSync(bin, args, { cwd, stdio: "inherit" })
+  writeFileSync(join(cwd, "package.json"), JSON.stringify({ name: "limo-consumer", private: true }))
+  writeFileSync(join(cwd, "app.mjs"), consumer)
+  run("npm", [
+    "install",
+    "--no-fund",
+    "--no-audit",
+    "--ignore-scripts",
+    "--prefer-offline",
+    archive,
+    "react@" + version,
+    "react-dom@" + version,
+  ])
+  run(process.execPath, ["app.mjs"])
+}
+
+const temp = mkdtempDisposableSync(join(tmpdir(), "limo-app-"))
+try {
+  const archive = pack(temp.path)
+  for (const version of ["18.2.0", "19"]) verify(archive, version, join(temp.path, version))
+} finally {
+  temp.remove()
+}

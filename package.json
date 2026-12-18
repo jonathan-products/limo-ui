@@ -1,0 +1,72 @@
+{
+  "name": "@limo-ui/react",
+  "version": "0.1.0",
+  "description": "Themeable React controls, multi-step workflows and AI interfaces built on Base UI.",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && npm run build:lib && npm run build:site && npm run offline",
+    "build:lib": "tsc -p tsconfig.lib.json && node scripts/styles.mjs",
+    "build:site": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "e2e": "playwright test",
+    "prepack": "npm run build:lib",
+    "roadmap": "node scripts/roadmap.mjs",
+    "offline": "node scripts/offline.mjs",
+    "docs:images": "npm run offline && node scripts/docs-images.mjs",
+    "check:dev": "node --experimental-vm-modules scripts/check-dev.mjs",
+    "check:package": "node scripts/verify-package.mjs"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
+    "react-day-picker": "^9.11.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@playwright/test": "1.61.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^4.1.12",
+    "jsdom": "^29.1.1",
+    "motion": "^12.43.0",
+    "playwright-core": "1.61.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.4",
+    "vitest": "^4.1.12"
+  }
+}

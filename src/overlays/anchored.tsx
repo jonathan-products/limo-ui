@@ -1,0 +1,145 @@
+"use client"
+
+import { Menu } from "@base-ui/react/menu"
+import { Popover as Floating } from "@base-ui/react/popover"
+import { Tooltip as Hint } from "@base-ui/react/tooltip"
+import { clsx } from "clsx"
+import {
+  cloneElement,
+  forwardRef,
+  isValidElement,
+  useId,
+  useState,
+  type AriaAttributes,
+  type ReactElement,
+  type ReactNode,
+} from "react"
+import { ActionLabel, rootProps, type ActionItem, type AnchoredProps, type FocusProps } from "./shared.js"
+import { usePopupMotion } from "../usePopupMotion.js"
+
+export interface PopoverProps extends AnchoredProps, FocusProps {
+  title: ReactNode
+  description?: ReactNode
+  children: ReactNode
+}
+
+export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover(props, ref) {
+  const { trigger, title, description, side, align, className, style, children } = props
+  return (
+    <Floating.Root {...rootProps(props)}>
+      <Floating.Trigger render={trigger} />
+      <Floating.Portal>
+        <Floating.Positioner side={side} align={align} sideOffset={8} className="limo-positioner">
+          <Floating.Popup
+            ref={ref}
+            initialFocus={props.initialFocus}
+            finalFocus={props.finalFocus}
+            className={clsx("limo-overlay limo-popover", className)}
+            style={style}
+          >
+            <div>
+              <Floating.Title className="limo-overlay-title">{title}</Floating.Title>
+              {description != null && (
+                <Floating.Description className="limo-overlay-description">
+                  {description}
+                </Floating.Description>
+              )}
+            </div>
+            {children}
+          </Floating.Popup>
+        </Floating.Positioner>
+      </Floating.Portal>
+    </Floating.Root>
+  )
+})
+
+export interface TooltipProps extends AnchoredProps {
+  content: ReactNode
+  /** Delay in milliseconds before a pointer hover opens the tooltip. */
+  delay?: number
+}
+
+function describeTrigger(trigger: ReactElement, id: string) {
+  if (!isValidElement<AriaAttributes>(trigger)) return trigger
+  const ids = [trigger.props["aria-describedby"], id].filter(Boolean)
+  return cloneElement(trigger, { "aria-describedby": ids.join(" ") })
+}
+
+export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip(props, ref) {
+  const { trigger, content, side = "top", align, delay = 350, className, style } = props
+  const id = useId()
+  const [visible, setVisible] = useState(props.defaultOpen)
+  function change(next: boolean) {
+    setVisible(next)
+    props.onOpenChange?.(next)
+  }
+  return (
+    <Hint.Root open={props.open} defaultOpen={props.defaultOpen} onOpenChange={change}>
+      <Hint.Trigger
+        render={(props.open ?? visible) ? describeTrigger(trigger, id) : trigger}
+        type="button"
+        delay={delay}
+      />
+      <Hint.Portal>
+        <Hint.Positioner side={side} align={align} sideOffset={6} className="limo-positioner">
+          <Hint.Popup
+            role="tooltip"
+            id={id}
+            ref={ref}
+            className={clsx("limo-overlay limo-tooltip", className)}
+            style={style}
+          >
+            {content}
+          </Hint.Popup>
+        </Hint.Positioner>
+      </Hint.Portal>
+    </Hint.Root>
+  )
+})
+
+export interface DropdownMenuItem extends ActionItem {
+  danger?: boolean
+}
+
+export interface DropdownMenuProps extends AnchoredProps {
+  items: readonly DropdownMenuItem[]
+  onSelect?: (id: string) => void
+}
+
+export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
+  function DropdownMenu(props, ref) {
+    const { trigger, items, onSelect, side, align = "start", className, style } = props
+    const { change, instant } = usePopupMotion(props.onOpenChange)
+    return (
+      <Menu.Root open={props.open} defaultOpen={props.defaultOpen} onOpenChange={change}>
+        <Menu.Trigger render={trigger} data-limo-instant={instant} />
+        <Menu.Portal>
+          <Menu.Positioner side={side} align={align} sideOffset={6} className="limo-positioner">
+            <Menu.Popup
+              ref={ref}
+              className={clsx("limo-overlay limo-menu", className)}
+              style={style}
+              data-limo-instant={instant}
+            >
+              {items.map((item) => (
+                <Menu.Item
+                  key={item.id}
+                  className="limo-action-item"
+                  label={item.label}
+                  disabled={item.disabled}
+                  data-danger={item.danger || undefined}
+                  onClick={() => {
+                    item.onSelect?.()
+                    onSelect?.(item.id)
+                  }}
+                >
+                  <ActionLabel item={item} />
+                </Menu.Item>
+              ))}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    )
+  },
+)

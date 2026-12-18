@@ -1,0 +1,191 @@
+import { useEffect, useState } from "react"
+import { Button, Card, Checkbox, Input, Progress, Slider, Switch } from "@limo-ui/react"
+import { Check, RotateCcw } from "lucide-react"
+import { CodeBlock } from "./CodeBlock"
+
+const accents = {
+  Blue: ["#205fe7", "#84b1ff"],
+  Teal: ["#007868", "#55dec4"],
+  Amber: ["#a4510a", "#ffbc6c"],
+  Rose: ["#be2854", "#ff95b6"],
+  Graphite: ["#33343a", "#dedee3"],
+}
+export const curves = {
+  Gentle: {
+    spring: "cubic-bezier(0.19, 1.38, 0.38, 1)",
+    ease: "cubic-bezier(0.2, 0.78, 0.22, 1)",
+    damping: 34,
+  },
+  Quick: { spring: "cubic-bezier(0.2, 0.7, 0.3, 1)", ease: "cubic-bezier(0.2, 0.7, 0.3, 1)", damping: 43 },
+  Bouncy: {
+    spring: "cubic-bezier(0.22, 1.65, 0.4, 1)",
+    ease: "cubic-bezier(0.15, 1.16, 0.36, 1)",
+    damping: 24,
+  },
+}
+export type Feel = keyof typeof curves
+const defaults = {
+  feel: "Gentle" as Feel,
+  color: "Blue" as keyof typeof accents,
+  rounding: 1.25,
+  unit: 4,
+  speed: 1,
+  elevation: 1,
+}
+type Theme = typeof defaults
+const ranges = [
+  { field: "rounding", name: "Corner radius", min: 0, max: 2, step: 0.25 },
+  { field: "unit", name: "Spacing", min: 3, max: 5, step: 0.5 },
+  { field: "elevation", name: "Shadow intensity", min: 0, max: 2, step: 0.25 },
+  { field: "speed", name: "Motion duration", min: 0, max: 2, step: 0.25 },
+] as const
+function loadTheme(): Theme {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("limo:tokens") ?? "null")
+    if (
+      parsed &&
+      Object.hasOwn(accents, parsed.color) &&
+      ranges.every(
+        ({ field, min, max }) =>
+          Number.isFinite(parsed[field]) && parsed[field] >= min && parsed[field] <= max,
+      )
+    )
+      return { ...parsed, feel: Object.hasOwn(curves, parsed.feel) ? parsed.feel : "Gentle" }
+  } catch {
+    /* Invalid or unavailable storage falls back to the defaults. */
+  }
+  return defaults
+}
+export function useTheme() {
+  const [dark, setDark] = useState(document.documentElement.dataset.limoTheme === "dark")
+  const [values, setValues] = useState(loadTheme)
+  const palette = accents[values.color]
+  const motion = curves[values.feel]
+  const css =
+    ":root, [data-limo-theme] {\n" +
+    "  --limo-spring: " +
+    motion.spring +
+    ";\n  --limo-ease: " +
+    motion.ease +
+    ";\n" +
+    ranges
+      .map(({ field }) => "  --limo-" + field + ": " + values[field] + (field === "unit" ? "px" : "") + ";")
+      .join("\n") +
+    '\n}\n:root, [data-limo-theme="light"] {\n  --limo-accent: ' +
+    palette[0] +
+    ';\n}\n[data-limo-theme="dark"] {\n  --limo-accent: ' +
+    palette[1] +
+    ";\n}"
+  useEffect(() => {
+    const mode = dark ? "dark" : "light"
+    document.documentElement.dataset.limoTheme = mode
+    try {
+      localStorage.setItem("limo:theme", mode)
+      localStorage.setItem("limo:tokens", JSON.stringify(values))
+    } catch {
+      /* In private browsing the preview still works for this tab. */
+    }
+  }, [dark, values])
+  return { dark, toggle: () => setDark(!dark), values, setValues, css }
+}
+export type ThemeSettings = ReturnType<typeof useTheme>
+
+export function Editor({ theme }: { theme: ThemeSettings }) {
+  const { values, setValues, dark } = theme
+  return (
+    <div className="editor">
+      <div className="editor-heading">
+        Accent color{" "}
+        <button className="site-btn" onClick={() => setValues(defaults)}>
+          <RotateCcw size={13} /> Reset
+        </button>
+      </div>
+      <div className="swatches">
+        {(Object.keys(accents) as (keyof typeof accents)[]).map((color) => (
+          <button
+            key={color}
+            aria-label={color}
+            aria-pressed={values.color === color}
+            style={{ backgroundColor: accents[color][Number(dark)] }}
+            onClick={() => setValues({ ...values, color })}
+          >
+            {values.color === color && <Check size={16} />}
+          </button>
+        ))}
+      </div>
+      <div className="feel">
+        <span>Motion feel</span>
+        <div role="group" aria-label="Motion feel">
+          {(Object.keys(curves) as Feel[]).map((feel) => (
+            <button
+              className="site-btn"
+              key={feel}
+              aria-pressed={values.feel === feel}
+              onClick={() => setValues({ ...values, feel })}
+            >
+              {feel}
+            </button>
+          ))}
+        </div>
+      </div>
+      {ranges.map(({ field, name, ...props }) => (
+        <Slider
+          key={field}
+          {...props}
+          value={values[field]}
+          onValueChange={(next) => setValues((prev) => ({ ...prev, [field]: next }))}
+          label={
+            <span className="editor-label">
+              {name}{" "}
+              <span>
+                {values[field]}
+                {field === "unit" ? "px" : "×"}
+              </span>
+            </span>
+          }
+        />
+      ))}
+    </div>
+  )
+}
+
+export function TokenStudio({ theme }: { theme: ThemeSettings }) {
+  return (
+    <main className="page inner-page">
+      <h1>Design tokens</h1>
+      <p className="subtitle">
+        Tune the library across every preview. Your theme is saved in this browser.
+      </p>
+      <div className="split">
+        <div>
+          <Editor theme={theme} />
+          <h2>Theme CSS</h2>
+          <p>Import these overrides after the Limo UI stylesheet.</p>
+          <CodeBlock text={theme.css} label="theme.css" />
+        </div>
+        <div className="stage token-preview">
+          <Card>
+            <h2>Notifications</h2>
+            <Input type="email" aria-label="Email" placeholder="Your email address" />
+            <Checkbox label="Product announcements" defaultChecked />
+            <Switch label="Weekly summary" defaultChecked />
+            <Progress label="Storage · 65%" value={65} />
+            <Button onClick={theme.toggle}>Preview {theme.dark ? "light" : "dark"} theme</Button>
+          </Card>
+        </div>
+      </div>
+      <h2>Token layers</h2>
+      <p>
+        Set a primitive like <code>--limo-unit</code> to change the scale, a semantic role like{" "}
+        <code>--limo-surface</code> to restyle panels, or a component variable like{" "}
+        <code>--limo-button-radius</code> for a single control.
+      </p>
+      <CodeBlock
+        label="Overrides"
+        text={
+          ":root {\n  --limo-unit: 4px;\n  --limo-surface: var(--limo-white);\n}\n\n.toolbar {\n  --limo-button-radius: 999px;\n}"
+        }
+      />
+    </main>
+  )
+}

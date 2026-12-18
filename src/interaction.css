@@ -1,0 +1,88 @@
+/* A focus change grows the light around the control, never its text or caret. */
+:is(.limo-input, .limo-textarea, .limo-select, .limo-composer) {
+  --limo-ring-motion: var(--limo-fast) var(--limo-ease);
+  transition:
+    border-color var(--limo-fast) var(--limo-ease),
+    box-shadow var(--limo-ring-motion),
+    background-color var(--limo-fast) var(--limo-ease),
+    border-radius var(--limo-duration) var(--limo-ease),
+    padding var(--limo-field-resize, 0s) var(--limo-ease),
+    height var(--limo-field-resize, 0s) var(--limo-ease),
+    gap var(--limo-field-resize, 0s) var(--limo-ease);
+}
+:is(.limo-input, .limo-textarea):focus,
+.limo-select[data-popup-open],
+.limo-composer:focus-within {
+  --limo-ring-motion: var(--limo-duration) var(--limo-spring);
+  border-color: var(--limo-ring);
+  box-shadow:
+    var(--limo-focus-shadow, var(--limo-shadow-sm)),
+    0 0 0 4px color-mix(in srgb, var(--limo-ring) 12%, transparent),
+    0 3px 12px -3px color-mix(in srgb, var(--limo-ring) 14%, transparent);
+}
+:is(.limo-input, .limo-textarea):focus,
+.limo-composer:focus-within {
+  outline: 2px solid transparent;
+}
+
+/* Rotate only the trigger indicator. Item checkmarks and leading glyphs stay still. */
+.limo-select > .limo-select-icon,
+.limo-menu-chevron {
+  transition: transform var(--limo-fast) var(--limo-ease);
+}
+.limo-select[data-popup-open] > .limo-select-icon,
+[data-popup-open] > .limo-menu-chevron {
+  transform: rotate(180deg);
+  transition: transform var(--limo-duration) var(--limo-spring);
+}
+
+/* Base UI resolves the origin and the actual side after collision handling. */
+.limo-positioner .limo-menu,
+.limo-select-popup {
+  --limo-popup-x: 0px;
+  --limo-popup-y: 0px;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--limo-fast) var(--limo-ease),
+    transform var(--limo-duration) var(--limo-spring);
+}
+:is(.limo-menu, .limo-select-popup)[data-side="bottom"] {
+  --limo-popup-y: -5px;
+}
+:is(.limo-menu, .limo-select-popup)[data-side="top"] {
+  --limo-popup-y: 5px;
+}
+:is(.limo-menu, .limo-select-popup)[data-side="right"] {
+  --limo-popup-x: -5px;
+}
+:is(.limo-menu, .limo-select-popup)[data-side="left"] {
+  --limo-popup-x: 5px;
+}
+:is(.limo-menu, .limo-select-popup)[data-starting-style]:where(:not([data-limo-instant])) {
+  opacity: 0;
+  transform: translate(var(--limo-popup-x), var(--limo-popup-y)) scale(0.95);
+}
+:is(.limo-menu, .limo-select-popup)[data-ending-style] {
+  opacity: 0;
+  transform: translate(var(--limo-popup-x), var(--limo-popup-y)) scale(0.98);
+  transition-duration: var(--limo-fast);
+  transition-timing-function: var(--limo-ease);
+  pointer-events: none;
+}
+
+:is(.limo-select-popup, .limo-menu, .limo-select)[data-limo-instant],
+.limo-select[data-limo-instant] > .limo-select-icon,
+[data-limo-instant][aria-haspopup] > .limo-menu-chevron {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.limo-menu, .limo-select-popup)[data-starting-style] {
+    opacity: 1;
+    transform: none;
+  }
+  :is(.limo-input, .limo-textarea, .limo-select, .limo-composer, .limo-select-popup, .limo-menu),
+  .limo-select > .limo-select-icon,
+  .limo-menu-chevron {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,100 @@
+/* Raw materials. Prefixes keep Limo out of the host's resets and theme. */
+:root {
+  --limo-white: #fff;
+  --limo-gray-25: #fafafb;
+  --limo-gray-50: #f5f5f6;
+  --limo-gray-100: #ededee;
+  --limo-gray-200: #e4e4e7;
+  --limo-gray-300: #d6d6d9;
+  --limo-gray-400: #adadb3;
+  --limo-gray-500: #68686f;
+  --limo-gray-600: #525258;
+  --limo-gray-700: #38383e;
+  --limo-gray-800: #28282c;
+  --limo-gray-850: #212124;
+  --limo-gray-900: #19191c;
+  --limo-gray-950: #111113;
+  --limo-blue-600: #205fe7;
+  --limo-blue-300: #84b1ff;
+  --limo-font: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
+  --limo-unit: 4px;
+  --limo-rounding: 1.25;
+  --limo-speed: 1;
+  --limo-elevation: 1;
+  --limo-spring: cubic-bezier(0.19, 1.38, 0.38, 1);
+  --limo-ease: cubic-bezier(0.2, 0.78, 0.22, 1);
+  --limo-radius-full: 9999px;
+}
+
+/* Apply to <html> to include portaled menus. A subtree can override the same roles. */
+:root,
+[data-limo-theme] {
+  --limo-space-1: var(--limo-unit);
+  --limo-space-2: calc(2 * var(--limo-unit));
+  --limo-space-3: calc(3 * var(--limo-unit));
+  --limo-space-4: calc(4 * var(--limo-unit));
+  --limo-space-5: calc(5 * var(--limo-unit));
+  --limo-space-6: calc(6 * var(--limo-unit));
+  --limo-radius-sm: calc(6px * var(--limo-rounding));
+  --limo-radius-md: calc(9px * var(--limo-rounding));
+  --limo-radius-lg: calc(12px * var(--limo-rounding));
+  --limo-radius-xl: calc(18px * var(--limo-rounding));
+  --limo-fast: calc(130ms * var(--limo-speed));
+  --limo-duration: calc(220ms * var(--limo-speed));
+  --limo-control-sm: calc(22px + var(--limo-space-2));
+  --limo-control-md: calc(24px + var(--limo-space-3));
+  --limo-control-lg: calc(26px + var(--limo-space-4));
+  --limo-shadow-sm: 0 1px 2px rgb(0 0 0 / calc(0.055 * var(--limo-elevation)));
+  --limo-shadow-md:
+    0 1px 3px rgb(0 0 0 / calc(0.05 * var(--limo-elevation))),
+    0 5px 14px -5px rgb(0 0 0 / calc(0.1 * var(--limo-elevation)));
+  --limo-shadow-lg:
+    0 2px 6px rgb(0 0 0 / calc(0.05 * var(--limo-elevation))),
+    0 16px 48px -12px rgb(0 0 0 / calc(0.18 * var(--limo-elevation)));
+  --limo-ring: var(--limo-accent);
+}
+:root,
+[data-limo-theme="light"] {
+  --limo-bg: var(--limo-white);
+  --limo-surface: var(--limo-white);
+  --limo-subtle: var(--limo-gray-50);
+  --limo-hover: var(--limo-gray-100);
+  --limo-fg: var(--limo-gray-900);
+  --limo-muted: var(--limo-gray-500);
+  --limo-border: var(--limo-gray-200);
+  --limo-control-border: var(--limo-gray-300);
+  --limo-primary: var(--limo-gray-900);
+  --limo-on-primary: var(--limo-white);
+  --limo-accent: var(--limo-blue-600);
+  --limo-on-accent: var(--limo-white);
+  --limo-danger: #c22439;
+  --limo-warning: #97520b;
+  --limo-success: #087c53;
+}
+[data-limo-theme="light"] {
+  color-scheme: light;
+}
+[data-limo-theme="dark"] {
+  color-scheme: dark;
+  --limo-bg: var(--limo-gray-950);
+  --limo-surface: var(--limo-gray-850);
+  --limo-subtle: var(--limo-gray-800);
+  --limo-hover: var(--limo-gray-700);
+  --limo-fg: var(--limo-gray-50);
+  --limo-muted: var(--limo-gray-400);
+  --limo-border: var(--limo-gray-700);
+  --limo-control-border: var(--limo-gray-600);
+  --limo-primary: var(--limo-gray-50);
+  --limo-on-primary: var(--limo-gray-900);
+  --limo-accent: var(--limo-blue-300);
+  --limo-on-accent: var(--limo-gray-950);
+  --limo-danger: #ff8891;
+  --limo-warning: #fac372;
+  --limo-success: #63dba8;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-limo-theme] {
+    --limo-speed: 0 !important;
+  }
+}

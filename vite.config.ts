@@ -1,0 +1,53 @@
+import { defineConfig } from "vitest/config"
+import react from "@vitejs/plugin-react"
+import { fileURLToPath } from "node:url"
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react()],
+  base: "./",
+  // Choose polling before the macOS watcher initializes in isolated workspaces.
+  server: {
+    port: 5188,
+    strictPort: true,
+    watch: process.env.CHOKIDAR_USEPOLLING === "1" ? { usePolling: true, interval: 300 } : undefined,
+  },
+  resolve: {
+    alias: [
+      { find: /^@limo-ui\/react$/, replacement: fileURLToPath(new URL("./src/index.ts", import.meta.url)) },
+      {
+        find: "@limo-ui/react/styles.css",
+        replacement: fileURLToPath(new URL("./src/styles.css", import.meta.url)),
+      },
+    ],
+  },
+  build: {
+    outDir: "site-dist",
+    rolldownOptions: {
+      output: {
+        codeSplitting:
+          mode === "offline"
+            ? false
+            : {
+                groups: [
+                  { name: "react", test: /node_modules\/(react|react-dom|scheduler)\// },
+                  { name: "base", test: /node_modules\/(@base-ui|@floating-ui)\// },
+                  {
+                    name: "motion",
+                    test: /node_modules\/(motion|motion-dom|motion-utils|framer-motion)\//,
+                  },
+                ],
+              },
+      },
+    },
+  },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["tests/setup.ts"],
+    include: ["tests/**/*.test.{ts,tsx}"],
+    globals: true,
+    coverage: {
+      include: ["src/**/*.{ts,tsx}"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
+  },
+}))
