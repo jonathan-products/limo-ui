@@ -155,6 +155,12 @@
   transform: translate(var(--drawer-swipe-movement-x, 0), var(--drawer-swipe-movement-y, 0));
 }
 
+/* Keep the same DOM across edge changes. Side drawers lay out the regions directly in the scrollport. */
+.limo-drawer:not([data-side="bottom"]) > .limo-surface-size,
+.limo-drawer:not([data-side="bottom"]) > .limo-surface-size > .limo-surface-layout {
+  display: contents;
+}
+
 .limo-drawer[data-side="left"] {
   left: 0;
   --limo-drawer-out: translateX(-100%);

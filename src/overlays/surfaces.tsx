@@ -64,13 +64,6 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(function Dialog(pr
 
 export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(props, ref) {
   const { trigger, side = "right", className, style, children, footer } = props
-  const content = (
-    <>
-      <Header {...props} drawer />
-      <Sheet.Content>{children}</Sheet.Content>
-      {footer != null && <div className="limo-overlay-footer">{footer}</div>}
-    </>
-  )
   return (
     <Sheet.Root {...rootProps(props)} swipeDirection={side === "bottom" ? "down" : side}>
       {trigger && <Sheet.Trigger render={trigger} />}
@@ -85,13 +78,11 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(pr
             className={clsx("limo-overlay limo-drawer", className)}
             style={style}
           >
-            {side === "bottom" ? (
-              <AdaptiveHeight className="limo-surface-size" contentClassName="limo-surface-layout">
-                {content}
-              </AdaptiveHeight>
-            ) : (
-              content
-            )}
+            <AdaptiveHeight className="limo-surface-size" contentClassName="limo-surface-layout">
+              <Header {...props} drawer />
+              <Sheet.Content>{children}</Sheet.Content>
+              {footer != null && <div className="limo-overlay-footer">{footer}</div>}
+            </AdaptiveHeight>
           </Sheet.Popup>
         </Sheet.Viewport>
       </Sheet.Portal>
