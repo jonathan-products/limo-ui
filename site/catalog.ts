@@ -348,5 +348,12 @@ export const catalog = [
     "Browse and select a nested outline with expandable branches.",
     "items, label, selectedId, expandedIds, onSelectedChange, onExpandedChange",
   ),
+  entry(
+    "ApprovalInbox",
+    "Approval Inbox",
+    "AI",
+    "Search pending or reviewed requests, inspect their scope, and submit a decision through your app.",
+    "requests, onDecision, title, className",
+  ),
 ]
 export type Entry = (typeof catalog)[number]
