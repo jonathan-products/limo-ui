@@ -23,8 +23,9 @@ test("visitors can open the playground, follow the docs and use a component deep
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   expect([...loaded]).toEqual(expect.arrayContaining(["script", "stylesheet", "font", "image"]))
 
-  await page.getByRole("link", { name: "Get started" }).click()
-  await expect(page).toHaveURL("/#/docs")
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Installation" }).click()
+  await expect(page).toHaveURL("/#/docs/installation")
+  await expect(page.getByRole("heading", { name: "Manual Installation", exact: true })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Install the package" })).toBeVisible()
   // Let the guide's code font finish loading before the deep-link reload can cancel it.
   const code = page.locator("pre code").first()

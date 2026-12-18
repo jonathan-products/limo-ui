@@ -15,7 +15,7 @@
 .limo-adorned-input > :is(.limo-input-decoration, .limo-input-action) {
   position: absolute;
   inset-block-start: 50%;
-  transform: translateY(-50%);
+  translate: 0 -50%;
 }
 
 .limo-adorned-input > .limo-input-decoration {
