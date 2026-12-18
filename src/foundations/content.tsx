@@ -48,7 +48,12 @@ export interface KeyboardShortcutProps extends ComponentPropsWithoutRef<"span"> 
 }
 export function KeyboardShortcut({ keys, className, ...props }: KeyboardShortcutProps) {
   return (
-    <span {...props} aria-label={keys.join(" + ")} className={clsx("limo-shortcut", className)}>
+    <span
+      role="group"
+      {...props}
+      aria-label={keys.join(" + ")}
+      className={clsx("limo-shortcut", className)}
+    >
       {keys.map((key, index) => (
         <kbd aria-hidden="true" key={index}>
           {key}
@@ -157,9 +162,8 @@ function ContentState({ title, icon, action, children, className, ...props }: Co
     </div>
   )
 }
-export function EmptyState(props: ContentStateProps) {
-  return <ContentState {...props} />
-}
+export { EmptyState } from "../controls/EmptyState.js"
+
 export function ErrorState(props: ContentStateProps) {
   return <ContentState role="alert" {...props} />
 }

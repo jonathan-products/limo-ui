@@ -17,6 +17,8 @@ export interface TreeViewItem {
   /** A unique ID across the tree. */
   id: string
   label: string
+  /** Supplemental accessible text that leaves the item label unchanged. */
+  description?: string
   /** Decorative content, such as an icon. */
   icon?: ReactNode
   children?: readonly TreeViewItem[]
@@ -119,6 +121,7 @@ function TreeRows(props: TreeRowsProps) {
         key={item.id}
         id={id}
         role="treeitem"
+        aria-describedby={item.description ? id + "-description" : undefined}
         aria-selected={selectedId === item.id}
         aria-expanded={branch ? open : undefined}
         aria-level={level}
@@ -153,6 +156,11 @@ function TreeRows(props: TreeRowsProps) {
           )}
           <span>{item.label}</span>
         </div>
+        {item.description && (
+          <span id={id + "-description"} hidden>
+            {item.description}
+          </span>
+        )}
         {open && (
           <div role="group">
             <TreeRows {...props} nodes={children} />
