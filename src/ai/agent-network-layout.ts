@@ -104,8 +104,13 @@ export function networkConnector(from: RenderNode, to: RenderNode, { railWidth, 
     return `M ${x1 + 42} ${start + 28} C ${x1 + 83} ${start + 42}, ${x1 + 83} ${start - 42}, ${x1 + 42} ${start - 28}`
   }
   if (start === end) {
-    const dir = Math.sign(x2 - x1)
-    return `M ${x1 + dir * 67} ${start + 9} L ${x2 - dir * 67} ${end + 9}`
+    // Opposite directions use opposite row gutters. Vertical anchors stay outside fluid-width cards.
+    const direction = x1 < x2 ? 1 : -1
+    const source = x1 + direction * 12
+    const target = x2 - direction * 12
+    const anchor = start + direction * 31
+    const gutter = start + direction * 44
+    return `M ${source} ${anchor} C ${source} ${gutter}, ${target} ${gutter}, ${target} ${anchor}`
   }
   const backwards = start > end
   const y1 = start + (backwards ? -28 : 28)

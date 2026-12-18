@@ -134,6 +134,35 @@ describe("AgentNetwork", () => {
     expect(inspector()).toHaveTextContent("Return directly")
   })
 
+  it("keeps a same-stage arrow outside both cards when a cycle falls back to host order", () => {
+    const { container } = render(
+      <AgentNetwork
+        agents={[
+          { id: "publish", name: "Publish", status: "waiting" },
+          { id: "lead", name: "Lead", status: "running" },
+          { id: "research", name: "Research", status: "idle" },
+        ]}
+        handoffs={[
+          { id: "assign", from: "lead", to: "research", label: "Assign" },
+          { id: "reply", from: "research", to: "lead", label: "Return" },
+          { id: "release", from: "lead", to: "publish", label: "Release" },
+        ]}
+      />,
+    )
+    const path = container.querySelectorAll(".limo-agent-network-connections > path")[2]
+    const coordinates =
+      path
+        ?.getAttribute("d")
+        ?.match(/[\d.]+/g)
+        ?.map(Number) ?? []
+    const [startX, startY] = coordinates
+    const [endX, endY] = coordinates.slice(-2)
+    expect(endX).toBeLessThan(startX)
+    expect(startY).toBeLessThan(20)
+    expect(endY).toBeLessThan(20)
+    expect(path).toHaveAttribute("marker-end")
+  })
+
   it("recovers selected and focused agents when updates remove them, with a stable empty title", async () => {
     const user = userEvent.setup()
     const { rerender } = render(
