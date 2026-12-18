@@ -101,6 +101,7 @@ test("the setup page copies the prompt and offers an agent menu", async ({ conte
   )
   await expect(menu.getByRole("menuitem", { name: "Open in Pi", exact: true })).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await expect(menu).toHaveCSS("opacity", "1")
   const { violations } = await new AxeBuilder({ page })
     .include(".agent-menu")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
