@@ -390,5 +390,12 @@ export const catalog = [
     "Show a task outcome with its status, details and next steps.",
     "title, status, statusLabel, headingLevel, description, details, actions, icon",
   ),
+  entry(
+    "Segmented",
+    "Segmented",
+    "Inputs",
+    "Choose one of several options in a compact segmented control.",
+    "options, value, defaultValue, onValueChange, name, disabled",
+  ),
 ]
 export type Entry = (typeof catalog)[number]

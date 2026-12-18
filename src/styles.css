@@ -18,4 +18,5 @@
 @import "./patterns/file-tree.css";
 @import "./ai/agent-network.css";
 @import "./patterns/result.css";
+@import "./controls/segmented.css";
 @import "./interaction.css";
