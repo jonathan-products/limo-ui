@@ -334,5 +334,12 @@ export const catalog = [
     "Trace proportional flows through a layered graph. Inspect nodes, connected paths and exact values.",
     "title, nodes, links, formatValue, className",
   ),
+  entry(
+    "DateRangePicker",
+    "Date Range Picker",
+    "Inputs",
+    "Choose an inclusive date range, review the start and end dates, and apply the selection.",
+    "value, defaultValue, onValueChange, disabledDates, defaultMonth, startMonth, endMonth, locale, messages",
+  ),
 ]
 export type Entry = (typeof catalog)[number]
