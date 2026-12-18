@@ -1,0 +1,131 @@
+.limo-color-area {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  color: var(--limo-fg);
+  font-family: var(--limo-font);
+}
+
+.limo-color-area > legend {
+  padding: 0;
+  margin-block-end: var(--limo-space-3);
+  overflow-wrap: anywhere;
+}
+
+.limo-color-area-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--limo-space-3);
+  min-inline-size: 0;
+}
+
+.limo-color-area-plane {
+  position: relative;
+  justify-self: stretch;
+  min-inline-size: 0;
+  min-block-size: 6.5rem;
+  aspect-ratio: 2 / 1;
+  margin-inline: 10px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+/* Keep the hit area rectangular so a corner marker can start another drag. */
+.limo-color-area-plane::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  border-radius: var(--limo-radius-lg);
+  background:
+    linear-gradient(to bottom, transparent, #000), linear-gradient(to right, #fff, transparent),
+    hsl(var(--limo-color-area-hue) 100% 50%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 25%);
+}
+
+.limo-color-area:disabled .limo-color-area-plane {
+  cursor: not-allowed;
+  touch-action: auto;
+}
+
+/* The marker can also start a drag where it extends beyond the plane. */
+.limo-color-area-marker {
+  position: absolute;
+  left: var(--limo-color-area-saturation);
+  top: var(--limo-color-area-darkness);
+  inline-size: 16px;
+  block-size: 16px;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  border-radius: var(--limo-radius-full);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px #171717;
+  background: var(--limo-color-area-sample);
+}
+
+.limo-color-area-value {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-2);
+  inline-size: fit-content;
+  color: var(--limo-fg);
+  font-size: 0.8125rem;
+}
+
+.limo-color-area-swatch {
+  box-sizing: border-box;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-sm);
+  background: var(--limo-color-area-sample);
+}
+
+.limo-color-area-axis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.limo-color-area-axis > span {
+  min-inline-size: 4.5ch;
+  text-align: end;
+  color: var(--limo-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-color-area-axis > input {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--limo-control-sm);
+  margin: 0;
+  accent-color: var(--limo-accent);
+}
+
+.limo-color-area-axis > input:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+  border-radius: var(--limo-radius-sm);
+}
+
+@media (forced-colors: active) {
+  .limo-color-area-plane::before {
+    outline: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .limo-color-area-marker {
+    background: Canvas;
+    border-color: CanvasText;
+    outline: 1px solid Canvas;
+  }
+
+  .limo-color-area-axis > input:focus-visible {
+    outline-color: Highlight;
+  }
+}
