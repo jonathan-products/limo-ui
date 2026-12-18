@@ -69,6 +69,8 @@
 }
 
 .limo-sidebar {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: var(--limo-space-3);
   padding: var(--limo-space-2);
@@ -97,8 +99,34 @@
   border-radius: var(--limo-radius-sm);
   overflow-wrap: anywhere;
 }
-.limo-workspace-link:hover {
+@media (hover: hover) and (pointer: fine) {
+  .limo-workspace-link:hover {
+    background: var(--limo-hover);
+  }
+}
+.limo-sidebar[data-limo-row-selection]::before {
+  inset-inline: var(--limo-space-2);
+  border-radius: var(--limo-radius-sm);
   background: var(--limo-hover);
+  border: 0;
+}
+@media (forced-colors: none) {
+  .limo-sidebar[data-limo-row-selection] .limo-workspace-link[aria-current] {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .limo-workspace-link {
+    transition:
+      background-color var(--limo-fast) var(--limo-ease),
+      color var(--limo-fast) var(--limo-ease);
+  }
+  .limo-workspace-trigger:not([data-limo-instant]) .limo-workspace-name {
+    transition: opacity var(--limo-fast) var(--limo-ease);
+    @starting-style {
+      opacity: 0.45;
+    }
+  }
 }
 .limo-workspace-link[aria-current] {
   background: var(--limo-hover);
@@ -169,9 +197,9 @@
 .limo-resizable-panels {
   --limo-resize-track: 14px;
   display: grid;
-  grid-template-columns: minmax(0, calc((100% - var(--limo-resize-track)) * var(--limo-primary-size))) var(
-      --limo-resize-track
-    ) minmax(0, 1fr);
+  grid-template-columns:
+    minmax(0, calc((100% - var(--limo-resize-track)) * var(--limo-primary-size))) var(--limo-resize-track)
+    minmax(0, 1fr);
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 0;
@@ -179,9 +207,9 @@
 
 .limo-resizable-panels[data-orientation="vertical"] {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, calc((100% - var(--limo-resize-track)) * var(--limo-primary-size))) var(
-      --limo-resize-track
-    ) minmax(0, 1fr);
+  grid-template-rows:
+    minmax(0, calc((100% - var(--limo-resize-track)) * var(--limo-primary-size))) var(--limo-resize-track)
+    minmax(0, 1fr);
   block-size: 18rem;
 }
 

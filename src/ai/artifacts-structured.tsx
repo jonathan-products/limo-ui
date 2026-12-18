@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { useState, type ReactNode } from "react"
 
@@ -146,9 +147,10 @@ export function StructuredOutputViewer({
     maxDepth: boundedLimit(maxDepth, 24, 12),
     maxEntries: boundedLimit(maxEntriesPerNode, 1000, 100),
   }
-  return (
+  const viewer = (
     <section className={clsx("limo-structured-output", className)} aria-label={label}>
       <StructuredNode value={value} depth={0} ancestors={new Set()} options={options} />
     </section>
   )
+  return <AdaptiveHeight>{viewer}</AdaptiveHeight>
 }

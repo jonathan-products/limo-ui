@@ -18,10 +18,17 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: var(--limo-space-3);
+  column-gap: var(--limo-space-3);
+}
+
+.limo-approval-inbox-detail {
+  margin-block-start: var(--limo-space-3);
 }
 
 @container (min-width: 36rem) {
+  .limo-approval-inbox-detail {
+    margin-block-start: 0;
+  }
   .limo-approval-inbox-content:has(.limo-approval-inbox-detail) {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
@@ -81,7 +88,7 @@
   padding: var(--limo-space-2);
   border: 1px solid transparent;
   border-radius: var(--limo-radius-md);
-  background: var(--limo-surface);
+  background: transparent;
   color: var(--limo-fg);
   font: inherit;
   text-align: start;
@@ -92,8 +99,10 @@
     border-color var(--limo-fast) var(--limo-ease);
 }
 
-.limo-approval-inbox-list button:hover {
-  background: var(--limo-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .limo-approval-inbox-list button:hover {
+    background: var(--limo-subtle);
+  }
 }
 
 .limo-approval-inbox-list button:focus-visible {
@@ -127,7 +136,14 @@
 }
 
 .limo-approval-inbox-detail {
+  transition: opacity var(--limo-fast) var(--limo-ease);
   min-inline-size: 0;
+}
+
+@starting-style {
+  .limo-approval-inbox-detail {
+    opacity: 0.55;
+  }
 }
 
 .limo-approval-inbox-detail > .limo-tool-approval {

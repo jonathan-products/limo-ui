@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useState } from "react"
 import { clsx } from "clsx"
 import { DayPicker, type PropsBase } from "react-day-picker"
@@ -27,6 +28,14 @@ export interface CalendarProps extends Pick<
   onValueChange?: (date: Date) => void
 }
 
+function Months({ children, ...props }: React.ComponentPropsWithoutRef<"div">) {
+  return (
+    <div {...props}>
+      <AdaptiveHeight>{children}</AdaptiveHeight>
+    </div>
+  )
+}
+
 export function Calendar({
   value,
   defaultValue,
@@ -51,6 +60,7 @@ export function Calendar({
         ...labels,
       }}
       classNames={calendarClassNames}
+      components={{ Months }}
       className={clsx("limo-calendar", className)}
       mode="single"
       required

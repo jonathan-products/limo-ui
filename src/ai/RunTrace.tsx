@@ -1,5 +1,8 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useRowSelection } from "../useRowSelection.js"
+
 import { useCallback, useId, useMemo, useRef, useState } from "react"
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react"
 import { clsx } from "clsx"
@@ -256,6 +259,7 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
   const rows = useMemo(() => orderSpans(spans), [spans])
   const filtered = useMemo(() => filterSpans(rows, query), [rows, query])
   const selected = filtered.find(({ span }) => span.id === selectedId) ?? filtered[0]
+  useRowSelection(list, '.limo-trace-row[aria-pressed="true"]', selected?.span.id, filtered)
   const duration = rows.reduce((max, { span }) => Math.max(max, span.startMs + span.durationMs), 0)
 
   return (
@@ -266,44 +270,48 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
         </strong>
         <span role="status">{spanCount(rows.length, filtered.length)}</span>
       </div>
-      {rows.length > 0 && (
-        <Input
-          type="search"
-          aria-label="Filter spans"
-          placeholder="Filter spans…"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      )}
-      {selected && (
-        <div className="limo-trace-body">
-          <div>
-            <div className="limo-trace-axis" aria-hidden>
-              <span>Elapsed</span>
-              <span className="limo-trace-ticks">
-                <span>0 ms</span>
-                {duration > 0 && <span>{timeLabel(duration)}</span>}
-              </span>
+      <AdaptiveHeight contentClassName="limo-trace-content">
+        {rows.length > 0 && (
+          <Input
+            type="search"
+            aria-label="Filter spans"
+            placeholder="Filter spans…"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        )}
+        {selected && (
+          <div className="limo-trace-body">
+            <div>
+              <div className="limo-trace-axis" aria-hidden>
+                <span>Elapsed</span>
+                <span className="limo-trace-ticks">
+                  <span>0 ms</span>
+                  {duration > 0 && <span>{timeLabel(duration)}</span>}
+                </span>
+              </div>
+              <ol ref={list} className="limo-trace-list" role="list" aria-label="Spans">
+                {filtered.map((row, index) => (
+                  <li key={row.span.id}>
+                    <SpanButton
+                      row={row}
+                      range={duration}
+                      selected={row === selected}
+                      inspectId={inspectId}
+                      onSelect={setSelectedId}
+                      onNavigate={(event) => navigateSpans(event, index, filtered.length)}
+                      onFocusedRemoval={restoreFocus}
+                    />
+                  </li>
+                ))}
+              </ol>
             </div>
-            <ol ref={list} className="limo-trace-list" role="list" aria-label="Spans">
-              {filtered.map((row, index) => (
-                <li key={row.span.id}>
-                  <SpanButton
-                    row={row}
-                    range={duration}
-                    selected={row === selected}
-                    inspectId={inspectId}
-                    onSelect={setSelectedId}
-                    onNavigate={(event) => navigateSpans(event, index, filtered.length)}
-                    onFocusedRemoval={restoreFocus}
-                  />
-                </li>
-              ))}
-            </ol>
+            <AdaptiveHeight>
+              <SpanDetails key={selected.span.id} id={inspectId} row={selected} />
+            </AdaptiveHeight>
           </div>
-          <SpanDetails id={inspectId} row={selected} />
-        </div>
-      )}
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }

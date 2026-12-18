@@ -1,5 +1,7 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar"
 import { Progress as BaseProgress } from "@base-ui/react/progress"
 import { Separator as BaseSeparator } from "@base-ui/react/separator"
@@ -126,8 +128,10 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
       data-tone={tone}
       className={clsx("limo-alert", className)}
     >
-      {title != null && <strong>{title}</strong>}
-      {children}
+      <AdaptiveHeight>
+        {title != null && <strong>{title}</strong>}
+        {children}
+      </AdaptiveHeight>
     </div>
   )
 })

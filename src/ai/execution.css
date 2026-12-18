@@ -169,3 +169,7 @@
   outline: 2px solid var(--limo-ring);
   outline-offset: 2px;
 }
+
+.limo-execution-size {
+  inline-size: 100%;
+}

@@ -5,10 +5,23 @@
   min-inline-size: 0;
 }
 
-.limo-form {
+.limo-form,
+.limo-form-content {
   display: grid;
   gap: var(--limo-space-4);
   justify-items: stretch;
+}
+
+/* Include the summary's gap in its measured height, even when it shrinks to zero. */
+.limo-form-content:has(> .limo-error-slot) {
+  row-gap: 0;
+}
+.limo-form-content:has(> .limo-error-slot) > :not(.limo-error-slot) ~ :not(.limo-error-slot),
+.limo-form-content > .limo-error-slot:not(:first-child) .limo-error-summary {
+  margin-block-start: var(--limo-space-4);
+}
+.limo-form-content > .limo-error-slot:first-child:not(:last-child) .limo-error-summary {
+  margin-block-end: var(--limo-space-4);
 }
 
 .limo-fieldset {
@@ -61,6 +74,10 @@
   list-style: none;
 }
 
+.limo-repeating-fields:empty {
+  margin: 0;
+}
+
 .limo-repeating-fields > li {
   display: grid;
   align-items: end;
@@ -86,4 +103,10 @@
 .limo-error-summary a {
   color: inherit;
   text-underline-offset: 0.16em;
+}
+
+.limo-error-summary a:focus-visible,
+.limo-error-summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }

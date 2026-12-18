@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useEffect, useRef, useState } from "react"
 import { Button } from "../controls/actions.js"
 
@@ -149,7 +150,7 @@ export function RichTextEditor({
     emit(root)
   }
 
-  return (
+  const editor = (
     <div className="limo-editor-stack">
       {!readOnly && (
         <div className="limo-editor-actions" role="group" aria-label="Text formatting">
@@ -196,4 +197,5 @@ export function RichTextEditor({
       />
     </div>
   )
+  return <AdaptiveHeight>{editor}</AdaptiveHeight>
 }

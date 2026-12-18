@@ -16,6 +16,16 @@
   font: 400 14px/1.5 var(--limo-font);
   color: var(--limo-fg);
 }
+.limo-history {
+  width: 100%;
+  gap: inherit;
+}
+.limo-history-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+}
 .limo-chat-log {
   max-height: var(--limo-chat-height, 20rem);
   width: 100%;
@@ -54,10 +64,12 @@
 .limo-composer {
   --limo-panel-radius: var(--limo-composer-radius, calc(var(--limo-radius-xl) + 3px));
   padding: var(--limo-space-3);
+  --limo-focus-shadow: var(--limo-shadow-md);
+}
+.limo-draft-content {
   display: flex;
   flex-direction: column;
   gap: var(--limo-space-2);
-  --limo-focus-shadow: var(--limo-shadow-md);
 }
 .limo-composer textarea {
   padding: 3px var(--limo-space-1);
@@ -114,8 +126,10 @@
   background: var(--limo-primary);
   color: var(--limo-on-primary);
 }
-.limo-composer button.limo-send:hover:not(:disabled) {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .limo-composer button.limo-send:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
 }
 .limo-composer button:disabled {
   opacity: 0.5;
@@ -211,47 +225,6 @@
 .limo-task[data-paused="true"] .limo-step-icon {
   animation: none;
 }
-.limo-context {
-  text-align: start;
-}
-.limo-capacity {
-  font-size: 28px;
-  letter-spacing: -0.04em;
-  margin: var(--limo-space-2) 0;
-}
-.limo-capacity small {
-  font-size: 13px;
-  color: var(--limo-muted);
-  letter-spacing: normal;
-}
-.limo-meter {
-  display: flex;
-  height: 34px;
-  gap: 3px;
-}
-.limo-meter span {
-  border-radius: var(--limo-radius-sm);
-  background: var(--limo-subtle);
-  transition: flex-grow var(--limo-duration) var(--limo-ease);
-}
-.limo-key {
-  display: flex;
-  gap: var(--limo-space-3);
-  flex-wrap: wrap;
-  font-size: 12px;
-  margin-top: var(--limo-space-3);
-  font-variant-numeric: tabular-nums;
-}
-.limo-key > span {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-}
-.limo-key i {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-}
 .limo-words > span[aria-hidden] > * {
   display: inline-block;
   animation: limo-appear calc(var(--limo-duration) * 2.2) var(--limo-ease) both;
@@ -284,7 +257,7 @@
 .limo-roll > span {
   grid-area: 1/1;
   transition:
-    transform calc(1.5 * var(--limo-duration)) var(--limo-ease),
+    transform var(--limo-duration) var(--limo-ease),
     opacity var(--limo-duration);
   text-align: center;
 }
@@ -292,17 +265,27 @@
   transform: translateY(110%);
   opacity: 0;
 }
-:is(button, a):hover .limo-roll > span:first-child,
-.limo-roll:hover > span:first-child,
+@media (hover: hover) and (pointer: fine) {
+  :is(button, a):hover .limo-roll > span:first-child,
+  .limo-roll:hover > span:first-child {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+  :is(button, a):hover .limo-roll > span + span,
+  .limo-roll:hover > span + span {
+    transform: none;
+    opacity: 1;
+  }
+}
 :focus-visible .limo-roll > span:first-child {
   transform: translateY(-110%);
   opacity: 0;
+  transition: none;
 }
-:is(button, a):hover .limo-roll > span + span,
-.limo-roll:hover > span + span,
 :focus-visible .limo-roll > span + span {
   transform: none;
   opacity: 1;
+  transition: none;
 }
 @keyframes limo-appear {
   from {
@@ -337,41 +320,25 @@
 .limo-orb {
   display: block;
   flex-shrink: 0;
-  transition: transform calc(var(--limo-duration) * 2) var(--limo-ease);
+  transition: scale var(--limo-duration) var(--limo-ease);
 }
-.limo-orb:hover {
-  transform: rotate(24deg) scale(1.045);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .limo-orb:hover {
+    scale: 1.045;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .limo-orb[data-active="true"] {
     animation: limo-rotate calc(4s * var(--limo-speed)) linear infinite;
   }
 }
-/* Animate intrinsic details height where supported. Older engines use native disclosure. */
-@supports (interpolate-size: allow-keywords) {
-  .limo-task details {
-    interpolate-size: allow-keywords;
-  }
-  .limo-task details::details-content {
-    block-size: 0;
-    overflow: clip;
-    transition:
-      block-size calc(1.2 * var(--limo-duration)) var(--limo-ease),
-      content-visibility calc(1.2 * var(--limo-duration)) allow-discrete;
-  }
-  .limo-task details[open]::details-content {
-    block-size: auto;
-  }
-}
 .limo-task summary > svg {
   transition-timing-function: var(--limo-spring);
 }
 .limo-task li[data-state="complete"] .limo-step-icon {
-  animation: limo-step-tick calc(var(--limo-duration) * 1.3) var(--limo-spring);
+  animation: limo-step-tick var(--limo-duration) var(--limo-spring);
 }
-.limo-composer textarea {
-  transition: height var(--limo-duration) var(--limo-ease);
-}
+
 .limo-composer .limo-send:enabled svg {
   animation: limo-send-in var(--limo-duration) var(--limo-spring);
 }
@@ -386,11 +353,7 @@
     font-size: 16px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .limo-orb:hover {
-    transform: none;
-  }
-}
+
 .limo-send:disabled svg {
   opacity: 0.9;
 }
@@ -404,8 +367,4 @@
 }
 .limo-composer-row {
   flex-wrap: wrap;
-}
-.limo-roll:focus-visible > span + span {
-  transform: none;
-  opacity: 1;
 }

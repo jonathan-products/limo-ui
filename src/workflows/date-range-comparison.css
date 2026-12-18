@@ -13,6 +13,12 @@
   container: limo-date-comparison / inline-size;
 }
 
+.limo-date-comparison-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--limo-space-3);
+}
+
 .limo-date-comparison-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

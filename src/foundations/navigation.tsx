@@ -15,6 +15,7 @@ import {
 } from "react"
 import { Button, Toggle, type ButtonProps } from "../controls/actions.js"
 import { DropdownMenu, type DropdownMenuItem } from "../overlays/anchored.js"
+import { usePopupMotion } from "../usePopupMotion.js"
 import { Link } from "./layout.js"
 
 export { SlideToConfirm, type SlideToConfirmProps } from "./SlideToConfirm.js"
@@ -238,14 +239,20 @@ function MenuLink({ item, closeOnClick }: { item: NavigationMenuLink; closeOnCli
 }
 
 export function NavigationMenu({ label, items, className }: NavigationMenuProps) {
+  const { change, instant } = usePopupMotion()
   return (
-    <BaseNav.Root aria-label={label} className={clsx("limo-navigation-menu", className)}>
+    <BaseNav.Root
+      onValueChange={(next, details) => change(next !== null, details)}
+      aria-label={label}
+      className={clsx("limo-navigation-menu", className)}
+    >
       <BaseNav.List className="limo-nav-list">
         {items.map((item) => (
           <BaseNav.Item key={item.id} value={item.id}>
             {item.links ? (
               <>
                 <BaseNav.Trigger
+                  data-limo-instant={instant}
                   className="limo-button"
                   data-variant="ghost"
                   type="button"
@@ -272,7 +279,7 @@ export function NavigationMenu({ label, items, className }: NavigationMenuProps)
       </BaseNav.List>
       <BaseNav.Portal>
         <BaseNav.Positioner align="start" sideOffset={6} className="limo-positioner">
-          <BaseNav.Popup className="limo-overlay limo-nav-popup">
+          <BaseNav.Popup className="limo-overlay limo-nav-popup" data-limo-instant={instant}>
             <BaseNav.Viewport />
           </BaseNav.Popup>
         </BaseNav.Positioner>

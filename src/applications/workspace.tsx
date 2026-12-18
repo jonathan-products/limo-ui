@@ -1,8 +1,10 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { Check, ChevronsUpDown } from "lucide-react"
-import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react"
+import { useId, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react"
+import { useRowSelection } from "../useRowSelection.js"
 import { Button } from "../controls/actions.js"
 import { Avatar } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
@@ -37,21 +39,23 @@ export function AppShell({
   return (
     <div className={clsx("limo-app-shell", className)} {...props}>
       <SkipLink targetId={id}>{skipLabel}</SkipLink>
-      {header != null && <div className="limo-app-shell-header">{header}</div>}
-      <div className="limo-app-shell-layout" data-navigation={navigation != null ? "" : undefined}>
-        {navigation != null && (
-          <div
-            className="limo-app-shell-navigation"
-            data-alternate={mobileNavigation != null ? "" : undefined}
-          >
-            {navigation}
-          </div>
-        )}
-        <Content id={id} tabIndex={-1} className="limo-app-shell-content">
-          {children}
-        </Content>
-      </div>
-      {mobileNavigation != null && <div className="limo-app-shell-mobile">{mobileNavigation}</div>}
+      <AdaptiveHeight>
+        {header != null && <div className="limo-app-shell-header">{header}</div>}
+        <div className="limo-app-shell-layout" data-navigation={navigation != null ? "" : undefined}>
+          {navigation != null && (
+            <div
+              className="limo-app-shell-navigation"
+              data-alternate={mobileNavigation != null ? "" : undefined}
+            >
+              {navigation}
+            </div>
+          )}
+          <Content id={id} tabIndex={-1} className="limo-app-shell-content">
+            {children}
+          </Content>
+        </div>
+        {mobileNavigation != null && <div className="limo-app-shell-mobile">{mobileNavigation}</div>}
+      </AdaptiveHeight>
     </div>
   )
 }
@@ -85,8 +89,11 @@ function WorkspaceNavLink({ item }: { item: WorkspaceLink }) {
 }
 
 export function Sidebar({ label, sections, className }: SidebarProps) {
+  const nav = useRef<HTMLElement>(null)
+  const current = sections.flatMap(({ links }) => links).find((link) => link.current)
+  useRowSelection(nav, ".limo-workspace-link[aria-current]", current?.id, sections)
   return (
-    <nav aria-label={label} className={clsx("limo-sidebar", className)}>
+    <nav ref={nav} aria-label={label} className={clsx("limo-sidebar", className)}>
       {sections.map((section, index) => (
         <div key={section.title ?? index}>
           {section.title && <p className="limo-sidebar-label">{section.title}</p>}
@@ -112,7 +119,7 @@ export interface PageHeaderProps {
 }
 
 export function PageHeader({ title, description, actions, headingLevel = 1, className }: PageHeaderProps) {
-  return (
+  const header = (
     <header className={clsx("limo-page-header", className)}>
       <div>
         <Heading level={headingLevel}>{title}</Heading>
@@ -125,6 +132,7 @@ export function PageHeader({ title, description, actions, headingLevel = 1, clas
       {actions != null && <div className="limo-page-header-actions">{actions}</div>}
     </header>
   )
+  return <AdaptiveHeight>{header}</AdaptiveHeight>
 }
 
 export interface WorkspaceOption {
@@ -167,7 +175,9 @@ export function WorkspaceSwitcher({
           disabled={!items.length}
           aria-label={selected ? `${label}: ${selected.name}` : label}
         >
-          <span>{selected?.name ?? placeholder}</span>
+          <span key={selected?.id} className="limo-workspace-name">
+            {selected?.name ?? placeholder}
+          </span>
           <ChevronsUpDown aria-hidden size={15} />
         </Button>
       }

@@ -75,6 +75,25 @@ describe("Surface overlays", () => {
     await waitFor(() => expect(surface).not.toBeInTheDocument())
   })
 
+  it("keeps the focused draft when an open drawer changes edges", async () => {
+    const user = userEvent.setup()
+    const drawer = (side: "left" | "right" | "bottom") => (
+      <Drawer side={side} title="Edit profile" defaultOpen>
+        <input aria-label="Display name" />
+      </Drawer>
+    )
+    const { rerender } = render(drawer("right"))
+    const input = await screen.findByRole("textbox", { name: "Display name" })
+    await user.type(input, "Unsaved")
+    for (const side of ["bottom", "left"] as const) {
+      rerender(drawer(side))
+      expect(screen.getByRole("dialog")).toHaveAttribute("data-side", side)
+      expect(screen.getByRole("textbox", { name: "Display name" })).toBe(input)
+      expect(input).toHaveValue("Unsaved")
+      expect(input).toHaveFocus()
+    }
+  })
+
   it("supports a controlled dialog without a trigger", async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()

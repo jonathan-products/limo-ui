@@ -1,6 +1,7 @@
 "use client"
 
-import { useRef, useState, type ReactElement, type RefObject } from "react"
+import { useEffect, useRef, useState, type ReactElement, type RefObject } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { EmptyState } from "../foundations/content.js"
 import { Dialog } from "../overlays/surfaces.js"
@@ -20,6 +21,52 @@ export interface CarouselProps {
 function imageIndex(index: number, count: number) {
   return Number.isFinite(index) ? Math.min(Math.max(0, count - 1), Math.max(0, Math.trunc(index))) : 0
 }
+// Keep the opaque base and the incoming image in the same paint order on reversal.
+function CarouselPhoto({ image }: { image: GalleryImage }) {
+  const [loaded, setLoaded] = useState([image.src])
+  const base = useRef<HTMLImageElement>(null)
+  const target = loaded.indexOf(image.src)
+  const layers = target < 0 ? [...loaded, image.src] : loaded
+  const visibleThrough = target < 0 ? loaded.length - 1 : target
+
+  useEffect(() => {
+    if (target < 0 || loaded.length === 1) return
+    const frame = base.current?.parentElement
+    const fades = frame?.getAnimations?.({ subtree: true }) ?? []
+    // Cancellation includes rapid changes of direction and switching to reduced motion.
+    let current = true
+    void Promise.allSettled(fades.map((fade) => fade.finished)).then(() => {
+      if (current) setLoaded([image.src])
+    })
+    return () => {
+      current = false
+    }
+  }, [image.src, loaded, target])
+
+  return (
+    <>
+      {layers.map((src, index) => {
+        const active = src === image.src
+        const pending = active && target < 0
+        return (
+          <img
+            key={src}
+            ref={index === 0 ? base : undefined}
+            src={src}
+            alt={active ? image.alt : ""}
+            aria-hidden={!active || undefined}
+            draggable={false}
+            className={index === 0 ? undefined : "limo-carousel-overlay"}
+            data-visible={index <= visibleThrough || undefined}
+            onLoad={pending ? () => setLoaded(layers) : undefined}
+            onError={pending ? () => setLoaded([src]) : undefined}
+          />
+        )
+      })}
+    </>
+  )
+}
+
 function CarouselContent({
   label,
   images,
@@ -68,7 +115,7 @@ function CarouselContent({
           if (Math.abs(delta) > 35) change(current + (delta < 0 ? direction : -direction))
         }}
       >
-        <img src={image.src} alt={image.alt} draggable={false} />
+        <CarouselPhoto image={image} />
       </figure>
       <div className="limo-media-actions">
         <Button
@@ -149,7 +196,7 @@ export function ImageGalleryPicker({
     if (value === undefined) setLocal(next)
     onValueChange?.(next)
   }
-  return (
+  const gallery = (
     <div className="limo-gallery-picker" role="group" aria-label={label}>
       {images.map(({ id, alt, src }) => (
         <button
@@ -167,6 +214,7 @@ export function ImageGalleryPicker({
       {images.length === 0 && <EmptyState title="No images" />}
     </div>
   )
+  return <AdaptiveHeight>{gallery}</AdaptiveHeight>
 }
 
 export interface ImageCrop {
@@ -255,5 +303,9 @@ function LoadedCropper({ src, alt, aspect = 1, onCrop }: ImageCropperProps) {
   )
 }
 export function ImageCropper(props: ImageCropperProps) {
-  return <LoadedCropper key={props.src} {...props} />
+  return (
+    <AdaptiveHeight>
+      <LoadedCropper key={props.src} {...props} />
+    </AdaptiveHeight>
+  )
 }

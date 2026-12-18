@@ -1,4 +1,6 @@
 .limo-radio-group.limo-segmented {
+  position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   flex-flow: row wrap;
   align-items: stretch;
@@ -96,5 +98,17 @@
 
   .limo-segmented-check {
     color: CanvasText;
+  }
+}
+
+@media (forced-colors: none) {
+  .limo-segmented[data-limo-row-selection]::before {
+    background: var(--limo-surface);
+    box-shadow: var(--limo-shadow-sm);
+  }
+  .limo-segmented[data-limo-row-selection] > .limo-check-label:has(.limo-radio[data-checked]) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
   }
 }

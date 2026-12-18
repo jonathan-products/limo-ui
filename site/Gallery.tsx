@@ -1,3 +1,4 @@
+import { AdaptiveHeight } from "../src/AdaptiveHeight"
 import { motion } from "motion/react"
 import { useState } from "react"
 import {
@@ -46,7 +47,9 @@ function Customize({ theme }: { theme: ThemeSettings }) {
 export function Preview({ item }: { item: Entry }) {
   return (
     <div data-component={item.id} className="preview" data-ui="">
-      <item.View />
+      <AdaptiveHeight contentClassName="preview-content">
+        <item.View />
+      </AdaptiveHeight>
     </div>
   )
 }
@@ -253,31 +256,33 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
           </div>
         )}
       </div>
-      {tab === "code" ? (
-        <section>
-          <h2>Code Example</h2>
-          <CodeBlock label={item.id + ".tsx"} text={item.code} />
-          <p className="example-note">
-            Load <code>@limo-ui/react/styles.css</code> once at your app’s entry point.
-            {item.code.includes('from "lucide-react"') && (
-              <>
-                {" "}
-                This example also imports icons from <code>lucide-react</code>.
-              </>
-            )}
-            {item.code.includes("./photos/") && " Replace the demo image paths with your own assets."}
-          </p>
-        </section>
-      ) : tab === "prompt" ? (
-        <section>
-          <h2>Prompt</h2>
-          <PromptBlock text={componentPrompt(item)} />
-        </section>
-      ) : (
-        <div className="stage detail-stage">
-          <Preview key={key} item={item} />
-        </div>
-      )}
+      <AdaptiveHeight>
+        {tab === "code" ? (
+          <section>
+            <h2>Code Example</h2>
+            <CodeBlock label={item.id + ".tsx"} text={item.code} />
+            <p className="example-note">
+              Load <code>@limo-ui/react/styles.css</code> once at your app’s entry point.
+              {item.code.includes('from "lucide-react"') && (
+                <>
+                  {" "}
+                  This example also imports icons from <code>lucide-react</code>.
+                </>
+              )}
+              {item.code.includes("./photos/") && " Replace the demo image paths with your own assets."}
+            </p>
+          </section>
+        ) : tab === "prompt" ? (
+          <section>
+            <h2>Prompt</h2>
+            <PromptBlock text={componentPrompt(item)} />
+          </section>
+        ) : (
+          <div className="stage detail-stage">
+            <Preview key={key} item={item} />
+          </div>
+        )}
+      </AdaptiveHeight>
       <div className="api">
         <h2>
           <Braces size={20} /> Props

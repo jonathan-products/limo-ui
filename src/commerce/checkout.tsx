@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx"
 import { useId, useState, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Badge, type Tone } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
@@ -59,28 +60,30 @@ export function CheckoutSummary({
       <Heading level={3} size="sm">
         Order summary
       </Heading>
-      {items.length === 0 && (
-        <Text size="sm" tone="muted">
-          Nothing to check out
-        </Text>
-      )}
-      <dl>
-        {[items, adjustments].flatMap((rows, group) =>
-          rows.map((item) => (
-            <div key={`${group}:${item.id}`}>
-              <dt>
-                {item.label}
-                {item.quantity !== undefined && item.quantity > 1 ? ` × ${item.quantity}` : ""}
-              </dt>
-              <dd>{formatAmount(item.amount, currency, locale)}</dd>
-            </div>
-          )),
+      <AdaptiveHeight contentClassName="limo-commerce-stack">
+        {items.length === 0 && (
+          <Text size="sm" tone="muted">
+            Nothing to check out
+          </Text>
         )}
-        <div className="limo-checkout-total">
-          <dt>Total</dt>
-          <dd>{formatAmount(total, currency, locale)}</dd>
-        </div>
-      </dl>
+        <dl>
+          {[items, adjustments].flatMap((rows, group) =>
+            rows.map((item) => (
+              <div key={`${group}:${item.id}`}>
+                <dt>
+                  {item.label}
+                  {item.quantity !== undefined && item.quantity > 1 ? ` × ${item.quantity}` : ""}
+                </dt>
+                <dd>{formatAmount(item.amount, currency, locale)}</dd>
+              </div>
+            )),
+          )}
+          <div className="limo-checkout-total">
+            <dt>Total</dt>
+            <dd>{formatAmount(total, currency, locale)}</dd>
+          </div>
+        </dl>
+      </AdaptiveHeight>
       {onContinue && (
         <div>
           <Button
@@ -126,7 +129,7 @@ export function PaymentMethodPicker({
   className,
 }: PaymentMethodPickerProps) {
   const generated = useId()
-  return (
+  const picker = (
     <fieldset disabled={disabled} className={clsx("limo-payment-picker", className)}>
       <legend>{label}</legend>
       {methods.length ? (
@@ -161,6 +164,7 @@ export function PaymentMethodPicker({
       )}
     </fieldset>
   )
+  return <AdaptiveHeight>{picker}</AdaptiveHeight>
 }
 
 export type InvoiceStatus = "paid" | "open" | "void"
@@ -219,55 +223,57 @@ export function InvoiceHistory({
           ))}
         </select>
       </div>
-      {displayed.length ? (
-        <div className="limo-commerce-table-scroll" role="region" aria-label="Invoices" tabIndex={0}>
-          <table className="limo-commerce-table" aria-label="Invoices">
-            <thead>
-              <tr>
-                <th scope="col">Invoice</th>
-                <th scope="col">Issued</th>
-                <th scope="col">Status</th>
-                <th scope="col">Amount</th>
-                {onDownload && <th scope="col">Download</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {displayed.map((invoice) => {
-                const status = invoiceStatuses[invoice.status]
-                return (
-                  <tr key={invoice.id}>
-                    <th scope="row">{invoice.number}</th>
-                    <td>
-                      <time dateTime={invoice.issued.dateTime}>{invoice.issued.label}</time>
-                    </td>
-                    <td>
-                      <Badge tone={status.tone}>{status.label}</Badge>
-                    </td>
-                    <td>{formatAmount(invoice.amount, invoice.currency, locale)}</td>
-                    {onDownload && (
+      <AdaptiveHeight>
+        {displayed.length ? (
+          <div className="limo-commerce-table-scroll" role="region" aria-label="Invoices" tabIndex={0}>
+            <table className="limo-commerce-table" aria-label="Invoices">
+              <thead>
+                <tr>
+                  <th scope="col">Invoice</th>
+                  <th scope="col">Issued</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Amount</th>
+                  {onDownload && <th scope="col">Download</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {displayed.map((invoice) => {
+                  const status = invoiceStatuses[invoice.status]
+                  return (
+                    <tr key={invoice.id}>
+                      <th scope="row">{invoice.number}</th>
                       <td>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          loading={downloadingId === invoice.id}
-                          aria-label={`Download invoice ${invoice.number}`}
-                          onClick={() => onDownload(invoice.id)}
-                        >
-                          Download
-                        </Button>
+                        <time dateTime={invoice.issued.dateTime}>{invoice.issued.label}</time>
                       </td>
-                    )}
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <Text size="sm" tone="muted" role="status">
-          No invoices match this status
-        </Text>
-      )}
+                      <td>
+                        <Badge tone={status.tone}>{status.label}</Badge>
+                      </td>
+                      <td>{formatAmount(invoice.amount, invoice.currency, locale)}</td>
+                      {onDownload && (
+                        <td>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            loading={downloadingId === invoice.id}
+                            aria-label={`Download invoice ${invoice.number}`}
+                            onClick={() => onDownload(invoice.id)}
+                          >
+                            Download
+                          </Button>
+                        </td>
+                      )}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <Text size="sm" tone="muted" role="status">
+            No invoices match this status
+          </Text>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }

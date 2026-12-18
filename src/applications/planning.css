@@ -114,9 +114,12 @@
   justify-self: start;
   max-inline-size: 100%;
 }
-.limo-event-agenda {
+.limo-event-agenda,
+.limo-agenda-content {
   display: grid;
   gap: var(--limo-space-2);
+}
+.limo-event-agenda {
   padding: var(--limo-space-3);
   border: 1px solid var(--limo-border);
   border-radius: var(--limo-radius-md);
@@ -182,7 +185,7 @@
   display: grid;
   gap: var(--limo-space-2);
 }
-.limo-comment-thread > ol > li,
+.limo-comment-thread > .limo-adaptive > .limo-natural > ol > li,
 .limo-notification-center li {
   padding-block: var(--limo-space-2);
   border-block-end: 1px solid var(--limo-border);

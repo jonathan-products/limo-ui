@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react"
 import { Button } from "../controls/actions.js"
 
@@ -104,7 +105,7 @@ export function WorkflowCanvas({ nodes, edges, onNodeMove, onConnect }: Workflow
     onNodeMove(id, position(point.x + offset.x, point.y + offset.y))
   }
 
-  return (
+  const editor = (
     <div className="limo-editor-stack">
       <div className="limo-workflow-canvas" role="group" aria-label="Workflow canvas" ref={surface}>
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -189,4 +190,5 @@ export function WorkflowCanvas({ nodes, edges, onNodeMove, onConnect }: Workflow
       )}
     </div>
   )
+  return <AdaptiveHeight>{editor}</AdaptiveHeight>
 }
