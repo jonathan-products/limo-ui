@@ -5,9 +5,14 @@ test("visitors can open the playground, follow the docs and use a component deep
 }) => {
   const failures: string[] = []
   const loaded = new Set<string>()
+  const sameOrigin = (url: string) =>
+    new URL(url).origin === new URL(test.info().project.use.baseURL!).origin
   page.on("pageerror", (error) => failures.push(error.message))
-  page.on("requestfailed", (request) => failures.push(`${request.failure()?.errorText} ${request.url()}`))
+  page.on("requestfailed", (request) => {
+    if (sameOrigin(request.url())) failures.push(`${request.failure()?.errorText} ${request.url()}`)
+  })
   page.on("response", (response) => {
+    if (!sameOrigin(response.url())) return
     if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`)
     if (response.ok()) loaded.add(response.request().resourceType())
   })
@@ -41,4 +46,37 @@ test("visitors can open the playground, follow the docs and use a component deep
   await page.getByRole("option", { name: "French" }).click()
   await expect(language).toHaveText("French")
   expect(failures).toEqual([])
+})
+
+const repository = "https://github.com/jonathan-products/limo-ui"
+const repositoryApi = "https://api.github.com/repos/jonathan-products/limo-ui"
+
+test("shows the real zero-star count and keeps the repository link usable on mobile", async ({ page }) => {
+  await page.route(repositoryApi, (route) =>
+    route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { stargazers_count: 0 } }),
+  )
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto("/")
+  const github = page.getByRole("link", { name: "Limo UI on GitHub, 0 stars" })
+  await expect(github).toBeVisible()
+  await expect(github).toHaveText("GitHub0")
+  await expect(github).toHaveAttribute("href", repository)
+  await expect(page.getByRole("button", { name: "Open navigation" })).toBeInViewport()
+})
+
+test("keeps the GitHub link without inventing a count when GitHub rate limits", async ({ page }) => {
+  await page.route(repositoryApi, (route) =>
+    route.fulfill({
+      status: 403,
+      headers: { "access-control-allow-origin": "*" },
+      json: { message: "API rate limit exceeded" },
+    }),
+  )
+  const response = page.waitForResponse(repositoryApi)
+  await page.goto("/")
+  expect((await response).status()).toBe(403)
+  const github = page.getByRole("link", { name: "Limo UI on GitHub", exact: true })
+  await expect(github).toBeVisible()
+  await expect(github).toHaveText("GitHub")
+  await expect(github).toHaveAttribute("href", repository)
 })

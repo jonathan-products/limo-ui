@@ -135,6 +135,30 @@ button {
   padding: 0 14px;
   height: 36px;
 }
+.github-link {
+  flex: none;
+  padding-inline: 10px;
+  gap: 5px;
+  color: var(--limo-muted);
+  font-size: 13px;
+}
+.github-count {
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1001px) and (max-width: 1280px) {
+  .topbar .search {
+    width: 142px;
+  }
+}
+@media (max-width: 560px) {
+  .github-link {
+    padding-inline: 5px;
+    min-width: 36px;
+  }
+  .github-label {
+    display: none;
+  }
+}
 .micro {
   width: 34px;
   height: 34px;

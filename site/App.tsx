@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 
 import { MotionConfig } from "motion/react"
-import { ArrowUpRight, Search, Sun, Moon, Menu } from "lucide-react"
+import { ArrowUpRight, Search, Sun, Moon, Menu, Star } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
 import { catalog } from "./catalog"
 import { Gallery, Detail, useGallery } from "./Gallery"
@@ -9,6 +9,45 @@ import { useTheme, TokenStudio } from "./theme"
 import { Roadmap } from "./PlanPage"
 import Docs from "./Docs"
 import Playground from "./Playground"
+
+const githubRepo = "https://github.com/jonathan-products/limo-ui"
+const githubApi = "https://api.github.com/repos/jonathan-products/limo-ui"
+
+function GitHubLink() {
+  const [stars, setStars] = useState<number>()
+  useEffect(() => {
+    // The same site is also shipped as an offline playground.
+    if (!/^https?:$/.test(window.location.protocol)) return
+    const controller = new AbortController()
+    void (async () => {
+      try {
+        const response = await fetch(githubApi, { signal: controller.signal })
+        if (!response.ok) return
+        const data = await response.json()
+        const count = data?.stargazers_count
+        if (!controller.signal.aborted && Number.isSafeInteger(count) && count >= 0) {
+          setStars(count)
+        }
+      } catch {
+        // The repository link does not depend on the API being available.
+      }
+    })()
+    return () => controller.abort()
+  }, [])
+
+  const count = stars?.toLocaleString("en-US")
+  const label =
+    count === undefined
+      ? "Limo UI on GitHub"
+      : `Limo UI on GitHub, ${count} ${stars === 1 ? "star" : "stars"}`
+  return (
+    <a className="site-btn github-link" href={githubRepo} aria-label={label} title={label}>
+      <span className="github-label">GitHub</span>
+      <Star aria-hidden="true" size={15} />
+      {count !== undefined && <span className="github-count">{count}</span>}
+    </a>
+  )
+}
 
 const pages = [
   ["", "Playground"],
@@ -111,6 +150,7 @@ export function App() {
           >
             {theme.dark ? <Sun size={19} /> : <Moon size={18} />}
           </button>
+          <GitHubLink />
           {guide}
           <Drawer
             className="mobile-drawer"
