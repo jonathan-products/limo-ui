@@ -1,0 +1,51 @@
+[
+  [
+    "PricingTable",
+    "Pricing Table",
+    "Application",
+    "Compare plan prices by billing interval and select a plan for review.",
+    "plans, currentPlanId, interval, defaultInterval, onIntervalChange, onChoose"
+  ],
+  [
+    "PlanComparison",
+    "Plan Comparison",
+    "Application",
+    "Compare features across plans in a scrollable table with row and column headings.",
+    "plans, features, label"
+  ],
+  [
+    "CheckoutSummary",
+    "Checkout Summary",
+    "Application",
+    "Review the line items, credits and host-supplied order total.",
+    "items, adjustments, total, currency, locale, onContinue, busy"
+  ],
+  [
+    "PaymentMethodPicker",
+    "Payment Method Picker",
+    "Application",
+    "Select a masked, saved payment method without entering payment data.",
+    "methods, value, onValueChange, label, name, disabled"
+  ],
+  [
+    "InvoiceHistory",
+    "Invoice History",
+    "Application",
+    "Browse invoices by status and choose a record for download.",
+    "invoices, onDownload, downloadingId, locale"
+  ],
+  [
+    "SubscriptionManagement",
+    "Subscription Management",
+    "Application",
+    "Read plan and renewal status, then review the effect of a plan action before confirming.",
+    "planName, status, price, nextDate, actions, onAction, busy, error"
+  ],
+  [
+    "OrderTracking",
+    "Order Tracking",
+    "Application",
+    "Follow dated shipment milestones and provide a recovery action when an order needs attention.",
+    "reference, milestones, onHelp, helpLabel, emptyLabel"
+  ]
+]

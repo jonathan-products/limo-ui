@@ -1,0 +1,44 @@
+[
+  [
+    "InlineCitation",
+    "Inline Citation",
+    "AI",
+    "Link a numbered citation to its source with an accessible name.",
+    "source, index, className"
+  ],
+  [
+    "SourceList",
+    "Source List",
+    "AI",
+    "Read source titles, publication details and excerpts or open a preview.",
+    "label, sources, onPreview, emptyMessage"
+  ],
+  [
+    "SourcePreview",
+    "Source Preview",
+    "AI",
+    "Read an excerpt in a dialog and follow its source link.",
+    "source, linkLabel, trigger, open, onOpenChange"
+  ],
+  [
+    "ResearchProgress",
+    "Research Progress",
+    "AI",
+    "Track completed, active and failed research steps with retry actions.",
+    "label, steps, onRetry, emptyMessage"
+  ],
+  [
+    "KnowledgeBaseBrowser",
+    "Knowledge Base Browser",
+    "AI",
+    "Search documents by title and description and narrow by collection.",
+    "label, documents, onSelect, searchLabel, collectionLabel"
+  ],
+  [
+    "DocumentIndexingStatus",
+    "Document Indexing Status",
+    "AI",
+    "Track document indexing or retry a failed attempt.",
+    "title, status, progress, error, onRetry"
+  ]
+]

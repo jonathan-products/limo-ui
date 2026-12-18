@@ -10,7 +10,9 @@ const result = await build({
       enforce: "pre",
       transform(source, id) {
         if (!id.endsWith(".tsx") || !id.includes("/site/examples/")) return
-        return source.replace(/\.\/(photos\/[\w.-]+\.jpg)/g, (_, path) => uri(path, "image/jpeg"))
+        return source
+          .replace(/\.\/(photos\/[\w.-]+\.jpg)/g, (_, path) => uri(path, "image/jpeg"))
+          .replace(/\.\/(media\/roadmap-chime\.mp3)/g, (_, path) => uri(path, "audio/mpeg"))
       },
     },
   ],

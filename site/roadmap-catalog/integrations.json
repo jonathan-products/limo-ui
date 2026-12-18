@@ -1,0 +1,44 @@
+[
+  [
+    "IntegrationDirectory",
+    "Integration Directory",
+    "Application",
+    "Find available integrations by category and open their settings.",
+    "label, integrations, onOpen, emptyMessage"
+  ],
+  [
+    "ConnectedAccounts",
+    "Connected Accounts",
+    "Application",
+    "Inspect account states, reconnect accounts and confirm disconnection.",
+    "label, accounts, onConnect, onDisconnect, emptyMessage"
+  ],
+  [
+    "APIKeyManager",
+    "API Key Manager",
+    "Application",
+    "Create named keys and confirm revocation using only masked key metadata.",
+    "label, keys, onCreate, onRevoke, emptyMessage"
+  ],
+  [
+    "WebhookEditor",
+    "Webhook Editor",
+    "Application",
+    "Validate an HTTPS endpoint and choose events for a webhook.",
+    "events, defaultValue, onSave"
+  ],
+  [
+    "MCPServerSetup",
+    "MCP Server Setup",
+    "Application",
+    "Configure an MCP server with Streamable HTTP or standard I/O transport.",
+    "defaultValue, onSave, className"
+  ],
+  [
+    "AuditLog",
+    "Audit Log",
+    "Application",
+    "Filter audit events and inspect the details of each record.",
+    "label, events, emptyMessage"
+  ]
+]
