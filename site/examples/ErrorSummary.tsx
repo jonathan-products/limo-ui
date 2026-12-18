@@ -20,7 +20,15 @@ export default function Example() {
     >
       <ErrorSummary issues={issues} focusOnShow />
       <Field label="Address label" error={issues[0]?.message}>
-        <Input name="label" id={id} placeholder="e.g. Studio" />
+        <Input
+          name="label"
+          id={id}
+          placeholder="e.g. Studio"
+          onValueChange={(label) => {
+            setSaved(false)
+            if (label.trim().length >= 3) setIssues([])
+          }}
+        />
       </Field>
       <Button type="submit">Save label</Button>
       {saved && <div role="status">Label saved.</div>}

@@ -18,3 +18,7 @@
 @import "./foundations/content.css";
 @import "./foundations/disclosure.css";
 @import "./foundations/form.css";
+@import "./foundations/navigation.css";
+@import "./foundations/inputs.css";
+@import "./foundations/selection.css";
+@import "./foundations/scheduling.css";

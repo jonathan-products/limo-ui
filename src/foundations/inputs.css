@@ -1,0 +1,94 @@
+.limo-adorned-input {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+}
+
+.limo-adorned-input[data-leading] > .limo-input {
+  padding-inline-start: var(--limo-control-sm);
+}
+
+.limo-adorned-input[data-trailing] > .limo-input {
+  padding-inline-end: calc(var(--limo-control-sm) + var(--limo-space-1));
+}
+
+.limo-adorned-input > :is(.limo-input-decoration, .limo-input-action) {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+
+.limo-adorned-input > .limo-input-decoration {
+  inset-inline-start: var(--limo-space-3);
+  color: var(--limo-muted);
+  pointer-events: none;
+}
+
+.limo-adorned-input > .limo-input-action {
+  inset-inline-end: var(--limo-space-1);
+  inline-size: var(--limo-space-6);
+  min-inline-size: 0;
+  block-size: var(--limo-space-6);
+}
+
+.limo-adorned-input:has(.limo-input:disabled) > .limo-input-action {
+  visibility: hidden;
+}
+
+.limo-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.limo-number-group,
+.limo-tag-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+}
+
+.limo-number-group > .limo-input {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limo-tag-list > li {
+  display: inline-flex;
+  gap: var(--limo-space-1);
+  align-items: center;
+  padding: var(--limo-space-1) var(--limo-space-2);
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  border-radius: var(--limo-radius-sm);
+  background: var(--limo-subtle);
+}
+
+.limo-tag-list .limo-button {
+  inline-size: var(--limo-space-6);
+  min-inline-size: 0;
+  block-size: var(--limo-space-6);
+  flex: none;
+}
+
+.limo-range-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--limo-space-1) var(--limo-space-3);
+}
+
+.limo-range-label > output {
+  color: var(--limo-muted);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}

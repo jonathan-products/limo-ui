@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 79 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 107 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -102,16 +102,16 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Actions and navigation
 
-- [ ] Button Group
-- [ ] Split Button
-- [ ] Toggle Group
-- [ ] Toolbar
-- [ ] Breadcrumbs
-- [ ] Navigation Menu
+- [x] Button Group
+- [x] Split Button
+- [x] Toggle Group
+- [x] Toolbar
+- [x] Breadcrumbs
+- [x] Navigation Menu
 - [ ] Pagination
-- [ ] Skip Link
-- [ ] Slide to Confirm
-- [ ] Floating Table of Contents
+- [x] Skip Link
+- [x] Slide to Confirm
+- [x] Floating Table of Contents
 
 ### Form structure and validation
 
@@ -124,28 +124,28 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Text and numeric inputs
 
-- [ ] Search Field
-- [ ] Password Field
-- [ ] Number Field
-- [ ] Currency Field
-- [ ] Phone Field
-- [ ] Tag Input
-- [ ] Range Slider
+- [x] Search Field
+- [x] Password Field
+- [x] Number Field
+- [x] Currency Field
+- [x] Phone Field
+- [x] Tag Input
+- [x] Range Slider
 
 ### Selection and scheduling
 
-- [ ] Listbox
-- [ ] Combobox
-- [ ] Autocomplete
-- [ ] Multi-select
-- [ ] Color Picker
-- [ ] Date Picker
-- [ ] Time Picker
-- [ ] Time Zone Picker
-- [ ] Rating
-- [ ] Emoji Picker
-- [ ] Seat Map
-- [ ] Filter Chips
+- [x] Listbox
+- [x] Combobox
+- [x] Autocomplete
+- [x] Multi-select
+- [x] Color Picker
+- [x] Date Picker
+- [x] Time Picker
+- [x] Time Zone Picker
+- [x] Rating
+- [x] Emoji Picker
+- [x] Seat Map
+- [x] Filter Chips
 
 ### Menus and disclosure
 
