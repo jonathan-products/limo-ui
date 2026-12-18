@@ -1,0 +1,65 @@
+[
+  [
+    "ConversationHistory",
+    "Conversation History",
+    "AI",
+    "Filter conversation titles and open one while preserving the current selection.",
+    "items, currentId, onSelect, label"
+  ],
+  [
+    "MessageActions",
+    "Message Actions",
+    "AI",
+    "Copy a response, request an edit, or retry using host-provided callbacks.",
+    "copyText, copy, onEdit, onRetry, disabled"
+  ],
+  [
+    "MessageBranches",
+    "Message Branches",
+    "AI",
+    "Browse alternative replies and keep the active branch available to the host.",
+    "branches, value, defaultValue, onValueChange"
+  ],
+  [
+    "StreamingMarkdown",
+    "Streaming Markdown",
+    "AI",
+    "Render common Markdown blocks as text arrives, including incomplete fenced code and safe links.",
+    "markdown, streaming, label"
+  ],
+  [
+    "FollowUpQuestions",
+    "Follow-up Questions",
+    "AI",
+    "Select a suggested follow-up to continue the conversation.",
+    "questions, onAsk"
+  ],
+  [
+    "ResponseFeedback",
+    "Response Feedback",
+    "AI",
+    "Rate a response and optionally send an explanation for a low rating.",
+    "value, onValueChange, onDetailSubmit"
+  ],
+  [
+    "ResponseComparison",
+    "Response Comparison",
+    "AI",
+    "Compare related responses and select the one that works best.",
+    "variants, value, defaultValue, onValueChange"
+  ],
+  [
+    "CollaborationStream",
+    "Collaboration Stream",
+    "AI",
+    "Follow an activity log with authors, recipients, timestamps and handoffs.",
+    "events, label"
+  ],
+  [
+    "TextSelectionActions",
+    "Text Selection Actions",
+    "AI",
+    "Show contextual actions beside selected text and dismiss them with Escape.",
+    "actions, children, label"
+  ]
+]

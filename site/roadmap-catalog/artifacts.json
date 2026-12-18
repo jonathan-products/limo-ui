@@ -1,0 +1,44 @@
+[
+  [
+    "ArtifactPanel",
+    "Artifact Panel",
+    "AI",
+    "Switch between text, code and image artifacts from a run.",
+    "label, artifacts, value, defaultValue, onValueChange, actions"
+  ],
+  [
+    "ArtifactVersionHistory",
+    "Artifact Version History",
+    "AI",
+    "Read earlier versions and request restoring one.",
+    "label, versions, currentId, value, defaultValue, onValueChange, onRestore"
+  ],
+  [
+    "SuggestedEditReview",
+    "Suggested Edit Review",
+    "AI",
+    "Inspect a line diff, then accept or reject each suggestion.",
+    "label, edits, decisions, defaultDecisions, onDecisionChange"
+  ],
+  [
+    "StructuredOutputViewer",
+    "Structured Output Viewer",
+    "AI",
+    "Expand nested output and read its values with bounded rendering.",
+    "label, value, defaultExpandedDepth, maxDepth, maxEntriesPerNode"
+  ],
+  [
+    "GeneratedImageGallery",
+    "Generated Image Gallery",
+    "AI",
+    "Choose an image from locally supplied thumbnails and inspect the preview.",
+    "label, images, value, defaultValue, onValueChange"
+  ],
+  [
+    "GeneratedImageReveal",
+    "Generated Image Reveal",
+    "AI",
+    "Reveal an image after loading inside a stable frame with reduced motion support.",
+    "alt, src, status, aspectRatio, loadingLabel, errorLabel, onLoad, onError"
+  ]
+]

@@ -36,3 +36,7 @@
 @import "./applications/guidance.css";
 @import "./ai/execution.css";
 @import "./ai/operations.css";
+@import "./ai/prompts.css";
+@import "./ai/conversation.css";
+@import "./ai/research.css";
+@import "./ai/artifacts.css";
