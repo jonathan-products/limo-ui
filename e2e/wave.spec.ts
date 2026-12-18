@@ -22,7 +22,18 @@ function difference(before: number[], after: number[]) {
   return before.reduce((sum, alpha, index) => sum + Math.abs(alpha - after[index]), 0)
 }
 
-test("the particle wave drifts and responds to a nearby mouse", async ({ page }) => {
+function alphaMassNearCenter(pixels: number[]) {
+  const size = Math.sqrt(pixels.length)
+  const center = (size - 1) / 2
+  const radiusSquared = (size / 3) ** 2
+  return pixels.reduce((sum, alpha, index) => {
+    const dx = (index % size) - center
+    const dy = Math.floor(index / size) - center
+    return dx * dx + dy * dy <= radiusSquared ? sum + alpha : sum
+  }, 0)
+}
+
+test("the particle wave drifts and spreads outward around a nearby mouse", async ({ page }) => {
   await page.clock.install()
   await page.clock.pauseAt(new Date(Date.now() + 1000))
   await page.goto("/#/components")
@@ -59,7 +70,9 @@ test("the particle wave drifts and responds to a nearby mouse", async ({ page })
   const { x, y, width, height } = (await wave.boundingBox())!
   await page.mouse.move(x + width * 0.62, y + height * 0.55)
   await page.clock.runFor(240)
-  expect(difference(idle, await sample(wave))).toBeGreaterThan(0)
+  const hovered = await sample(wave)
+  expect(difference(idle, hovered)).toBeGreaterThan(0)
+  expect(alphaMassNearCenter(hovered)).toBeLessThan(alphaMassNearCenter(idle) * 0.8)
   expect(difference(idleEdge, await sample(wave, 0.24))).toBe(0)
 
   await page.mouse.move(2, 2)
@@ -101,4 +114,30 @@ test("the wave pauses when scrolled away and resumes on return", async ({ page }
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect(wave).toBeInViewport()
   await expect.poll(() => frame(wave)).not.toBe(offscreen)
+})
+
+test("both headers show one still effect without a blank-area switch under reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.clock.install()
+
+  for (const route of ["/#/components", "/#/"]) {
+    await test.step(route, async () => {
+      await page.goto(route)
+      const intro = page.locator(".intro")
+      const wave = intro.locator(".wave")
+      await expect(wave).toHaveCount(1)
+      await expect(wave).toHaveAttribute("aria-hidden", "true")
+      await expect(intro.getByRole("button", { name: "Switch particle effect" })).toHaveCount(0)
+      await expect.poll(async () => Math.max(...(await sample(wave)))).toBeGreaterThan(0)
+
+      const still = await frame(wave)
+      const { x, y, width, height } = (await intro.boundingBox())!
+      await page.mouse.click(x + width * 0.92, y + height * 0.2)
+      await page.clock.runFor(300)
+      expect(await frame(wave)).toBe(still)
+      await expect(intro.getByRole("status")).toHaveCount(0)
+    })
+  }
 })
