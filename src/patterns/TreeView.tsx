@@ -266,7 +266,7 @@ export function TreeView({
       aria-label={label}
       aria-activedescendant={active ? domId(active) : undefined}
       tabIndex={active ? 0 : -1}
-      onFocus={() => setFocusId(initial?.item.id)}
+      onFocus={() => move(initial)}
       onKeyDown={onKeyDown}
     >
       {active ? (

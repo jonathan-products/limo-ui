@@ -109,6 +109,65 @@ describe("DateRangePicker", () => {
     expect(change).toHaveBeenCalledExactlyOnceWith({ from: feb(10), to: feb(11) })
   })
 
+  it.each([
+    { kind: "a start-only range", disabledDates: { from: new Date(2026, 1, 9, 18) } },
+    {
+      kind: "an end-only range in a mixed array",
+      disabledDates: [{ from: undefined, to: new Date(2026, 1, 9, 18) }, [feb(20)]],
+    },
+  ])("checks the whole selection against $kind", async ({ disabledDates }) => {
+    const user = userEvent.setup()
+    const change = vi.fn()
+    render(<DateRangePicker {...base} disabledDates={disabledDates} onValueChange={change} />)
+    await user.click(trigger())
+    expect(day(/February 9, 2026/)).toBeDisabled()
+    await user.click(day(/February 7, 2026/))
+    await user.click(day(/February 10, 2026/))
+    expect(apply()).toBeDisabled()
+    expect(screen.getByText("That range includes an unavailable date.")).toBeVisible()
+    expect(change).not.toHaveBeenCalled()
+  })
+
+  it("allows a range across an exclusive interval with no days between its endpoints", async () => {
+    const user = userEvent.setup()
+    const change = vi.fn()
+    const emptyInterval = { after: new Date(2026, 1, 8, 18), before: new Date(2026, 1, 9, 9) }
+    render(<DateRangePicker {...base} disabledDates={emptyInterval} onValueChange={change} />)
+    await user.click(trigger())
+    expect(day(/February 8, 2026/)).toBeEnabled()
+    expect(day(/February 9, 2026/)).toBeEnabled()
+    await user.click(day(/February 7, 2026/))
+    await user.click(day(/February 10, 2026/))
+    expect(apply()).toBeEnabled()
+    await user.click(apply())
+    expect(change).toHaveBeenCalledExactlyOnceWith({ from: feb(7), to: feb(10) })
+  })
+
+  it("keeps the endpoints of a nonempty exclusive interval selectable", async () => {
+    const user = userEvent.setup()
+    render(<DateRangePicker {...base} disabledDates={{ after: feb(8), before: feb(10) }} />)
+    await user.click(trigger())
+    const start = day(/February 8, 2026/)
+    const end = day(/February 10, 2026/)
+    expect(start).toBeEnabled()
+    expect(end).toBeEnabled()
+    expect(day(/February 9, 2026/)).toBeDisabled()
+    await user.click(start)
+    await user.click(end)
+    expect(apply()).toBeDisabled()
+  })
+
+  it("matches an interval by calendar day when an endpoint falls on a midnight clock change", async () => {
+    const user = userEvent.setup()
+    const after = new Date(2018, 10, 4)
+    const before = new Date(2018, 10, 6)
+    render(<DateRangePicker defaultMonth={after} disabledDates={{ after, before }} />)
+    await user.click(trigger())
+    expect(day(/November 4, 2018/)).toBeEnabled()
+    expect(day(/November 5, 2018/)).toBeDisabled()
+    expect(day(/November 6, 2018/)).toBeEnabled()
+  })
+
   it("leaves controlled state with the caller and validates current constraints", async () => {
     const user = userEvent.setup()
     const change = vi.fn()
