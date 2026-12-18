@@ -46,7 +46,6 @@ export const roadmap: RoadmapGroup[] = [
       "Navigation Menu",
       "Pagination",
       "Skip Link",
-      "Hold to Confirm",
       "Slide to Confirm",
       "Floating Table of Contents",
     ],

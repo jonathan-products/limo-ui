@@ -1,0 +1,60 @@
+.limo-hold-confirm {
+  display: inline-grid;
+  isolation: isolate;
+  overflow: clip;
+  touch-action: manipulation;
+}
+
+.limo-hold-confirm.limo-button:active {
+  transform: none;
+}
+
+.limo-hold-confirm-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: color-mix(in srgb, currentColor 18%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--limo-fast) var(--limo-ease);
+}
+
+.limo-hold-confirm:dir(rtl) .limo-hold-confirm-fill {
+  transform-origin: right center;
+}
+
+.limo-hold-confirm:is([data-hold="holding"], [data-hold="ready"]) .limo-hold-confirm-fill {
+  transform: scaleX(1);
+  transition: transform var(--limo-hold-time) linear;
+}
+
+.limo-hold-confirm-label,
+.limo-hold-confirm-release {
+  grid-area: 1 / 1;
+}
+
+.limo-hold-confirm-release,
+.limo-hold-confirm[data-hold="ready"] .limo-hold-confirm-label {
+  opacity: 0;
+}
+
+.limo-hold-confirm[data-hold="ready"] .limo-hold-confirm-release {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limo-hold-confirm[data-hold] .limo-hold-confirm-fill {
+    transition: none;
+  }
+
+  .limo-hold-confirm[data-hold="holding"] .limo-hold-confirm-fill {
+    transform: scaleX(0);
+  }
+}
+
+@media (forced-colors: active) {
+  .limo-hold-confirm:is([data-hold="holding"], [data-hold="ready"]) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
