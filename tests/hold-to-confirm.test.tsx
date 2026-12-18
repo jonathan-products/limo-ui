@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { HoldToConfirm } from "@limo-ui/react"
@@ -25,23 +25,44 @@ function advance(time: number) {
   act(() => vi.advanceTimersByTime(time))
 }
 
+function pointer(
+  button: HTMLElement,
+  type: "pointerDown" | "pointerUp",
+  data = point,
+  timeStamp = performance.now() + 1,
+) {
+  const event = createEvent[type](button, data)
+  Object.defineProperty(event, "timeStamp", { value: timeStamp })
+  fireEvent(button, event)
+}
+
 afterEach(() => vi.useRealTimers())
 
 describe("HoldToConfirm", () => {
   it("shows progress and confirms once on deliberate release", () => {
     timer()
     const { button, onConfirm } = mount()
-    fireEvent.pointerDown(button, point)
+    pointer(button, "pointerDown")
     expect(button).toHaveAttribute("data-hold", "holding")
     advance(900)
     expect(button).toHaveAttribute("data-hold", "ready")
     expect(onConfirm).not.toHaveBeenCalled()
-    fireEvent.pointerUp(button, point)
+    pointer(button, "pointerUp")
     fireEvent.click(button, { detail: 1 })
     fireEvent.pointerUp(button, point)
     expect(button).toHaveAttribute("data-hold", "idle")
     expect(onConfirm).toHaveBeenCalledOnce()
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
+  it("ignores a short press whose release is dispatched after a busy main thread", () => {
+    timer()
+    const { button, onConfirm } = mount()
+    pointer(button, "pointerDown")
+    advance(900)
+    pointer(button, "pointerUp", point, 201)
+    expect(button).toHaveAttribute("data-hold", "idle")
+    expect(onConfirm).not.toHaveBeenCalled()
   })
 
   it("resets after early release, leaving bounds, pointer cancel and lost capture", () => {
@@ -70,23 +91,23 @@ describe("HoldToConfirm", () => {
     const second = { ...point, pointerId: 2, isPrimary: false }
     fireEvent.pointerDown(button, second)
     expect(button).toHaveAttribute("data-hold", "idle")
-    fireEvent.pointerDown(button, point)
+    pointer(button, "pointerDown")
     fireEvent.pointerDown(button, second)
     advance(900)
     fireEvent.pointerUp(button, second)
     expect(button).toHaveAttribute("data-hold", "ready")
     expect(onConfirm).not.toHaveBeenCalled()
-    fireEvent.pointerUp(button, point)
+    pointer(button, "pointerUp")
     expect(onConfirm).toHaveBeenCalledOnce()
   })
 
   it("allows cancellation after the hold has reached its threshold", () => {
     timer()
     const { button, onConfirm } = mount()
-    fireEvent.pointerDown(button, point)
+    pointer(button, "pointerDown")
     advance(900)
     expect(button).toHaveAttribute("data-hold", "ready")
-    fireEvent.pointerUp(button, { ...point, clientX: 300 })
+    pointer(button, "pointerUp", { ...point, clientX: 300 })
     expect(button).toHaveAttribute("data-hold", "idle")
     expect(onConfirm).not.toHaveBeenCalled()
   })

@@ -79,7 +79,7 @@ function useHold(duration: number, disabled: boolean, onConfirm: () => void) {
     active.current = {
       id,
       button,
-      readyAt: performance.now() + duration,
+      readyAt: event.timeStamp + duration,
       timer: setTimeout(() => setPhase("ready"), duration),
     }
     setPhase("holding")
@@ -88,7 +88,7 @@ function useHold(duration: number, disabled: boolean, onConfirm: () => void) {
   function release(event: PointerEvent<HTMLButtonElement>) {
     const hold = active.current
     if (!hold || event.pointerId !== hold.id) return
-    const confirmed = !disabled && inside(event) && performance.now() >= hold.readyAt
+    const confirmed = !disabled && inside(event) && event.timeStamp >= hold.readyAt
     cancel()
     if (confirmed) onConfirm()
   }
