@@ -2,6 +2,8 @@
 
 A React component library in design review. Explore the [six design samples](design-review.md) and [phased inventory](roadmap.md). The examples are working prototypes and their APIs may change.
 
+See the [maintenance guide](maintenance.md) for PR checks, Issue triage and daily reviews.
+
 ## Run locally
 
 Use Node.js 24 with npm. From the project root run `npm ci` and `npm run dev`. Start in Playground. Choose Compare to run three notification panels together. Try the other samples through the component dropdown. Customize changes the palette, shape, spacing, motion and elevation independently. The Tokens page exports the corresponding CSS.
@@ -10,7 +12,7 @@ Use `npm run build` to produce the ESM package in `dist`, the static site in `si
 
 ## Website
 
-Every push to `main` runs the [Pages workflow](../.github/workflows/pages.yml). It checks types, runs the tests, builds the site with `npm run build:site` and deploys only `site-dist/` to [limoui.com](https://limoui.com/). GitHub Pages manages the custom domain and TLS certificate. Cloudflare hosts DNS with proxying disabled.
+Every push to `main` runs the [Pages workflow](../.github/workflows/pages.yml). It waits for [verification](../.github/workflows/verify.yml), builds the site with `npm run build:site` and deploys only `site-dist/` to [limoui.com](https://limoui.com/). GitHub Pages manages the custom domain and TLS certificate. Cloudflare hosts DNS with proxying disabled.
 
 After installing Playwright Chromium, run `LIMO_TEST_LIVE=1 npm run e2e` to check the public playground, asset loading, [installation guide](https://limoui.com/#/docs) and [Select demo](https://limoui.com/#/components/Select).
 

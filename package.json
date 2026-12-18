@@ -32,6 +32,8 @@
     "build:lib": "tsc -p tsconfig.lib.json && node scripts/styles.mjs",
     "build:site": "vite build",
     "typecheck": "tsc --noEmit",
+    "maintenance": "node skills/limo-maintenance/scripts/maintenance.mjs",
+    "test:maintenance": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-functions=80 --test-coverage-branches=80 --test-coverage-include=skills/limo-maintenance/scripts/*.mjs tests/maintenance.test.mjs",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "e2e": "playwright test",
