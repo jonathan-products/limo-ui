@@ -23,6 +23,7 @@
 @import "./overlays/popconfirm.css";
 @import "./foundations/tree-select.css";
 @import "./foundations/cascader.css";
+@import "./foundations/mentions.css";
 @import "./interaction.css";
 @import "./motion.css";
 @import "./foundations/layout.css";
