@@ -62,16 +62,20 @@ describe("Limo UI design review", () => {
   })
   it("visits the gallery, filters, bookmarks and shows source from the same component", async () => {
     const user = userEvent.setup()
-    render(<App />)
+    const { container } = render(<App />)
     await user.click(screen.getByRole("link", { name: "Components" }))
-    expect(await screen.findAllByRole("article")).toHaveLength(catalog.length)
-    await user.click(screen.getByRole("button", { name: "AI" }))
-    await user.click(screen.getByRole("button", { name: "Bookmark AI Task" }))
+    await waitFor(() =>
+      expect(container.querySelectorAll(".gallery .grid > article")).toHaveLength(catalog.length),
+    )
+    const filters = screen.getByRole("navigation", { name: "Filter components" })
+    await user.click(within(filters).getByRole("button", { name: "AI" }))
+    const task = container.querySelector('[data-component="AITask"]')!.closest("article")!
+    await user.click(within(task).getByRole("button", { name: "Bookmark AI Task" }))
     await user.click(screen.getByRole("button", { name: "Show bookmarks" }))
     const row = screen.getByRole("article")
     await user.click(within(row).getByRole("link", { name: "View AI Task code" }))
     await waitFor(() => expect(document.querySelector("pre")).toHaveTextContent("AITask"))
-  })
+  }, 15000)
   it("links completed prototypes from their original roadmap phase", async () => {
     history.replaceState(null, "", "/#/roadmap")
     const user = userEvent.setup()

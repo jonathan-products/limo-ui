@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 186 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 213 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -260,33 +260,33 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Prompts and models
 
-- [ ] Model Picker
-- [ ] Prompt Suggestions
-- [ ] Prompt Library
-- [ ] Prompt Variables
-- [ ] Context Picker
-- [ ] Tool Selector
+- [x] Model Picker
+- [x] Prompt Suggestions
+- [x] Prompt Library
+- [x] Prompt Variables
+- [x] Context Picker
+- [x] Tool Selector
 
 ### Conversation
 
-- [ ] Conversation History
-- [ ] Message Actions
-- [ ] Message Branches
-- [ ] Streaming Markdown
-- [ ] Follow-up Questions
-- [ ] Response Feedback
-- [ ] Response Comparison
-- [ ] Collaboration Stream
-- [ ] Text Selection Actions
+- [x] Conversation History
+- [x] Message Actions
+- [x] Message Branches
+- [x] Streaming Markdown
+- [x] Follow-up Questions
+- [x] Response Feedback
+- [x] Response Comparison
+- [x] Collaboration Stream
+- [x] Text Selection Actions
 
 ### Research and evidence
 
-- [ ] Inline Citation
-- [ ] Source List
-- [ ] Source Preview
-- [ ] Research Progress
-- [ ] Knowledge Base Browser
-- [ ] Document Indexing Status
+- [x] Inline Citation
+- [x] Source List
+- [x] Source Preview
+- [x] Research Progress
+- [x] Knowledge Base Browser
+- [x] Document Indexing Status
 
 ### Agent execution
 
@@ -303,12 +303,12 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Generated content
 
-- [ ] Artifact Panel
-- [ ] Artifact Version History
-- [ ] Suggested Edit Review
-- [ ] Structured Output Viewer
-- [ ] Generated Image Gallery
-- [ ] Generated Image Reveal
+- [x] Artifact Panel
+- [x] Artifact Version History
+- [x] Suggested Edit Review
+- [x] Structured Output Viewer
+- [x] Generated Image Gallery
+- [x] Generated Image Reveal
 
 ### Agent operations
 
