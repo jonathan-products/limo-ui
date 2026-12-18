@@ -320,5 +320,12 @@ export const catalog = [
     "Require a deliberate hold before confirming an action, with a confirmation dialog for keyboard or assistive activation.",
     "onConfirm, confirmTitle, confirmDescription, confirmLabel, duration, disabled, size",
   ),
+  entry(
+    "WheelPicker",
+    "Wheel Picker",
+    "Inputs",
+    "Choose a centered option by scrolling, swiping, or using the arrow keys. Disabled options are skipped.",
+    "label, options, value, defaultValue, onValueChange, disabled",
+  ),
 ]
 export type Entry = (typeof catalog)[number]
