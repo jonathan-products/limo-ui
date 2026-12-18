@@ -56,6 +56,42 @@ test("replaces a mention in place with the keyboard and supports pointer selecti
   await expect(page.getByRole("status")).toHaveText("Assign @alice tomorrow. Notify @maya")
 })
 
+test("keeps Escape dismissed through a canceled composition and accepts a committed edit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 840 })
+  await page.goto("/#/components/Mentions")
+  const message = page.getByRole("textbox", { name: "Team message" })
+  const suggestions = page.getByRole("listbox", { name: "Mention suggestions" })
+  const alice = suggestions.getByRole("option", { name: "Alice Chen @alice" })
+  await message.fill("@al")
+  await expect(alice).toBeVisible()
+  await message.press("Escape")
+  await expect(suggestions).toHaveCount(0)
+
+  const cdp = await page.context().newCDPSession(page)
+  const composing = { text: "i", selectionStart: 1, selectionEnd: 1 }
+  await cdp.send("Input.imeSetComposition", composing)
+  await expect(message).toHaveValue("@ali")
+  await expect(suggestions).toHaveCount(0)
+  await cdp.send("Input.imeSetComposition", { text: "", selectionStart: 0, selectionEnd: 0 })
+  await expect(message).toHaveValue("@al")
+  await expect(message).toHaveJSProperty("selectionStart", "@al".length)
+  await expect(message).toBeFocused()
+  await expect(suggestions).toHaveCount(0)
+
+  await cdp.send("Input.imeSetComposition", composing)
+  await expect(message).toHaveValue("@ali")
+  await expect(suggestions).toHaveCount(0)
+  await cdp.send("Input.insertText", { text: "i" })
+  await expect(message).toHaveValue("@ali")
+  await expect(alice).toBeVisible()
+  await message.press("Backspace")
+  await expect(message).toHaveValue("@al")
+  await expect(message).toBeFocused()
+  await expect(alice).toBeVisible()
+})
+
 test("reverses the suggestion height without shifting the composer at 320 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 840 })
   await page.emulateMedia({ reducedMotion: "no-preference" })
@@ -76,6 +112,17 @@ test("reverses the suggestion height without shifting the composer at 320 px", a
   await expect
     .poll(async () => (await getHeight()) - (await suggestions.boundingBox())!.height)
     .toBeGreaterThanOrEqual(0)
+  await expect
+    .poll(() =>
+      popup.evaluate((node) =>
+        node
+          .getAnimations({ subtree: true })
+          .some(
+            (animation) => animation instanceof CSSTransition && animation.transitionProperty === "height",
+          ),
+      ),
+    )
+    .toBe(false)
   const expandedHeight = await getHeight()
   const composerBounds = async () =>
     (await Promise.all([message.boundingBox(), preview.boundingBox()])).flatMap((bounds) => [

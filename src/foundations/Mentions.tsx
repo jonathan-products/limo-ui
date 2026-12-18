@@ -125,10 +125,11 @@ export const Mentions = forwardRef<HTMLTextAreaElement, MentionsProps>(function 
       inputRef.current?.setSelectionRange(replacement.caret, replacement.caret)
   })
 
+  const cursorText = cursor?.text
   useEffect(() => {
-    // Keep an Escape dismissal until the text changes, even if an edit was attempted.
-    setDismissed((previous) => (previous?.text === text ? previous : null))
-  }, [text])
+    // Caret tracking pauses during composition. Clear dismissal once an edit is settled.
+    if (cursorText === text) setDismissed((previous) => (previous?.text === text ? previous : null))
+  }, [cursorText, text])
 
   const token =
     !disabled && !readOnly && cursor?.text === text && !sameCursor(cursor, dismissed)
