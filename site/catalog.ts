@@ -24,7 +24,7 @@ function entry(id: string, title: string, category: Category, description: strin
   }
 }
 
-export const catalog = [
+export const originalCatalog = [
   entry(
     "AIChat",
     "AI Chat",
@@ -213,7 +213,7 @@ export const catalog = [
     "Empty State",
     "Display",
     "Explain why no items are shown and offer an action to continue.",
-    "title, description, action, icon, headingLevel",
+    "title, description, children, action, icon, headingLevel",
   ),
   entry(
     "Progress",
@@ -383,5 +383,24 @@ export const catalog = [
     "Inspect agent status and follow directed handoffs through the run.",
     "agents, handoffs, activeAgentId, defaultActiveAgentId, onActiveAgentChange, title",
   ),
+  entry(
+    "Result",
+    "Result",
+    "Feedback",
+    "Show a task outcome with its status, details and next steps.",
+    "title, status, statusLabel, headingLevel, description, details, actions, icon",
+  ),
 ]
+type CatalogDefinition = Parameters<typeof entry>
+const roadmapCatalog = import.meta.glob<CatalogDefinition[]>("./roadmap-catalog/*.json", {
+  import: "default",
+  eager: true,
+})
+export const catalog = [
+  ...originalCatalog,
+  ...Object.values(roadmapCatalog)
+    .flat()
+    .map((definition) => entry(...definition)),
+]
+export const catalogByTitle = new Map(catalog.map((item) => [item.title, item]))
 export type Entry = (typeof catalog)[number]

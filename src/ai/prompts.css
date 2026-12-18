@@ -1,0 +1,58 @@
+:where(.limo-prompt-stack, .limo-prompt-actions) {
+  color: var(--limo-fg);
+  font: 400 0.875rem/1.45 var(--limo-font);
+  min-inline-size: 0;
+}
+
+.limo-prompt-stack,
+.limo-prompt-list {
+  display: grid;
+  gap: var(--limo-space-2);
+}
+
+.limo-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+}
+
+.limo-prompt-actions > .limo-button,
+.limo-prompt-list .limo-button {
+  white-space: normal;
+  min-inline-size: 0;
+  block-size: auto;
+  min-block-size: var(--limo-size);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.limo-prompt-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limo-prompt-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-1) var(--limo-space-2);
+  justify-content: space-between;
+}
+
+.limo-prompt-choice > span,
+.limo-source-detail {
+  color: var(--limo-muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.limo-prompt-preview {
+  margin: 0;
+  padding: var(--limo-space-3);
+  border-radius: var(--limo-radius-sm);
+  border: 1px solid var(--limo-border);
+  background: var(--limo-subtle);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,107 @@
+[
+  [
+    "Sparkline",
+    "Sparkline",
+    "Display",
+    "Read a compact trend and open its exact values.",
+    "label, data, formatValue, onSelect, className"
+  ],
+  [
+    "LineChart",
+    "Line Chart",
+    "Display",
+    "Read how a series changes across a sequence.",
+    "label, data, formatValue, onSelect, className"
+  ],
+  [
+    "BarChart",
+    "Bar Chart",
+    "Display",
+    "Compare discrete signed values against a zero line.",
+    "label, data, formatValue, onSelect, className"
+  ],
+  [
+    "DonutChart",
+    "Donut Chart",
+    "Display",
+    "Inspect each share of a total.",
+    "label, data, formatValue, onSelect, className"
+  ],
+  [
+    "AreaChart",
+    "Area Chart",
+    "Display",
+    "Read the shape and magnitude of a time series.",
+    "label, data, formatValue, onSelect, className"
+  ],
+  [
+    "RadarChart",
+    "Radar Chart",
+    "Display",
+    "Compare values across several radial axes.",
+    "label, data, formatValue, onSelect, className"
+  ],
+  [
+    "RadialChart",
+    "Radial Chart",
+    "Display",
+    "Compare values as concentric arcs.",
+    "label, data, formatValue, onSelect, className"
+  ],
+  [
+    "FunnelChart",
+    "Funnel Chart",
+    "Display",
+    "Inspect volumes across sequential stages.",
+    "label, data, formatValue, onSelect, className"
+  ],
+  [
+    "WaterfallChart",
+    "Waterfall Chart",
+    "Display",
+    "See how successive changes add to a running total.",
+    "label, data, formatValue, onSelect, className"
+  ],
+  [
+    "CombinedChart",
+    "Combined Chart",
+    "Display",
+    "Overlay a comparison line on a bar series.",
+    "label, data, formatValue, onSelect"
+  ],
+  [
+    "ScatterChart",
+    "Scatter Chart",
+    "Display",
+    "Plot paired measurements without implying connections between points.",
+    "label, data, formatValue, onSelect"
+  ],
+  [
+    "Heatmap",
+    "Heatmap",
+    "Display",
+    "Show numeric intensity with each value readable in its cell.",
+    "label, columns, rows, formatValue"
+  ],
+  [
+    "RetentionCohortTable",
+    "Retention Cohort Table",
+    "Display",
+    "Compare how each cohort retains members over time.",
+    "label, columns, cohorts, formatPercent"
+  ],
+  [
+    "RegionMap",
+    "Region Map",
+    "Display",
+    "Show exact values for selectable regions using application-provided boundaries.",
+    "label, regions, viewBox, onSelect"
+  ],
+  [
+    "MetricCard",
+    "Metric Card",
+    "Display",
+    "Give a key metric, its trend, and optional detail one compact surface.",
+    "label, value, change, trend, children"
+  ]
+]

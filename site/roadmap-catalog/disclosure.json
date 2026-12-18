@@ -1,0 +1,44 @@
+[
+  [
+    "AlertDialog",
+    "Alert Dialog",
+    "Overlays",
+    "Confirm an important decision with focus initially on the cancel action.",
+    "trigger, title, description, onConfirm, confirmLabel, cancelLabel"
+  ],
+  [
+    "ContextMenu",
+    "Context Menu",
+    "Overlays",
+    "Open actions with right click, touch hold or Shift+F10.",
+    "children, items, onSelect"
+  ],
+  [
+    "Menubar",
+    "Menubar",
+    "Overlays",
+    "Browse grouped commands in a keyboard-navigable bar.",
+    "label, menus, onSelect"
+  ],
+  [
+    "HoverCard",
+    "Hover Card",
+    "Overlays",
+    "Preview supporting information on hover or focus.",
+    "trigger, children, delay, side, align"
+  ],
+  [
+    "Collapsible",
+    "Collapsible",
+    "Overlays",
+    "Expand or collapse one section of content.",
+    "label, children, open, defaultOpen, onOpenChange, disabled"
+  ],
+  [
+    "BottomSheet",
+    "Bottom Sheet",
+    "Overlays",
+    "Keep a short workflow in a dismissible surface attached to the bottom of the viewport.",
+    "trigger, title, description, open, onOpenChange, footer"
+  ]
+]

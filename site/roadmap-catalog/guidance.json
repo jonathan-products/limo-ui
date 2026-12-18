@@ -1,0 +1,58 @@
+[
+  [
+    "OnboardingChecklist",
+    "Onboarding Checklist",
+    "Application",
+    "Track setup steps with completion totals and host-controlled task state.",
+    "items, label, onCheckedChange"
+  ],
+  [
+    "ProductTour",
+    "Product Tour",
+    "Application",
+    "Guide users through a dismissible sequence with next, previous and completion actions.",
+    "steps, trigger, open, current, onStepChange, onComplete"
+  ],
+  [
+    "UnsavedChangesPrompt",
+    "Unsaved Changes Prompt",
+    "Application",
+    "Confirm navigation away from an edited view and optionally warn on browser unload.",
+    "dirty, onLeave, warnOnUnload, leaveLabel"
+  ],
+  [
+    "OfflineBanner",
+    "Offline Banner",
+    "Feedback",
+    "Show a connectivity notice and offer a retry action when the application is offline.",
+    "online, message, onRetry"
+  ],
+  [
+    "SessionTimeoutWarning",
+    "Session Timeout Warning",
+    "Feedback",
+    "Show time remaining, offer to extend a session and report the deadline to your application.",
+    "expiresAt, warnBefore, onExtend, onExpire"
+  ],
+  [
+    "UndoableAction",
+    "Undoable Action",
+    "Application",
+    "Give users a limited window to reverse a completed action without sending it twice.",
+    "label, onApply, onUndo, undoWindowMs, appliedMessage"
+  ],
+  [
+    "PullToRefresh",
+    "Pull to Refresh",
+    "Application",
+    "Refresh scrollable content with a pull at the top of the list or a visible button.",
+    "children, onRefresh, threshold, disabled, refreshLabel"
+  ],
+  [
+    "SwipeActions",
+    "Swipe Actions",
+    "Application",
+    "Reveal contextual row actions with a swipe or the Actions button.",
+    "label, children, actions, actionLabel, threshold"
+  ]
+]

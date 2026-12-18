@@ -2,13 +2,13 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 52 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 248 components and product patterns, plus 8 decisions about the design system. The 217 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
 See the [component research](component-research.md) for the comparison with ten reference sites and the first implementation briefs.
 
-## Current · Live prototypes (52)
+## Current · Live prototypes (53)
 
 ### AI
 
@@ -79,6 +79,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Alert
 - [x] Skeleton
 - [x] Spinner
+- [x] Result
 
 ## Phase 1 · Foundations (67)
 
@@ -95,232 +96,232 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Layout and typography
 
-- [ ] Text
-- [ ] Heading
-- [ ] Link
-- [ ] Stack
-- [ ] Grid
-- [ ] Container
-- [ ] Scroll Area
-- [ ] Aspect Ratio
+- [x] Text
+- [x] Heading
+- [x] Link
+- [x] Stack
+- [x] Grid
+- [x] Container
+- [x] Scroll Area
+- [x] Aspect Ratio
 
 ### Actions and navigation
 
-- [ ] Button Group
-- [ ] Split Button
-- [ ] Toggle Group
-- [ ] Toolbar
-- [ ] Breadcrumbs
-- [ ] Navigation Menu
+- [x] Button Group
+- [x] Split Button
+- [x] Toggle Group
+- [x] Toolbar
+- [x] Breadcrumbs
+- [x] Navigation Menu
 - [ ] Pagination
-- [ ] Skip Link
-- [ ] Slide to Confirm
-- [ ] Floating Table of Contents
+- [x] Skip Link
+- [x] Slide to Confirm
+- [x] Floating Table of Contents
 
 ### Form structure and validation
 
-- [ ] Form
-- [ ] Fieldset
-- [ ] Input Group
-- [ ] Checkbox Group
-- [ ] Repeating Fields
-- [ ] Error Summary
+- [x] Form
+- [x] Fieldset
+- [x] Input Group
+- [x] Checkbox Group
+- [x] Repeating Fields
+- [x] Error Summary
 
 ### Text and numeric inputs
 
-- [ ] Search Field
-- [ ] Password Field
-- [ ] Number Field
-- [ ] Currency Field
-- [ ] Phone Field
-- [ ] Tag Input
-- [ ] Range Slider
+- [x] Search Field
+- [x] Password Field
+- [x] Number Field
+- [x] Currency Field
+- [x] Phone Field
+- [x] Tag Input
+- [x] Range Slider
 
 ### Selection and scheduling
 
-- [ ] Listbox
-- [ ] Combobox
-- [ ] Autocomplete
-- [ ] Multi-select
-- [ ] Color Picker
-- [ ] Date Picker
-- [ ] Time Picker
-- [ ] Time Zone Picker
-- [ ] Rating
-- [ ] Emoji Picker
-- [ ] Seat Map
-- [ ] Filter Chips
+- [x] Listbox
+- [x] Combobox
+- [x] Autocomplete
+- [x] Multi-select
+- [x] Color Picker
+- [x] Date Picker
+- [x] Time Picker
+- [x] Time Zone Picker
+- [x] Rating
+- [x] Emoji Picker
+- [x] Seat Map
+- [x] Filter Chips
 
 ### Menus and disclosure
 
-- [ ] Alert Dialog
-- [ ] Context Menu
-- [ ] Menubar
-- [ ] Hover Card
-- [ ] Collapsible
-- [ ] Bottom Sheet
+- [x] Alert Dialog
+- [x] Context Menu
+- [x] Menubar
+- [x] Hover Card
+- [x] Collapsible
+- [x] Bottom Sheet
 
 ### Content and feedback
 
-- [ ] Avatar Group
-- [ ] Keyboard Shortcut
-- [ ] Inline Code
-- [ ] Copy Button
-- [ ] Status Indicator
-- [ ] Meter
-- [ ] Error State
-- [ ] Live Region
-- [ ] Numeric Ticker
-- [ ] QR Code
+- [x] Avatar Group
+- [x] Keyboard Shortcut
+- [x] Inline Code
+- [x] Copy Button
+- [x] Status Indicator
+- [x] Meter
+- [x] Error State
+- [x] Live Region
+- [x] Numeric Ticker
+- [x] QR Code
 
 ## Phase 2 · Applications (61)
 
 ### Workspace navigation
 
-- [ ] App Shell
-- [ ] Sidebar
-- [ ] Page Header
-- [ ] Workspace Switcher
-- [ ] Account Menu
-- [ ] Resizable Panels
-- [ ] Mobile Tab Bar
+- [x] App Shell
+- [x] Sidebar
+- [x] Page Header
+- [x] Workspace Switcher
+- [x] Account Menu
+- [x] Resizable Panels
+- [x] Mobile Tab Bar
 
 ### Data browsing
 
-- [ ] Table
-- [ ] Data Grid
-- [ ] Virtual List
-- [ ] Description List
-- [ ] Filter Builder
-- [ ] Saved Views
-- [ ] Bulk Action Bar
+- [x] Table
+- [x] Data Grid
+- [x] Virtual List
+- [x] Description List
+- [x] Filter Builder
+- [x] Saved Views
+- [x] Bulk Action Bar
 
 ### Reporting
 
-- [ ] Metric Card
-- [ ] Sparkline
-- [ ] Line Chart
-- [ ] Bar Chart
-- [ ] Donut Chart
-- [ ] Heatmap
-- [ ] Area Chart
-- [ ] Combined Chart
-- [ ] Radar Chart
-- [ ] Radial Chart
-- [ ] Funnel Chart
-- [ ] Scatter Chart
-- [ ] Waterfall Chart
-- [ ] Retention Cohort Table
-- [ ] Region Map
+- [x] Metric Card
+- [x] Sparkline
+- [x] Line Chart
+- [x] Bar Chart
+- [x] Donut Chart
+- [x] Heatmap
+- [x] Area Chart
+- [x] Combined Chart
+- [x] Radar Chart
+- [x] Radial Chart
+- [x] Funnel Chart
+- [x] Scatter Chart
+- [x] Waterfall Chart
+- [x] Retention Cohort Table
+- [x] Region Map
 
 ### Planning and collaboration
 
-- [ ] Kanban Board
-- [ ] Sortable List
-- [ ] Event Calendar
-- [ ] Activity Timeline
-- [ ] Comment Thread
-- [ ] Assignee Picker
-- [ ] Notification Center
-- [ ] Gantt Timeline
-- [ ] Meeting Scheduler
-- [ ] Live Presence
+- [x] Kanban Board
+- [x] Sortable List
+- [x] Event Calendar
+- [x] Activity Timeline
+- [x] Comment Thread
+- [x] Assignee Picker
+- [x] Notification Center
+- [x] Gantt Timeline
+- [x] Meeting Scheduler
+- [x] Live Presence
 
 ### Files and editing
 
-- [ ] File Browser
-- [ ] Upload Queue
-- [ ] File Preview
-- [ ] Inline Edit
-- [ ] Code Block
-- [ ] Diff Viewer
-- [ ] Log Explorer
+- [x] File Browser
+- [x] Upload Queue
+- [x] File Preview
+- [x] Inline Edit
+- [x] Code Block
+- [x] Diff Viewer
+- [x] Log Explorer
 
 ### Accounts and permissions
 
-- [ ] Sign In
-- [ ] Sign Up
-- [ ] Password Recovery
-- [ ] Two-factor Setup
-- [ ] Profile Settings
-- [ ] Permission Matrix
-- [ ] Share Dialog
+- [x] Sign In
+- [x] Sign Up
+- [x] Password Recovery
+- [x] Two-factor Setup
+- [x] Profile Settings
+- [x] Permission Matrix
+- [x] Share Dialog
 
 ### Guidance and recovery
 
-- [ ] Onboarding Checklist
-- [ ] Product Tour
-- [ ] Unsaved Changes Prompt
-- [ ] Offline Banner
-- [ ] Session Timeout Warning
-- [ ] Undoable Action
-- [ ] Pull to Refresh
-- [ ] Swipe Actions
+- [x] Onboarding Checklist
+- [x] Product Tour
+- [x] Unsaved Changes Prompt
+- [x] Offline Banner
+- [x] Session Timeout Warning
+- [x] Undoable Action
+- [x] Pull to Refresh
+- [x] Swipe Actions
 
 ## Phase 3 · AI interfaces (45)
 
 ### Prompts and models
 
-- [ ] Model Picker
-- [ ] Prompt Suggestions
-- [ ] Prompt Library
-- [ ] Prompt Variables
-- [ ] Context Picker
-- [ ] Tool Selector
+- [x] Model Picker
+- [x] Prompt Suggestions
+- [x] Prompt Library
+- [x] Prompt Variables
+- [x] Context Picker
+- [x] Tool Selector
 
 ### Conversation
 
-- [ ] Conversation History
-- [ ] Message Actions
-- [ ] Message Branches
-- [ ] Streaming Markdown
-- [ ] Follow-up Questions
-- [ ] Response Feedback
-- [ ] Response Comparison
-- [ ] Collaboration Stream
-- [ ] Text Selection Actions
+- [x] Conversation History
+- [x] Message Actions
+- [x] Message Branches
+- [x] Streaming Markdown
+- [x] Follow-up Questions
+- [x] Response Feedback
+- [x] Response Comparison
+- [x] Collaboration Stream
+- [x] Text Selection Actions
 
 ### Research and evidence
 
-- [ ] Inline Citation
-- [ ] Source List
-- [ ] Source Preview
-- [ ] Research Progress
-- [ ] Knowledge Base Browser
-- [ ] Document Indexing Status
+- [x] Inline Citation
+- [x] Source List
+- [x] Source Preview
+- [x] Research Progress
+- [x] Knowledge Base Browser
+- [x] Document Indexing Status
 
 ### Agent execution
 
-- [ ] Agent Plan Editor
-- [ ] Tool Call Inspector
-- [ ] Clarification Request
-- [ ] Run Checkpoints
-- [ ] Agent Handoff
-- [ ] Background Task Queue
-- [ ] Agent Activity Indicator
-- [ ] Agent Change Ledger
-- [ ] Agent Steering
+- [x] Agent Plan Editor
+- [x] Tool Call Inspector
+- [x] Clarification Request
+- [x] Run Checkpoints
+- [x] Agent Handoff
+- [x] Background Task Queue
+- [x] Agent Activity Indicator
+- [x] Agent Change Ledger
+- [x] Agent Steering
 
 ### Generated content
 
-- [ ] Artifact Panel
-- [ ] Artifact Version History
-- [ ] Suggested Edit Review
-- [ ] Structured Output Viewer
-- [ ] Generated Image Gallery
-- [ ] Generated Image Reveal
+- [x] Artifact Panel
+- [x] Artifact Version History
+- [x] Suggested Edit Review
+- [x] Structured Output Viewer
+- [x] Generated Image Gallery
+- [x] Generated Image Reveal
 
 ### Agent operations
 
-- [ ] Usage Budget
-- [ ] Cost Breakdown
-- [ ] Rate Limit Notice
-- [ ] Memory Manager
-- [ ] Evaluation Results
-- [ ] Context Breakdown
-- [ ] Agent Schedules
-- [ ] Trace Flame Graph
-- [ ] Model Traffic
+- [x] Usage Budget
+- [x] Cost Breakdown
+- [x] Rate Limit Notice
+- [x] Memory Manager
+- [x] Evaluation Results
+- [x] Context Breakdown
+- [x] Agent Schedules
+- [x] Trace Flame Graph
+- [x] Model Traffic
 
 ## Phase 4 · Specialized (30)
 

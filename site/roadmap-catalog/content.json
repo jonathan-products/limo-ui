@@ -1,0 +1,72 @@
+[
+  [
+    "AvatarGroup",
+    "Avatar Group",
+    "Display",
+    "Show contributors and put additional names behind an accessible count.",
+    "avatars, max, size, label"
+  ],
+  [
+    "KeyboardShortcut",
+    "Keyboard Shortcut",
+    "Display",
+    "Show the keys used by an application shortcut.",
+    "keys"
+  ],
+  [
+    "InlineCode",
+    "Inline Code",
+    "Display",
+    "Set an inline code fragment apart from surrounding text.",
+    "children, className"
+  ],
+  [
+    "CopyButton",
+    "Copy Button",
+    "Inputs",
+    "Copy a value and announce success or failure.",
+    "text, copy, copiedLabel, errorLabel"
+  ],
+  [
+    "StatusIndicator",
+    "Status Indicator",
+    "Feedback",
+    "Pair a labeled state with a semantic indicator.",
+    "tone, children"
+  ],
+  [
+    "Meter",
+    "Meter",
+    "Feedback",
+    "Show a measurement within a bounded range.",
+    "label, value, min, max, low, high, optimum"
+  ],
+  [
+    "ErrorState",
+    "Error State",
+    "Feedback",
+    "Describe a failed operation and offer a way to recover.",
+    "title, icon, action, children"
+  ],
+  [
+    "LiveRegion",
+    "Live Region",
+    "Feedback",
+    "Announce changing application status without moving focus.",
+    "priority, visuallyHidden, children"
+  ],
+  [
+    "NumericTicker",
+    "Numeric Ticker",
+    "Display",
+    "Display a formatted number and fade in each changed value.",
+    "value, format, className"
+  ],
+  [
+    "QRCode",
+    "QR Code",
+    "Display",
+    "Encode text as a scannable QR code with a readable value underneath.",
+    "value, label, size, correction, unavailableLabel"
+  ]
+]

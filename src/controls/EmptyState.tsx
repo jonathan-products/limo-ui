@@ -4,8 +4,9 @@ import { clsx } from "clsx"
 import { Inbox } from "lucide-react"
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react"
 
-export interface EmptyStateProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "title"> {
+export interface EmptyStateProps extends Omit<ComponentPropsWithoutRef<"div">, "title"> {
   title: ReactNode
+  /** When omitted, children provide the description. */
   description?: ReactNode
   action?: ReactNode
   /** Decorative, noninteractive content. Pass null to omit it. */
@@ -19,7 +20,16 @@ function hasContent(content: ReactNode) {
 }
 
 export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState(
-  { title, description, action, icon = <Inbox size={24} />, headingLevel = 2, className, ...props },
+  {
+    title,
+    children,
+    description = children,
+    action,
+    icon = <Inbox size={24} />,
+    headingLevel = 2,
+    className,
+    ...props
+  },
   ref,
 ) {
   const Heading = `h${headingLevel}` as const

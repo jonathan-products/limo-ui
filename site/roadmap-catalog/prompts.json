@@ -1,0 +1,44 @@
+[
+  [
+    "ModelPicker",
+    "Model Picker",
+    "AI",
+    "Choose a model by name and provider, with unavailable options left visible.",
+    "models, value, defaultValue, label, onValueChange"
+  ],
+  [
+    "PromptSuggestions",
+    "Prompt Suggestions",
+    "AI",
+    "Use one of several ready-made prompts to start a conversation.",
+    "suggestions, label, onSelect"
+  ],
+  [
+    "PromptLibrary",
+    "Prompt Library",
+    "AI",
+    "Find saved prompts by title, category, or text, then preview and apply one.",
+    "prompts, defaultSelection, onUse"
+  ],
+  [
+    "PromptVariables",
+    "Prompt Variables",
+    "AI",
+    "Fill named placeholders in a template and preview the substituted text as you type.",
+    "template, labels, value, defaultValue, onChange"
+  ],
+  [
+    "ContextPicker",
+    "Context Picker",
+    "AI",
+    "Choose which documents and workspaces will be supplied as context.",
+    "options, value, onValueChange, label"
+  ],
+  [
+    "ToolSelector",
+    "Tool Selector",
+    "AI",
+    "Choose available tools while keeping access requirements and disabled states visible.",
+    "tools, value, onValueChange, label"
+  ]
+]

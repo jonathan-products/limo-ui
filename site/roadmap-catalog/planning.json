@@ -1,0 +1,72 @@
+[
+  [
+    "KanbanBoard",
+    "Kanban Board",
+    "Application",
+    "Move cards between columns by dragging or using each card's labeled destination control.",
+    "columns, cards, onMove, moveLabel, emptyLabel"
+  ],
+  [
+    "SortableList",
+    "Sortable List",
+    "Application",
+    "Reorder items with drag and drop or with keyboard-accessible move buttons.",
+    "items, label, onReorder, moveLabel"
+  ],
+  [
+    "EventCalendar",
+    "Event Calendar",
+    "Application",
+    "Choose a date and browse that day's events in a readable agenda.",
+    "events, value, defaultValue, onValueChange, agendaLabel"
+  ],
+  [
+    "ActivityTimeline",
+    "Activity Timeline",
+    "Application",
+    "List dated changes with titles and optional details.",
+    "items, label, emptyLabel"
+  ],
+  [
+    "CommentThread",
+    "Comment Thread",
+    "Application",
+    "Display a discussion and compose comments or replies using host-provided storage.",
+    "comments, onComment, maxLength, emptyLabel"
+  ],
+  [
+    "AssigneePicker",
+    "Assignee Picker",
+    "Application",
+    "Assign a person or leave an item unassigned.",
+    "people, value, onValueChange, label, unassignedLabel"
+  ],
+  [
+    "NotificationCenter",
+    "Notification Center",
+    "Application",
+    "Filter a notification list for unread items and mark notifications as read.",
+    "items, onMarkRead, label"
+  ],
+  [
+    "GanttTimeline",
+    "Gantt Timeline",
+    "Application",
+    "Compare scheduled tasks on a date scale and open the exact dates and task details.",
+    "tasks, locale, emptyLabel"
+  ],
+  [
+    "MeetingScheduler",
+    "Meeting Scheduler",
+    "Application",
+    "Choose a calendar date and an available time in the supplied time zone.",
+    "slots, timeZone, locale, onSchedule, busy, emptyLabel"
+  ],
+  [
+    "LivePresence",
+    "Live Presence",
+    "Application",
+    "Show who is in the workspace with an avatar and a readable presence label.",
+    "people, label, statusLabels, emptyLabel"
+  ]
+]

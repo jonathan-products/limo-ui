@@ -1,0 +1,44 @@
+[
+  [
+    "Form",
+    "Form",
+    "Inputs",
+    "Collect named fields, validate before submission and show errors returned by your application.",
+    "onFormSubmit, onSubmit, errors, validationMode, actionsRef"
+  ],
+  [
+    "Fieldset",
+    "Fieldset",
+    "Inputs",
+    "Group related fields under a legend or disable them together.",
+    "legend, disabled, children"
+  ],
+  [
+    "InputGroup",
+    "Input Group",
+    "Inputs",
+    "Place a prefix or an independent action beside a field while it keeps its own label.",
+    "leading, trailing, children"
+  ],
+  [
+    "CheckboxGroup",
+    "Checkbox Group",
+    "Inputs",
+    "Manage multiple checkbox choices and submit the selected values under one form name.",
+    "legend, options, name, value, defaultValue, onValueChange, disabled"
+  ],
+  [
+    "RepeatingFields",
+    "Repeating Fields",
+    "Inputs",
+    "Add and remove keyed form rows while keeping existing input values and returning focus to an appropriate control.",
+    "legend, items, createItem, onItemsChange, renderItem, minItems, maxItems"
+  ],
+  [
+    "ErrorSummary",
+    "Error Summary",
+    "Feedback",
+    "Show validation messages together and let people jump directly to the field that needs attention.",
+    "issues, heading, focusOnShow"
+  ]
+]

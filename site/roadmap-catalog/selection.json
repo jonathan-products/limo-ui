@@ -1,0 +1,86 @@
+[
+  [
+    "Listbox",
+    "Listbox",
+    "Inputs",
+    "Select an option from a persistent, keyboard-navigable list.",
+    "label, options, value, defaultValue, onValueChange, rows, name"
+  ],
+  [
+    "Combobox",
+    "Combobox",
+    "Inputs",
+    "Filter and select an option by typing or using the arrow keys.",
+    "label, options, value, defaultValue, onValueChange, placeholder"
+  ],
+  [
+    "Autocomplete",
+    "Autocomplete",
+    "Inputs",
+    "Offer matching suggestions while preserving free-form input.",
+    "label, options, value, defaultValue, onValueChange, onSelect, placeholder"
+  ],
+  [
+    "MultiSelect",
+    "Multi-select",
+    "Inputs",
+    "Filter a set of options, select several and remove them from their chips.",
+    "label, options, value, defaultValue, onValueChange, removeLabel"
+  ],
+  [
+    "ColorPicker",
+    "Color Picker",
+    "Inputs",
+    "Pick a named swatch or customize a color with the system picker.",
+    "label, colors, value, defaultValue, onValueChange, name"
+  ],
+  [
+    "DatePicker",
+    "Date Picker",
+    "Inputs",
+    "Choose one day in a calendar popover with configurable unavailable dates.",
+    "label, value, defaultValue, onValueChange, disabled, locale, name"
+  ],
+  [
+    "TimePicker",
+    "Time Picker",
+    "Inputs",
+    "Enter a local time with native controls and optional bounds.",
+    "label, value, defaultValue, onValueChange, min, max, step"
+  ],
+  [
+    "TimeZonePicker",
+    "Time Zone Picker",
+    "Inputs",
+    "Search time zones by name and submit the IANA identifier.",
+    "label, zones, formatZone, value, defaultValue, onValueChange"
+  ],
+  [
+    "Rating",
+    "Rating",
+    "Inputs",
+    "Set a rating with stars, a pointer or standard radio navigation.",
+    "label, max, value, defaultValue, onValueChange, formatOption"
+  ],
+  [
+    "EmojiPicker",
+    "Emoji Picker",
+    "Inputs",
+    "Search a customizable emoji collection by name, keyword or glyph.",
+    "label, emoji, searchLabel, emptyMessage, onSelect"
+  ],
+  [
+    "SeatMap",
+    "Seat Map",
+    "Inputs",
+    "Choose available seats and see reserved seats and selection limits.",
+    "label, rows, value, defaultValue, maxSelected, onValueChange"
+  ],
+  [
+    "FilterChips",
+    "Filter Chips",
+    "Inputs",
+    "Remove active filters while keeping focus in the group.",
+    "label, filters, onRemove, formatRemoveLabel"
+  ]
+]

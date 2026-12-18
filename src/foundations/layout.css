@@ -1,0 +1,55 @@
+.limo-text,
+.limo-heading {
+  margin: 0;
+  color: var(--limo-fg);
+  font-family: var(--limo-font);
+  overflow-wrap: anywhere;
+}
+
+.limo-text { font-size: 0.9375rem; line-height: 1.55; }
+.limo-text[data-size="xs"] { font-size: 0.75rem; }
+.limo-text[data-size="sm"] { font-size: 0.8125rem; }
+.limo-text[data-size="lg"] { font-size: 1.125rem; }
+.limo-text[data-weight="medium"] { font-weight: 500; }
+.limo-text[data-weight="semibold"] { font-weight: 600; }
+.limo-text[data-tone="muted"] { color: var(--limo-muted); }
+.limo-text[data-tone="accent"] { color: var(--limo-accent); }
+.limo-text[data-tone="danger"] { color: var(--limo-danger); }
+
+.limo-heading { font-size: 1.125rem; font-weight: 650; line-height: 1.2; }
+.limo-heading[data-size="md"] { font-size: 1.375rem; }
+.limo-heading[data-size="lg"] { font-size: 1.75rem; letter-spacing: -0.025em; }
+.limo-heading[data-size="xl"] { font-size: clamp(1.875rem, 3vw, 2.5rem); letter-spacing: -0.035em; }
+
+.limo-link {
+  color: var(--limo-accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  border-radius: var(--limo-radius-sm);
+}
+.limo-link[data-tone="inherit"] { color: inherit; }
+.limo-link:hover { text-decoration-thickness: 2px; }
+.limo-link:focus-visible,
+.limo-scroll-area:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+
+.limo-stack,
+.limo-grid { gap: var(--limo-layout-gap); min-inline-size: 0; }
+.limo-stack { display: flex; flex-direction: column; }
+.limo-stack[data-direction="row"] { flex-direction: row; }
+.limo-stack[data-wrap] { flex-wrap: wrap; }
+.limo-grid { display: grid; grid-template-columns: var(--limo-grid-columns); }
+.limo-grid > * { min-inline-size: 0; }
+
+.limo-container { box-sizing: border-box; inline-size: 100%; max-inline-size: 68rem; margin-inline: auto; padding-inline: var(--limo-space-4); }
+.limo-container[data-size="sm"] { max-inline-size: 40rem; }
+.limo-container[data-size="lg"] { max-inline-size: 84rem; }
+.limo-container[data-size="full"] { max-inline-size: none; }
+
+.limo-scroll-area { overflow: auto; min-inline-size: 0; }
+.limo-scroll-area[data-orientation="vertical"] { overflow-x: hidden; }
+.limo-scroll-area[data-orientation="horizontal"] { overflow-y: hidden; }
+.limo-aspect-ratio { inline-size: 100%; min-block-size: 0; overflow: clip; position: relative; }
+.limo-aspect-ratio > :is(img, video, iframe) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }

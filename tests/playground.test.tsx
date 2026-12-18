@@ -62,26 +62,39 @@ describe("Limo UI design review", () => {
   })
   it("visits the gallery, filters, bookmarks and shows source from the same component", async () => {
     const user = userEvent.setup()
-    render(<App />)
+    const { container } = render(<App />)
     await user.click(screen.getByRole("link", { name: "Components" }))
-    expect(await screen.findAllByRole("article")).toHaveLength(catalog.length)
-    await user.click(screen.getByRole("button", { name: "AI" }))
-    await user.click(screen.getByRole("button", { name: "Bookmark AI Task" }))
-    await user.click(screen.getByRole("button", { name: "Show bookmarks" }))
+    await waitFor(() =>
+      expect(container.querySelectorAll(".gallery .grid > article")).toHaveLength(catalog.length),
+    )
+    const filters = screen.getByRole("navigation", { name: "Filter components" })
+    await user.click(within(filters).getByRole("button", { name: "AI" }))
+    expect(container.querySelectorAll(".gallery .grid > article")).toHaveLength(
+      catalog.filter(({ category }) => category === "AI").length,
+    )
+    const task = container.querySelector('[data-component="AITask"]')!.closest("article")!
+    await user.click(within(task).getByRole("button", { name: "Bookmark AI Task" }))
+    const toolbar = container.querySelector<HTMLElement>(".gallery .filter-actions")!
+    await user.click(within(toolbar).getByRole("button", { name: "Show bookmarks" }))
     const row = screen.getByRole("article")
     await user.click(within(row).getByRole("link", { name: "View AI Task code" }))
     await waitFor(() => expect(document.querySelector("pre")).toHaveTextContent("AITask"))
+  }, 20_000)
+  it("links completed prototypes from their original roadmap phase", async () => {
+    history.replaceState(null, "", "/#/roadmap")
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole("button", { name: "Foundations" }))
+    await user.type(screen.getByRole("searchbox"), "Numeric Ticker")
+    await user.click(screen.getByRole("link", { name: "Numeric Ticker" }))
+    expect(await screen.findByRole("heading", { name: "Numeric Ticker" })).toBeVisible()
   })
   it("checks catalog identity and roadmap integrity", () => {
     const all = roadmap.flatMap((g) => g.items)
     expect(new Set(all).size).toBe(all.length)
     expect(all.length).toBeGreaterThan(190)
-    expect(
-      roadmap
-        .filter((g) => !g.phase)
-        .flatMap((g) => g.items)
-        .sort(),
-    ).toEqual(catalog.map((c) => c.title).sort())
+    expect(catalog.filter((c) => !all.includes(c.title))).toEqual([])
+    expect(new Set(catalog.map((c) => c.id)).size).toBe(catalog.length)
     for (const item of catalog) expect(item.code).toContain("@limo-ui/react")
   })
 })

@@ -1,0 +1,89 @@
+:where(.limo-form, .limo-fieldset, .limo-input-group, .limo-error-summary) {
+  box-sizing: border-box;
+  color: var(--limo-fg);
+  font: 400 0.875rem/1.45 var(--limo-font);
+  min-inline-size: 0;
+}
+
+.limo-form {
+  display: grid;
+  gap: var(--limo-space-4);
+  justify-items: stretch;
+}
+
+.limo-fieldset {
+  margin: 0;
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  min-inline-size: 0;
+}
+
+.limo-fieldset > legend {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  padding-inline: var(--limo-space-1);
+  font-weight: 600;
+}
+
+.limo-fieldset:disabled > legend {
+  color: var(--limo-muted);
+}
+
+.limo-input-group {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+}
+
+.limo-input-group > :is(.limo-input, .limo-textarea) {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.limo-input-group > :is(.limo-input-group-leading, .limo-input-group-trailing) {
+  display: inline-flex;
+  align-items: center;
+  color: var(--limo-muted);
+  overflow-wrap: anywhere;
+}
+
+.limo-checkbox-group,
+.limo-repeating-fields {
+  display: grid;
+  gap: var(--limo-space-2);
+}
+
+.limo-repeating-fields {
+  padding: 0;
+  margin: 0 0 var(--limo-space-2);
+  list-style: none;
+}
+
+.limo-repeating-fields > li {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--limo-space-2);
+}
+
+.limo-error-summary {
+  display: grid;
+  gap: var(--limo-space-2);
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-danger);
+  border-radius: var(--limo-radius-md);
+  color: var(--limo-danger);
+  overflow-wrap: anywhere;
+}
+
+.limo-error-summary > ul {
+  margin: 0;
+  padding-inline-start: var(--limo-space-5);
+}
+
+.limo-error-summary a {
+  color: inherit;
+  text-underline-offset: 0.16em;
+}

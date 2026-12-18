@@ -1,0 +1,113 @@
+.limo-report-chart,
+.limo-report-matrix,
+.limo-metric-card {
+  min-inline-size: 0;
+  color: var(--limo-fg);
+  font-family: var(--limo-font);
+}
+.limo-report-chart {
+  display: grid;
+  gap: var(--limo-space-2);
+  margin: 0;
+  inline-size: 100%;
+}
+.limo-report-chart figcaption,
+.limo-report-matrix caption {
+  font-weight: 600;
+  text-align: start;
+}
+.limo-report-chart svg {
+  inline-size: 100%;
+  display: block;
+}
+.limo-report-chart svg[data-mode="spark"] {
+  max-block-size: 86px;
+}
+.limo-report-chart summary {
+  cursor: pointer;
+  color: var(--limo-muted);
+}
+.limo-report-chart table,
+.limo-report-matrix table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.limo-report-chart :is(th, td),
+.limo-report-matrix :is(th, td) {
+  padding: var(--limo-space-2);
+  border-bottom: 1px solid var(--limo-border);
+  text-align: start;
+}
+.limo-chart-guide {
+  fill: none;
+  stroke: var(--limo-control-border);
+}
+.limo-chart-mark {
+  --limo-mark: var(--limo-accent);
+}
+.limo-chart-mark[data-palette="1"] {
+  --limo-mark: var(--limo-success);
+}
+.limo-chart-mark[data-palette="2"] {
+  --limo-mark: var(--limo-warning);
+}
+.limo-chart-mark[data-palette="3"] {
+  --limo-mark: var(--limo-muted);
+}
+.limo-chart-mark[role="button"] {
+  cursor: pointer;
+}
+.limo-chart-mark:focus-visible {
+  outline: none;
+}
+.limo-chart-mark:is(:hover, :focus-visible) :is(.limo-chart-dot, .limo-chart-bar, .limo-chart-region) {
+  stroke: var(--limo-fg);
+  stroke-width: 2;
+}
+.limo-chart-mark:is(:hover, :focus-visible) .limo-chart-arc {
+  stroke: var(--limo-fg);
+}
+.limo-chart-line {
+  stroke: var(--limo-accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+.limo-chart-shade {
+  fill: color-mix(in srgb, var(--limo-accent) 20%, transparent);
+}
+.limo-chart-dot,
+.limo-chart-bar {
+  fill: var(--limo-mark);
+}
+.limo-chart-bar[data-negative] {
+  fill: var(--limo-danger);
+}
+.limo-chart-region {
+  fill: color-mix(in srgb, var(--limo-mark) 42%, var(--limo-surface));
+  stroke: var(--limo-surface);
+}
+.limo-chart-arc {
+  stroke: var(--limo-mark);
+  fill: none;
+}
+.limo-chart-comparison {
+  --limo-mark: var(--limo-success);
+  stroke: var(--limo-success);
+}
+.limo-report-matrix {
+  overflow: auto;
+}
+.limo-report-matrix td {
+  background: color-mix(in srgb, var(--limo-accent) var(--limo-heat, 0%), var(--limo-surface));
+}
+.limo-metric-card {
+  display: grid;
+  justify-items: start;
+  gap: var(--limo-space-2);
+}
+.limo-metric-card strong {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
