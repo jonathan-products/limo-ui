@@ -10,6 +10,7 @@ export function useRowSelection(
   selector: string,
   selection: string | null | undefined,
   rows: readonly unknown[],
+  fit: "row" | "item" = "row",
 ) {
   useLayout(() => {
     const root = list.current
@@ -23,13 +24,21 @@ export function useRowSelection(
       const y = row.offsetTop + "px"
       const size = row.offsetHeight + "px"
       const style = root.style
+      const x = fit === "item" ? row.offsetLeft + "px" : ""
+      const width = fit === "item" ? row.offsetWidth + "px" : ""
       if (
         resize &&
+        x === style.getPropertyValue("--limo-item-left") &&
+        width === style.getPropertyValue("--limo-item-width") &&
         y === style.getPropertyValue("--limo-row-top") &&
         size === style.getPropertyValue("--limo-row-height")
       )
         return
       root.setAttribute("data-limo-row-selection", resize ? "resize" : "move")
+      if (fit === "item") {
+        style.setProperty("--limo-item-left", x)
+        style.setProperty("--limo-item-width", width)
+      }
       style.setProperty("--limo-row-top", y)
       style.setProperty("--limo-row-height", size)
     }
@@ -38,5 +47,5 @@ export function useRowSelection(
     observer.observe(root)
     observer.observe(row)
     return () => observer.disconnect()
-  }, [list, selector, selection, rows])
+  }, [list, selector, selection, rows, fit])
 }

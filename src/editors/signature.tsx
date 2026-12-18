@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useRef, useState, type PointerEvent } from "react"
 import { Button } from "../controls/actions.js"
 import { Field, Input } from "../controls/fields.js"
@@ -63,7 +64,7 @@ export function SignaturePad({
   }
 
   const filled = signature.mode === "drawn" ? Boolean(signature.strokes.length) : Boolean(signature.name)
-  return (
+  const editor = (
     <div className="limo-editor-stack" role="group" aria-label={label}>
       <div className="limo-editor-actions">
         <Button
@@ -158,4 +159,5 @@ export function SignaturePad({
       </div>
     </div>
   )
+  return <AdaptiveHeight>{editor}</AdaptiveHeight>
 }

@@ -13,6 +13,7 @@
 }
 
 .limo-pricing-table,
+.limo-commerce-stack,
 .limo-pricing-plan.limo-card,
 .limo-checkout-summary,
 .limo-payment-picker,
@@ -172,7 +173,7 @@
   outline-offset: 2px;
 }
 
-.limo-order-tracking > ol {
+.limo-tracking-updates {
   display: grid;
   gap: var(--limo-space-3);
   list-style: none;
@@ -203,4 +204,24 @@
 }
 .limo-order-tracking li[data-status="problem"]::before {
   background: var(--limo-warning);
+}
+
+/* The new price and interval appear together. Never tween monetary amounts. */
+@media (prefers-reduced-motion: no-preference) {
+  .limo-commerce-price {
+    transition: opacity var(--limo-fast) var(--limo-ease);
+    @starting-style {
+      opacity: 0.65;
+    }
+  }
+
+  .limo-payment-picker > label {
+    transition:
+      border-color var(--limo-fast) var(--limo-ease),
+      background-color var(--limo-fast) var(--limo-ease);
+  }
+
+  .limo-order-tracking li::before {
+    transition: background-color var(--limo-fast) var(--limo-ease);
+  }
 }

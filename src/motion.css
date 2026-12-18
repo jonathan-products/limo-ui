@@ -26,6 +26,8 @@
     .limo-tool-approval-details,
     .limo-sankey-values,
     .limo-report-chart details,
+    .limo-audit-log details,
+    .limo-json-tree details,
     .limo-flame details,
     .limo-gantt details
   )::details-content {
@@ -42,6 +44,8 @@
       .limo-tool-approval-details,
       .limo-sankey-values,
       .limo-report-chart details,
+      .limo-audit-log details,
+      .limo-json-tree details,
       .limo-flame details,
       .limo-gantt details
     )[open]::details-content {
@@ -55,6 +59,8 @@
     .limo-tool-approval-details,
     .limo-sankey-values,
     .limo-report-chart details,
+    .limo-audit-log details,
+    .limo-json-tree details,
     .limo-flame details,
     .limo-gantt details
   )::details-content {

@@ -20,6 +20,9 @@
   border-radius: var(--limo-radius-lg);
   background: var(--limo-subtle);
 }
+.limo-carousel figure {
+  position: relative;
+}
 .limo-carousel img {
   display: block;
   inline-size: 100%;
@@ -143,9 +146,9 @@
   block-size: 24px;
 }
 .limo-voice-bars span {
-  block-size: calc(var(--limo-voice-level) * 100%);
+  block-size: 100%;
+  transform: scaleY(var(--limo-voice-level));
   background: var(--limo-accent);
-  transition: block-size var(--limo-fast) var(--limo-ease);
 }
 .limo-voice-activity[data-state="idle"] .limo-voice-bars span {
   background: var(--limo-muted);
@@ -172,4 +175,48 @@
 }
 .limo-transcript [data-provisional] p {
   color: var(--limo-muted);
+}
+
+.limo-carousel-previous {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--limo-subtle);
+}
+.limo-carousel-previous[data-retiring] {
+  opacity: 0;
+}
+.limo-media-chapters .limo-button[aria-current="true"] {
+  color: var(--limo-accent);
+  border-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .limo-gallery-picker button:enabled:hover {
+    border-color: var(--limo-accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .limo-carousel-previous[data-retiring] {
+    animation: limo-carousel-fade var(--limo-duration) var(--limo-ease);
+  }
+  .limo-voice-bars span {
+    transition: transform var(--limo-fast) var(--limo-ease);
+  }
+  .limo-gallery-picker button {
+    transition:
+      border-color var(--limo-fast) var(--limo-ease),
+      background-color var(--limo-fast) var(--limo-ease),
+      opacity var(--limo-fast) var(--limo-ease);
+  }
+  .limo-transcript p {
+    transition: color var(--limo-fast) var(--limo-ease);
+  }
+}
+@keyframes limo-carousel-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
