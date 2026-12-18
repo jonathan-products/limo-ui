@@ -1,0 +1,150 @@
+.limo-date-range-trigger {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  block-size: auto;
+  min-block-size: var(--limo-control-md);
+  padding-block: var(--limo-space-2);
+  text-align: start;
+}
+
+.limo-date-range-trigger > span {
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.limo-date-range-trigger > span > span {
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+}
+
+.limo-date-range-trigger > span > strong {
+  font-weight: 550;
+}
+
+.limo-date-range-trigger > svg:last-child {
+  margin-inline-start: auto;
+  transition: transform var(--limo-fast) var(--limo-ease);
+}
+
+.limo-date-range-trigger[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+
+.limo-popover.limo-date-range-popover {
+  box-sizing: border-box;
+  inline-size: 21rem;
+  max-inline-size: min(var(--available-width, 100vw), calc(100vw - 1rem));
+}
+
+.limo-date-range-content {
+  display: grid;
+  gap: var(--limo-space-3);
+  min-inline-size: 0;
+}
+
+.limo-date-range-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--limo-space-2);
+  margin: 0;
+}
+
+.limo-date-range-dates > div {
+  min-inline-size: 0;
+  padding: var(--limo-space-2);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-subtle);
+  overflow-wrap: anywhere;
+}
+
+.limo-date-range-dates dt,
+.limo-date-range-status > p {
+  font-size: 0.75rem;
+}
+
+.limo-date-range-dates dt {
+  color: var(--limo-muted);
+}
+
+.limo-date-range-dates dd {
+  margin: var(--limo-space-1) 0 0;
+  font-size: 0.875rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-date-range-status > p {
+  margin: var(--limo-space-2) 0 0;
+  color: var(--limo-danger);
+}
+
+.limo-date-range-calendar {
+  --limo-date-range-fill: color-mix(in srgb, var(--limo-accent) 13%, var(--limo-surface));
+  --limo-date-range-direction: to right;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+.limo-date-range-calendar:dir(rtl) {
+  --limo-date-range-direction: to left;
+}
+
+.limo-date-range-calendar .limo-calendar-month_caption {
+  block-size: auto;
+  min-block-size: var(--limo-control-sm);
+  padding-inline-end: calc(2 * var(--limo-control-sm) + 2 * var(--limo-space-1));
+  overflow-wrap: anywhere;
+}
+
+.limo-date-range-calendar .limo-calendar-range_middle {
+  background: var(--limo-date-range-fill);
+  background-clip: content-box;
+}
+
+.limo-date-range-calendar .limo-calendar-range_start:not(.limo-calendar-range_end) {
+  background: linear-gradient(
+      var(--limo-date-range-direction),
+      transparent 50%,
+      var(--limo-date-range-fill) 50%
+    )
+    content-box;
+}
+
+.limo-date-range-calendar .limo-calendar-range_end:not(.limo-calendar-range_start) {
+  background: linear-gradient(
+      var(--limo-date-range-direction),
+      var(--limo-date-range-fill) 50%,
+      transparent 50%
+    )
+    content-box;
+}
+
+.limo-date-range-calendar .limo-calendar-range_middle button {
+  color: var(--limo-fg);
+  background: transparent;
+}
+
+.limo-date-range-calendar .limo-calendar-range_middle button:enabled:hover {
+  color: var(--limo-fg);
+  background: var(--limo-hover);
+}
+
+.limo-date-range-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--limo-space-2);
+}
+
+@media (forced-colors: active) {
+  .limo-date-range-calendar .limo-calendar-selected button {
+    outline: 1px solid Highlight;
+  }
+
+  .limo-date-range-calendar .limo-calendar-selected button:focus-visible {
+    outline-width: 2px;
+  }
+}

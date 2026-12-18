@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { clsx } from "clsx"
-import { DayPicker, getDefaultClassNames, type PropsBase } from "react-day-picker"
+import { DayPicker, type PropsBase } from "react-day-picker"
+import { calendarClassNames } from "./calendar-shared.js"
 
 export interface CalendarProps extends Pick<
   PropsBase,
@@ -25,11 +26,6 @@ export interface CalendarProps extends Pick<
   defaultValue?: Date
   onValueChange?: (date: Date) => void
 }
-
-// Avoid picking up a host application's global DayPicker theme.
-const classNames = Object.fromEntries(
-  Object.keys(getDefaultClassNames()).map((slot) => [slot, `limo-calendar-${slot}`]),
-)
 
 export function Calendar({
   value,
@@ -54,7 +50,7 @@ export function Calendar({
             .join(", "),
         ...labels,
       }}
-      classNames={classNames}
+      classNames={calendarClassNames}
       className={clsx("limo-calendar", className)}
       mode="single"
       required
