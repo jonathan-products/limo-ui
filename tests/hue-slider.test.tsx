@@ -18,7 +18,7 @@ describe("HueSlider", () => {
     expect(slider).toHaveAttribute("aria-valuetext", "202°")
     expect(screen.getByText("202°")).toBeVisible()
 
-    fireEvent.change(slider, { target: { value: "250" } })
+    fireEvent.input(slider, { target: { value: "250" } })
     expect(hue()).toBe(slider)
     expect(slider).toHaveValue("250")
     expect(slider).toHaveAttribute("aria-valuetext", "250°")
@@ -65,7 +65,7 @@ describe("HueSlider", () => {
     const { rerender } = render(example(120))
     const form = screen.getByRole<HTMLFormElement>("form", { name: "Palette" })
 
-    fireEvent.change(hue(), { target: { value: "290" } })
+    fireEvent.input(hue(), { target: { value: "290" } })
     expect(new FormData(form).get("hue")).toBe("290")
 
     rerender(example(40))
@@ -81,6 +81,31 @@ describe("HueSlider", () => {
     expect(new FormData(form).get("hue")).toBe("40")
     expect(screen.getByText("40°")).toBeVisible()
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(290)
+  })
+
+  it("announces an immediate re-edit to the previous hue without a stale reset", async () => {
+    const onValueChange = vi.fn()
+    render(
+      <form aria-label="Palette">
+        <HueSlider label="Hue" name="hue" defaultValue={120} onValueChange={onValueChange} />
+      </form>,
+    )
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "Palette" })
+    const slider = hue()
+
+    fireEvent.input(slider, { target: { value: "290" } })
+    expect(slider).toHaveAttribute("aria-valuetext", "290°")
+    act(() => {
+      form.reset()
+      expect(new FormData(form).get("hue")).toBe("120")
+      fireEvent.input(slider, { target: { value: "290" } })
+    })
+
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(new FormData(form).get("hue")).toBe("290")
+    expect(slider).toHaveAttribute("aria-valuetext", "290°")
+    expect(screen.getByText("290°")).toBeVisible()
+    expect(onValueChange.mock.calls).toEqual([[290], [290]])
   })
 
   it("preserves the controlled form value on reset and excludes disabled hue inputs", async () => {
