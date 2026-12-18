@@ -1,0 +1,51 @@
+[
+  [
+    "SearchField",
+    "Search Field",
+    "Inputs",
+    "Filter results from a native search field. Clear the query with its button or with Escape.",
+    "value, defaultValue, onValueChange, clearLabel"
+  ],
+  [
+    "PasswordField",
+    "Password Field",
+    "Inputs",
+    "Enter a masked password and toggle its visibility to check the text.",
+    "value, autoComplete, visibilityLabel, disabled"
+  ],
+  [
+    "NumberField",
+    "Number Field",
+    "Inputs",
+    "Edit a number by typing, with arrow keys or with labeled stepper buttons.",
+    "value, min, max, step, onValueChange, showSteppers"
+  ],
+  [
+    "CurrencyField",
+    "Currency Field",
+    "Inputs",
+    "Display currency with locale-specific punctuation while submitting a raw numeric amount.",
+    "currency, locale, format, value, onValueChange"
+  ],
+  [
+    "PhoneField",
+    "Phone Field",
+    "Inputs",
+    "Use a telephone keyboard and preserve international prefixes, punctuation and leading zeroes.",
+    "value, pattern, inputMode, autoComplete, onValueChange"
+  ],
+  [
+    "TagInput",
+    "Tag Input",
+    "Inputs",
+    "Add unique tags with Enter or a button and remove them individually.",
+    "label, name, value, defaultValue, onValueChange, maxTags"
+  ],
+  [
+    "RangeSlider",
+    "Range Slider",
+    "Inputs",
+    "Choose a minimum and maximum with independently labeled slider thumbs.",
+    "value, defaultValue, min, max, step, minStepsBetweenValues, onValueChange"
+  ]
+]

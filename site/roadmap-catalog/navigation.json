@@ -1,0 +1,65 @@
+[
+  [
+    "ButtonGroup",
+    "Button Group",
+    "Inputs",
+    "Group related buttons with a shared accessible label.",
+    "orientation, aria-label, children"
+  ],
+  [
+    "SplitButton",
+    "Split Button",
+    "Inputs",
+    "Keep the main action visible and offer its alternatives in an adjacent popup.",
+    "actionLabel, menuLabel, onAction, items, onSelect"
+  ],
+  [
+    "ToggleGroup",
+    "Toggle Group",
+    "Inputs",
+    "Select one or more options using pressed buttons with arrow-key navigation.",
+    "options, value, defaultValue, multiple, onValueChange, orientation"
+  ],
+  [
+    "Toolbar",
+    "Toolbar",
+    "Application",
+    "Group controls in one tab stop, then use arrow keys to move between them.",
+    "orientation, loopFocus, ToolbarButton"
+  ],
+  [
+    "Breadcrumbs",
+    "Breadcrumbs",
+    "Application",
+    "Show the current page within a path of parent links.",
+    "items, label, separator"
+  ],
+  [
+    "NavigationMenu",
+    "Navigation Menu",
+    "Application",
+    "Offer direct navigation links and grouped links in keyboard-accessible flyouts.",
+    "label, items"
+  ],
+  [
+    "SkipLink",
+    "Skip Link",
+    "Application",
+    "Provide a keyboard shortcut that moves focus directly to the main content.",
+    "targetId, children"
+  ],
+  [
+    "SlideToConfirm",
+    "Slide to Confirm",
+    "Inputs",
+    "Drag and release to confirm, or open an explicit prompt with a tap or keyboard.",
+    "children, onConfirm, confirmTitle, confirmDescription, disabled"
+  ],
+  [
+    "FloatingTableOfContents",
+    "Floating Table of Contents",
+    "Application",
+    "Jump to a section and highlight the active heading as the reading area scrolls.",
+    "items, scrollRoot, offset, label"
+  ]
+]
