@@ -15,4 +15,5 @@
 @import "./ai/approval-inbox.css";
 @import "./workflows/date-range-comparison.css";
 @import "./patterns/file-tree.css";
+@import "./ai/agent-network.css";
 @import "./interaction.css";

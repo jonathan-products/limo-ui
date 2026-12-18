@@ -1,0 +1,286 @@
+"use client"
+
+import { clsx } from "clsx"
+import { useCallback, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import {
+  layoutAgentNetwork,
+  networkCellHeight,
+  networkCellWidth,
+  networkConnector,
+} from "./agent-network-layout.js"
+
+export type AgentNetworkStatus = "idle" | "running" | "waiting" | "complete" | "error"
+
+export interface AgentNetworkAgent {
+  /** First occurrence wins when IDs are repeated. */
+  id: string
+  name: string
+  status: AgentNetworkStatus
+  details?: ReactNode
+}
+
+export interface AgentHandoff {
+  id: string
+  from: string
+  to: string
+  label: string
+  at?: string
+  details?: ReactNode
+}
+
+export interface AgentNetworkProps {
+  title?: ReactNode
+  agents: readonly AgentNetworkAgent[]
+  handoffs?: readonly AgentHandoff[]
+  activeAgentId?: string
+  defaultActiveAgentId?: string
+  onActiveAgentChange?: (id: string) => void
+  className?: string
+}
+
+const emptyHandoffs: readonly AgentHandoff[] = []
+const statusLabels: Record<AgentNetworkStatus, string> = {
+  idle: "Idle",
+  running: "Running",
+  waiting: "Waiting",
+  complete: "Complete",
+  error: "Error",
+}
+type NetworkLayout = ReturnType<typeof layoutAgentNetwork>
+type LayoutNode = NetworkLayout["nodes"][number]
+
+function AgentStatus({ status }: { status: AgentNetworkStatus }) {
+  return (
+    <span className="limo-agent-network-status" data-status={status}>
+      <span aria-hidden />
+      {statusLabels[status]}
+    </span>
+  )
+}
+
+function AgentNode({
+  node,
+  active,
+  detailsId,
+  choose,
+  restoreFocus,
+}: {
+  node: LayoutNode
+  active: boolean
+  detailsId: string
+  choose: (id: string) => void
+  restoreFocus: (removed: HTMLButtonElement) => void
+}) {
+  const { agent, stage, gridColumn } = node
+  const button = useRef<HTMLButtonElement | null>(null)
+  const attach = useCallback(
+    (element: HTMLButtonElement | null) => {
+      const previous = button.current
+      if (!element && previous && previous.ownerDocument.activeElement === previous) restoreFocus(previous)
+      button.current = element
+    },
+    [restoreFocus],
+  )
+  return (
+    <li style={{ "--agent-grid-row": stage + 1, "--agent-grid-column": gridColumn } as CSSProperties}>
+      <button
+        ref={attach}
+        type="button"
+        aria-pressed={active}
+        aria-controls={detailsId}
+        onClick={() => choose(agent.id)}
+      >
+        <span className="limo-agent-network-name" title={agent.name}>
+          {agent.name}
+        </span>{" "}
+        <AgentStatus status={agent.status} />
+      </button>
+    </li>
+  )
+}
+
+function Connections({ layout, active }: { layout: NetworkLayout; active: string }) {
+  const id = useId()
+  const byId = new Map(layout.nodes.map((node) => [node.agent.id, node]))
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      className="limo-agent-network-connections"
+      viewBox={`0 0 ${layout.width} ${layout.rows * networkCellHeight}`}
+      preserveAspectRatio="none"
+    >
+      <defs>
+        {["base", "active"].map((tone) => (
+          <marker
+            key={tone}
+            id={id + "-" + tone}
+            viewBox="0 0 8 8"
+            refX="7"
+            refY="4"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <polygon points="0,0 8,4 0,8 2,4" data-tone={tone} />
+          </marker>
+        ))}
+      </defs>
+      {layout.links.map(({ id: linkId, from, to }) => {
+        const connected = from === active || to === active
+        const source = byId.get(from)
+        const target = byId.get(to)
+        if (!source || !target) return null
+        return (
+          <path
+            key={linkId}
+            d={networkConnector(source, target, layout)}
+            data-active={connected || undefined}
+            markerEnd={`url(#${id}-${connected ? "active" : "base"})`}
+            vectorEffect="non-scaling-stroke"
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
+function HandoffList({
+  heading,
+  items,
+  actor,
+}: {
+  heading: string
+  items: readonly AgentHandoff[]
+  actor: (item: AgentHandoff) => string
+}) {
+  if (!items.length) return null
+  return (
+    <div className="limo-agent-network-handoffs">
+      <h3>{heading}</h3>
+      <ul aria-label={heading} role="list">
+        {items.map((item) => (
+          <li key={item.id}>
+            <div>
+              <strong>{item.label}</strong>
+              <span>{actor(item)}</span>
+              {item.at && <span>{item.at}</span>}
+            </div>
+            {item.details && <div>{item.details}</div>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function AgentDetails({
+  agent,
+  id,
+  layout,
+}: {
+  agent: AgentNetworkAgent
+  id: string
+  layout: NetworkLayout
+}) {
+  const outgoing = layout.links.filter(({ from, to }) => from === agent.id && to !== agent.id)
+  const incoming = layout.links.filter(({ from, to }) => to === agent.id && from !== agent.id)
+  const internal = layout.links.filter(({ from, to }) => from === agent.id && to === agent.id)
+  return (
+    <section className="limo-agent-network-details" id={id} aria-label="Agent details">
+      <div className="limo-agent-network-details-heading">
+        <strong>{agent.name}</strong>
+        <AgentStatus status={agent.status} />
+      </div>
+      {agent.details && <div>{agent.details}</div>}
+      <HandoffList
+        heading="Incoming handoffs"
+        items={incoming}
+        actor={({ from }) => "From " + layout.byId.get(from)?.name}
+      />
+      <HandoffList
+        heading="Outgoing handoffs"
+        items={outgoing}
+        actor={({ to }) => "To " + layout.byId.get(to)?.name}
+      />
+      <HandoffList heading="Internal handoffs" items={internal} actor={() => "Within " + agent.name} />
+      {!incoming.length && !outgoing.length && !internal.length && <p>No handoffs recorded</p>}
+    </section>
+  )
+}
+
+export function AgentNetwork({
+  title = "Agent network",
+  agents,
+  handoffs = emptyHandoffs,
+  activeAgentId,
+  defaultActiveAgentId,
+  onActiveAgentChange,
+  className,
+}: AgentNetworkProps) {
+  const id = useId()
+  const detailsId = id + "-details"
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const [localId, setLocalId] = useState(defaultActiveAgentId)
+  const layout = useMemo(() => layoutAgentNetwork(agents, handoffs), [agents, handoffs])
+  const selectedId = activeAgentId ?? localId
+  const selected = selectedId === undefined ? undefined : layout.byId.get(selectedId)
+  const active = selected ?? layout.nodes[0]?.agent
+  const restoreFocus = useCallback((removed: HTMLButtonElement) => {
+    queueMicrotask(() => {
+      const { ownerDocument } = removed
+      if (removed.isConnected || ownerDocument.activeElement !== ownerDocument.body) return
+      const selected = listRef.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')
+      const target = selected ?? titleRef.current
+      target?.focus()
+    })
+  }, [])
+
+  function choose(next: string) {
+    if ((activeAgentId ?? active?.id) === next) return
+    if (activeAgentId === undefined) setLocalId(next)
+    onActiveAgentChange?.(next)
+  }
+
+  return (
+    <section aria-labelledby={id} className={clsx("limo-agent-network", className)}>
+      <h2 id={id} ref={titleRef} tabIndex={-1}>
+        {title}
+      </h2>
+      {active ? (
+        <>
+          <div className="limo-agent-network-viewport">
+            <div
+              className="limo-agent-network-map"
+              style={
+                {
+                  "--agent-columns": layout.columns,
+                  "--agent-min-columns": layout.width / networkCellWidth,
+                  "--agent-rail-ratio": layout.railWidth / layout.width,
+                } as CSSProperties
+              }
+            >
+              <Connections layout={layout} active={active.id} />
+              <ul ref={listRef} className="limo-agent-network-nodes" role="list" aria-label="Agents">
+                {layout.nodes.map((node) => (
+                  <AgentNode
+                    key={node.agent.id}
+                    node={node}
+                    active={node.agent.id === active.id}
+                    detailsId={detailsId}
+                    choose={choose}
+                    restoreFocus={restoreFocus}
+                  />
+                ))}
+              </ul>
+            </div>
+          </div>
+          <AgentDetails agent={active} id={detailsId} layout={layout} />
+        </>
+      ) : (
+        <p role="status">No agents</p>
+      )}
+    </section>
+  )
+}
