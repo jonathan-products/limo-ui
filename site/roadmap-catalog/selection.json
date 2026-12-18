@@ -110,5 +110,12 @@
     "Inputs",
     "Edit a local date and time in one native control and submit a wall-time value with optional bounds.",
     "label, description, error, value, defaultValue, onValueChange, min, max, step, required, disabled, readOnly, name, form"
+  ],
+  [
+    "HueSlider",
+    "Hue Slider",
+    "Inputs",
+    "Adjust hue along a spectrum in whole degrees and combine it with a color area.",
+    "label, value, defaultValue, onValueChange, name, form, disabled, className"
   ]
 ]
