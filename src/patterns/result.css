@@ -1,0 +1,102 @@
+.limo-result {
+  --limo-result-tone: var(--limo-accent);
+  display: grid;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: 100%;
+  gap: var(--limo-space-4);
+  color: var(--limo-fg);
+  overflow-wrap: anywhere;
+}
+
+.limo-result[data-status="success"] {
+  --limo-result-tone: var(--limo-success);
+}
+.limo-result[data-status="warning"] {
+  --limo-result-tone: var(--limo-warning);
+}
+.limo-result[data-status="error"] {
+  --limo-result-tone: var(--limo-danger);
+}
+
+.limo-result-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--limo-space-3);
+}
+
+.limo-result-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: calc(var(--limo-control-md) + var(--limo-space-2));
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--limo-result-tone) 18%, var(--limo-border));
+  border-radius: var(--limo-radius-lg);
+  background: color-mix(in srgb, var(--limo-result-tone) 10%, var(--limo-surface));
+  color: var(--limo-result-tone);
+}
+
+.limo-result-copy {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--limo-space-1);
+}
+
+.limo-result-status {
+  color: var(--limo-result-tone);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.limo-result-copy :is(h2, h3, h4, h5, h6) {
+  margin: 0;
+  color: var(--limo-fg);
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.limo-result-description {
+  margin-block-start: var(--limo-space-1);
+  color: var(--limo-muted);
+}
+
+.limo-result-details {
+  min-inline-size: 0;
+  padding-block-start: var(--limo-space-3);
+  border-block-start: 1px solid var(--limo-border);
+}
+
+.limo-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+}
+
+.limo-result-actions > * {
+  max-inline-size: 100%;
+}
+
+.limo-result-actions > .limo-button:not([data-icon-only]) {
+  min-inline-size: 0;
+  block-size: auto;
+  min-block-size: var(--limo-size);
+  padding-block: var(--limo-space-1);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .limo-result-mark > * {
+    animation: limo-result-mark-in var(--limo-fast) var(--limo-ease) both;
+  }
+}
+
+@keyframes limo-result-mark-in {
+  from {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+}

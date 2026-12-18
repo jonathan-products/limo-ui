@@ -383,6 +383,13 @@ export const originalCatalog = [
     "Inspect agent status and follow directed handoffs through the run.",
     "agents, handoffs, activeAgentId, defaultActiveAgentId, onActiveAgentChange, title",
   ),
+  entry(
+    "Result",
+    "Result",
+    "Feedback",
+    "Show a task outcome with its status, details and next steps.",
+    "title, status, statusLabel, headingLevel, description, details, actions, icon",
+  ),
 ]
 type CatalogDefinition = Parameters<typeof entry>
 const roadmapCatalog = import.meta.glob<CatalogDefinition[]>("./roadmap-catalog/*.json", {
