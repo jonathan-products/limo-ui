@@ -116,9 +116,14 @@ for (const [name, selector, trigger] of [
     if (name === "AgentNetwork") {
       await host.getByRole("button", { name: new RegExp(trigger) }).click()
     } else {
-      await host.getByRole("combobox", { name: trigger }).press("Enter")
+      const control = host.getByRole("combobox", { name: trigger })
+      await control.press("Enter")
+      await expect(page.getByRole("option", { name: "Previous period" })).toBeFocused()
       await page.keyboard.press("End")
+      await expect(page.getByRole("option", { name: "Off" })).toBeFocused()
       await page.keyboard.press("Enter")
+      await expect(control).toHaveText("Off")
+      await expect(host.getByRole("status")).toHaveText("Comparison off")
     }
     await expect
       .poll(() =>
