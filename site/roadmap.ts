@@ -81,7 +81,6 @@ export const roadmap: RoadmapGroup[] = [
       "Date Range Picker",
       "Time Picker",
       "Time Zone Picker",
-      "Wheel Picker",
       "Rating",
       "Emoji Picker",
       "Seat Map",
