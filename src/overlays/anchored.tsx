@@ -20,17 +20,18 @@ import { usePopupMotion } from "../usePopupMotion.js"
 
 export interface PopoverProps extends AnchoredProps, FocusProps {
   title: ReactNode
+  dir?: "ltr" | "rtl"
   description?: ReactNode
   children: ReactNode
 }
 
 export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover(props, ref) {
-  const { trigger, title, description, side, align, className, style, children } = props
+  const { trigger, title, description, side, align, className, style, dir, children } = props
   return (
     <Floating.Root {...rootProps(props)}>
       <Floating.Trigger render={trigger} />
       <Floating.Portal>
-        <Floating.Positioner side={side} align={align} sideOffset={8} className="limo-positioner">
+        <Floating.Positioner side={side} align={align} sideOffset={8} className="limo-positioner" dir={dir}>
           <Floating.Popup
             ref={ref}
             initialFocus={props.initialFocus}

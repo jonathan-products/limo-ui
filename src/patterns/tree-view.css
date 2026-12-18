@@ -101,20 +101,22 @@
   }
 }
 
+/* Inherit the nearest explicit direction, including across nested LTR and RTL containers. */
+[dir="rtl" i] {
+  --limo-tree-disclosure-direction: -1;
+}
+
+[dir="ltr" i] {
+  --limo-tree-disclosure-direction: 1;
+}
+
 .limo-tree-disclosure > svg {
+  scale: var(--limo-tree-disclosure-direction, 1) 1;
   transition: rotate var(--limo-fast) var(--limo-ease);
 }
 
-.limo-tree-row:dir(rtl) .limo-tree-disclosure > svg {
-  scale: -1 1;
-}
-
 .limo-tree [aria-expanded="true"] > .limo-tree-row .limo-tree-disclosure > svg {
-  rotate: 90deg;
-}
-
-.limo-tree [aria-expanded="true"] > .limo-tree-row:dir(rtl) .limo-tree-disclosure > svg {
-  rotate: -90deg;
+  rotate: calc(90deg * var(--limo-tree-disclosure-direction, 1));
 }
 
 .limo-tree-icon {
