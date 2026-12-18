@@ -93,11 +93,19 @@
   border: 1px solid var(--limo-control-border);
   border-radius: var(--limo-radius-md);
 }
+:is(.limo-pagination-items, .limo-segmented)[data-limo-row-selection]::before {
+  left: 0;
+  right: auto;
+  width: var(--limo-item-width);
+  transform: translate(var(--limo-item-left), var(--limo-row-top));
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-limo-row-selection="move"]::before {
     transition:
       transform var(--limo-fast) var(--limo-ease),
-      height var(--limo-fast) var(--limo-ease);
+      height var(--limo-fast) var(--limo-ease),
+      width var(--limo-fast) var(--limo-ease);
   }
 }
 @media (forced-colors: none) {

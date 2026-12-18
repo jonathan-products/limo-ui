@@ -299,5 +299,6 @@ Use the [motion rules](../AGENTS.md) for changes to the package and previews. Ea
 | `VoiceConversation`       | Change session state.                                            | Keep session controls available, show live state immediately and avoid restarting the session for presentation.                                     |
 | `LiveTranscript`          | Append or finalize an utterance.                                 | Fit wrapped speech without replaying earlier lines. Preserve attribution and final announcements.                                                   |
 | `Pagination`              | Change pages at a boundary or on a wrapped row.                  | Move one marker to the actual page position, including RTL. Commit the page and focus immediately.                                                  |
+| `Segmented`               | Step past a disabled item or choose an option on a wrapped row.  | Use one indicator at the checked radio’s actual bounds. Keep the checkmark, keyboard outline and RTL navigation independent of motion.              |
 
 For a new component, add its catalog ID once. The inventory test checks this table against the gallery. Test the actual component as well as its preview so a smooth demo cannot mask an abrupt package interaction.

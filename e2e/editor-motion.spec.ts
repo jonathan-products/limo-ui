@@ -38,7 +38,14 @@ test("pagination moves one marker, including wrapped pages in RTL", async ({ pag
   await expect
     .poll(() =>
       row.evaluate((el) =>
-        el.getAnimations().some((a) => a instanceof CSSTransition && a.transitionProperty === "transform"),
+        el
+          .getAnimations({ subtree: true })
+          .some(
+            (a) =>
+              a instanceof CSSTransition &&
+              (a.effect as KeyframeEffect).target === el &&
+              a.transitionProperty === "transform",
+          ),
       ),
     )
     .toBe(true)
@@ -49,6 +56,42 @@ test("pagination moves one marker, including wrapped pages in RTL", async ({ pag
         const selected = el.querySelector<HTMLElement>("[aria-current=page]")!
         const mark = new DOMMatrixReadOnly(getComputedStyle(el, "::before").transform)
         return Math.abs(mark.m41 - selected.offsetLeft) + Math.abs(mark.m42 - selected.offsetTop)
+      }),
+    )
+    .toBeLessThan(1)
+})
+
+test("segmented selection follows the checked radio across wrapped lines", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto("/#/components/Segmented")
+  const group = page.getByRole("radiogroup", { name: "Reading density" })
+  await expect(group).toHaveAttribute("data-limo-row-selection", /move|resize/)
+  await page.addStyleTag({ content: ".limo-segmented { --limo-fast: 2s }" })
+  await group.getByRole("radio", { name: "Compact" }).press("ArrowRight")
+  const active = group.getByRole("radio", { name: "Comfortable reading" })
+  await expect(active).toBeChecked()
+  await expect(active).toBeFocused()
+  await expect
+    .poll(() =>
+      group.evaluate((el) =>
+        el
+          .getAnimations({ subtree: true })
+          .some(
+            (a) =>
+              a instanceof CSSTransition &&
+              (a.effect as KeyframeEffect).target === el &&
+              a.transitionProperty === "transform",
+          ),
+      ),
+    )
+    .toBe(true)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect
+    .poll(() =>
+      group.evaluate((el) => {
+        const selected = el.querySelector<HTMLElement>(".limo-check-label:has([data-checked])")!
+        const marker = new DOMMatrixReadOnly(getComputedStyle(el, "::before").transform)
+        return Math.abs(marker.m41 - selected.offsetLeft) + Math.abs(marker.m42 - selected.offsetTop)
       }),
     )
     .toBeLessThan(1)

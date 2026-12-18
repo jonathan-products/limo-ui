@@ -38,17 +38,6 @@
   transform: scaleX(-1);
 }
 
-.limo-pagination-items[data-limo-row-selection]::before {
-  left: 0;
-  right: auto;
-  width: var(--limo-item-width);
-  transform: translate(var(--limo-item-left), var(--limo-row-top));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .limo-pagination-items[data-limo-row-selection="move"]::before {
-    transition-property: transform, height, width;
-  }
-}
 @media (forced-colors: none) {
   .limo-pagination-items[data-limo-row-selection] .limo-pagination-page[aria-current] {
     background: transparent;

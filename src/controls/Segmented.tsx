@@ -4,6 +4,7 @@ import { DirectionProvider, useDirection } from "@base-ui/react/direction-provid
 import { clsx } from "clsx"
 import { Check } from "lucide-react"
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react"
+import { useRowSelection } from "../useRowSelection.js"
 import { RadioGroup, type RadioGroupProps } from "./choices.js"
 
 export type SegmentedProps = RadioGroupProps
@@ -16,6 +17,8 @@ export const Segmented = forwardRef<HTMLDivElement, SegmentedProps>(function Seg
   const inheritedDirection = useDirection()
   const explicitDirection = props.dir === "ltr" || props.dir === "rtl" ? props.dir : undefined
   const [observedDirection, setObservedDirection] = useState<"ltr" | "rtl">()
+  const direction = explicitDirection ?? observedDirection ?? inheritedDirection
+  useRowSelection(groupRef, ".limo-check-label:has(.limo-radio[data-checked])", direction, options, "radio")
   useImperativeHandle(ref, () => groupRef.current!, [])
 
   useEffect(() => {
@@ -42,7 +45,7 @@ export const Segmented = forwardRef<HTMLDivElement, SegmentedProps>(function Seg
   }, [explicitDirection])
 
   return (
-    <DirectionProvider direction={explicitDirection ?? observedDirection ?? inheritedDirection}>
+    <DirectionProvider direction={direction}>
       <RadioGroup
         {...props}
         ref={groupRef}
