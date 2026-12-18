@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { clsx } from "clsx"
 import { ChevronDown, ShieldCheck } from "lucide-react"
 import { Button } from "../controls/actions.js"
@@ -49,10 +49,7 @@ const riskLabels: Record<ToolApprovalRisk, string> = {
 }
 const defaultError = "Unable to submit the decision. Try again."
 
-function useApprovalDecision(
-  { request, disabled, resolvedDecision, onDecision }: ToolApprovalProps,
-  returnFocus: () => void,
-) {
+function useApprovalDecision({ request, disabled, resolvedDecision, onDecision }: ToolApprovalProps) {
   const [state, setState] = useState<ApprovalState>({ phase: "awaiting" })
   const active = useRef<AbortController | "resolved" | null>(null)
   useEffect(
@@ -90,7 +87,6 @@ function useApprovalDecision(
       return
     }
     active.current = "resolved"
-    returnFocus()
     setState({ phase: "resolved", decision })
   }
 
@@ -114,11 +110,14 @@ function ApprovalCard(props: ToolApprovalProps) {
   const heading = useRef<HTMLHeadingElement>(null)
   const actions = useRef<HTMLDivElement>(null)
   const titleId = useId()
-  const { state, submit } = useApprovalDecision(props, () => {
-    if (actions.current?.contains(actions.current.ownerDocument.activeElement)) {
+  const { state, submit } = useApprovalDecision(props)
+  const setActions = useCallback((node: HTMLDivElement | null) => {
+    // Transfer focus just before the decision controls are removed.
+    if (!node && actions.current?.contains(actions.current.ownerDocument.activeElement)) {
       heading.current?.focus({ preventScroll: true })
     }
-  })
+    actions.current = node
+  }, [])
   const decision = resolvedDecision ?? (state.phase === "resolved" ? state.decision : undefined)
   const working = state.phase === "submitting"
   const error = !decision && state.phase === "error" ? state.message : undefined
@@ -153,7 +152,7 @@ function ApprovalCard(props: ToolApprovalProps) {
           </p>
         )}
         {!decision && (
-          <div className="limo-tool-approval-actions" ref={actions}>
+          <div className="limo-tool-approval-actions" ref={setActions}>
             <Button
               variant="secondary"
               disabled={disabled}
