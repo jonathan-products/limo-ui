@@ -1,7 +1,16 @@
 "use client"
 
-import { useRef, useState } from "react"
-import { DayPicker, rangeContainsModifiers, type DateRange, type PropsBase } from "react-day-picker"
+import { useMemo, useRef, useState } from "react"
+import {
+  DayPicker,
+  defaultDateLib,
+  isDateInterval,
+  isDateRange,
+  rangeContainsModifiers,
+  type DateRange,
+  type Matcher,
+  type PropsBase,
+} from "react-day-picker"
 import { CalendarDays, ChevronDown } from "lucide-react"
 import { clsx } from "clsx"
 import { Button } from "../controls/actions.js"
@@ -64,6 +73,21 @@ function normalizeRange(value?: DateRangePickerValue | null) {
   return from > to ? { from: to, to: from } : { from, to }
 }
 
+function normalizeDisabledMatcher(matcher: Matcher): Matcher {
+  // DayPicker checks a partial range as one day in the grid but skips it in range validation.
+  if (isDateRange(matcher)) {
+    if (!matcher.from || !matcher.to) return matcher.from ?? matcher.to ?? false
+    return Number.isFinite(+matcher.from) && Number.isFinite(+matcher.to) ? matcher : false
+  }
+  if (isDateInterval(matcher) && matcher.before > matcher.after) {
+    // A forward interval excludes both endpoints. Avoid passing a reversed range when no day is inside.
+    const from = defaultDateLib.addDays(localDay(matcher.after), 1)
+    const to = defaultDateLib.addDays(localDay(matcher.before), -1)
+    return defaultDateLib.differenceInCalendarDays(to, from) >= 0 ? { from, to } : false
+  }
+  return matcher
+}
+
 function DraftDates({
   range,
   dates,
@@ -112,6 +136,12 @@ export function DateRangePicker({
   const [draft, setDraft] = useState<DateRange>()
   const [blocked, setBlocked] = useState(false)
   const popup = useRef<HTMLDivElement>(null)
+  const disabled = useMemo(() => {
+    if (disabledDates === undefined) return undefined
+    return Array.isArray(disabledDates)
+      ? disabledDates.map(normalizeDisabledMatcher)
+      : normalizeDisabledMatcher(disabledDates)
+  }, [disabledDates])
   // DayPicker manages the active day; focus that same button when the popup opens.
   const [initialFocus] = useState(() => ({
     get current() {
@@ -121,7 +151,7 @@ export function DateRangePicker({
     },
   }))
   const complete = draft?.from && draft.to ? { from: draft.from, to: draft.to } : undefined
-  const unavailable = Boolean(complete && disabledDates && rangeContainsModifiers(complete, disabledDates))
+  const unavailable = Boolean(complete && disabled && rangeContainsModifiers(complete, disabled))
 
   function changeOpen(next: boolean) {
     if (next) {
@@ -184,7 +214,7 @@ export function DateRangePicker({
           fixedWeeks
           excludeDisabled
           selected={draft}
-          disabled={disabledDates}
+          disabled={disabled}
           defaultMonth={committed?.from ?? defaultMonth}
           onSelect={select}
           classNames={calendarClassNames}
