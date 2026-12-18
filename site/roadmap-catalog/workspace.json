@@ -1,0 +1,51 @@
+[
+  [
+    "AppShell",
+    "App Shell",
+    "Application",
+    "Compose navigation, a content region and optional compact navigation in one responsive shell.",
+    "header, navigation, mobileNavigation, contentAs, contentId"
+  ],
+  [
+    "Sidebar",
+    "Sidebar",
+    "Application",
+    "Group workspace links and mark the current destination.",
+    "label, sections"
+  ],
+  [
+    "PageHeader",
+    "Page Header",
+    "Application",
+    "Show the page title, supporting text and actions in a responsive header.",
+    "title, description, headingLevel, actions"
+  ],
+  [
+    "WorkspaceSwitcher",
+    "Workspace Switcher",
+    "Application",
+    "Display the current workspace and choose among workspace accounts.",
+    "workspaces, value, onValueChange, placeholder"
+  ],
+  [
+    "AccountMenu",
+    "Account Menu",
+    "Application",
+    "Show an account avatar and a menu of actions supplied by the host app.",
+    "name, fallback, avatar, items, onSelect"
+  ],
+  [
+    "ResizablePanels",
+    "Resizable Panels",
+    "Application",
+    "Drag a divider or focus it and use arrow keys to resize adjacent panels.",
+    "primary, secondary, label, orientation, size, defaultSize, min, max, onSizeChange"
+  ],
+  [
+    "MobileTabBar",
+    "Mobile Tab Bar",
+    "Application",
+    "Show compact navigation with touch-friendly links and a current destination.",
+    "items, label"
+  ]
+]
