@@ -411,6 +411,13 @@ export const originalCatalog = [
     "Search a hierarchy and choose one node while keeping its parent path visible.",
     "label, items, value, defaultValue, onValueChange, name, disabled, messages, className",
   ),
+  entry(
+    "Cascader",
+    "Cascader",
+    "Inputs",
+    "Browse successive categories and confirm an option at the end of a path.",
+    "label, options, value, defaultValue, onValueChange, placeholder, disabled, messages, className",
+  ),
 ]
 type CatalogDefinition = Parameters<typeof entry>
 const roadmapCatalog = import.meta.glob<CatalogDefinition[]>("./roadmap-catalog/*.json", {
