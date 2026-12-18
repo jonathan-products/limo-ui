@@ -69,6 +69,7 @@ for (const [name, selector] of [
   ["ToolApproval", ".limo-tool-approval"],
   ["SankeyChart", ".limo-sankey"],
   ["BarChart", ".limo-report-chart"],
+  ["GanttTimeline", ".limo-gantt"],
 ]) {
   test(name + " resizes with updates to open details", async ({ page }) => {
     await page.goto("/#/components/" + name)

@@ -25,7 +25,8 @@
     .limo-task details,
     .limo-tool-approval-details,
     .limo-sankey-values,
-    .limo-report-chart details
+    .limo-report-chart details,
+    .limo-gantt details
   )::details-content {
     interpolate-size: allow-keywords;
     block-size: 0;
@@ -39,7 +40,8 @@
       .limo-task details,
       .limo-tool-approval-details,
       .limo-sankey-values,
-      .limo-report-chart details
+      .limo-report-chart details,
+      .limo-gantt details
     )[open]::details-content {
     block-size: auto;
   }
@@ -50,7 +52,8 @@
     .limo-task details,
     .limo-tool-approval-details,
     .limo-sankey-values,
-    .limo-report-chart details
+    .limo-report-chart details,
+    .limo-gantt details
   )::details-content {
     transition: none;
   }

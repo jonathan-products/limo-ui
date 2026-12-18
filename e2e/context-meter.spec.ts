@@ -16,7 +16,7 @@ test("previews exact values without moving the meter, across sizes and input mod
     const height = await panel.evaluate((element) => element.getBoundingClientRect().height)
     for (const [index, value] of ["42,300", "21,800", "12,100", "51,800"].entries()) {
       const bar = bars.nth(index)
-      const restingHeight = await bar.evaluate((el) => el.offsetHeight)
+      const restingHeight = await bar.evaluate((el) => el.getBoundingClientRect().height)
       await bar.hover()
       await expect(tooltip).toContainText(value)
       await expect(tooltip).toContainText("%")
