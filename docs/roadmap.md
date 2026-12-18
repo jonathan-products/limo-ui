@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 253 components and product patterns, plus 8 decisions about the design system. The 253 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 256 components and product patterns, plus 8 decisions about the design system. The 254 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -86,7 +86,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Spinner
 - [x] Result
 
-## Phase 1 · Foundations (67)
+## Phase 1 · Foundations (70)
 
 ### Default design
 
@@ -150,6 +150,9 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Multi-select
 - [x] Color Picker
 - [x] Date Picker
+- [x] Date Field
+- [ ] Color Field
+- [ ] Color Area
 - [x] Time Picker
 - [x] Time Zone Picker
 - [x] Rating

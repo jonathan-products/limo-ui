@@ -68,3 +68,25 @@ Six separate change sets validate the library’s current patterns before the la
 | P1 · Sankey Chart | Layered flow data with width-scaled links, labels and exact-value summaries. Focus and pointer expose the same connected branches. | Fade unrelated ribbons on selection, with immediate highlighting in reduced motion. Test invalid data, empty input and keyboard selection. [Bencho Pro](https://bencho.dev/blocks/money-flow) · [BoardUI Pro](https://www.boardui.com/components) |
 
 After these six, the next dependencies are Date Range Picker before Date Range Comparison, Tree View before File Tree, and Tool Approval plus Run Trace before Approval Inbox and Agent Network. Review larger domain patterns against real product use before promoting them to package primitives.
+
+## Foundations follow-up
+
+The roadmap's existing 253 component and pattern entries have prototypes after
+PR #35. The eight remaining checklist entries track design-system decisions.
+These three component gaps are ordered by what a user needs to author a valid
+form value, then by interaction complexity. Use Soft and original examples.
+
+1. **Date Field** · Direct keyboard or native touch entry of a calendar date.
+   Accept a date-only value and support min, max, required and form reset.
+   Keep the field in place while validity changes. The current Date Picker
+   opens a separate calendar, which is useful when looking up a date.
+   [HeroUI DateField](https://heroui.com/en/docs/react/components/date-field)
+2. **Color Field** · Type or paste a hexadecimal color, preview the accepted
+   color, show an accessible correction state for incomplete or invalid input,
+   and submit the canonical value. Keep the preview and edit surface stable.
+   [HeroUI ColorField](https://heroui.com/en/docs/react/components/color-field)
+3. **Color Area** · Fine-tune saturation and brightness visually for a given
+   hue. A single marker tracks the actual value. Pointer and touch follow the
+   gesture immediately, with labeled keyboard controls for both channels and
+   a visible high-contrast marker. Show the chosen color and exact channels.
+   [HeroUI ColorArea](https://heroui.com/en/docs/react/components/color-area)
