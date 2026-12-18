@@ -67,6 +67,7 @@
 }
 
 .limo-meter button {
+  background: transparent;
   border-radius: var(--limo-radius-sm);
   min-inline-size: 0;
   appearance: none;
@@ -75,15 +76,23 @@
   cursor: pointer;
   transition:
     flex-grow var(--limo-duration) var(--limo-ease),
-    opacity var(--limo-fast) var(--limo-ease),
-    transform var(--limo-fast) var(--limo-ease);
+    opacity var(--limo-fast) var(--limo-ease);
+}
+
+/* The highlight may extend past the bar. Its pointer target stays fixed. */
+.limo-meter button > span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: transform var(--limo-fast) var(--limo-ease);
 }
 
 .limo-meter button[data-muted] {
   opacity: 0.5;
 }
 
-.limo-meter button[data-active] {
+.limo-meter button[data-active] > span {
   transform: scaleY(1.12);
   box-shadow:
     var(--limo-shadow-md),
@@ -144,11 +153,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .limo-meter button,
+  .limo-meter button > span,
   .limo-meter-detail {
     transition: none;
   }
-  .limo-meter button[data-active] {
+  .limo-meter button[data-active] > span {
     transform: none;
+  }
+  .limo-meter button[data-active] {
     outline: 2px solid var(--limo-ring);
   }
 }

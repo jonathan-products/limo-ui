@@ -180,9 +180,11 @@ export function ContextMeter({ max, segments, label = "Context", className }: Co
               type="button"
               aria-label={label + ", " + exact.format(value) + ", " + percent.format(value / limit)}
               aria-describedby={active?.key === key ? id : undefined}
-              style={{ backgroundColor: color, flex: value / range }}
+              style={{ flex: value / range }}
               {...inspect(key)}
-            />
+            >
+              <span aria-hidden="true" style={{ backgroundColor: color }} />
+            </button>
           ))}
         </div>
         <Legend parts={parts} id={id} preview={preview} />

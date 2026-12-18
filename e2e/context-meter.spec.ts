@@ -16,11 +16,14 @@ test("previews exact values without moving the meter, across sizes and input mod
     const height = await panel.evaluate((element) => element.getBoundingClientRect().height)
     for (const [index, value] of ["42,300", "21,800", "12,100", "51,800"].entries()) {
       const bar = bars.nth(index)
+      const restingHeight = await bar.evaluate((el) => el.offsetHeight)
       await bar.hover()
       await expect(tooltip).toContainText(value)
       await expect(tooltip).toContainText("%")
       await expect(bar).toHaveAttribute("data-active", "")
       await expect(bars.nth((index + 1) % 4)).toHaveCSS("opacity", "0.5")
+      await bar.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)))
+      expect((await bar.boundingBox())!.height).toBeCloseTo(restingHeight, 1)
       const after = await panel.evaluate((element) => element.getBoundingClientRect().height)
       expect(Math.abs(after - height)).toBeLessThan(1)
       expect(await tooltip.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
@@ -31,11 +34,13 @@ test("previews exact values without moving the meter, across sizes and input mod
     await expect(tooltip).toContainText("42,300")
     await first.press("Tab")
     await expect(tooltip).toContainText("21,800")
+    const highlight = bars.nth(1).locator("span")
+    await expect(bars.nth(1)).toHaveCSS("transform", "none")
     if (width === 320) {
       await expect(first).toHaveCSS("transition-duration", "0s")
-      await expect(bars.nth(1)).toHaveCSS("transform", "none")
+      await expect(highlight).toHaveCSS("transform", "none")
     } else {
-      await expect(bars.nth(1)).not.toHaveCSS("transform", "none")
+      await expect(highlight).not.toHaveCSS("transform", "none")
     }
     const { violations } = await new AxeBuilder({ page })
       .include(".limo-context")
