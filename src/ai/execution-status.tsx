@@ -169,7 +169,7 @@ const handoffStates = {
   declined: { title: "Declined", tone: "neutral" },
 } as const
 
-export function AgentHandoff({
+export function AgentHandoffCard({
   from,
   to,
   title,

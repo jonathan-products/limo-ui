@@ -28,7 +28,7 @@
     "checkpoints, onRestore, pendingId"
   ],
   [
-    "AgentHandoff",
+    "AgentHandoffCard",
     "Agent Handoff",
     "AI",
     "Show the source, destination and scope of an agent handoff, then accept or decline it.",
