@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 248 components and product patterns, plus 8 decisions about the design system. The 111 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 248 components and product patterns, plus 8 decisions about the design system. The 147 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -178,41 +178,41 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Workspace navigation
 
-- [ ] App Shell
-- [ ] Sidebar
-- [ ] Page Header
-- [ ] Workspace Switcher
-- [ ] Account Menu
-- [ ] Resizable Panels
-- [ ] Mobile Tab Bar
+- [x] App Shell
+- [x] Sidebar
+- [x] Page Header
+- [x] Workspace Switcher
+- [x] Account Menu
+- [x] Resizable Panels
+- [x] Mobile Tab Bar
 
 ### Data browsing
 
-- [ ] Table
-- [ ] Data Grid
-- [ ] Virtual List
-- [ ] Description List
-- [ ] Filter Builder
-- [ ] Saved Views
-- [ ] Bulk Action Bar
+- [x] Table
+- [x] Data Grid
+- [x] Virtual List
+- [x] Description List
+- [x] Filter Builder
+- [x] Saved Views
+- [x] Bulk Action Bar
 
 ### Reporting
 
-- [ ] Metric Card
-- [ ] Sparkline
-- [ ] Line Chart
-- [ ] Bar Chart
-- [ ] Donut Chart
-- [ ] Heatmap
-- [ ] Area Chart
-- [ ] Combined Chart
-- [ ] Radar Chart
-- [ ] Radial Chart
-- [ ] Funnel Chart
-- [ ] Scatter Chart
-- [ ] Waterfall Chart
-- [ ] Retention Cohort Table
-- [ ] Region Map
+- [x] Metric Card
+- [x] Sparkline
+- [x] Line Chart
+- [x] Bar Chart
+- [x] Donut Chart
+- [x] Heatmap
+- [x] Area Chart
+- [x] Combined Chart
+- [x] Radar Chart
+- [x] Radial Chart
+- [x] Funnel Chart
+- [x] Scatter Chart
+- [x] Waterfall Chart
+- [x] Retention Cohort Table
+- [x] Region Map
 
 ### Planning and collaboration
 
@@ -229,13 +229,13 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Files and editing
 
-- [ ] File Browser
-- [ ] Upload Queue
-- [ ] File Preview
-- [ ] Inline Edit
-- [ ] Code Block
-- [ ] Diff Viewer
-- [ ] Log Explorer
+- [x] File Browser
+- [x] Upload Queue
+- [x] File Preview
+- [x] Inline Edit
+- [x] Code Block
+- [x] Diff Viewer
+- [x] Log Explorer
 
 ### Accounts and permissions
 

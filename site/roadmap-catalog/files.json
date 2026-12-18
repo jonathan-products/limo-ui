@@ -1,0 +1,51 @@
+[
+  [
+    "FileBrowser",
+    "File Browser",
+    "Application",
+    "Open folders, return through the breadcrumb path and select a file.",
+    "label, items, onFileOpen, emptyMessage"
+  ],
+  [
+    "UploadQueue",
+    "Upload Queue",
+    "Application",
+    "Show upload progress, failures, cancel actions and retries.",
+    "label, uploads, onCancel, onRetry, emptyMessage"
+  ],
+  [
+    "FilePreview",
+    "File Preview",
+    "Display",
+    "Preview image, text, audio and video sources in place.",
+    "file, emptyMessage, unavailableMessage"
+  ],
+  [
+    "InlineEdit",
+    "Inline Edit",
+    "Inputs",
+    "Edit a value in place with validation, save and cancellation.",
+    "label, value, defaultValue, onSave, validate, required"
+  ],
+  [
+    "CodeBlock",
+    "Code Block",
+    "Display",
+    "Display literal code with a filename and clipboard action.",
+    "code, language, filename, copyLabel, onCopy"
+  ],
+  [
+    "DiffViewer",
+    "Diff Viewer",
+    "Display",
+    "Identify added and removed lines with old and new line numbers.",
+    "before, after, label, emptyMessage"
+  ],
+  [
+    "LogExplorer",
+    "Log Explorer",
+    "Application",
+    "Search and filter logs, pause incoming entries and follow the latest.",
+    "label, entries, emptyMessage"
+  ]
+]

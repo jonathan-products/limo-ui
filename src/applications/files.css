@@ -1,0 +1,252 @@
+.limo-file-browser,
+.limo-upload-queue,
+.limo-file-preview,
+.limo-app-code,
+.limo-diff-wrapper,
+.limo-log-browser {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  background: var(--limo-surface);
+  color: var(--limo-fg);
+  font: 400 13px/1.4 var(--limo-font);
+}
+
+.limo-file-path,
+.limo-upload-row,
+.limo-app-code figcaption,
+.limo-inline-edit-controls,
+.limo-log-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-2);
+}
+
+.limo-file-path,
+.limo-app-code figcaption,
+.limo-file-preview figcaption,
+.limo-log-controls {
+  padding: var(--limo-space-2);
+  border-block-end: 1px solid var(--limo-border);
+}
+
+.limo-file-path .limo-button[aria-current="location"] {
+  font-weight: 650;
+  background: var(--limo-subtle);
+}
+
+.limo-file-browser-list,
+.limo-upload-queue ul,
+.limo-log-entries {
+  list-style: none;
+  margin: 0;
+  padding: var(--limo-space-2);
+}
+
+.limo-file-browser-list .limo-button {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.limo-file-browser-list .limo-button svg {
+  flex: none;
+}
+
+.limo-file-browser-list .limo-button span,
+.limo-upload-row strong,
+.limo-file-preview figcaption,
+.limo-app-code figcaption span {
+  overflow-wrap: anywhere;
+}
+
+.limo-file-browser-list small {
+  color: var(--limo-muted);
+  margin-inline-start: auto;
+  min-inline-size: 0;
+}
+
+.limo-upload-queue li {
+  display: grid;
+  gap: var(--limo-space-2);
+  padding: var(--limo-space-2);
+}
+
+.limo-upload-queue li + li {
+  border-block-start: 1px solid var(--limo-border);
+}
+
+.limo-upload-row strong {
+  flex: 1 1 8rem;
+}
+
+.limo-upload-queue li small,
+.limo-inline-edit-error {
+  color: var(--limo-danger);
+}
+
+.limo-file-preview :is(img, video, audio) {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 18rem;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+.limo-file-preview audio {
+  inline-size: 100%;
+}
+
+.limo-file-preview pre,
+.limo-app-code pre {
+  max-block-size: 18rem;
+  overflow: auto;
+  margin: 0;
+  padding: var(--limo-space-3);
+  font:
+    400 13px/1.55 ui-monospace,
+    monospace;
+}
+
+.limo-file-preview figcaption,
+.limo-app-code figcaption {
+  font-weight: 550;
+}
+
+.limo-files-empty {
+  color: var(--limo-muted);
+  margin: 0;
+  padding: var(--limo-space-3);
+}
+
+.limo-inline-edit {
+  display: grid;
+  justify-items: start;
+  gap: var(--limo-space-1);
+}
+
+.limo-inline-edit-controls {
+  inline-size: 100%;
+}
+
+.limo-inline-edit-controls .limo-input,
+.limo-log-controls .limo-input {
+  flex: 1 1 8rem;
+  inline-size: auto;
+  min-inline-size: 4rem;
+  max-inline-size: 100%;
+}
+
+.limo-app-code figcaption {
+  justify-content: space-between;
+}
+
+.limo-diff-wrapper {
+  overflow: auto;
+}
+
+.limo-diff-table {
+  border-spacing: 0;
+  min-inline-size: 100%;
+  text-align: start;
+}
+
+.limo-diff-table thead {
+  color: var(--limo-muted);
+  background: var(--limo-subtle);
+}
+
+.limo-diff-table :is(td, th) {
+  padding: var(--limo-space-1) var(--limo-space-2);
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-diff-table :is(td, th):not(:last-child) {
+  inline-size: 1%;
+  color: var(--limo-muted);
+}
+
+.limo-diff-table td:last-child {
+  white-space: pre;
+}
+
+.limo-diff-table tr[data-change="added"] {
+  background: color-mix(in srgb, var(--limo-success) 11%, var(--limo-surface));
+}
+
+.limo-diff-table tr[data-change="removed"] {
+  background: color-mix(in srgb, var(--limo-danger) 10%, var(--limo-surface));
+}
+
+.limo-diff-marker {
+  display: inline-block;
+  inline-size: 1.5em;
+}
+
+.limo-file-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.limo-log-select {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-block-size: var(--limo-control-md);
+  padding-inline: var(--limo-space-2);
+  color: var(--limo-fg);
+  background: var(--limo-surface);
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-md);
+  font: inherit;
+}
+
+.limo-log-entries {
+  overflow: auto;
+  max-block-size: 18rem;
+  overscroll-behavior: contain;
+}
+
+.limo-log-entries li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-2);
+  padding: var(--limo-space-1) var(--limo-space-2);
+}
+
+.limo-log-entries li + li {
+  border-block-start: 1px solid var(--limo-border);
+}
+
+.limo-log-entries code {
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}
+
+.limo-log-time {
+  color: var(--limo-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-log-controls [aria-pressed="true"] {
+  background: var(--limo-hover);
+}
+
+.limo-log-select:focus-visible,
+.limo-log-entries:focus-visible,
+.limo-diff-wrapper:focus-visible,
+.limo-app-code pre:focus-visible,
+.limo-file-preview pre:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}

@@ -1,0 +1,51 @@
+[
+  [
+    "Table",
+    "Table",
+    "Application",
+    "Browse structured rows with named headers.",
+    "label, rows, columns, emptyMessage"
+  ],
+  [
+    "DataGrid",
+    "Data Grid",
+    "Application",
+    "Sort rows, resize columns and select with the pointer or keyboard.",
+    "label, rows, columns, sort, selectedIds, selectable, resizable"
+  ],
+  [
+    "VirtualList",
+    "Virtual List",
+    "Application",
+    "Browse a long collection with fixed-height rows mounted around the viewport.",
+    "label, items, renderItem, getKey, height, itemHeight, overscan"
+  ],
+  [
+    "DescriptionList",
+    "Description List",
+    "Display",
+    "Present labeled attributes with native description-list semantics.",
+    "items, className"
+  ],
+  [
+    "FilterBuilder",
+    "Filter Builder",
+    "Application",
+    "Add, edit and remove rules with named fields and operators.",
+    "legend, fields, value, defaultValue, onValueChange"
+  ],
+  [
+    "SavedViews",
+    "Saved Views",
+    "Application",
+    "Switch named views and request additions or removal.",
+    "label, views, value, defaultValue, onValueChange, onSave, onRemove"
+  ],
+  [
+    "BulkActionBar",
+    "Bulk Action Bar",
+    "Application",
+    "Act on selected rows and announce the selection count.",
+    "count, actions, onClear, formatCount"
+  ]
+]
