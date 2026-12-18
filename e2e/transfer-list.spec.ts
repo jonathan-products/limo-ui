@@ -60,6 +60,32 @@ test("filters and moves checked rows with the keyboard while the list follows it
   await expect(available.getByRole("checkbox", { name: "Preview reports" })).not.toBeChecked()
 })
 
+test("shows an entire filtered row after the height transition settles", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/#/components/TransferList")
+  const available = page.getByRole("group", { name: "Available", exact: true })
+  const scroll = available.locator(".limo-transfer-scroll")
+  const shell = scroll.locator(".limo-adaptive")
+  await expect(shell).toHaveAttribute("style", /height: \d+px/)
+  const initialHeight = await shell.evaluate((element: HTMLElement) => element.style.height)
+  await available.getByRole("searchbox").fill("preview")
+  await expect(available.getByRole("checkbox")).toHaveCount(1)
+  await expect(shell).not.toHaveAttribute("style", `height: ${initialHeight};`)
+  await expect.poll(() => shell.evaluate((element: HTMLElement) => {
+    return element.getAnimations().length === 0
+      && Math.abs(element.getBoundingClientRect().height - parseFloat(element.style.height)) <= 1
+  })).toBe(true)
+  const row = scroll.locator(".limo-transfer-option")
+  const viewport = (await scroll.boundingBox())!
+  const bounds = (await row.boundingBox())!
+  expect(bounds.y).toBeGreaterThan(viewport.y)
+  expect(bounds.y + bounds.height).toBeLessThan(viewport.y + viewport.height)
+  expect(await scroll.evaluate((element) => element.scrollHeight)).toBe(
+    await scroll.evaluate((element) => element.clientHeight),
+  )
+})
+
 test.describe("narrow layouts", () => {
   test.use({ hasTouch: true })
 

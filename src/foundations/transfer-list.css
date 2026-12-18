@@ -40,6 +40,7 @@
 .limo-transfer-scroll {
   max-block-size: min(14rem, 45vh);
   overflow: auto;
+  padding: var(--limo-space-1);
   overscroll-behavior: contain;
   border: 1px solid var(--limo-control-border);
   border-radius: var(--limo-radius-sm);
@@ -49,7 +50,6 @@
 .limo-transfer-options {
   display: grid;
   gap: var(--limo-space-1);
-  padding: var(--limo-space-1);
 }
 
 .limo-transfer-option {

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { TransferList } from "@limo-ui/react"
@@ -125,6 +125,80 @@ describe("TransferList", () => {
     await user.click(available.getByRole("checkbox", { name: "Build logs" }))
     await user.click(available.getByRole("button", { name: "Include selected" }))
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["logs", "notes", "policy"])
+  })
+
+  it("keeps both search inputs from submitting their containing form", async () => {
+    const user = userEvent.setup()
+    const submit = vi.fn((event) => event.preventDefault())
+    render(
+      <form onSubmit={submit}>
+        <TransferList label="Review artifacts" options={options} defaultValue={["notes"]} />
+        <button type="submit">Save changes</button>
+      </form>,
+    )
+    const { available, included } = setup()
+    await user.type(available.getByRole("searchbox"), "logs{Enter}")
+    await user.type(included.getByRole("searchbox"), "notes{Enter}")
+    expect(submit).not.toHaveBeenCalled()
+    const compositionWasAllowed = fireEvent.keyDown(included.getByRole("searchbox"), {
+      key: "Enter",
+      isComposing: true,
+    })
+    expect(compositionWasAllowed).toBe(true)
+    await user.click(screen.getByRole("button", { name: "Save changes" }))
+    expect(submit).toHaveBeenCalledTimes(1)
+  })
+
+  it("clears both drafts after native reset but preserves completed transfers", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(
+      <form>
+        <TransferList label="Review artifacts" options={options} onValueChange={onValueChange} />
+        <button type="reset">Reset form</button>
+      </form>,
+    )
+    const { available, included } = setup()
+    const include = available.getByRole("button", { name: "Include selected" })
+    const remove = included.getByRole("button", { name: "Remove selected" })
+    await user.click(available.getByRole("checkbox", { name: "Release notes" }))
+    await user.click(include)
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["notes"])
+
+    const logs = available.getByRole("checkbox", { name: "Build logs" })
+    const notes = included.getByRole("checkbox", { name: "Release notes" })
+    const searchAvailable = available.getByRole("searchbox")
+    const searchIncluded = included.getByRole("searchbox")
+    await user.type(searchAvailable, "logs")
+    await user.type(searchIncluded, "notes")
+    await user.click(logs)
+    await user.click(notes)
+    const reset = screen.getByRole("button", { name: "Reset form" })
+    document.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+    await user.click(reset)
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(logs).toBeChecked()
+    expect(notes).toBeChecked()
+    expect(include).toBeEnabled()
+    expect(remove).toBeEnabled()
+    expect(searchAvailable).toHaveValue("logs")
+    expect(searchIncluded).toHaveValue("notes")
+
+    act(() => {
+      reset.click()
+      include.click()
+    })
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(include).toBeDisabled())
+    expect(remove).toBeDisabled()
+    expect(logs).not.toBeChecked()
+    expect(notes).not.toBeChecked()
+    expect(searchAvailable).toHaveValue("")
+    expect(searchIncluded).toHaveValue("")
+    await user.click(include)
+    await user.click(remove)
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(included.getByRole("checkbox", { name: "Release notes" })).toBeInTheDocument()
   })
 
   it("labels empty and disabled panels and blocks disabled interaction", async () => {

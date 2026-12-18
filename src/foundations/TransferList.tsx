@@ -6,6 +6,7 @@ import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { Fieldset } from "./form.js"
+import { useFormReset } from "./form-reset.js"
 import type { SelectionOption } from "./selection.js"
 
 export interface TransferListMessages {
@@ -75,6 +76,7 @@ interface TransferColumnProps {
   disabled: boolean
   onCheck: (value: string, next: boolean) => void
   onMove: (values: string[]) => void
+  onReset: () => void
 }
 
 function TransferColumn({
@@ -88,9 +90,15 @@ function TransferColumn({
   disabled,
   onCheck,
   onMove,
+  onReset,
 }: TransferColumnProps) {
   const [query, setQuery] = useState("")
   const search = useRef<HTMLInputElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  useFormReset(search, undefined, () => {
+    setQuery("")
+    onReset()
+  })
   const term = query.trim().toLowerCase()
   const visible = options.filter(({ label }) => label.toLowerCase().includes(term))
   const selected = new Set(checked)
@@ -100,9 +108,14 @@ function TransferColumn({
 
   function move() {
     if (disabled || movable.length === 0) return
+    // Native reset clears the DOM before the cancellable reset handler can clear drafts.
+    const checkedInputs = list.current?.querySelectorAll<HTMLInputElement>("input:checked")
+    const checkedValues = new Set(Array.from(checkedInputs ?? [], (input) => input.value))
+    const values = movable.filter((value) => checkedValues.has(value))
+    if (values.length === 0) return
     // The action may become disabled once the selected rows leave this group.
     search.current?.focus()
-    onMove(movable)
+    onMove(values)
   }
 
   return (
@@ -114,9 +127,12 @@ function TransferColumn({
           aria-label={searchLabel}
           value={query}
           onValueChange={setQuery}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault()
+          }}
           size="sm"
         />
-        <div className="limo-transfer-scroll">
+        <div className="limo-transfer-scroll" ref={list}>
           <AdaptiveHeight contentClassName="limo-transfer-options">
             {visible.length === 0 ? (
               <p className="limo-transfer-empty">{options.length === 0 ? emptyMessage : noMatches}</p>
@@ -125,6 +141,7 @@ function TransferColumn({
                 <label className="limo-transfer-option" key={option.value}>
                   <input
                     type="checkbox"
+                    value={option.value}
                     checked={selected.has(option.value)}
                     disabled={disabled || option.disabled}
                     onChange={(event) => onCheck(option.value, event.currentTarget.checked)}
@@ -199,6 +216,7 @@ export function TransferList({
           disabled={disabled}
           onCheck={(id, next) => check("available", id, next)}
           onMove={(ids) => move("available", ids)}
+          onReset={() => setChecks((current) => ({ ...current, available: [] }))}
         />
         <TransferColumn
           title={words.included}
@@ -211,6 +229,7 @@ export function TransferList({
           disabled={disabled}
           onCheck={(id, next) => check("included", id, next)}
           onMove={(ids) => move("included", ids)}
+          onReset={() => setChecks((current) => ({ ...current, included: [] }))}
         />
       </div>
       <div className="limo-visually-hidden" role="status">
