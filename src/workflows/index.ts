@@ -5,3 +5,4 @@ export { MultiStepForm, type MultiStepFormProps, type FormStep } from "./MultiSt
 export { FileDropzone, type FileDropzoneProps } from "./FileDropzone.js"
 export { Calendar, type CalendarProps } from "./Calendar.js"
 export * from "./DateRangePicker.js"
+export * from "./DateRangeComparison.js"
