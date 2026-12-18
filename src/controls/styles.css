@@ -143,7 +143,7 @@
 .limo-button > .limo-spinner {
   position: absolute;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   :is(.limo-button, .limo-toggle):hover:not([data-disabled]) {
     background-color: color-mix(in srgb, var(--limo-action-bg), var(--limo-action-fg) 10%);
   }
@@ -166,6 +166,14 @@
   gap: calc(1.5 * var(--limo-unit));
   font-size: 13px;
   font-weight: 500;
+}
+.limo-field > .limo-adaptive {
+  gap: inherit;
+}
+.limo-field-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
 }
 .limo-field-hint,
 .limo-field-error {
@@ -315,14 +323,14 @@
   border-radius: 50%;
   box-shadow: var(--limo-shadow-sm);
   transition:
-    transform calc(var(--limo-duration) * 1.25) var(--limo-spring),
+    transform var(--limo-duration) var(--limo-spring),
     scale var(--limo-fast) var(--limo-ease);
 }
 .limo-switch[data-checked] {
   background-color: var(--limo-switch-bg, var(--limo-accent));
   border-color: var(--limo-switch-bg, var(--limo-accent));
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   :is(.limo-checkbox, .limo-radio, .limo-switch):hover:not(
       [data-disabled],
       [data-checked],
@@ -442,7 +450,7 @@
   box-shadow: var(--limo-shadow-sm);
   background-color: var(--limo-surface);
   transition:
-    translate calc(var(--limo-duration) * 1.22) var(--limo-spring),
+    translate var(--limo-duration) var(--limo-spring),
     width var(--limo-duration) var(--limo-ease);
   pointer-events: none;
 }
@@ -467,6 +475,17 @@
 }
 .limo-tab-panel {
   margin-top: var(--limo-space-3);
+}
+.limo-tab-panel[data-ending-style] {
+  display: none;
+}
+.limo-tab-panel:not([hidden], [data-ending-style]) {
+  transition: opacity var(--limo-fast) var(--limo-ease);
+}
+@starting-style {
+  .limo-tab-panel:not([hidden], [data-ending-style]) {
+    opacity: 0.55;
+  }
 }
 .limo-accordion-item + .limo-accordion-item {
   border-top: 1px solid var(--limo-border);
@@ -558,7 +577,7 @@
   border-radius: var(--limo-radius-md);
   padding: var(--limo-space-3) var(--limo-space-4);
 }
-.limo-alert > strong {
+.limo-alert > .limo-adaptive > .limo-natural > strong {
   display: block;
   font-weight: 600;
 }

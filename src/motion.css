@@ -1,0 +1,102 @@
+/* Natural height first, including SSR, hidden content and browsers without ResizeObserver. */
+.limo-adaptive {
+  min-inline-size: 0;
+  transition: height var(--limo-duration) var(--limo-ease);
+}
+.limo-adaptive[data-limo-growing],
+.limo-adaptive[data-limo-resizing] {
+  overflow: clip;
+  overflow-clip-margin: 5px;
+}
+:where(.limo-natural) {
+  display: flow-root;
+  min-inline-size: 0;
+}
+
+.limo-adaptive:has([data-limo-resizing]) {
+  height: auto !important;
+  transition: none;
+  overflow: visible;
+}
+
+/* Keep native summary semantics. The disclosure owns its own layout transition. */
+@supports (interpolate-size: allow-keywords) {
+  :is(
+    .limo-task details,
+    .limo-tool-approval-details,
+    .limo-sankey-values,
+    .limo-report-chart details
+  )::details-content {
+    interpolate-size: allow-keywords;
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--limo-duration) var(--limo-ease),
+      content-visibility var(--limo-duration) allow-discrete;
+  }
+
+  :is(
+      .limo-task details,
+      .limo-tool-approval-details,
+      .limo-sankey-values,
+      .limo-report-chart details
+    )[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .limo-task details,
+    .limo-tool-approval-details,
+    .limo-sankey-values,
+    .limo-report-chart details
+  )::details-content {
+    transition: none;
+  }
+  .limo-adaptive {
+    height: auto !important;
+    transition: none;
+    overflow: visible;
+  }
+}
+
+/* Row geometry comes from the rendered list, including multiline labels and indentation. */
+:is(.limo-tree-items, .limo-trace-list, .limo-approval-inbox-list) {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-limo-row-selection]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset-inline: 0;
+  top: 0;
+  transform: translateY(var(--limo-row-top));
+  height: var(--limo-row-height);
+  background: var(--limo-subtle);
+  box-sizing: border-box;
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-md);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-limo-row-selection="move"]::before {
+    transition:
+      transform var(--limo-fast) var(--limo-ease),
+      height var(--limo-fast) var(--limo-ease);
+  }
+}
+@media (forced-colors: none) {
+  [data-limo-row-selection] :is(.limo-tree-row[data-selected], .limo-trace-row[aria-pressed="true"]),
+  .limo-approval-inbox-list[data-limo-row-selection] button[aria-pressed="true"] {
+    background: transparent;
+    border-color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  [data-limo-row-selection]::before {
+    display: none;
+  }
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { File, Folder, RotateCcw, X } from "lucide-react"
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
@@ -74,60 +75,62 @@ export function FileBrowser({
       <span hidden id={typeId + "-folder"}>
         {typeLabels?.folder ?? "Folder"}
       </span>
-      <nav aria-label="Folder path" className="limo-file-path">
-        <Button
-          size="sm"
-          variant="ghost"
-          aria-current={folders.length === 0 ? "location" : undefined}
-          onClick={() => setPath([])}
-        >
-          {label}
-        </Button>
-        {folders.map((folder, index) => (
+      <AdaptiveHeight>
+        <nav aria-label="Folder path" className="limo-file-path">
           <Button
-            key={folder.id}
-            ref={index === folders.length - 1 ? currentFolder : undefined}
             size="sm"
             variant="ghost"
-            aria-current={index === folders.length - 1 ? "location" : undefined}
-            onClick={() => setPath(folders.slice(0, index + 1).map(({ id }) => id))}
+            aria-current={folders.length === 0 ? "location" : undefined}
+            onClick={() => setPath([])}
           >
-            {folder.name}
+            {label}
           </Button>
-        ))}
-      </nav>
-      {current.length ? (
-        <ul className="limo-file-browser-list">
-          {current.map((item) => {
-            const Icon = item.kind === "folder" ? Folder : File
-            return (
-              <li key={item.id}>
-                <Button
-                  variant="ghost"
-                  aria-label={item.name}
-                  aria-describedby={typeId + "-" + item.kind}
-                  onClick={(event) => {
-                    if (item.kind === "file") {
-                      onFileOpen?.(item)
-                      return
-                    }
-                    focusFolder.current =
-                      event.currentTarget === event.currentTarget.ownerDocument.activeElement
-                    setPath([...folders.map(({ id }) => id), item.id])
-                  }}
-                >
-                  <Icon size={16} aria-hidden="true" /> <span>{item.name}</span>
-                  {item.detail != null && <small>{item.detail}</small>}
-                </Button>
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <p className="limo-files-empty" role="status">
-          {emptyMessage}
-        </p>
-      )}
+          {folders.map((folder, index) => (
+            <Button
+              key={folder.id}
+              ref={index === folders.length - 1 ? currentFolder : undefined}
+              size="sm"
+              variant="ghost"
+              aria-current={index === folders.length - 1 ? "location" : undefined}
+              onClick={() => setPath(folders.slice(0, index + 1).map(({ id }) => id))}
+            >
+              {folder.name}
+            </Button>
+          ))}
+        </nav>
+        {current.length ? (
+          <ul className="limo-file-browser-list" key={JSON.stringify(path)}>
+            {current.map((item) => {
+              const Icon = item.kind === "folder" ? Folder : File
+              return (
+                <li key={item.id}>
+                  <Button
+                    variant="ghost"
+                    aria-label={item.name}
+                    aria-describedby={typeId + "-" + item.kind}
+                    onClick={(event) => {
+                      if (item.kind === "file") {
+                        onFileOpen?.(item)
+                        return
+                      }
+                      focusFolder.current =
+                        event.currentTarget === event.currentTarget.ownerDocument.activeElement
+                      setPath([...folders.map(({ id }) => id), item.id])
+                    }}
+                  >
+                    <Icon size={16} aria-hidden="true" /> <span>{item.name}</span>
+                    {item.detail != null && <small>{item.detail}</small>}
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="limo-files-empty" role="status">
+            {emptyMessage}
+          </p>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }
@@ -172,48 +175,50 @@ export function UploadQueue({
 }: UploadQueueProps) {
   return (
     <section className={clsx("limo-upload-queue", className)} aria-label={label}>
-      {uploads.length ? (
-        <ul>
-          {uploads.map((item) => (
-            <li key={item.id}>
-              <div className="limo-upload-row">
-                <strong>{item.name}</strong>
-                <Badge tone={uploadStatus[item.status].tone}>{uploadStatus[item.status].label}</Badge>
-                {(item.status === "queued" || item.status === "uploading") && onCancel && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    iconOnly
-                    aria-label={"Cancel " + item.name}
-                    onClick={() => onCancel(item.id)}
-                  >
-                    <X size={15} aria-hidden="true" />
-                  </Button>
+      <AdaptiveHeight>
+        {uploads.length ? (
+          <ul>
+            {uploads.map((item) => (
+              <li key={item.id}>
+                <div className="limo-upload-row">
+                  <strong>{item.name}</strong>
+                  <Badge tone={uploadStatus[item.status].tone}>{uploadStatus[item.status].label}</Badge>
+                  {(item.status === "queued" || item.status === "uploading") && onCancel && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      iconOnly
+                      aria-label={"Cancel " + item.name}
+                      onClick={() => onCancel(item.id)}
+                    >
+                      <X size={15} aria-hidden="true" />
+                    </Button>
+                  )}
+                  {item.status === "failed" && onRetry && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      iconOnly
+                      aria-label={"Retry " + item.name}
+                      onClick={() => onRetry(item.id)}
+                    >
+                      <RotateCcw size={15} aria-hidden="true" />
+                    </Button>
+                  )}
+                </div>
+                {item.status === "uploading" && (
+                  <Progress aria-label={item.name} value={uploadProgress(item.progress)} />
                 )}
-                {item.status === "failed" && onRetry && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    iconOnly
-                    aria-label={"Retry " + item.name}
-                    onClick={() => onRetry(item.id)}
-                  >
-                    <RotateCcw size={15} aria-hidden="true" />
-                  </Button>
-                )}
-              </div>
-              {item.status === "uploading" && (
-                <Progress aria-label={item.name} value={uploadProgress(item.progress)} />
-              )}
-              {item.error && <small>{item.error}</small>}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="limo-files-empty" role="status">
-          {emptyMessage}
-        </p>
-      )}
+                {item.error && <small>{item.error}</small>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="limo-files-empty" role="status">
+            {emptyMessage}
+          </p>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }
@@ -269,7 +274,7 @@ export function FilePreview({
   unavailableMessage = "Preview unavailable.",
   className,
 }: FilePreviewProps) {
-  return (
+  const preview = (
     <figure className={clsx("limo-file-preview", className)}>
       {file ? (
         <>
@@ -283,4 +288,5 @@ export function FilePreview({
       )}
     </figure>
   )
+  return <AdaptiveHeight>{preview}</AdaptiveHeight>
 }

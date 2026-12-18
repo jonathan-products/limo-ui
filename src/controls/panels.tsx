@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion"
 import { Tabs as BaseTabs } from "@base-ui/react/tabs"
 import { clsx } from "clsx"
@@ -60,11 +61,13 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
         ))}
         <BaseTabs.Indicator className="limo-tab-indicator" />
       </BaseTabs.List>
-      {items.map(({ value, content }) => (
-        <BaseTabs.Panel className="limo-tab-panel" key={value} value={value} keepMounted={keepMounted}>
-          {content}
-        </BaseTabs.Panel>
-      ))}
+      <AdaptiveHeight>
+        {items.map(({ value, content }) => (
+          <BaseTabs.Panel className="limo-tab-panel" key={value} value={value} keepMounted={keepMounted}>
+            {content}
+          </BaseTabs.Panel>
+        ))}
+      </AdaptiveHeight>
     </BaseTabs.Root>
   )
 })
@@ -101,7 +104,9 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Acc
             </BaseAccordion.Trigger>
           </BaseAccordion.Header>
           <BaseAccordion.Panel className="limo-accordion-panel" keepMounted={keepMounted}>
-            <div className="limo-accordion-content">{content}</div>
+            <AdaptiveHeight>
+              <div className="limo-accordion-content">{content}</div>
+            </AdaptiveHeight>
           </BaseAccordion.Panel>
         </BaseAccordion.Item>
       ))}

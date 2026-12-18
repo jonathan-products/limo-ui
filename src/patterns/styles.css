@@ -56,15 +56,19 @@
   padding: 5px 9px;
   box-shadow: var(--limo-shadow-sm);
 }
-.limo-team-head button:hover,
-.limo-task button:hover,
-.limo-composer button:not(.limo-send):hover {
-  background: var(--limo-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .limo-team-head button:hover,
+  .limo-task button:hover,
+  .limo-composer button:not(.limo-send):hover {
+    background: var(--limo-subtle);
+  }
 }
-.limo-team-head button:active,
-.limo-task button:active,
-.limo-composer button:active:not(:disabled) {
-  transform: scale(0.96);
+@media (prefers-reduced-motion: no-preference) {
+  .limo-team-head button:active,
+  .limo-task button:active,
+  .limo-composer button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
 }
 :is(.limo-team, .limo-task, .limo-composer, .limo-chat) :is(button, summary, [tabindex]):focus-visible,
 .limo-compare:focus-within {

@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
@@ -51,57 +52,64 @@ export function LogExplorer({
 
   return (
     <section className={clsx("limo-log-browser", className)} aria-label={label}>
-      <div className="limo-log-controls">
-        <Input
-          type="search"
-          aria-label="Search logs"
-          placeholder="Search logs"
-          value={query}
-          onValueChange={setQuery}
-        />
-        <select
-          className="limo-log-select"
-          aria-label="Level"
-          value={level}
-          onChange={(event) => setLevel(event.currentTarget.value)}
+      <AdaptiveHeight>
+        <div className="limo-log-controls">
+          <Input
+            type="search"
+            aria-label="Search logs"
+            placeholder="Search logs"
+            value={query}
+            onValueChange={setQuery}
+          />
+          <select
+            className="limo-log-select"
+            aria-label="Level"
+            value={level}
+            onChange={(event) => setLevel(event.currentTarget.value)}
+          >
+            <option value="">All levels</option>
+            {Object.entries(logLevels).map(([id, option]) => (
+              <option key={id} value={id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setSnapshot(snapshot ? undefined : [...entries])}
+          >
+            {snapshot ? "Resume" : "Pause"}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-pressed={following}
+            onClick={() => setFollowing(!following)}
+          >
+            Follow latest
+          </Button>
+        </div>
+        <ul
+          ref={list}
+          className="limo-log-entries"
+          aria-label="Log entries"
+          tabIndex={0}
+          onScroll={(event) => {
+            const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
+            if (following && scrollHeight - scrollTop - clientHeight > 12) setFollowing(false)
+          }}
         >
-          <option value="">All levels</option>
-          {Object.entries(logLevels).map(([id, option]) => (
-            <option key={id} value={id}>
-              {option.label}
-            </option>
+          {filtered.map((entry) => (
+            <li key={entry.id}>
+              <span className="limo-log-time">{entry.time}</span>
+              <Badge tone={logLevels[entry.level].tone}>{logLevels[entry.level].label}</Badge>
+              <code>{entry.message}</code>
+            </li>
           ))}
-        </select>
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() => setSnapshot(snapshot ? undefined : [...entries])}
-        >
-          {snapshot ? "Resume" : "Pause"}
-        </Button>
-        <Button size="sm" variant="ghost" aria-pressed={following} onClick={() => setFollowing(!following)}>
-          Follow latest
-        </Button>
-      </div>
-      <ul
-        ref={list}
-        className="limo-log-entries"
-        aria-label="Log entries"
-        tabIndex={0}
-        onScroll={(event) => {
-          const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
-          if (following && scrollHeight - scrollTop - clientHeight > 12) setFollowing(false)
-        }}
-      >
-        {filtered.map((entry) => (
-          <li key={entry.id}>
-            <span className="limo-log-time">{entry.time}</span>
-            <Badge tone={logLevels[entry.level].tone}>{logLevels[entry.level].label}</Badge>
-            <code>{entry.message}</code>
-          </li>
-        ))}
-        {!filtered.length && <li className="limo-files-empty">{emptyMessage}</li>}
-      </ul>
+          {!filtered.length && <li className="limo-files-empty">{emptyMessage}</li>}
+        </ul>
+      </AdaptiveHeight>
     </section>
   )
 }

@@ -190,3 +190,33 @@
 .limo-slide-confirm:dir(rtl) .limo-slide-confirm-handle svg {
   transform: scaleX(-1);
 }
+
+/* Base UI measures each active menu and resolves its origin after collision handling. */
+.limo-positioner .limo-nav-popup {
+  height: var(--popup-height, auto);
+  transition:
+    height var(--limo-duration) var(--limo-ease),
+    opacity var(--limo-fast) var(--limo-ease),
+    transform var(--limo-duration) var(--limo-ease);
+}
+.limo-nav-popup:is([data-starting-style], [data-ending-style]):not([data-limo-instant]) {
+  opacity: 0;
+  transform: scale(0.97);
+}
+.limo-positioner .limo-nav-popup[data-limo-instant] {
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .limo-nav-link,
+  .limo-table-of-contents a {
+    transition:
+      color var(--limo-fast) var(--limo-ease),
+      background-color var(--limo-fast) var(--limo-ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-positioner .limo-nav-popup,
+  .limo-slide-confirm .limo-slide-confirm-handle {
+    transition: none;
+  }
+}
