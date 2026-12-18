@@ -132,12 +132,14 @@ function issueQueue(get, since) {
 function evidence({ sha, commit }) {
   const [title, ...lines] = commit.message.split("\n")
   const body = lines.join("\n")
+  const negated = /\bnot[ \t]+(?:tried|run|ran|verified|pass(?:ed)?)\b|未(?:验证|测试)/gi
+  const remaining = body.replace(negated, " ")
   return {
     sha: hash(sha),
     followUp: /^(?:fix|revert)\b/i.test(title),
-    evidence: /\b((?<!not )verified|ran|passed|run on|tests? pass)\b|验证通过|测试通过/i.test(body),
+    evidence: /\b(?:verified|ran|passed|run on|tests? pass)\b|验证通过|测试通过/i.test(remaining),
     broken: /broken by hand|break check|故意破坏/i.test(body),
-    unverified: /not (?:tried|run|verified)|未验证|未测试/i.test(body),
+    unverified: remaining !== body,
   }
 }
 

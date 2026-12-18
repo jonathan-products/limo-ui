@@ -201,3 +201,23 @@ test("daily queries use exact Shanghai boundaries and negative evidence cannot c
   assert.equal(report.commits[0].evidence, false)
   assert.equal(report.commits[0].unverified, true)
 })
+
+test("daily separates negated checks from positive evidence in the same commit", () => {
+  const cases = [
+    ["Tests not passed", false, true],
+    ["Not run on iOS", false, true],
+    ["未验证通过", false, true],
+    ["Tests passed\nNot run on iOS", true, true],
+    ["未测试通过，另一个检查验证通过", true, true],
+    ["Tests passed", true, false],
+  ]
+  const commits = cases.map(([body], i) => ({
+    sha: String(i).repeat(40),
+    commit: { message: "fix: update\n\n" + body, committer: { date: time } },
+  }))
+  const report = run(["daily"], get({ commits, issues: [], "actions/runs": [] }), now)
+  assert.deepEqual(
+    report.commits.map(({ evidence, unverified }) => [evidence, unverified]),
+    cases.map(([, evidence, unverified]) => [evidence, unverified]),
+  )
+})
