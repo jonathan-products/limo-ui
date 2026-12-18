@@ -418,6 +418,13 @@ export const originalCatalog = [
     "Browse successive categories and confirm an option at the end of a path.",
     "label, options, value, defaultValue, onValueChange, placeholder, disabled, messages, className",
   ),
+  entry(
+    "Mentions",
+    "Mentions",
+    "Inputs",
+    "Suggest handles at the caret and insert a mention without changing nearby text.",
+    "options, value, defaultValue, onValueChange, onMentionSelect, suggestionsLabel, name, maxLength",
+  ),
 ]
 type CatalogDefinition = Parameters<typeof entry>
 const roadmapCatalog = import.meta.glob<CatalogDefinition[]>("./roadmap-catalog/*.json", {

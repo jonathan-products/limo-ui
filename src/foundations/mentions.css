@@ -1,0 +1,60 @@
+.limo-mentions {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.limo-mentions > .limo-textarea {
+  display: block;
+}
+
+.limo-mentions-list {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + var(--limo-space-1));
+  z-index: var(--limo-z-overlay, 1000);
+  box-sizing: border-box;
+  max-block-size: min(14rem, 45dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: var(--limo-space-1);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  background: var(--limo-surface);
+  color: var(--limo-fg);
+  box-shadow: var(--limo-shadow-lg);
+  font: 400 0.875rem/1.45 var(--limo-font);
+  list-style: none;
+}
+
+.limo-mentions-list > [role="option"] {
+  display: grid;
+  align-content: center;
+  box-sizing: border-box;
+  min-block-size: var(--limo-control-md);
+  padding: var(--limo-space-1) var(--limo-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--limo-radius-md);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.limo-mentions-list small,
+.limo-mentions-list > [aria-disabled="true"] {
+  color: var(--limo-muted);
+}
+
+.limo-mentions-list > [aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.limo-mentions-list > [aria-selected="true"] {
+  border-color: var(--limo-ring);
+  background: var(--limo-subtle);
+}
+
+@media (hover: hover) {
+  .limo-mentions-list > [role="option"]:not([aria-disabled="true"]):hover {
+    background: var(--limo-subtle);
+  }
+}
