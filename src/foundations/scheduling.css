@@ -1,0 +1,27 @@
+.limo-date-trigger.limo-button {
+  justify-content: flex-start;
+  min-inline-size: 0;
+}
+
+.limo-date-trigger > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.limo-date-trigger > svg {
+  flex: none;
+}
+
+.limo-date-popup.limo-popover {
+  inline-size: min(19rem, var(--available-width, calc(100vw - 1rem)));
+  max-inline-size: var(--available-width, calc(100vw - 1rem));
+  box-sizing: border-box;
+}
+
+.limo-date-popup .limo-calendar {
+  inline-size: 100%;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
