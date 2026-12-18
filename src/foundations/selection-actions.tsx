@@ -7,6 +7,7 @@ import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { Popover } from "../overlays/anchored.js"
+import { hexColor } from "./hex-color.js"
 
 export interface ColorSwatch {
   value: string
@@ -22,19 +23,6 @@ export interface ColorPickerProps {
   name?: string
   disabled?: boolean
   className?: string
-}
-
-function hexColor(input: string | undefined) {
-  if (input && /^#[0-9a-f]{6}$/i.test(input)) return input.toLowerCase()
-  if (input && /^#[0-9a-f]{3}$/i.test(input))
-    return (
-      "#" +
-      [...input.slice(1)]
-        .map((digit) => digit.repeat(2))
-        .join("")
-        .toLowerCase()
-    )
-  return undefined
 }
 
 export function ColorPicker({
