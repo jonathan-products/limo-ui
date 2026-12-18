@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest"
 import {
   AgentActivityIndicator,
   AgentChangeLedger,
-  AgentHandoff,
+  AgentHandoffCard,
   AgentPlanEditor,
   AgentSteering,
   BackgroundTaskQueue,
@@ -120,7 +120,7 @@ describe("agent execution", () => {
           tasks={[{ id: "index", title: "Build index", status: "failed" }]}
           onRetry={retry}
         />
-        <AgentHandoff
+        <AgentHandoffCard
           from="Indexer"
           to="Reviewer"
           title="Check the changes"

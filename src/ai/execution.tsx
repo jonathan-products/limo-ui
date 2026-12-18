@@ -2,7 +2,7 @@ export * from "./execution-editor.js"
 export * from "./execution-history.js"
 export {
   AgentActivityIndicator,
-  AgentHandoff,
+  AgentHandoffCard,
   BackgroundTaskQueue,
   ToolCallInspector,
   type AgentActivityIndicatorProps,
