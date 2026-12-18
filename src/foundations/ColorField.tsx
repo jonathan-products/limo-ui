@@ -72,23 +72,27 @@ export function ColorField({
   const [resetCount, setResetCount] = useState(0)
   const color = controlled ? (hexColor(value?.trim()) ?? null) : local
   const words = { ...defaults, ...messages }
-  const currentEdit = edit && (edit.base === color || readDraft(edit.text) === color) ? edit : null
-  if (edit !== currentEdit) {
-    setEdit(null)
-    setShowError(false)
+  let currentEdit = edit
+  if (edit && edit.base !== color) {
+    // Acceptance keeps the raw text and caret, but a later owner change supersedes that edit.
+    currentEdit = readDraft(edit.text) === color ? { ...edit, base: color } : null
+    setEdit(currentEdit)
+    if (!currentEdit) setShowError(false)
   }
 
   const text = currentEdit?.text ?? color ?? ""
   const candidate = readDraft(text)
   const rejected = controlled && candidate !== undefined && candidate !== color
-  const error =
+  const issue =
     candidate === undefined
-      ? words.invalid
+      ? "invalid"
       : required && candidate === null
-        ? words.required
+        ? "required"
         : rejected
-          ? words.unaccepted
-          : ""
+          ? "unaccepted"
+          : null
+  const message = issue === null ? "" : words[issue]
+  const error = issue === null ? "" : message?.trim() ? message : defaults[issue]
 
   useValidityEffect(() => {
     const control = input.current
@@ -134,7 +138,7 @@ export function ColorField({
 
   function finish() {
     setShowError(true)
-    if (!error) setEdit(null)
+    if (!issue) setEdit(null)
   }
 
   return (
@@ -172,7 +176,7 @@ export function ColorField({
           }}
         />
       </div>
-      {name && candidate && !error && (
+      {name && candidate && !issue && (
         <BaseField.Root disabled={disabled} hidden>
           <Input type="hidden" name={name} form={form} value={candidate} />
         </BaseField.Root>

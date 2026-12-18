@@ -8,6 +8,13 @@ const colorInput = () => screen.getByRole<HTMLInputElement>("textbox", { name: "
 const form = () => screen.getByRole<HTMLFormElement>("form", { name: "Appearance" })
 const submittedColor = () => new FormData(form()).get("accent")
 
+function resetForm() {
+  return act(async () => {
+    form().reset()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+}
+
 describe("ColorField", () => {
   it("preserves shorthand while editing and serializes only the canonical value", async () => {
     const user = userEvent.setup()
@@ -111,6 +118,77 @@ describe("ColorField", () => {
     expect(input).toHaveValue("#dd1122")
   })
 
+  it("drops an accepted shorthand draft when the owner restores the previous value", async () => {
+    const user = userEvent.setup()
+    const changed = vi.fn()
+    const view = (value: string) => (
+      <form aria-label="Appearance">
+        <ColorField label="Accent color" name="accent" value={value} onValueChange={changed} />
+      </form>
+    )
+    const { rerender } = render(view("#112233"))
+    const input = colorInput()
+    await user.click(input)
+    input.select()
+    await user.paste("#456")
+    expect(changed).toHaveBeenCalledExactlyOnceWith("#445566")
+    rerender(view("#445566"))
+    expect(input).toHaveValue("#456")
+    expect(input.selectionStart).toBe(4)
+    expect(submittedColor()).toBe("#445566")
+
+    rerender(view("#112233"))
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue("#112233")
+    expect(input).toBeValid()
+    expect(submittedColor()).toBe("#112233")
+    expect(screen.getByRole("img", { name: "Color preview #112233" })).toBeInTheDocument()
+    expect(changed).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    {
+      message: "invalid",
+      text: "#12",
+      fallback: "Enter a hex color such as #369 or #336699.",
+    },
+    {
+      message: "required",
+      text: "",
+      fallback: "Enter a color.",
+    },
+    {
+      message: "unaccepted",
+      text: "#456",
+      fallback: "This color has not been accepted.",
+    },
+  ] as const)(
+    "blocks $message in native and Limo Form validation when its message is blank",
+    async ({ message, text, fallback }) => {
+      const user = userEvent.setup()
+      const submit = vi.fn()
+      render(
+        <Form aria-label="Appearance" onFormSubmit={submit}>
+          <ColorField
+            label="Accent color"
+            name="accent"
+            value="#112233"
+            required={message === "required"}
+            messages={{ [message]: "" }}
+          />
+          <button>Save appearance</button>
+        </Form>,
+      )
+      const input = colorInput()
+      fireEvent.change(input, { target: { value: text } })
+      expect(input.validity.valid).toBe(false)
+      expect(submittedColor()).toBeNull()
+      await user.click(screen.getByRole("button", { name: "Save appearance" }))
+      expect(input).toHaveAccessibleDescription(fallback)
+      expect(submit).not.toHaveBeenCalled()
+    },
+  )
+
   it("omits a rejected controlled edit and restores the controlled value on uncancelled reset", async () => {
     const changed = vi.fn()
     render(
@@ -126,9 +204,9 @@ describe("ColorField", () => {
     expect(input.validity.valid).toBe(false)
     const cancel = (event: Event) => event.preventDefault()
     form().addEventListener("reset", cancel, { once: true })
-    await act(async () => form().reset())
+    await resetForm()
     expect(input).toHaveValue("#112233")
-    await act(async () => form().reset())
+    await resetForm()
     expect(input).toHaveValue("#336699")
     expect(submittedColor()).toBe("#336699")
     expect(changed).toHaveBeenCalledTimes(1)
@@ -148,12 +226,33 @@ describe("ColorField", () => {
     expect(input).toBeValid()
     expect(screen.getByRole("img", { name: "No color selected" })).toBeInTheDocument()
     expect(submittedColor()).toBeNull()
-    await act(async () => form().reset())
+    await resetForm()
     expect(input).toHaveValue("#336699")
     expect(submittedColor()).toBe("#336699")
     rerender(view(true))
     expect(input).toBeDisabled()
     expect(submittedColor()).toBeNull()
+  })
+
+  it("uses the current default when an ancestor updates it during a native reset", async () => {
+    function Editor() {
+      const [initial, setInitial] = useState("#369")
+      return (
+        <form aria-label="Appearance" onReset={() => setInitial("#703")}>
+          <ColorField label="Accent color" name="accent" defaultValue={initial} />
+          <button type="reset">Reset</button>
+        </form>
+      )
+    }
+
+    const user = userEvent.setup()
+    render(<Editor />)
+    const input = colorInput()
+    fireEvent.change(input, { target: { value: "#a0f" } })
+    expect(submittedColor()).toBe("#aa00ff")
+    await user.click(screen.getByRole("button", { name: "Reset" }))
+    await waitFor(() => expect(input).toHaveValue("#770033"))
+    expect(submittedColor()).toBe("#770033")
   })
 
   it("blocks required empty input and supplies canonical values to Limo Form", async () => {
@@ -189,7 +288,7 @@ describe("ColorField", () => {
     await user.click(input)
     await user.keyboard("#xx{Enter}")
     expect(input).toHaveAttribute("aria-invalid", "true")
-    await act(async () => form().reset())
+    await resetForm()
     expect(input).toHaveValue("")
     expect(input).not.toHaveAttribute("aria-invalid", "true")
     expect(input).toHaveFocus()
