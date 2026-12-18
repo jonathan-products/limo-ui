@@ -48,7 +48,11 @@ async function expectTravel(ring: Locator, from: number, to: number, edit: () =>
       ),
     )
     .toBe(true)
-  await ring.evaluate((node) => node.getAnimations().forEach((motion) => motion.play()))
+  await ring.evaluate((node) => {
+    for (const motion of node.getAnimations()) {
+      if (motion instanceof CSSTransition && motion.transitionProperty === "transform") motion.finish()
+    }
+  })
   await expectAligned(ring, to)
 }
 

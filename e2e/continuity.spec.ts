@@ -79,6 +79,8 @@ test("trace selection and filtering retarget without waiting to update semantics
   await expect(trace.locator(".limo-trace-details")).toContainText("Loaded four changes")
   await midway(trace, "transform")
   await midway(trace.locator(".limo-trace-body"), "height")
+  // The containing box follows the paused child after transitionrun is delivered.
+  await expect.poll(() => height(trace)).toBeGreaterThan(original)
   const mid = await height(trace)
   await finish(trace)
   await expect.poll(() => height(trace)).toBeGreaterThan(mid)

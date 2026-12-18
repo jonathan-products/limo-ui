@@ -109,6 +109,64 @@ describe("TreeSelect", () => {
     await waitFor(() => expect(trigger()).toHaveFocus())
   })
 
+  it.each([undefined, "ops"])(
+    "restores the default form value %s and honors cancellation",
+    async (defaultValue) => {
+      const user = userEvent.setup()
+      const change = vi.fn()
+      let cancelReset = true
+      render(
+        <form aria-label="Workspace settings" onReset={(event) => cancelReset && event.preventDefault()}>
+          <TreeSelect
+            label="Destination"
+            items={items}
+            name="destination"
+            defaultValue={defaultValue}
+            onValueChange={change}
+          />
+          <button type="reset">Reset settings</button>
+        </form>,
+      )
+      const form = screen.getByRole<HTMLFormElement>("form")
+      const reset = screen.getByRole("button", { name: "Reset settings" })
+      await user.click(trigger(defaultValue ? "Operations" : undefined))
+      await user.click(within(tree()).getByText("Design"))
+      expect(new FormData(form).get("destination")).toBe("design")
+
+      await user.click(reset)
+      expect(trigger("Design")).toBeInTheDocument()
+      expect(new FormData(form).get("destination")).toBe("design")
+
+      cancelReset = false
+      await user.click(reset)
+      await waitFor(() => expect(trigger(defaultValue ? "Operations" : undefined)).toBeInTheDocument())
+      expect(new FormData(form).get("destination")).toBe(defaultValue ?? null)
+      expect(change).toHaveBeenCalledExactlyOnceWith("design")
+    },
+  )
+
+  it("leaves a controlled form value unchanged on reset", async () => {
+    const user = userEvent.setup()
+    const change = vi.fn()
+    render(
+      <form aria-label="Workspace settings">
+        <TreeSelect
+          label="Destination"
+          items={items}
+          name="destination"
+          value="design"
+          defaultValue="ops"
+          onValueChange={change}
+        />
+        <button type="reset">Reset settings</button>
+      </form>,
+    )
+    await user.click(screen.getByRole("button", { name: "Reset settings" }))
+    expect(trigger("Design")).toBeInTheDocument()
+    expect(new FormData(screen.getByRole<HTMLFormElement>("form")).get("destination")).toBe("design")
+    expect(change).not.toHaveBeenCalled()
+  })
+
   it("drops unavailable values from display and form while honoring empty states and disabled controls", async () => {
     const user = userEvent.setup()
     const change = vi.fn()

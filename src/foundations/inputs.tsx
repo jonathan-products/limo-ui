@@ -7,34 +7,15 @@ import { Eye, EyeOff, Minus, Plus, Search, X } from "lucide-react"
 import {
   forwardRef,
   useCallback,
-  useEffect,
   useImperativeHandle,
   useRef,
   useState,
   type AriaAttributes,
   type ReactNode,
-  type RefObject,
 } from "react"
 import { Button, type ControlSize } from "../controls/actions.js"
 import { Field, Input, type InputProps } from "../controls/fields.js"
-
-function useFormReset(
-  inputRef: RefObject<HTMLInputElement | null>,
-  form: string | undefined,
-  onReset: () => void,
-) {
-  useEffect(() => {
-    const owner = inputRef.current?.form
-    if (!owner) return
-    const reset = (event: Event) => {
-      queueMicrotask(() => {
-        if (!event.defaultPrevented) onReset()
-      })
-    }
-    owner.addEventListener("reset", reset)
-    return () => owner.removeEventListener("reset", reset)
-  }, [inputRef, form, onReset])
-}
+import { useFormReset } from "./form-reset.js"
 
 export interface SearchFieldProps extends Omit<InputProps, "type" | "value" | "defaultValue"> {
   value?: string

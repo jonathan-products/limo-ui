@@ -2,11 +2,12 @@
 
 import { clsx } from "clsx"
 import { ChevronDown } from "lucide-react"
-import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { Popover } from "../overlays/anchored.js"
 import { TreeView, type TreeViewItem } from "../patterns/TreeView.js"
+import { useFormReset } from "./form-reset.js"
 
 export interface TreeSelectMessages {
   placeholder: string
@@ -112,9 +113,11 @@ export function TreeSelect({
   className,
 }: TreeSelectProps) {
   const id = useId()
+  const trigger = useRef<HTMLButtonElement>(null)
   const search = useRef<HTMLInputElement>(null)
   const [localValue, setLocalValue] = useState(defaultValue ?? null)
   const [open, setOpen] = useState(false)
+  const [direction, setDirection] = useState<"ltr" | "rtl">("ltr")
   const [query, setQuery] = useState("")
   const [expandedIds, setExpandedIds] = useState<string[]>([])
   const [searchExpansion, setSearchExpansion] = useState<string[]>()
@@ -129,12 +132,17 @@ export function TreeSelect({
   const shown = filtered?.items ?? model.items
   const words = { ...defaultMessages, ...messages }
 
+  const reset = useCallback(() => setLocalValue(defaultValue ?? null), [defaultValue])
+  useFormReset(trigger, undefined, value === undefined ? reset : undefined)
+
   useEffect(() => {
     if (disabled) setOpen(false)
   }, [disabled])
 
   function changeOpen(next: boolean) {
     if (next) {
+      const target = trigger.current
+      setDirection(target && getComputedStyle(target).direction === "rtl" ? "rtl" : "ltr")
       const path = ancestorIds(model.byId, selected)
       setExpandedIds((current) => [...new Set([...current, ...path])])
       setQuery("")
@@ -163,11 +171,13 @@ export function TreeSelect({
         open={open && !disabled}
         onOpenChange={changeOpen}
         align="start"
+        dir={direction}
         initialFocus={search}
         title={label}
         className="limo-tree-select-popup"
         trigger={
           <Button
+            ref={trigger}
             variant="secondary"
             disabled={disabled}
             className="limo-tree-select-trigger"
