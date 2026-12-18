@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { RunTrace, type TraceSpan } from "@limo-ui/react"
@@ -115,12 +115,46 @@ describe("RunTrace", () => {
     await user.keyboard("{ArrowUp}")
     expect(screen.getByRole("button", { name: "Saved result Complete" })).toHaveFocus()
 
-    rerender(<RunTrace title="Release check" spans={[spans[1], spans[3]]} />)
-    expect(screen.getByRole("button", { name: "Prepare release Complete" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    )
+    await act(async () => rerender(<RunTrace title="Release check" spans={[spans[1], spans[3]]} />))
+    const fallback = screen.getByRole("button", { name: "Prepare release Complete" })
+    expect(fallback).toHaveAttribute("aria-pressed", "true")
+    expect(fallback).toHaveFocus()
     expect(screen.getByRole("region", { name: "Span details" })).not.toHaveTextContent("Retry scheduled.")
+  })
+
+  it("focuses the trace title when the host removes the focused span and all remaining spans", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<RunTrace title="Release check" spans={spans} />)
+    await user.click(screen.getByRole("button", { name: "Read notes Error" }))
+
+    await act(async () => rerender(<RunTrace title="Release check" spans={[]} />))
+    expect(screen.getByText("Release check")).toHaveFocus()
+    expect(screen.getByRole("status")).toHaveTextContent("No spans recorded")
+  })
+
+  it("leaves focus in the search field or outside the trace when spans are removed", async () => {
+    const user = userEvent.setup()
+    const view = (visibleSpans: readonly TraceSpan[]) => (
+      <>
+        <RunTrace title="Release check" spans={visibleSpans} />
+        <button type="button">Next trace</button>
+      </>
+    )
+    const { rerender } = render(view(spans))
+    await user.click(screen.getByRole("button", { name: "Prepare release Complete" }))
+    await user.tab({ shift: true })
+    const search = screen.getByRole("searchbox")
+    expect(search).toHaveFocus()
+    await act(async () => rerender(view([spans[3]])))
+    expect(search).toHaveFocus()
+
+    await user.tab()
+    expect(screen.getByRole("button", { name: "Publish report Pending" })).toHaveFocus()
+    await user.tab()
+    const next = screen.getByRole("button", { name: "Next trace" })
+    expect(next).toHaveFocus()
+    await act(async () => rerender(view([])))
+    expect(next).toHaveFocus()
   })
 
   it("shows an empty run and handles non-finite times, duplicate IDs, and malformed ancestry", () => {
