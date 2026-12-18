@@ -31,3 +31,17 @@ test("pastes, reviews and corrects a code in the gallery using the keyboard", as
   await expect(input).toHaveAccessibleDescription("Code verified.")
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 })
+
+test("keeps the oversized native hit area inside the visible code field", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 760 })
+  await page.goto("/#/components/OneTimeCode")
+  const input = page.getByRole("textbox", { name: "Verification code" })
+  await expect(input).toBeVisible()
+  const hit = await input.evaluate((element) => {
+    const wrapper = element.parentElement!
+    wrapper.style.inlineSize = "150px"
+    const { right, top, height } = wrapper.getBoundingClientRect()
+    return document.elementFromPoint(right + 2, top + height / 2) === element
+  })
+  expect(hit).toBe(false)
+})
