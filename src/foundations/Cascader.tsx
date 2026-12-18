@@ -2,9 +2,10 @@
 
 import { clsx } from "clsx"
 import { Check, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react"
 import { Button } from "../controls/actions.js"
 import { Popover } from "../overlays/anchored.js"
+import { useRowSelection } from "../useRowSelection.js"
 
 export interface CascaderOption {
   /** Unique among siblings. The same value may appear elsewhere in the tree. */
@@ -73,6 +74,73 @@ function enabledButtons(group: Element | null | undefined) {
 function currentDirection(node: HTMLElement | null) {
   const computed = node?.ownerDocument.defaultView?.getComputedStyle(node).direction
   return (computed || node?.closest("[dir]")?.getAttribute("dir")) === "rtl" ? "rtl" : "ltr"
+}
+
+interface CascaderColumnProps {
+  siblings: readonly CascaderOption[]
+  level: number
+  label: string
+  active: boolean
+  current?: CascaderOption
+  first?: CascaderOption
+  preferred: RefObject<HTMLButtonElement | null>
+  empty: string
+  onMove: (event: KeyboardEvent<HTMLDivElement>, level: number, siblings: readonly CascaderOption[]) => void
+  onChoose: (option: CascaderOption, level: number) => void
+}
+
+function CascaderColumn({
+  siblings,
+  level,
+  label,
+  active,
+  current,
+  first,
+  preferred,
+  empty,
+  onMove,
+  onChoose,
+}: CascaderColumnProps) {
+  const list = useRef<HTMLDivElement>(null)
+  useRowSelection(list, '.limo-cascader-option[aria-current="true"]', current?.value, siblings)
+
+  return (
+    <div
+      className="limo-cascader-column"
+      ref={list}
+      role="group"
+      aria-label={label}
+      data-cascader-level={level}
+      data-active-column={active || undefined}
+      onKeyDown={(event) => onMove(event, level, siblings)}
+    >
+      {siblings.length === 0 && <p className="limo-cascader-empty">{empty}</p>}
+      {siblings.map((option) => {
+        const branch = Boolean(option.children?.length)
+        const selected = current === option
+        return (
+          <button
+            key={option.value}
+            ref={active && option === first ? preferred : undefined}
+            type="button"
+            className="limo-action-item limo-cascader-option"
+            data-cascader-option={option.value}
+            aria-expanded={branch ? selected : undefined}
+            aria-current={selected || undefined}
+            disabled={option.disabled}
+            onClick={() => onChoose(option, level)}
+          >
+            <span>{option.label}</span>
+            {branch ? (
+              <ChevronRight className="limo-cascader-chevron" size={15} aria-hidden="true" />
+            ) : selected ? (
+              <Check size={15} aria-hidden="true" />
+            ) : null}
+          </button>
+        )
+      })}
+    </div>
+  )
 }
 
 export function Cascader({
@@ -246,41 +314,19 @@ export function Cascader({
         )}
         <div className="limo-cascader-columns">
           {columns.map((siblings, level) => (
-            <div
-              className="limo-cascader-column"
-              role="group"
-              aria-label={branches[level - 1]?.label ?? label}
-              data-cascader-level={level}
-              data-active-column={level === activeLevel || undefined}
+            <CascaderColumn
               key={level}
-              onKeyDown={(event) => move(event, level, siblings)}
-            >
-              {siblings.length === 0 && <p className="limo-cascader-empty">{words.empty}</p>}
-              {siblings.map((option) => {
-                const branch = Boolean(option.children?.length)
-                const current = branches[level] === option || (level === activeLevel && selected === option)
-                return (
-                  <button
-                    key={option.value}
-                    ref={level === activeLevel && option === first ? preferred : undefined}
-                    type="button"
-                    className="limo-action-item limo-cascader-option"
-                    data-cascader-option={option.value}
-                    aria-expanded={branch ? current : undefined}
-                    aria-current={current || undefined}
-                    disabled={option.disabled}
-                    onClick={() => choose(option, level)}
-                  >
-                    <span>{option.label}</span>
-                    {branch ? (
-                      <ChevronRight className="limo-cascader-chevron" size={15} aria-hidden="true" />
-                    ) : current ? (
-                      <Check size={15} aria-hidden="true" />
-                    ) : null}
-                  </button>
-                )
-              })}
-            </div>
+              siblings={siblings}
+              level={level}
+              label={branches[level - 1]?.label ?? label}
+              active={level === activeLevel}
+              current={branches[level] ?? (level === activeLevel ? selected : undefined)}
+              first={first}
+              preferred={preferred}
+              empty={words.empty}
+              onMove={move}
+              onChoose={choose}
+            />
           ))}
         </div>
         <div className="limo-cascader-footer">
