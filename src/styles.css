@@ -20,6 +20,7 @@
 @import "./patterns/result.css";
 @import "./controls/segmented.css";
 @import "./overlays/popconfirm.css";
+@import "./foundations/tree-select.css";
 @import "./interaction.css";
 @import "./foundations/layout.css";
 @import "./foundations/content.css";

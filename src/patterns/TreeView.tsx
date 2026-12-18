@@ -30,6 +30,8 @@ export interface TreeViewProps {
   selectedId?: string | null
   defaultSelectedId?: string
   onSelectedChange?: (id: string) => void
+  /** Fires on an explicit row selection, including activation of the selected row. */
+  onItemActivate?: (id: string) => void
   expandedIds?: readonly string[]
   defaultExpandedIds?: readonly string[]
   onExpandedChange?: (ids: string[]) => void
@@ -177,6 +179,7 @@ export function TreeView({
   selectedId,
   defaultSelectedId,
   onSelectedChange,
+  onItemActivate,
   expandedIds,
   defaultExpandedIds = [],
   onExpandedChange,
@@ -206,10 +209,12 @@ export function TreeView({
     return id + "-" + node.order
   }
 
-  function select({ item }: TreeNode) {
-    if (selected === item.id) return
-    if (selectedId === undefined) setLocalSelected(item.id)
-    onSelectedChange?.(item.id)
+  function activate({ item }: TreeNode) {
+    if (selected !== item.id) {
+      if (selectedId === undefined) setLocalSelected(item.id)
+      onSelectedChange?.(item.id)
+    }
+    onItemActivate?.(item.id)
   }
 
   function toggle({ item }: TreeNode) {
@@ -256,7 +261,7 @@ export function TreeView({
         break
       case "Enter":
       case " ":
-        if (!event.repeat) select(active)
+        if (!event.repeat) activate(active)
         break
       default:
         if (event.key.length !== 1) return
@@ -288,7 +293,7 @@ export function TreeView({
             root.current?.focus({ preventScroll: true })
             move(node)
             if (disclose) toggle(node)
-            else select(node)
+            else activate(node)
           }}
         />
       ) : (

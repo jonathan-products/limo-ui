@@ -1,0 +1,84 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test } from "@playwright/test"
+
+test("searches and selects a nested item by keyboard at 320px in dark reduced-motion mode", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 })
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" })
+  await page.goto("/#/components/TreeSelect")
+  await page.getByRole("button", { name: "Switch to dark theme" }).click()
+  const trigger = page.getByRole("button", { name: /Destination folder/ })
+  const popup = page.getByRole("dialog", { name: "Destination folder" })
+  const search = popup.getByRole("searchbox", { name: "Search items" })
+  const tree = popup.getByRole("tree", { name: "Destination folder" })
+  await expect(page.locator("html")).toHaveAttribute("data-limo-theme", "dark")
+  await trigger.press("Enter")
+  await expect(search).toBeFocused()
+  await page.keyboard.type("interview")
+  const result = tree.getByRole("treeitem", { name: "Customer interview summaries and observations" })
+  await expect(tree.getByRole("treeitem", { name: "Research" })).toHaveAttribute("aria-expanded", "true")
+  await expect(result).toHaveAttribute("aria-level", "3")
+  await expect(tree.getByRole("treeitem", { name: "Engineering" })).toHaveCount(0)
+  await expect(popup).toHaveCSS("transition-duration", "0s")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  const { violations } = await new AxeBuilder({ page })
+    .include(".limo-tree-select-popup")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze()
+  expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
+
+  await page.keyboard.press("Tab")
+  await expect(tree).toBeFocused()
+  await page.keyboard.press("End")
+  await expect(tree).toHaveAttribute("aria-activedescendant", (await result.getAttribute("id"))!)
+  await page.keyboard.press("Enter")
+  await expect(trigger).toHaveAccessibleName(
+    "Destination folder Customer interview summaries and observations",
+  )
+  await expect(trigger).toBeFocused()
+  await expect(popup).toBeHidden()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+
+  await page.keyboard.press("Enter")
+  await expect(search).toHaveValue("")
+  await expect(result).toHaveAttribute("aria-selected", "true")
+  await page.keyboard.press("Escape")
+  await expect(trigger).toBeFocused()
+  await expect(popup).toBeHidden()
+})
+
+test("reveals the committed row in a scrolled tree without taking focus from search on reopen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/#/components/TreeSelect")
+  await page.addStyleTag({ content: ".limo-tree-select-options { max-block-size: 76px; }" })
+  const trigger = page.getByRole("button", { name: /Destination folder/ })
+  const popup = page.getByRole("dialog", { name: "Destination folder" })
+  const search = popup.getByRole("searchbox", { name: "Search items" })
+  const choice = popup.getByRole("treeitem", { name: "Customer interview summaries and observations" })
+
+  await trigger.press("Enter")
+  await expect(search).toBeFocused()
+  await search.fill("interview")
+  await page.keyboard.press("Tab")
+  await page.keyboard.press("End")
+  await page.keyboard.press("Enter")
+  await expect(popup).toBeHidden()
+
+  await trigger.press("Enter")
+  await expect(search).toBeFocused()
+  await expect(choice).toHaveAttribute("aria-selected", "true")
+  await expect
+    .poll(() =>
+      choice.evaluate((item) => {
+        const options = item.closest(".limo-tree-select-options")!
+        const row = item.getBoundingClientRect()
+        const viewport = options.getBoundingClientRect()
+        return row.top >= viewport.top && row.bottom <= viewport.bottom
+      }),
+    )
+    .toBe(true)
+})

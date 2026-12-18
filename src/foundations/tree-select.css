@@ -1,0 +1,45 @@
+.limo-button.limo-tree-select-trigger {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--limo-control-md);
+  block-size: auto;
+  padding-block: var(--limo-space-1);
+  justify-content: space-between;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.limo-tree-select-trigger [data-placeholder] {
+  color: var(--limo-muted);
+}
+
+.limo-tree-select-trigger > svg {
+  flex: none;
+  transition: transform var(--limo-fast) var(--limo-ease);
+}
+
+.limo-tree-select-trigger[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+
+.limo-tree-select-popup {
+  width: 20rem;
+}
+
+.limo-tree-select-popup[data-ending-style] {
+  pointer-events: none;
+}
+
+.limo-tree-select-options {
+  position: relative;
+  max-block-size: min(18rem, 40dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.limo-tree-select-empty {
+  margin: 0;
+  padding: var(--limo-space-2);
+  color: var(--limo-muted);
+}

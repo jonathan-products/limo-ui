@@ -1,0 +1,207 @@
+"use client"
+
+import { clsx } from "clsx"
+import { ChevronDown } from "lucide-react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { Button } from "../controls/actions.js"
+import { Input } from "../controls/fields.js"
+import { Popover } from "../overlays/anchored.js"
+import { TreeView, type TreeViewItem } from "../patterns/TreeView.js"
+
+export interface TreeSelectMessages {
+  placeholder: string
+  searchLabel: string
+  noItems: string
+  noResults: string
+}
+
+export interface TreeSelectProps {
+  label: string
+  items: readonly TreeViewItem[]
+  /** Selected node ID. Pass null for a controlled empty selection. */
+  value?: string | null
+  defaultValue?: string
+  onValueChange?: (id: string) => void
+  /** When present, the containing form receives the selected node ID. */
+  name?: string
+  disabled?: boolean
+  messages?: Partial<TreeSelectMessages>
+  className?: string
+}
+
+const defaultMessages: TreeSelectMessages = {
+  placeholder: "Choose an item",
+  searchLabel: "Search items",
+  noItems: "No items to choose",
+  noResults: "No matching items",
+}
+
+interface IndexedItem {
+  label: string
+  parentId?: string
+}
+
+function indexTree(items: readonly TreeViewItem[]) {
+  const byId = new Map<string, IndexedItem>()
+
+  function visit(branch: readonly TreeViewItem[], parentId?: string): TreeViewItem[] {
+    const normalized: TreeViewItem[] = []
+    for (const item of branch) {
+      if (!item.id || !item.label || byId.has(item.id)) continue
+      byId.set(item.id, { label: item.label, parentId })
+      normalized.push({ ...item, children: item.children && visit(item.children, item.id) })
+    }
+    return normalized
+  }
+
+  return { items: visit(items), byId }
+}
+
+function ancestorIds(byId: ReadonlyMap<string, IndexedItem>, selected: IndexedItem | undefined) {
+  const ids: string[] = []
+  for (let parent = selected?.parentId; parent !== undefined; parent = byId.get(parent)?.parentId) {
+    ids.push(parent)
+  }
+  return ids.reverse()
+}
+
+function filterTree(items: readonly TreeViewItem[], query: string) {
+  const expandedIds: string[] = []
+
+  function visit(branch: readonly TreeViewItem[]): TreeViewItem[] {
+    const matches: TreeViewItem[] = []
+    for (const item of branch) {
+      const children = item.children ? visit(item.children) : []
+      if (!children.length && !item.label.toLocaleLowerCase().includes(query)) continue
+      if (children.length) expandedIds.push(item.id)
+      matches.push({ ...item, children })
+    }
+    return matches
+  }
+
+  return { items: visit(items), expandedIds }
+}
+
+function revealSelected(options: HTMLDivElement | null) {
+  const row = options?.querySelector<HTMLElement>(".limo-tree-row[data-selected]")
+  if (!options || !row) return
+
+  // Scroll the options, leaving keyboard focus on the search field.
+  const start = row.offsetTop
+  // Offset measurements round to whole pixels; keep a subpixel edge inside the viewport.
+  const end = start + Math.min(row.offsetHeight + 1, options.clientHeight)
+  if (start < options.scrollTop) options.scrollTop = Math.max(0, start - 1)
+  else if (end > options.scrollTop + options.clientHeight) options.scrollTop = end - options.clientHeight
+}
+
+export function TreeSelect({
+  label,
+  items,
+  value,
+  defaultValue,
+  onValueChange,
+  name,
+  disabled = false,
+  messages,
+  className,
+}: TreeSelectProps) {
+  const id = useId()
+  const search = useRef<HTMLInputElement>(null)
+  const [localValue, setLocalValue] = useState(defaultValue ?? null)
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
+  const [expandedIds, setExpandedIds] = useState<string[]>([])
+  const [searchExpansion, setSearchExpansion] = useState<string[]>()
+  const model = useMemo(() => indexTree(items), [items])
+  const selectedId = value === undefined ? localValue : value
+  const selected = selectedId === null ? undefined : model.byId.get(selectedId)
+  const searchTerm = query.trim().toLocaleLowerCase()
+  const filtered = useMemo(
+    () => (searchTerm ? filterTree(model.items, searchTerm) : undefined),
+    [model, searchTerm],
+  )
+  const shown = filtered?.items ?? model.items
+  const words = { ...defaultMessages, ...messages }
+
+  useEffect(() => {
+    if (disabled) setOpen(false)
+  }, [disabled])
+
+  function changeOpen(next: boolean) {
+    if (next) {
+      const path = ancestorIds(model.byId, selected)
+      setExpandedIds((current) => [...new Set([...current, ...path])])
+      setQuery("")
+      setSearchExpansion(undefined)
+    }
+    setOpen(next)
+  }
+
+  function select(next: string) {
+    if (!open || disabled) return
+    changeOpen(false)
+    if (next === selectedId) return
+    if (value === undefined) setLocalValue(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <div className={clsx("limo-selection-field", className)}>
+      <span id={id + "-label"} className="limo-field-label">
+        {label}
+      </span>
+      {name && selected && selectedId !== null && (
+        <input type="hidden" name={name} value={selectedId} disabled={disabled} />
+      )}
+      <Popover
+        open={open && !disabled}
+        onOpenChange={changeOpen}
+        align="start"
+        initialFocus={search}
+        title={label}
+        className="limo-tree-select-popup"
+        trigger={
+          <Button
+            variant="secondary"
+            disabled={disabled}
+            className="limo-tree-select-trigger"
+            aria-labelledby={id + "-label " + id + "-value"}
+          >
+            <span id={id + "-value"} data-placeholder={!selected || undefined}>
+              {selected?.label ?? words.placeholder}
+            </span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </Button>
+        }
+      >
+        <Input
+          ref={search}
+          type="search"
+          aria-label={words.searchLabel}
+          placeholder={words.searchLabel}
+          value={query}
+          onValueChange={(next) => {
+            setQuery(next)
+            setSearchExpansion(undefined)
+          }}
+        />
+        {shown.length > 0 ? (
+          <div className="limo-tree-select-options" ref={open ? revealSelected : undefined}>
+            <TreeView
+              label={label}
+              items={shown}
+              selectedId={selectedId}
+              expandedIds={filtered ? (searchExpansion ?? filtered.expandedIds) : expandedIds}
+              onExpandedChange={filtered ? setSearchExpansion : setExpandedIds}
+              onItemActivate={select}
+            />
+          </div>
+        ) : (
+          <p className="limo-tree-select-empty" role="status">
+            {filtered ? words.noResults : words.noItems}
+          </p>
+        )}
+      </Popover>
+    </div>
+  )
+}
