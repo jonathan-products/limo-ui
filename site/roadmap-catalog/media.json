@@ -1,0 +1,86 @@
+[
+  [
+    "Carousel",
+    "Carousel",
+    "Display",
+    "Navigate an image series with buttons, arrows, or a touch swipe.",
+    "label, images, index, defaultIndex, onIndexChange"
+  ],
+  [
+    "ImageCropper",
+    "Image Cropper",
+    "Inputs",
+    "Frame an image and return the crop in source pixels.",
+    "src, alt, aspect, onCrop"
+  ],
+  [
+    "ImageLightbox",
+    "Image Lightbox",
+    "Overlays",
+    "Browse full-size images in a dialog with keyboard navigation.",
+    "trigger, title, images, index, onIndexChange, open"
+  ],
+  [
+    "ImageGalleryPicker",
+    "Image Gallery Picker",
+    "Inputs",
+    "Select a bounded set of photos with visible selection and labels.",
+    "label, images, value, defaultValue, maxSelected, onValueChange"
+  ],
+  [
+    "MediaPlayer",
+    "Media Player",
+    "Display",
+    "Play audio or video using the browser’s controls and optional video captions.",
+    "kind, src, label, poster, captions, preload"
+  ],
+  [
+    "WaveformPlayer",
+    "Waveform Player",
+    "Display",
+    "Play an audio clip and track its position across supplied waveform samples.",
+    "label, src, samples"
+  ],
+  [
+    "AudioTrim",
+    "Audio Trim",
+    "Inputs",
+    "Set two trim points, preview the selected range and apply it to the caller.",
+    "duration, src, value, onValueChange, onApply"
+  ],
+  [
+    "ChapterScrubber",
+    "Chapter Scrubber",
+    "Inputs",
+    "Seek by elapsed time or jump to a named chapter.",
+    "duration, time, chapters, onSeek, label"
+  ],
+  [
+    "AudioRecorder",
+    "Audio Recorder",
+    "Inputs",
+    "Request microphone access on demand and receive a local audio recording.",
+    "onRecording, disabled, mimeType"
+  ],
+  [
+    "VoiceActivityIndicator",
+    "Voice Activity Indicator",
+    "Feedback",
+    "Read an audio state and an optional input level supplied by the host.",
+    "state, level, label"
+  ],
+  [
+    "VoiceConversation",
+    "Voice Conversation",
+    "AI",
+    "Show the active voice state and delegate session control to the caller.",
+    "state, level, onStart, onStop, error"
+  ],
+  [
+    "LiveTranscript",
+    "Live Transcript",
+    "AI",
+    "Read attributed utterances and announce finalized speech.",
+    "lines, label"
+  ]
+]

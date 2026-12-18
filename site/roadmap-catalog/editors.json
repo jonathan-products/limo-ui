@@ -1,0 +1,37 @@
+[
+  [
+    "RichTextEditor",
+    "Rich Text Editor",
+    "Application",
+    "Edit text directly and format selected ranges as structured bold, italic, or underlined runs.",
+    "label, value, defaultValue, onValueChange, readOnly"
+  ],
+  [
+    "CodeEditor",
+    "Code Editor",
+    "Application",
+    "Edit monospaced code with line numbers and controls to indent or unindent a selection.",
+    "label, value, defaultValue, tabSize, onValueChange, readOnly"
+  ],
+  [
+    "WorkflowCanvas",
+    "Workflow Canvas",
+    "Application",
+    "Arrange nodes by dragging or with arrow keys and connect selected nodes.",
+    "nodes, edges, onNodeMove, onConnect"
+  ],
+  [
+    "JsonTreeEditor",
+    "JSON Tree Editor",
+    "Application",
+    "Inspect structured JSON, edit a selected subtree, and validate before applying changes.",
+    "value, defaultValue, onValueChange"
+  ],
+  [
+    "SignaturePad",
+    "Signature Pad",
+    "Application",
+    "Draw a signature with a pointer, undo strokes, or type a name with the keyboard.",
+    "label, value, defaultValue, onValueChange, disabled"
+  ]
+]

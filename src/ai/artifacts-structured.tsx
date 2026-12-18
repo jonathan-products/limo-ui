@@ -1,0 +1,154 @@
+"use client"
+
+import { clsx } from "clsx"
+import { useState, type ReactNode } from "react"
+
+export interface StructuredOutputViewerProps {
+  label: string
+  value: unknown
+  defaultExpandedDepth?: number
+  maxDepth?: number
+  maxEntriesPerNode?: number
+  className?: string
+}
+
+function primitiveValue(value: unknown): ReactNode {
+  if (typeof value === "string") return <code data-value-type="string">{JSON.stringify(value)}</code>
+  if (value === null) return <code data-value-type="null">null</code>
+  if (typeof value === "number" && !Number.isFinite(value)) return <code data-value-type="null">null</code>
+  if (typeof value === "boolean" || typeof value === "number" || typeof value === "bigint")
+    return <code data-value-type={typeof value}>{String(value)}</code>
+  return <code data-value-type="unsupported">{value === undefined ? "undefined" : "[Unavailable]"}</code>
+}
+
+interface StructuredNodeOptions {
+  expandedDepth: number
+  maxDepth: number
+  maxEntries: number
+}
+
+function StructuredBranch({
+  summary,
+  initiallyOpen,
+  children,
+}: {
+  summary: ReactNode
+  initiallyOpen: boolean
+  children: () => ReactNode
+}) {
+  const [open, setOpen] = useState(initiallyOpen)
+  return (
+    <details open={open || undefined} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>{summary}</summary>
+      {open && children()}
+    </details>
+  )
+}
+
+function StructuredNode({
+  value,
+  name,
+  depth,
+  ancestors,
+  options,
+}: {
+  value: unknown
+  name?: string
+  depth: number
+  ancestors: ReadonlySet<object>
+  options: StructuredNodeOptions
+}) {
+  const nameLabel =
+    name === undefined ? null : (
+      <span className="limo-structured-key">
+        <code>{JSON.stringify(name)}</code>
+        <span aria-hidden="true">: </span>
+      </span>
+    )
+  if (value === null || typeof value !== "object")
+    return (
+      <div className="limo-structured-leaf">
+        {nameLabel}
+        {primitiveValue(value)}
+      </div>
+    )
+  if (ancestors.has(value))
+    return (
+      <div className="limo-structured-leaf">
+        {nameLabel}
+        <code>[Circular]</code>
+      </div>
+    )
+  if (depth >= options.maxDepth)
+    return (
+      <div className="limo-structured-leaf">
+        {nameLabel}
+        <code>[Depth limit]</code>
+      </div>
+    )
+  const array = Array.isArray(value)
+  const keys = Object.keys(value)
+  const summary = array ? "Array(" + value.length + ")" : "Object(" + keys.length + ")"
+  const parents = new Set([...ancestors, value])
+  if (!keys.length)
+    return (
+      <div className="limo-structured-leaf">
+        {nameLabel}
+        <code>{array ? "[]" : "{}"}</code>
+      </div>
+    )
+  return (
+    <StructuredBranch
+      initiallyOpen={depth < options.expandedDepth}
+      summary={
+        <>
+          {nameLabel}
+          <span>{summary}</span>
+        </>
+      }
+    >
+      {() => (
+        <ul>
+          {keys.slice(0, options.maxEntries).map((key) => (
+            <li key={key}>
+              <StructuredNode
+                value={Object.getOwnPropertyDescriptor(value, key)?.value}
+                name={key}
+                depth={depth + 1}
+                ancestors={parents}
+                options={options}
+              />
+            </li>
+          ))}
+          {keys.length > options.maxEntries && (
+            <li className="limo-structured-limit">{keys.length - options.maxEntries} more entries</li>
+          )}
+        </ul>
+      )}
+    </StructuredBranch>
+  )
+}
+
+function boundedLimit(value: number, max: number, fallback: number) {
+  return Number.isFinite(value) ? Math.max(0, Math.min(max, Math.floor(value))) : fallback
+}
+
+export function StructuredOutputViewer({
+  label,
+  value,
+  defaultExpandedDepth = 1,
+  maxDepth = 12,
+  maxEntriesPerNode = 100,
+  className,
+}: StructuredOutputViewerProps) {
+  const options = {
+    expandedDepth: boundedLimit(defaultExpandedDepth, 24, 1),
+    maxDepth: boundedLimit(maxDepth, 24, 12),
+    maxEntries: boundedLimit(maxEntriesPerNode, 1000, 100),
+  }
+  return (
+    <section className={clsx("limo-structured-output", className)} aria-label={label}>
+      <StructuredNode value={value} depth={0} ancestors={new Set()} options={options} />
+    </section>
+  )
+}

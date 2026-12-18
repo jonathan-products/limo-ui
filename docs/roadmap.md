@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 250 components and product patterns, plus 8 decisions about the design system. The 192 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 250 components and product patterns, plus 8 decisions about the design system. The 250 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -115,7 +115,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Toolbar
 - [x] Breadcrumbs
 - [x] Navigation Menu
-- [ ] Pagination
+- [x] Pagination
 - [x] Skip Link
 - [x] Slide to Confirm
 - [x] Floating Table of Contents
@@ -264,33 +264,33 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Prompts and models
 
-- [ ] Model Picker
-- [ ] Prompt Suggestions
-- [ ] Prompt Library
-- [ ] Prompt Variables
-- [ ] Context Picker
-- [ ] Tool Selector
+- [x] Model Picker
+- [x] Prompt Suggestions
+- [x] Prompt Library
+- [x] Prompt Variables
+- [x] Context Picker
+- [x] Tool Selector
 
 ### Conversation
 
-- [ ] Conversation History
-- [ ] Message Actions
-- [ ] Message Branches
-- [ ] Streaming Markdown
-- [ ] Follow-up Questions
-- [ ] Response Feedback
-- [ ] Response Comparison
-- [ ] Collaboration Stream
-- [ ] Text Selection Actions
+- [x] Conversation History
+- [x] Message Actions
+- [x] Message Branches
+- [x] Streaming Markdown
+- [x] Follow-up Questions
+- [x] Response Feedback
+- [x] Response Comparison
+- [x] Collaboration Stream
+- [x] Text Selection Actions
 
 ### Research and evidence
 
-- [ ] Inline Citation
-- [ ] Source List
-- [ ] Source Preview
-- [ ] Research Progress
-- [ ] Knowledge Base Browser
-- [ ] Document Indexing Status
+- [x] Inline Citation
+- [x] Source List
+- [x] Source Preview
+- [x] Research Progress
+- [x] Knowledge Base Browser
+- [x] Document Indexing Status
 
 ### Agent execution
 
@@ -306,12 +306,12 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Generated content
 
-- [ ] Artifact Panel
-- [ ] Artifact Version History
-- [ ] Suggested Edit Review
-- [ ] Structured Output Viewer
-- [ ] Generated Image Gallery
-- [ ] Generated Image Reveal
+- [x] Artifact Panel
+- [x] Artifact Version History
+- [x] Suggested Edit Review
+- [x] Structured Output Viewer
+- [x] Generated Image Gallery
+- [x] Generated Image Reveal
 
 ### Agent operations
 
@@ -329,42 +329,42 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Specialized editors
 
-- [ ] Rich Text Editor
-- [ ] Code Editor
-- [ ] Workflow Canvas
-- [ ] JSON Tree Editor
-- [ ] Signature Pad
+- [x] Rich Text Editor
+- [x] Code Editor
+- [x] Workflow Canvas
+- [x] JSON Tree Editor
+- [x] Signature Pad
 
 ### Media and voice
 
-- [ ] Carousel
-- [ ] Image Cropper
-- [ ] Image Lightbox
-- [ ] Audio Recorder
-- [ ] Waveform Player
-- [ ] Voice Conversation
-- [ ] Live Transcript
-- [ ] Audio Trim
-- [ ] Chapter Scrubber
-- [ ] Media Player
-- [ ] Voice Activity Indicator
-- [ ] Image Gallery Picker
+- [x] Carousel
+- [x] Image Cropper
+- [x] Image Lightbox
+- [x] Audio Recorder
+- [x] Waveform Player
+- [x] Voice Conversation
+- [x] Live Transcript
+- [x] Audio Trim
+- [x] Chapter Scrubber
+- [x] Media Player
+- [x] Voice Activity Indicator
+- [x] Image Gallery Picker
 
 ### Commerce and subscriptions
 
-- [ ] Pricing Table
-- [ ] Plan Comparison
-- [ ] Checkout Summary
-- [ ] Payment Method Picker
-- [ ] Invoice History
-- [ ] Subscription Management
-- [ ] Order Tracking
+- [x] Pricing Table
+- [x] Plan Comparison
+- [x] Checkout Summary
+- [x] Payment Method Picker
+- [x] Invoice History
+- [x] Subscription Management
+- [x] Order Tracking
 
 ### Integration settings
 
-- [ ] Integration Directory
-- [ ] Connected Accounts
-- [ ] API Key Manager
-- [ ] Webhook Editor
-- [ ] MCP Server Setup
-- [ ] Audit Log
+- [x] Integration Directory
+- [x] Connected Accounts
+- [x] API Key Manager
+- [x] Webhook Editor
+- [x] MCP Server Setup
+- [x] Audit Log
