@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 
 import { MotionConfig } from "motion/react"
-import { ArrowUpRight, Search, Sun, Moon, Menu } from "lucide-react"
+import { Search, Sun, Moon, Menu } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
 import { catalog } from "./catalog"
 import { Gallery, Detail, useGallery } from "./Gallery"
@@ -51,14 +51,21 @@ function GitHubLink() {
   )
 }
 
+const installationPath = "docs/installation"
 const pages = [
   ["", "Playground"],
   ["components", "Components"],
+  [installationPath, "Installation"],
   ["tokens", "Tokens"],
   ["roadmap", "Roadmap"],
 ]
 const searchItems = [
-  ...[...pages, ["docs", "Get started"]].map(([id, label]) => ({ id: "#/" + id, label, group: "Pages" })),
+  ...pages.map(([id, label]) => ({
+    id: "#/" + id,
+    label,
+    group: "Pages",
+    keywords: id === installationPath ? ["setup prompt", "get started"] : [],
+  })),
   ...catalog.map((c) => ({
     id: c.url,
     label: c.title,
@@ -103,17 +110,12 @@ export function App() {
           key={path}
           href={"#/" + path}
           onClick={() => setMenu(false)}
-          aria-current={route === path ? "page" : undefined}
+          aria-current={route === path.split("/")[0] ? "page" : undefined}
         >
           {label}
         </a>
       ))}
     </nav>
-  )
-  const guide = (
-    <a className="get-started" href="#/docs" onClick={() => setMenu(false)}>
-      Get started <ArrowUpRight size={16} />
-    </a>
   )
   return (
     <MotionConfig reducedMotion="user">
@@ -153,7 +155,6 @@ export function App() {
             {theme.dark ? <Sun size={19} /> : <Moon size={18} />}
           </button>
           <GitHubLink />
-          {guide}
           <Drawer
             className="mobile-drawer"
             title="Limo UI"
@@ -166,13 +167,12 @@ export function App() {
             onOpenChange={setMenu}
           >
             {nav}
-            {guide}
           </Drawer>
         </div>
       </header>
       {route === "components" ? (
         item ? (
-          <Detail key={id} item={item} code={tab === "code"} theme={theme} />
+          <Detail key={id} item={item} tab={tab} theme={theme} />
         ) : (
           <Gallery g={gallery} theme={theme} />
         )
@@ -186,7 +186,7 @@ export function App() {
         <Playground theme={theme} />
       )}
       <footer className="page">
-        Limo UI · MIT License <a href="#/docs">Documentation</a>
+        Limo UI · MIT License <a href={"#/" + installationPath}>Documentation</a>
       </footer>
     </MotionConfig>
   )
