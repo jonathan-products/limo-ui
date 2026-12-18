@@ -97,6 +97,11 @@ describe("FileTree", () => {
     const file = item("Guide.md")
     expect(item("Project")).toHaveAttribute("aria-expanded", "true")
     expect(folder).not.toHaveAttribute("aria-expanded")
+    expect(file).not.toHaveAttribute("aria-expanded")
+    expect(folder).toHaveAccessibleName("Empty folder")
+    expect(file).toHaveAccessibleName("Guide.md")
+    expect(folder).toHaveAccessibleDescription("Folder")
+    expect(file).toHaveAccessibleDescription("File")
     expect(folder.querySelector('[data-file-kind="directory"]')).toBeInTheDocument()
     expect(file.querySelector('[data-file-kind="file"]')).toBeInTheDocument()
     await user.click(within(folder).getByText("Empty folder"))
@@ -105,6 +110,17 @@ describe("FileTree", () => {
       ancestors: [entries[0]],
       path: ["Project", "Empty folder"],
     })
+  })
+
+  it("supports localized type descriptions without changing names", () => {
+    render(
+      <FileTree
+        entries={[entries[0].children[1], entries[0].children[0].children[0]]}
+        typeLabels={{ directory: "Ordner", file: "Datei" }}
+      />,
+    )
+    expect(screen.getByRole("treeitem", { name: "Empty folder" })).toHaveAccessibleDescription("Ordner")
+    expect(screen.getByRole("treeitem", { name: "Guide.md" })).toHaveAccessibleDescription("Datei")
   })
 
   it("uses current ancestry after a file moves and keeps focus on an empty update", async () => {
