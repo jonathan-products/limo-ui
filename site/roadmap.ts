@@ -152,7 +152,6 @@ export const roadmap: RoadmapGroup[] = [
       "Scatter Chart",
       "Waterfall Chart",
       "Retention Cohort Table",
-      "Date Range Comparison",
       "Region Map",
     ],
   },

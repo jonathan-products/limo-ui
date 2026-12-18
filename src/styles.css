@@ -13,4 +13,5 @@
 @import "./workflows/date-range-picker.css";
 @import "./patterns/tree-view.css";
 @import "./ai/approval-inbox.css";
+@import "./workflows/date-range-comparison.css";
 @import "./interaction.css";

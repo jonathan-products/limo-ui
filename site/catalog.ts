@@ -355,5 +355,12 @@ export const catalog = [
     "Search pending or reviewed requests, inspect their scope, and submit a decision through your app.",
     "requests, onDecision, title, className",
   ),
+  entry(
+    "DateRangeComparison",
+    "Date Range Comparison",
+    "Application",
+    "Compare a confirmed date range with the preceding period or previous year, and show host-provided metrics.",
+    "range, defaultRange, mode, defaultMode, onValueChange, getMetrics, messages, pickerMessages",
+  ),
 ]
 export type Entry = (typeof catalog)[number]
