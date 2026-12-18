@@ -1,0 +1,58 @@
+[
+  [
+    "Text",
+    "Text",
+    "Display",
+    "Present body and supporting copy with semantic elements and theme-aware type.",
+    "as, size, weight, tone"
+  ],
+  [
+    "Heading",
+    "Heading",
+    "Display",
+    "Choose the document heading level and set its visual size independently.",
+    "level, size"
+  ],
+  [
+    "Link",
+    "Link",
+    "Display",
+    "Navigate with a native anchor and visible keyboard focus.",
+    "href, tone"
+  ],
+  [
+    "Stack",
+    "Stack",
+    "Display",
+    "Space children vertically or horizontally, with optional wrapping.",
+    "direction, gap, align, justify, wrap"
+  ],
+  [
+    "Grid",
+    "Grid",
+    "Display",
+    "Place children in fixed or responsive columns that fit the available width.",
+    "columns, minColumnWidth, gap"
+  ],
+  [
+    "Container",
+    "Container",
+    "Display",
+    "Center content with a selectable max width and theme-aware gutters.",
+    "size"
+  ],
+  [
+    "ScrollArea",
+    "Scroll Area",
+    "Display",
+    "Give overflowing content a named, focusable scrolling region.",
+    "orientation, maxHeight, aria-label, tabIndex"
+  ],
+  [
+    "AspectRatio",
+    "Aspect Ratio",
+    "Display",
+    "Reserve a consistent media frame as available width changes.",
+    "ratio"
+  ]
+]

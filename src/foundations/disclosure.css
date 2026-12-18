@@ -1,0 +1,30 @@
+.limo-menubar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-1);
+  border-block-end: 1px solid var(--limo-border);
+  padding: var(--limo-space-1);
+}
+.limo-collapsible {
+  width: 100%;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-surface);
+}
+.limo-collapsible-trigger {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  text-align: start;
+  white-space: normal;
+}
+.limo-collapsible-trigger svg {
+  flex: none;
+  transition: transform var(--limo-duration) var(--limo-ease);
+}
+.limo-collapsible-trigger[data-panel-open] svg {
+  transform: rotate(180deg);
+}
+.limo-collapsible-panel {
+  padding: var(--limo-space-2) var(--limo-space-3) var(--limo-space-3);
+}
