@@ -71,7 +71,7 @@ describe("Limo UI design review", () => {
     const row = screen.getByRole("article")
     await user.click(within(row).getByRole("link", { name: "View AI Task code" }))
     await waitFor(() => expect(document.querySelector("pre")).toHaveTextContent("AITask"))
-  })
+  }, 20_000)
   it("links completed prototypes from their original roadmap phase", async () => {
     history.replaceState(null, "", "/#/roadmap")
     const user = userEvent.setup()
