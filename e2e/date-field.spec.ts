@@ -13,6 +13,7 @@ test("edits a calendar date by keyboard and validates the form at 320 px in dark
   const field = page.getByLabel("Dispatch date")
   const preview = page.getByRole("button", { name: "Preview date" })
   const output = page.getByRole("status").filter({ hasText: "Dispatch date:" })
+  const error = page.locator(".detail-stage .preview .limo-field-error")
   await expect(field).toHaveValue("2028-02-29")
   await expect(field).toHaveCSS("color-scheme", "dark")
   await expect(field).toHaveAccessibleDescription("Choose a date in February or March 2028.")
@@ -22,6 +23,12 @@ test("edits a calendar date by keyboard and validates the form at 320 px in dark
   await expect(field).toBeFocused()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 
+  const inputTopInForm = () =>
+    field.evaluate(
+      (input: HTMLInputElement) =>
+        input.getBoundingClientRect().top - input.form!.getBoundingClientRect().top,
+    )
+  const initialInputTop = await inputTopInForm()
   const bounds = await field.boundingBox()
   expect(bounds!.x).toBeGreaterThanOrEqual(0)
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320)
@@ -38,8 +45,11 @@ test("edits a calendar date by keyboard and validates the form at 320 px in dark
   await preview.click()
   await expect(output).toHaveCount(0)
   await expect(field).toBeFocused()
+  await expect(field).toHaveAttribute("aria-invalid", "true")
+  await expect(error).toBeVisible()
   const invalidBounds = await field.boundingBox()
-  expect(invalidBounds!.y).toBeCloseTo(bounds!.y)
+  // The Gallery centers its entire preview. Test the input anchor within the form.
+  expect(await inputTopInForm()).toBeCloseTo(initialInputTop)
   expect(invalidBounds!.height).toBeCloseTo(bounds!.height)
 
   await field.fill("")
@@ -56,6 +66,44 @@ test("edits a calendar date by keyboard and validates the form at 320 px in dark
   await expect(field).toHaveValue("2028-02-29")
   await expect(output).toHaveCount(0)
 })
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`refreshes native date feedback only after an uncancelled reset (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 820 })
+    await page.emulateMedia({ reducedMotion })
+    await page.goto("/#/components/DateField")
+    const field = page.getByLabel("Dispatch date")
+    const error = page.locator(".detail-stage .preview .limo-field-error")
+    const reset = page.getByRole("button", { name: "Reset", exact: true })
+    await field.fill("2028-04-01")
+    await field.press("Enter")
+    await expect(field).toHaveAttribute("aria-invalid", "true")
+    await expect(error).toBeVisible()
+
+    await field.evaluate((input: HTMLInputElement) => {
+      document.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+      input.dataset.beforeReset = ""
+    })
+    await reset.click()
+    await expect(field).toHaveValue("2028-04-01")
+    await expect(field).toHaveAttribute("aria-invalid", "true")
+    await expect(error).toBeVisible()
+
+    await reset.click()
+    await expect(field).toHaveValue("2028-02-29")
+    await expect(field).toHaveAttribute("data-before-reset", "")
+    await expect(field).not.toHaveAttribute("aria-invalid", "true")
+    await expect(error).toBeHidden()
+    expect(
+      await field.evaluate((input: HTMLInputElement) => ({
+        valid: input.validity.valid,
+        submitted: new FormData(input.form!).get(input.name),
+      })),
+    ).toEqual({ valid: true, submitted: "2028-02-29" })
+  })
+}
 
 test.describe("touch and forced colors", () => {
   test.use({ hasTouch: true })
