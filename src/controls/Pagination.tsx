@@ -1,0 +1,117 @@
+"use client"
+
+import { clsx } from "clsx"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { forwardRef, useState, type ComponentPropsWithoutRef } from "react"
+import { Button, type ControlSize } from "./actions.js"
+
+export interface PaginationProps extends Omit<ComponentPropsWithoutRef<"nav">, "children"> {
+  /** Total number of pages. Zero hides the pagination. */
+  pageCount: number
+  /** Current page, starting at 1. */
+  page?: number
+  defaultPage?: number
+  /** Called when the user requests a different page. */
+  onPageChange?: (page: number) => void
+  disabled?: boolean
+  size?: ControlSize
+  previousLabel?: string
+  nextLabel?: string
+  getPageLabel?: (page: number) => string
+}
+
+function pageRange(start: number, length: number) {
+  return Array.from({ length }, (_, index) => start + index)
+}
+
+function visiblePages(page: number, count: number) {
+  if (count <= 7) return pageRange(1, count)
+  if (page <= 4) return [...pageRange(1, 5), "after", count]
+  if (page >= count - 3) return [1, "before", ...pageRange(count - 4, 5)]
+  return [1, "before", ...pageRange(page - 1, 3), "after", count]
+}
+
+export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagination(
+  {
+    pageCount,
+    page,
+    defaultPage = 1,
+    onPageChange,
+    disabled = false,
+    size = "md",
+    previousLabel = "Previous page",
+    nextLabel = "Next page",
+    getPageLabel = (number) => `Page ${number}`,
+    className,
+    ...props
+  },
+  ref,
+) {
+  const [localPage, setLocalPage] = useState(defaultPage)
+  const count = Number.isSafeInteger(pageCount) && pageCount > 0 ? pageCount : 0
+  const requestedPage = page ?? localPage
+  const currentPage = Number.isFinite(requestedPage)
+    ? Math.max(1, Math.min(Math.trunc(requestedPage), count))
+    : 1
+
+  // Retain the clamped page when an uncontrolled result set grows again.
+  if (page === undefined && count > 0 && localPage !== currentPage) setLocalPage(currentPage)
+  if (count === 0) return null
+
+  const atStart = currentPage === 1
+  const atEnd = currentPage === count
+  const changePage = (next: number) => {
+    if (next === currentPage || next < 1 || next > count) return
+    if (page === undefined) setLocalPage(next)
+    onPageChange?.(next)
+  }
+
+  return (
+    <nav aria-label="Pagination" {...props} ref={ref} className={clsx("limo-pagination", className)}>
+      <Button
+        aria-label={previousLabel}
+        aria-disabled={atStart || undefined}
+        tabIndex={atStart ? -1 : undefined}
+        variant="ghost"
+        size={size}
+        iconOnly
+        disabled={disabled}
+        onClick={() => changePage(currentPage - 1)}
+      >
+        <ChevronLeft aria-hidden="true" className="limo-pagination-arrow" size={16} />
+      </Button>
+      {visiblePages(currentPage, count).map((item) =>
+        typeof item === "number" ? (
+          <Button
+            key={item}
+            className="limo-pagination-page"
+            size={size}
+            variant={item === currentPage ? "secondary" : "ghost"}
+            aria-current={item === currentPage ? "page" : undefined}
+            aria-label={getPageLabel(item)}
+            disabled={disabled}
+            onClick={() => changePage(item)}
+          >
+            {item}
+          </Button>
+        ) : (
+          <span key={item} aria-hidden="true" className="limo-pagination-gap">
+            …
+          </span>
+        ),
+      )}
+      <Button
+        aria-label={nextLabel}
+        aria-disabled={atEnd || undefined}
+        tabIndex={atEnd ? -1 : undefined}
+        variant="ghost"
+        size={size}
+        iconOnly
+        disabled={disabled}
+        onClick={() => changePage(currentPage + 1)}
+      >
+        <ChevronRight aria-hidden="true" className="limo-pagination-arrow" size={16} />
+      </Button>
+    </nav>
+  )
+})

@@ -1,0 +1,9 @@
+[
+  [
+    "Pagination",
+    "Pagination",
+    "Application",
+    "Browse long result sets with first, last, nearby and directional page controls.",
+    "pageCount, page, defaultPage, onPageChange, disabled, size, previousLabel, nextLabel, getPageLabel"
+  ]
+]
