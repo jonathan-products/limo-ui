@@ -109,3 +109,35 @@ test("shows multiple columns on desktop and takes the visually forward arrow in 
     .toBeLessThan(1)
   await expect(trigger).toHaveText("Choose a destination")
 })
+
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test(`recovers focus when a previously focused column becomes hidden (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 900 })
+    await page.emulateMedia({ reducedMotion })
+    await page.goto("/#/components/Cascader")
+    const trigger = page.getByRole("button", { name: /^Destination:/ })
+    const popup = page.getByRole("dialog", { name: "Destination" })
+    const option = (name: string) => popup.getByRole("button", { name, exact: true })
+    await trigger.press("Enter")
+    await expect(option("Europe")).toBeFocused()
+    await page.keyboard.press("ArrowRight")
+    await expect(option("Germany")).toBeFocused()
+    await page.keyboard.press("Shift+Tab")
+    await expect(option("Americas")).toBeFocused()
+
+    await page.setViewportSize({ width: 320, height: 900 })
+    await expect(popup.locator(".limo-cascader-column:visible")).toHaveCount(1)
+    await expect(option("Germany")).toBeFocused()
+    await expect(option("Germany")).toHaveCSS("outline-style", "solid")
+    await page.keyboard.press("ArrowDown")
+    await expect(option("France")).toBeFocused()
+    await page.setViewportSize({ width: 1100, height: 900 })
+    await expect(popup.locator(".limo-cascader-column:visible")).toHaveCount(2)
+    await expect(option("France")).toBeFocused()
+    await page.keyboard.press("Escape")
+    await expect(trigger).toBeFocused()
+    await expect(trigger).toHaveText("Choose a destination")
+  })
+}

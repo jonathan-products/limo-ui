@@ -182,19 +182,34 @@ export function Cascader({
   useEffect(() => {
     const popup = content.current
     if (!open || disabled || !popup) return
-    const request = pendingFocus.current
-    const previous = lastFocused.current
-    const { activeElement, body } = popup.ownerDocument
-    const lostFocus =
-      previous && activeElement === body && (!popup.contains(previous) || previous.matches(":disabled"))
-    if (!request && !lostFocus) return
+    const dialog = popup.closest('[role="dialog"]')
+    const restoreOptionFocus = (afterResize = false) => {
+      const request = pendingFocus.current
+      const previous = lastFocused.current
+      const { activeElement, body } = popup.ownerDocument
+      const lostFocus =
+        previous &&
+        (activeElement === body || activeElement === dialog || activeElement === previous) &&
+        (!popup.contains(previous) ||
+          previous.matches(":disabled") ||
+          (afterResize && previous.getClientRects().length === 0))
+      if (!request && !lostFocus) return
 
-    pendingFocus.current = null
-    const level = Math.min(request?.level ?? activeLevel, activeLevel)
-    const choices = enabledButtons(popup.querySelector(`[data-cascader-level="${level}"]`))
-    const target = choices.find((choice) => choice.dataset.cascaderOption === request?.value)
-    const destination = target ?? choices[0] ?? back.current ?? cancel.current
-    destination?.focus()
+      pendingFocus.current = null
+      const level = Math.min(request?.level ?? activeLevel, activeLevel)
+      const choices = enabledButtons(popup.querySelector(`[data-cascader-level="${level}"]`))
+      const target = choices.find((choice) => choice.dataset.cascaderOption === request?.value)
+      const destination = target ?? choices[0] ?? back.current ?? cancel.current
+      destination?.focus()
+    }
+
+    restoreOptionFocus()
+    // The responsive column rule follows this container, which can resize without a viewport change.
+    const Observer = popup.ownerDocument.defaultView?.ResizeObserver
+    if (!Observer) return
+    const observer = new Observer(() => restoreOptionFocus(true))
+    observer.observe(popup)
+    return () => observer.disconnect()
   }, [activeLevel, columns, disabled, open])
 
   function show(next: boolean) {
