@@ -117,5 +117,12 @@
     "Inputs",
     "Adjust hue along a spectrum in whole degrees and combine it with a color area.",
     "label, value, defaultValue, onValueChange, name, form, disabled, className"
+  ],
+  [
+    "TransferList",
+    "Transfer List",
+    "Inputs",
+    "Filter available and included options independently, check matching rows, then move them between groups.",
+    "label, options, value, defaultValue, onValueChange, messages, disabled, className"
   ]
 ]
