@@ -11,7 +11,12 @@ export default function Example() {
         event.preventDefault()
         setHandoffTime(String(new FormData(event.currentTarget).get("handoffTime") ?? ""))
       }}
-      onReset={() => setHandoffTime("")}
+      onReset={({ nativeEvent }) => {
+        // A later listener on the document can still cancel the native reset.
+        setTimeout(() => {
+          if (!nativeEvent.defaultPrevented) setHandoffTime("")
+        }, 0)
+      }}
     >
       <DateTimeField
         label="Handoff time"
