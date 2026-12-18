@@ -17,6 +17,7 @@
 @import "./workflows/date-range-comparison.css";
 @import "./patterns/file-tree.css";
 @import "./ai/agent-network.css";
+@import "./patterns/result.css";
 @import "./interaction.css";
 @import "./foundations/layout.css";
 @import "./foundations/content.css";
