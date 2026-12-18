@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/jonathan-products/limo-ui.git"
   },
-  "homepage": "https://github.com/jonathan-products/limo-ui#readme",
+  "homepage": "https://limoui.com/",
   "bugs": "https://github.com/jonathan-products/limo-ui/issues",
   "files": [
     "dist"

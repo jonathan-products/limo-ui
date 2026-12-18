@@ -18,7 +18,7 @@ Built with TypeScript, Base UI, and plain CSS.
 [![TypeScript](https://img.shields.io/badge/TypeScript-typed-3178c6?logo=typescript&logoColor=white)](src/index.ts)
 [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 
-**[Quick start](#quick-start)** &nbsp;·&nbsp; **[Examples](site/examples)** &nbsp;·&nbsp; **[Design tokens](src/tokens.css)** &nbsp;·&nbsp; **[Docs](docs/README.md)** &nbsp;·&nbsp; **[Roadmap](docs/roadmap.md)**
+**[Playground](https://limoui.com/)** &nbsp;·&nbsp; **[Components](https://limoui.com/#/components)** &nbsp;·&nbsp; **[Design tokens](https://limoui.com/#/tokens)** &nbsp;·&nbsp; **[Docs](https://limoui.com/#/docs)** &nbsp;·&nbsp; **[Roadmap](docs/roadmap.md)**
 
 <br>
 
@@ -45,6 +45,8 @@ Limo UI gives those decisions a shared home.
 This is a design preview. The [roadmap](docs/roadmap.md) distinguishes the 39 working examples from proposed components and patterns. APIs may change before a stable release.
 
 ## Quick start
+
+Open the [live playground](https://limoui.com/) or follow the [development guide](docs/README.md) to work locally.
 
 **1 · Run the playground.** Use Node.js 24 and npm.
 
