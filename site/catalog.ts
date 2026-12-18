@@ -383,5 +383,12 @@ export const catalog = [
     "Inspect agent status and follow directed handoffs through the run.",
     "agents, handoffs, activeAgentId, defaultActiveAgentId, onActiveAgentChange, title",
   ),
+  entry(
+    "Result",
+    "Result",
+    "Feedback",
+    "Show a task outcome with its status, details and next steps.",
+    "title, status, statusLabel, headingLevel, description, details, actions, icon",
+  ),
 ]
 export type Entry = (typeof catalog)[number]
