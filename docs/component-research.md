@@ -90,3 +90,21 @@ form value, then by interaction complexity. Use Soft and original examples.
    gesture immediately, with labeled keyboard controls for both channels and
    a visible high-contrast marker. Show the chosen color and exact channels.
    [HeroUI ColorArea](https://heroui.com/en/docs/react/components/color-area)
+
+## Date, hue and transfer controls
+
+The existing component entries have working examples. The remaining checklist
+items track design-system decisions. Extend form input and exact color authoring
+first, then add bulk membership editing as a larger interaction.
+
+1. **Date Time Field** · Edit a local calendar date and time as one form value.
+   Use the native control, keep bounds and reset feedback consistent, and
+   preserve local wall time through submission. [MDN datetime-local](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/datetime-local)
+2. **Hue Slider** · Adjust and read an exact hue with pointer, touch, and keyboard.
+   Keep the rainbow track and slider thumb aligned with the same numeric value,
+   preserve focus, and show the degrees in forced colors. Connect the example
+   to Color Area through controlled state. [HeroUI ColorSlider](https://heroui.com/en/docs/react/components/color-slider) · [HeroUI Pro color tools](https://heroui.pro/docs/react/releases/v3-0-0)
+3. **Transfer List** · Move selected options between available and included
+   groups. Keep separate search and selection state in each group, show
+   disabled and empty states, and keep a keyboard target after a move.
+   Stack the groups at narrow widths. [Ant Design Transfer](https://ant.design/components/transfer/)
