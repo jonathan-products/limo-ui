@@ -96,5 +96,12 @@
     "Inputs",
     "Type or paste a hexadecimal color with a live swatch and canonical form value.",
     "label, description, value, defaultValue, onValueChange, name, form, required, disabled, placeholder, messages, className"
+  ],
+  [
+    "ColorArea",
+    "Color Area",
+    "Inputs",
+    "Fine-tune saturation and brightness on a two-dimensional plane with a fixed hue, then read the exact channels and resulting color.",
+    "label, hue, value, defaultValue, onValueChange, disabled, saturationLabel, brightnessLabel"
   ]
 ]
