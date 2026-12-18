@@ -369,5 +369,12 @@ export const catalog = [
     "Browse files and directories and read the selected entry’s path.",
     "entries, label, selectedId, expandedIds, onSelectedChange, onExpandedChange",
   ),
+  entry(
+    "AgentNetwork",
+    "Agent Network",
+    "AI",
+    "Inspect agent status and follow directed handoffs through the run.",
+    "agents, handoffs, activeAgentId, defaultActiveAgentId, onActiveAgentChange, title",
+  ),
 ]
 export type Entry = (typeof catalog)[number]

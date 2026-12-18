@@ -260,7 +260,6 @@ export const roadmap: RoadmapGroup[] = [
       "Run Checkpoints",
       "Agent Handoff",
       "Background Task Queue",
-      "Agent Network",
       "Agent Activity Indicator",
       "Agent Change Ledger",
       "Agent Steering",
