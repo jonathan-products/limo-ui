@@ -1,7 +1,16 @@
 "use client"
 
 import { clsx } from "clsx"
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type SyntheticEvent,
+} from "react"
 import { useFormReset } from "./form-reset.js"
 
 const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect
@@ -35,10 +44,32 @@ export function HueSlider({
 }: HueSliderProps) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
-  const [localHue, setLocalHue] = useState(() => normalizeHue(defaultValue))
+  const initialHue = normalizeHue(defaultValue)
+  const controlled = value !== undefined
+  const [localHue, setLocalHue] = useState(initialHue)
   const [direction, setDirection] = useState<"ltr" | "rtl">()
-  const hue = value === undefined ? localHue : normalizeHue(value)
-  useFormReset(input, form, value === undefined ? () => setLocalHue(normalizeHue(defaultValue)) : undefined)
+  const hue = controlled ? normalizeHue(value) : localHue
+
+  const syncHue = useCallback(() => {
+    const control = input.current
+    if (control) setLocalHue(control.valueAsNumber)
+  }, [])
+
+  // The uncontrolled range resets synchronously. Read its live value after the
+  // reset event finishes so a later edit cannot be overwritten by the readout.
+  useFormReset(input, form, controlled ? undefined : syncHue)
+  useLayout(() => {
+    if (!controlled) syncHue()
+  }, [controlled, initialHue, syncHue])
+
+  // Native input events still report edits when a reset reuses a previously tracked value.
+  const changeHue = (event: SyntheticEvent<HTMLInputElement>) => {
+    const control = event.currentTarget
+    const next = normalizeHue(control.valueAsNumber)
+    if (control.matches(":disabled") || (controlled && next === hue)) return
+    if (!controlled) setLocalHue(next)
+    onValueChange?.(next)
+  }
 
   useLayout(() => {
     const control = input.current
@@ -66,9 +97,9 @@ export function HueSlider({
     }
 
     const attributes = new view.MutationObserver(refresh)
-    attributes.observe(control, { attributes: true, attributeFilter: ["dir", "class"] })
+    attributes.observe(control, { attributeFilter: ["dir", "class", "lang"] })
     for (let parent = control.parentElement; parent; parent = parent.parentElement) {
-      attributes.observe(parent, { attributes: true, attributeFilter: ["dir", "class", "style"] })
+      attributes.observe(parent, { attributeFilter: ["dir", "class", "style", "lang"] })
     }
     view.addEventListener("resize", readDirection)
     refresh()
@@ -101,15 +132,12 @@ export function HueSlider({
         min={0}
         max={360}
         step={1}
-        value={hue}
+        value={controlled ? hue : undefined}
+        defaultValue={controlled ? undefined : initialHue}
         aria-valuetext={hue + "°"}
         style={{ "--limo-hue-slider-angle": hue } as CSSProperties}
-        onChange={(event) => {
-          const next = normalizeHue(event.currentTarget.valueAsNumber)
-          if (event.currentTarget.matches(":disabled") || next === hue) return
-          if (value === undefined) setLocalHue(next)
-          onValueChange?.(next)
-        }}
+        onChange={controlled ? changeHue : undefined}
+        onInput={controlled ? undefined : changeHue}
       />
     </div>
   )

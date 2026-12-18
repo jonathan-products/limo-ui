@@ -124,7 +124,7 @@ test("follows a held touch and clamps at the edge without scrolling the page", a
   }
 })
 
-for (const source of ["auto", "body auto", "css"] as const) {
+for (const source of ["auto", "body auto", "css", "language"] as const) {
   test(`keeps native keys and the spectrum aligned when ${source} direction changes`, async ({ page }) => {
     await page.goto("/#/components/HueSlider")
     const host = page.locator(".limo-hue-slider")
@@ -132,6 +132,11 @@ for (const source of ["auto", "body auto", "css"] as const) {
     await host.evaluate((node, kind) => {
       if (kind === "css") {
         node.parentElement!.style.direction = "rtl"
+      } else if (kind === "language") {
+        const style = document.createElement("style")
+        style.textContent = ".limo-hue-slider-control:lang(ar) { direction: rtl; }"
+        document.head.append(style)
+        node.setAttribute("lang", "ar")
       } else {
         const scope = kind === "body auto" ? document.body : node
         scope.setAttribute("dir", "auto")
@@ -146,6 +151,8 @@ for (const source of ["auto", "body auto", "css"] as const) {
     await host.evaluate((node, kind) => {
       if (kind === "css") {
         node.parentElement!.style.direction = "ltr"
+      } else if (kind === "language") {
+        node.setAttribute("lang", "en")
       } else {
         const scope = kind === "body auto" ? document.body : node
         scope.firstChild!.nodeValue = "Hello "
@@ -157,3 +164,30 @@ for (const source of ["auto", "body auto", "css"] as const) {
     await expect(slider).toHaveValue("1")
   })
 }
+
+test("resets the native form value immediately and keeps the linked preview consistent", async ({ page }) => {
+  await page.goto("/#/components/HueSlider")
+  const slider = page.getByRole("slider", { name: "Hue" })
+  const preview = page.getByRole("group", { name: "Cover color" })
+  const reset = page.getByRole("button", { name: "Reset hue" })
+  await expect(slider).toHaveValue("217")
+  await slider.press("End")
+  await expect(slider).toHaveAttribute("aria-valuetext", "360°")
+  await expect(preview.getByText("#ff0000")).toBeVisible()
+
+  await page.evaluate(() => {
+    document.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+  })
+  await reset.click()
+  await expect(slider).toHaveValue("360")
+  await expect(preview.getByText("#ff0000")).toBeVisible()
+
+  const readImmediately = await slider.evaluate((input: HTMLInputElement) => {
+    const form = input.form!
+    form.reset()
+    return [input.value, new FormData(form).get(input.name)]
+  })
+  expect(readImmediately).toEqual(["217", "217"])
+  await expect(slider).toHaveAttribute("aria-valuetext", "217°")
+  await expect(preview.getByText("#0062ff")).toBeVisible()
+})
