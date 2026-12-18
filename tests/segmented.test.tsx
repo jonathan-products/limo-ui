@@ -1,5 +1,5 @@
-import { createRef } from "react"
-import { render, screen, within } from "@testing-library/react"
+import { createRef, useLayoutEffect } from "react"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { Segmented, Field } from "@limo-ui/react"
@@ -58,6 +58,65 @@ describe("Segmented", () => {
     expect(compact).toHaveFocus()
     expect(compact).toBeChecked()
     expect(change.mock.calls.map(([value]) => value)).toEqual(["comfortable", "compact"])
+  })
+
+  it("follows an inherited direction and respects a local override", async () => {
+    const user = userEvent.setup()
+    const view = (dir?: "ltr" | "rtl") => (
+      <div dir="rtl">
+        <Segmented
+          dir={dir}
+          aria-label="Density"
+          options={[...options, { value: "spacious", label: "Spacious" }]}
+          defaultValue="comfortable"
+        />
+      </div>
+    )
+    const { rerender } = render(view())
+    await user.tab()
+    expect(screen.getByRole("radio", { name: "Comfortable reading" })).toHaveFocus()
+    await user.keyboard("{ArrowLeft}")
+    expect(screen.getByRole("radio", { name: "Spacious" })).toHaveFocus()
+    rerender(view("ltr"))
+    await user.keyboard("{ArrowLeft}")
+    expect(screen.getByRole("radio", { name: "Comfortable reading" })).toHaveFocus()
+  })
+
+  it("uses a new explicit direction for a key dispatched during its first render commit", async () => {
+    const user = userEvent.setup()
+    const change = vi.fn()
+    function View({ dir }: { dir?: "ltr" }) {
+      useLayoutEffect(() => {
+        if (dir) {
+          screen
+            .getByRole("radio", { name: "Comfortable reading" })
+            .dispatchEvent(
+              new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }),
+            )
+        }
+      }, [dir])
+      return (
+        <div dir="rtl">
+          <Segmented
+            dir={dir}
+            aria-label="Density"
+            options={[...options, { value: "spacious", label: "Spacious" }]}
+            value="comfortable"
+            onValueChange={change}
+          />
+        </div>
+      )
+    }
+
+    const { rerender } = render(<View />)
+    await user.tab()
+    const comfortable = screen.getByRole("radio", { name: "Comfortable reading" })
+    expect(comfortable).toHaveFocus()
+
+    await act(async () => rerender(<View dir="ltr" />))
+    expect(screen.getByRole("radio", { name: "Compact" })).toHaveFocus()
+    expect(comfortable).toBeChecked()
+    expect(change).toHaveBeenCalledExactlyOnceWith("compact", expect.any(Object))
   })
 
   it("keeps controlled selection with its caller and submits to an associated form", async () => {

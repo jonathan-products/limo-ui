@@ -1,0 +1,75 @@
+.limo-account-fields {
+  display: grid;
+  gap: var(--limo-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.limo-account-fields > .limo-button {
+  justify-self: start;
+}
+
+.limo-account-consent {
+  display: flex;
+  gap: var(--limo-space-2);
+  align-items: baseline;
+}
+
+.limo-account-consent input {
+  accent-color: var(--limo-accent);
+}
+
+.limo-setup-key {
+  display: grid;
+  gap: var(--limo-space-1);
+  overflow-wrap: anywhere;
+}
+
+.limo-setup-key code {
+  padding: var(--limo-space-2);
+  background: var(--limo-subtle);
+  border-radius: var(--limo-radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-permission-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  outline-offset: var(--limo-space-1);
+  border-radius: var(--limo-radius-md);
+  border: 1px solid var(--limo-border);
+}
+
+.limo-permission-table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  color: var(--limo-fg);
+  font: 400 0.875rem/1.4 var(--limo-font);
+}
+
+.limo-permission-table caption,
+.limo-permission-table th,
+.limo-permission-table td {
+  padding: var(--limo-space-2);
+  text-align: start;
+}
+
+.limo-permission-table caption {
+  color: var(--limo-fg);
+  font-weight: 600;
+  background: var(--limo-surface);
+}
+
+.limo-permission-table tr > * {
+  border-block-start: 1px solid var(--limo-border);
+}
+
+.limo-permission-table th[scope="col"] {
+  background: var(--limo-subtle);
+}
+
+.limo-share-dialog .limo-form {
+  margin-block: var(--limo-space-3);
+}
