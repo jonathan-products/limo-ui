@@ -2,9 +2,11 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 200 components and product patterns, plus 8 decisions about the design system. The 39 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 39 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
+
+See the [component research](component-research.md) for the comparison with ten reference sites and the first implementation briefs.
 
 ## Current · Live prototypes (39)
 
@@ -65,7 +67,7 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [x] Skeleton
 - [x] Spinner
 
-## Phase 1 · Foundations (62)
+## Phase 1 · Foundations (72)
 
 ### Default design
 
@@ -99,6 +101,9 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Navigation Menu
 - [ ] Pagination
 - [ ] Skip Link
+- [ ] Hold to Confirm
+- [ ] Slide to Confirm
+- [ ] Floating Table of Contents
 
 ### Form structure and validation
 
@@ -131,6 +136,11 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Date Range Picker
 - [ ] Time Picker
 - [ ] Time Zone Picker
+- [ ] Wheel Picker
+- [ ] Rating
+- [ ] Emoji Picker
+- [ ] Seat Map
+- [ ] Filter Chips
 
 ### Menus and disclosure
 
@@ -152,8 +162,10 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Empty State
 - [ ] Error State
 - [ ] Live Region
+- [ ] Numeric Ticker
+- [ ] QR Code
 
-## Phase 2 · Applications (47)
+## Phase 2 · Applications (65)
 
 ### Workspace navigation
 
@@ -184,6 +196,17 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Bar Chart
 - [ ] Donut Chart
 - [ ] Heatmap
+- [ ] Sankey Chart
+- [ ] Area Chart
+- [ ] Combined Chart
+- [ ] Radar Chart
+- [ ] Radial Chart
+- [ ] Funnel Chart
+- [ ] Scatter Chart
+- [ ] Waterfall Chart
+- [ ] Retention Cohort Table
+- [ ] Date Range Comparison
+- [ ] Region Map
 
 ### Planning and collaboration
 
@@ -194,6 +217,9 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Comment Thread
 - [ ] Assignee Picker
 - [ ] Notification Center
+- [ ] Gantt Timeline
+- [ ] Meeting Scheduler
+- [ ] Live Presence
 
 ### Files and editing
 
@@ -203,6 +229,8 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Inline Edit
 - [ ] Code Block
 - [ ] Diff Viewer
+- [ ] File Tree
+- [ ] Log Explorer
 
 ### Accounts and permissions
 
@@ -222,8 +250,10 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Offline Banner
 - [ ] Session Timeout Warning
 - [ ] Undoable Action
+- [ ] Pull to Refresh
+- [ ] Swipe Actions
 
-## Phase 3 · AI interfaces (37)
+## Phase 3 · AI interfaces (49)
 
 ### Prompts and models
 
@@ -243,6 +273,8 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Follow-up Questions
 - [ ] Response Feedback
 - [ ] Response Comparison
+- [ ] Collaboration Stream
+- [ ] Text Selection Actions
 
 ### Research and evidence
 
@@ -262,6 +294,11 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Run Checkpoints
 - [ ] Agent Handoff
 - [ ] Background Task Queue
+- [ ] Approval Inbox
+- [ ] Agent Network
+- [ ] Agent Activity Indicator
+- [ ] Agent Change Ledger
+- [ ] Agent Steering
 
 ### Generated content
 
@@ -270,6 +307,7 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Suggested Edit Review
 - [ ] Structured Output Viewer
 - [ ] Generated Image Gallery
+- [ ] Generated Image Reveal
 
 ### Agent operations
 
@@ -279,8 +317,12 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Rate Limit Notice
 - [ ] Memory Manager
 - [ ] Evaluation Results
+- [ ] Context Breakdown
+- [ ] Agent Schedules
+- [ ] Trace Flame Graph
+- [ ] Model Traffic
 
-## Phase 4 · Specialized (23)
+## Phase 4 · Specialized (30)
 
 ### Specialized editors
 
@@ -299,6 +341,11 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Waveform Player
 - [ ] Voice Conversation
 - [ ] Live Transcript
+- [ ] Audio Trim
+- [ ] Chapter Scrubber
+- [ ] Media Player
+- [ ] Voice Activity Indicator
+- [ ] Image Gallery Picker
 
 ### Commerce and subscriptions
 
@@ -307,6 +354,8 @@ The interactive version lives under Roadmap in the playground. Update the catalo
 - [ ] Checkout Summary
 - [ ] Payment Method Picker
 - [ ] Invoice History
+- [ ] Subscription Management
+- [ ] Order Tracking
 
 ### Integration settings
 
