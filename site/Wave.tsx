@@ -1,41 +1,13 @@
 import { useEffect, useRef } from "react"
-
-const rows = 38
-const turn = Math.PI * 2
-const driftPeriod = 12000
+import { createContourWall, paintContourWall, type ContourCursor } from "./contour-wall"
 
 type Point = { x: number; y: number }
-type Cursor = Point & { strength: number }
-type Dot = Point & { radius: number; alpha: number; driftX: number; driftY: number }
 
-// Each row is a cross-section of the same folded sheet of dots.
-function foldedDots(width: number, height: number): Dot[] {
-  const cols = Math.round(width / 5)
-  return Array.from({ length: rows * cols }, (_, index) => {
-    const u = (index % cols) / cols
-    const v = Math.floor(index / cols) / (rows - 1)
-    const spread = Math.exp(-((u - 0.62) ** 2) * 8)
-    const phase = 10.5 * u - v * 2.85
-    const shape = Math.sin(Math.PI * u) ** 1.7
-    const driftPhase = 7 * u + 3 * v
-    return {
-      x: u * width + (v - 0.5) * 66 * Math.sin(phase * 0.6),
-      y:
-        height *
-        (0.57 +
-          (0.04 + spread * 0.18) * Math.sin(phase) +
-          0.18 * (v - 0.5) +
-          0.11 * Math.cos(u * 12 + v * 3.3) -
-          0.1 * u),
-      radius: 0.48 + 0.54 * shape + 0.14 * Math.cos(phase),
-      alpha: shape * (0.28 + 0.59 * Math.sin(v * 2.3 + 0.1)),
-      driftX: shape * Math.cos(driftPhase),
-      driftY: shape * Math.sin(driftPhase),
-    }
-  })
-}
-
-function moveCursor(cursor: Cursor | null, target: Point | null, delta: number): Cursor | null {
+function moveCursor(
+  cursor: ContourCursor | null,
+  target: Point | null,
+  delta: number,
+): ContourCursor | null {
   if (!cursor) return target && { ...target, strength: 0 }
   const blend = 1 - Math.exp(-delta / (target ? 65 : 95))
   const strength = cursor.strength + ((target ? 1 : 0) - cursor.strength) * blend
@@ -48,46 +20,10 @@ function moveCursor(cursor: Cursor | null, target: Point | null, delta: number):
   }
 }
 
-function drawWave(
-  ctx: CanvasRenderingContext2D,
-  dots: Dot[],
-  width: number,
-  height: number,
-  elapsed: number | null,
-  cursor: Cursor | null,
-) {
-  const angle = elapsed === null ? 0 : (elapsed * turn) / driftPeriod
-  const sin = Math.sin(angle)
-  const cos = elapsed === null ? 0 : Math.cos(angle)
-  const radiusSquared = Math.min(112, width * 0.33) ** 2
-
-  ctx.clearRect(0, 0, width, height)
-  for (const dot of dots) {
-    let x = dot.x + 7 * (dot.driftX * cos - dot.driftY * sin)
-    let y = dot.y + 10 * (dot.driftY * cos + dot.driftX * sin)
-    let alpha = dot.alpha
-    if (cursor) {
-      const dx = x - cursor.x
-      const dy = y - cursor.y
-      const falloff = 1 - (dx * dx + dy * dy) / radiusSquared
-      if (falloff > 0) {
-        const force = falloff * falloff * cursor.strength
-        x += (dx * 0.46 - dy * 0.15) * force
-        y += (dy * 0.46 + dx * 0.15) * force
-        alpha *= 1 + force * 0.12
-      }
-    }
-    ctx.globalAlpha = alpha
-    ctx.beginPath()
-    ctx.arc(x, y, dot.radius, 0, turn)
-    ctx.fill()
-  }
-}
-
 function mountWave(canvas: HTMLCanvasElement, intro: HTMLElement) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
   let ctx: CanvasRenderingContext2D | null = null
-  let dots: Dot[] = []
+  let scene: ReturnType<typeof createContourWall> | null = null
   let width = 0
   let height = 0
   let inView = false
@@ -95,25 +31,26 @@ function mountWave(canvas: HTMLCanvasElement, intro: HTMLElement) {
   let previousTime: number | undefined
   let frame: number | undefined
   let target: Point | null = null
-  let cursor: Cursor | null = null
+  let cursor: ContourCursor | null = null
 
   function paint() {
-    if (ctx && dots.length)
-      drawWave(ctx, dots, width, height, reduceMotion.matches ? null : elapsed, cursor)
+    if (!ctx || !scene) return
+    if (reduceMotion.matches) paintContourWall(ctx, scene, 0, null)
+    else paintContourWall(ctx, scene, elapsed, cursor)
   }
 
   function step(now: number) {
     frame = undefined
     const delta = previousTime === undefined ? 0 : Math.min(50, now - previousTime)
     previousTime = now
-    elapsed = (elapsed + delta) % driftPeriod
+    elapsed += delta
     cursor = moveCursor(cursor, target, delta)
     paint()
     updateAnimation()
   }
 
   function updateAnimation() {
-    if (inView && dots.length && !reduceMotion.matches && !document.hidden) {
+    if (inView && scene && !reduceMotion.matches && !document.hidden) {
       frame ??= requestAnimationFrame(step)
       return
     }
@@ -149,7 +86,7 @@ function mountWave(canvas: HTMLCanvasElement, intro: HTMLElement) {
     if (width && height) ctx ??= canvas.getContext("2d")
     if (!ctx) return
     releasePointer()
-    dots = width && height ? foldedDots(width, height) : []
+    scene = width && height ? createContourWall(width, height) : null
     const scale = Math.min(2, window.devicePixelRatio || 1)
     canvas.width = Math.ceil(width * scale)
     canvas.height = Math.ceil(height * scale)
@@ -192,10 +129,12 @@ function mountWave(canvas: HTMLCanvasElement, intro: HTMLElement) {
 
 export default function Wave() {
   const ref = useRef<HTMLCanvasElement>(null)
+
   useEffect(() => {
     const canvas = ref.current
     const intro = canvas?.parentElement
     if (canvas && intro) return mountWave(canvas, intro)
   }, [])
+
   return <canvas ref={ref} className="wave" aria-hidden="true" />
 }

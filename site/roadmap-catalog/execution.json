@@ -1,0 +1,65 @@
+[
+  [
+    "AgentPlanEditor",
+    "Agent Plan Editor",
+    "AI",
+    "Edit, reorder and add steps while preserving locked steps.",
+    "steps, onEdit, onMove, onRemove, onAdd, disabled"
+  ],
+  [
+    "ToolCallInspector",
+    "Tool Call Inspector",
+    "AI",
+    "Select a tool call and inspect its status, timing, input and output.",
+    "calls, value, onSelectionChange, label"
+  ],
+  [
+    "ClarificationRequest",
+    "Clarification Request",
+    "AI",
+    "Show a blocking question and collect a choice, a written answer or both.",
+    "question, options, allowNote, onAnswer, busy, answered, error"
+  ],
+  [
+    "RunCheckpoints",
+    "Run Checkpoints",
+    "AI",
+    "Review saved run states and choose a checkpoint to restore.",
+    "checkpoints, onRestore, pendingId"
+  ],
+  [
+    "AgentHandoffCard",
+    "Agent Handoff",
+    "AI",
+    "Show the source, destination and scope of an agent handoff, then accept or decline it.",
+    "from, to, title, details, status, onDecide, busy"
+  ],
+  [
+    "BackgroundTaskQueue",
+    "Background Task Queue",
+    "AI",
+    "Track task state, filter active work and request a retry or cancellation.",
+    "tasks, onRetry, onCancel, pendingId, label"
+  ],
+  [
+    "AgentActivityIndicator",
+    "Agent Activity Indicator",
+    "AI",
+    "Display agent status in a live region with readable status text.",
+    "status, label, accessibleLabel"
+  ],
+  [
+    "AgentChangeLedger",
+    "Agent Change Ledger",
+    "AI",
+    "Review applied agent changes and their dependencies before undoing them.",
+    "changes, onUndo, pendingId"
+  ],
+  [
+    "AgentSteering",
+    "Agent Steering",
+    "AI",
+    "Send direction for a running agent and choose when the host should apply it.",
+    "onSubmit, busy, allowImmediate, lastDirection, error"
+  ]
+]
