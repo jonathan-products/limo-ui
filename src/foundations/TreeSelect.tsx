@@ -83,15 +83,21 @@ function filterTree(items: readonly TreeViewItem[], query: string) {
 }
 
 function revealSelected(options: HTMLDivElement | null) {
-  const row = options?.querySelector<HTMLElement>(".limo-tree-row[data-selected]")
+  const row = options?.querySelector<HTMLElement>(
+    '.limo-tree-row[data-selected]:not([aria-hidden="true"] *)',
+  )
   if (!options || !row) return
 
-  // Scroll the options, leaving keyboard focus on the search field.
-  const start = row.offsetTop
-  // Offset measurements round to whole pixels; keep a subpixel edge inside the viewport.
-  const end = start + Math.min(row.offsetHeight + 1, options.clientHeight)
-  if (start < options.scrollTop) options.scrollTop = Math.max(0, start - 1)
-  else if (end > options.scrollTop + options.clientHeight) options.scrollTop = end - options.clientHeight
+  // Measure relative to the scrollport, without depending on TreeView's offset parent.
+  const viewport = options.getBoundingClientRect()
+  const bounds = row.getBoundingClientRect()
+  const scale = viewport.height / options.offsetHeight
+  if (!scale || !bounds.height) return
+  const start = (bounds.top - viewport.top) / scale + options.scrollTop - options.clientTop
+  const end = start + Math.min(bounds.height / scale, options.clientHeight)
+  if (start < options.scrollTop) options.scrollTop = Math.max(0, Math.floor(start))
+  else if (end > options.scrollTop + options.clientHeight)
+    options.scrollTop = Math.ceil(end - options.clientHeight)
 }
 
 export function TreeSelect({
