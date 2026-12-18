@@ -21,6 +21,7 @@
 @import "./patterns/result.css";
 @import "./controls/segmented.css";
 @import "./overlays/popconfirm.css";
+@import "./foundations/tree-select.css";
 @import "./interaction.css";
 @import "./motion.css";
 @import "./foundations/layout.css";

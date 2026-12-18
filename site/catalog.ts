@@ -404,6 +404,13 @@ export const originalCatalog = [
     "Confirm an action beside its trigger, with Cancel focused first.",
     "trigger, title, description, cancelLabel, confirmLabel, confirmVariant, onConfirm, open, defaultOpen, onOpenChange, side, align, finalFocus",
   ),
+  entry(
+    "TreeSelect",
+    "Tree Select",
+    "Inputs",
+    "Search a hierarchy and choose one node while keeping its parent path visible.",
+    "label, items, value, defaultValue, onValueChange, name, disabled, messages, className",
+  ),
 ]
 type CatalogDefinition = Parameters<typeof entry>
 const roadmapCatalog = import.meta.glob<CatalogDefinition[]>("./roadmap-catalog/*.json", {

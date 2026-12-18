@@ -103,6 +103,30 @@ describe("TreeView", () => {
     expect(selected).toHaveBeenCalledOnce()
   })
 
+  it("signals explicit activation even when a row is already selected", async () => {
+    const user = userEvent.setup()
+    const selected = vi.fn()
+    const activated = vi.fn()
+    render(
+      <TreeView
+        label="Project outline"
+        items={items}
+        defaultSelectedId="planning"
+        onSelectedChange={selected}
+        onItemActivate={activated}
+      />,
+    )
+    await user.tab()
+    await user.keyboard("{Enter}")
+    await user.click(screen.getByText("Planning"))
+    await user.click(item("Planning").querySelector(".limo-tree-disclosure")!)
+    expect(selected).not.toHaveBeenCalled()
+    expect(activated.mock.calls).toEqual([["planning"], ["planning"]])
+    await user.keyboard("{ArrowDown} ")
+    expect(selected).toHaveBeenCalledExactlyOnceWith("goals")
+    expect(activated).toHaveBeenLastCalledWith("goals")
+  })
+
   it("honors controlled selection and expansion and retains focus as data changes", async () => {
     const user = userEvent.setup()
     const selected = vi.fn()
