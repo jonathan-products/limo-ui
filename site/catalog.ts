@@ -209,6 +209,13 @@ export const catalog = [
   ),
   entry("Badge", "Badge", "Display", "Label a state with both text and color.", "tone, children"),
   entry(
+    "EmptyState",
+    "Empty State",
+    "Display",
+    "Explain why no items are shown and offer an action to continue.",
+    "title, description, action, icon, headingLevel",
+  ),
+  entry(
     "Progress",
     "Progress",
     "Feedback",
