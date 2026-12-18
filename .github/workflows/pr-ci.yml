@@ -26,5 +26,5 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
-      - run: npm run coverage
+      - run: npm run coverage -- --maxWorkers=2
       - run: npm run build:site
