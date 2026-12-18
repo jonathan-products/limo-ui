@@ -14,6 +14,7 @@ export default function Example() {
     <div>
       <audio
         aria-label="Morning chime"
+        style={{ width: "100%" }}
         controls
         preload="none"
         ref={audio}

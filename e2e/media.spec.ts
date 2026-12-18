@@ -22,6 +22,7 @@ test("seeks the sample and opens a keyboard-accessible photo lightbox at 320 px"
   await page.setViewportSize({ width: 320, height: 780 })
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/#/components/ChapterScrubber")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await page.getByRole("button", { name: "Bridge" }).click()
   await expect(page.getByRole("slider", { name: "Playback position" })).toHaveValue("3")
   await page.goto("/#/components/ImageLightbox")
