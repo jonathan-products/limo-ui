@@ -22,3 +22,7 @@
 @import "./foundations/inputs.css";
 @import "./foundations/selection.css";
 @import "./foundations/scheduling.css";
+@import "./applications/workspace.css";
+@import "./applications/data.css";
+@import "./applications/files.css";
+@import "./applications/reporting.css";
