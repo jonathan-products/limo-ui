@@ -35,6 +35,51 @@ it("navigates folders and opens files through the host callback", async () => {
   expect(screen.getByRole("button", { name: "Documents" })).toBeVisible()
 })
 
+it("describes same-name items by kind and keeps the keyboard at the opened folder", async () => {
+  const user = userEvent.setup()
+  render(
+    <FileBrowser
+      label="Drive"
+      items={[
+        { id: "file", name: "Project", kind: "file" },
+        {
+          id: "folder",
+          name: "Project",
+          kind: "folder",
+          children: [{ id: "notes", name: "Notes.txt", kind: "file" }],
+        },
+      ]}
+    />,
+  )
+  const [file, folder] = screen.getAllByRole("button", { name: "Project" })
+  expect(file).toHaveAccessibleDescription("File")
+  expect(folder).toHaveAccessibleDescription("Folder")
+  folder.focus()
+  await user.keyboard("{Enter}")
+  const path = screen.getByRole("navigation", { name: "Folder path" })
+  expect(within(path).getByRole("button", { name: "Project" })).toHaveFocus()
+  await user.tab()
+  expect(screen.getByRole("button", { name: "Notes.txt" })).toHaveFocus()
+})
+
+it("keeps the folder name and focus in an empty directory with localized type labels", async () => {
+  const user = userEvent.setup()
+  render(
+    <FileBrowser
+      label="Drive"
+      typeLabels={{ folder: "Ordner" }}
+      items={[{ id: "empty", name: "Music", kind: "folder", children: [] }]}
+    />,
+  )
+  const folder = screen.getByRole("button", { name: "Music" })
+  folder.focus()
+  await user.keyboard("{Enter}")
+  expect(screen.getByRole("button", { name: "Music" })).toHaveFocus()
+  await user.tab({ shift: true })
+  await user.keyboard("{Enter}")
+  expect(screen.getByRole("button", { name: "Music" })).toHaveAccessibleDescription("Ordner")
+})
+
 it("reports progress and offers status-specific queue actions", async () => {
   const user = userEvent.setup()
   const cancel = vi.fn()

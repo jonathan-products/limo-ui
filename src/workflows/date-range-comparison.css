@@ -1,0 +1,114 @@
+.limo-date-range-comparison {
+  display: grid;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  gap: var(--limo-space-3);
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-xl);
+  background: var(--limo-surface);
+  color: var(--limo-fg);
+  font: 0.875rem/1.4 var(--limo-font);
+  container: limo-date-comparison / inline-size;
+}
+
+.limo-date-comparison-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--limo-space-2);
+}
+
+.limo-date-comparison-mode {
+  display: grid;
+  align-content: center;
+  gap: var(--limo-space-1);
+  min-inline-size: 0;
+}
+
+.limo-date-comparison-mode > span,
+.limo-date-comparison-status > span,
+.limo-date-comparison-metrics dt {
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+}
+
+.limo-date-comparison-mode > span {
+  padding-inline-start: var(--limo-space-1);
+  overflow-wrap: anywhere;
+}
+
+.limo-date-comparison-mode .limo-select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: start;
+}
+
+.limo-date-comparison-status {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: var(--limo-space-1);
+  box-sizing: border-box;
+  min-block-size: var(--limo-control-lg);
+  padding: var(--limo-space-2) var(--limo-space-3);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-subtle);
+  overflow-wrap: anywhere;
+  transition: background-color var(--limo-fast) var(--limo-ease);
+}
+
+.limo-date-comparison-status[data-comparing="true"] {
+  background: color-mix(in srgb, var(--limo-accent) 7%, var(--limo-surface));
+}
+
+.limo-date-comparison-status strong,
+.limo-date-comparison-metrics dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-date-comparison-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--limo-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limo-date-comparison-metrics > li {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--limo-space-2);
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  overflow-wrap: anywhere;
+}
+
+.limo-date-comparison-metrics dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-1) var(--limo-space-3);
+  margin: 0;
+}
+
+.limo-date-comparison-metrics dl > div {
+  max-inline-size: 100%;
+}
+
+.limo-date-comparison-metrics dd {
+  margin: var(--limo-space-1) 0 0;
+}
+
+@container limo-date-comparison (min-width: 26rem) {
+  .limo-date-comparison-controls {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limo-date-comparison-status {
+    transition: none;
+  }
+}

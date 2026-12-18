@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx"
 import { CalendarDays } from "lucide-react"
-import { useId, useRef, useState, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
 import { Input, type InputProps } from "../controls/fields.js"
 import { Popover } from "../overlays/anchored.js"
@@ -49,6 +49,9 @@ function DateControl({
 }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = closeState
+  useEffect(() => {
+    if (isDisabled) setOpen(false)
+  }, [isDisabled, setOpen])
   return (
     <div className={clsx("limo-selection-field", className)}>
       <span className="limo-field-label" aria-hidden="true">
@@ -121,6 +124,7 @@ export function DatePicker({
   const selected = usableDate(value === undefined ? local : value)
   const format = new Intl.DateTimeFormat(calendar.locale?.code, { dateStyle: "medium" })
   function select(date: Date | undefined) {
+    if (isDisabled) return
     if (value === undefined) setLocal(date)
     onValueChange?.(date)
     closeState[1](false)

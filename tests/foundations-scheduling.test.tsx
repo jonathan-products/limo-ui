@@ -54,3 +54,16 @@ it("filters known IANA time zones and commits the identifier", async () => {
   await user.click(await screen.findByRole("option", { name: "Europe/Paris" }))
   expect(change).toHaveBeenCalledExactlyOnceWith("Europe/Paris")
 })
+
+it("does not reopen the date popup when the picker is re-enabled", async () => {
+  const user = userEvent.setup()
+  const props = { label: "Start date", defaultMonth: december, onValueChange: vi.fn() }
+  const { rerender } = render(<DatePicker {...props} />)
+  await user.click(screen.getByRole("button", { name: /Start date/ }))
+  expect(await screen.findByRole("grid")).toBeVisible()
+  rerender(<DatePicker {...props} isDisabled />)
+  expect(screen.queryByRole("grid")).toBeNull()
+  rerender(<DatePicker {...props} />)
+  expect(screen.queryByRole("grid")).toBeNull()
+  expect(props.onValueChange).not.toHaveBeenCalled()
+})

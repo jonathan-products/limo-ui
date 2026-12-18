@@ -83,6 +83,20 @@ describe("Guidance and recovery", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
+  it("skips the unload warning only for the confirmed departure", async () => {
+    const user = userEvent.setup()
+    const canLeave = () => window.dispatchEvent(new Event("beforeunload", { cancelable: true }))
+    const depart = vi.fn(canLeave)
+    render(<UnsavedChangesPrompt dirty onLeave={depart} />)
+    await user.click(screen.getByRole("button", { name: "Leave page" }))
+    await user.click(screen.getByRole("button", { name: "Keep editing" }))
+    expect(canLeave()).toBe(false)
+    await user.click(screen.getByRole("button", { name: "Leave page" }))
+    await user.click(screen.getByRole("button", { name: "Discard changes" }))
+    expect(depart).toHaveReturnedWith(true)
+    expect(canLeave()).toBe(false)
+  })
+
   it("shows offline state and keeps connection recovery delegated", async () => {
     const retry = vi.fn()
     const { rerender } = render(<OfflineBanner online={false} onRetry={retry} />)

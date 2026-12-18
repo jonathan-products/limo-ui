@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react"
+import { EmptyState } from "@limo-ui/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import {
   AvatarGroup,
   CopyButton,
-  EmptyState,
   ErrorState,
   KeyboardShortcut,
   LiveRegion,
@@ -57,7 +57,8 @@ describe("foundation content", () => {
     expect(screen.getByRole("meter", { name: "Storage" })).toHaveAttribute("value", "100")
     expect(screen.getByText("12 orders")).toBeVisible()
     expect(screen.getByText("Available")).toBeVisible()
-    expect(screen.getByLabelText("Ctrl + K")).toBeVisible()
+    expect(screen.getByRole("group", { name: "Ctrl + K" })).toBeVisible()
+    expect(screen.getByText("New orders appear here.")).toBeVisible()
     expect(screen.getByRole("alert")).toHaveTextContent("Load failed")
     await userEvent.click(screen.getByRole("button", { name: "Retry" }))
     expect(retry).toHaveBeenCalledOnce()

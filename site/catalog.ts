@@ -209,6 +209,13 @@ export const originalCatalog = [
   ),
   entry("Badge", "Badge", "Display", "Label a state with both text and color.", "tone, children"),
   entry(
+    "EmptyState",
+    "Empty State",
+    "Display",
+    "Explain why no items are shown and offer an action to continue.",
+    "title, description, children, action, icon, headingLevel",
+  ),
+  entry(
     "Progress",
     "Progress",
     "Feedback",
@@ -354,6 +361,27 @@ export const originalCatalog = [
     "AI",
     "Search pending or reviewed requests, inspect their scope, and submit a decision through your app.",
     "requests, onDecision, title, className",
+  ),
+  entry(
+    "DateRangeComparison",
+    "Date Range Comparison",
+    "Application",
+    "Compare a confirmed date range with the preceding period or previous year, and show host-provided metrics.",
+    "range, defaultRange, mode, defaultMode, onValueChange, getMetrics, messages, pickerMessages",
+  ),
+  entry(
+    "FileTree",
+    "File Tree",
+    "Display",
+    "Browse files and directories and read the selected entry’s path.",
+    "entries, label, selectedId, expandedIds, onSelectedChange, onExpandedChange, typeLabels",
+  ),
+  entry(
+    "AgentNetwork",
+    "Agent Network",
+    "AI",
+    "Inspect agent status and follow directed handoffs through the run.",
+    "agents, handoffs, activeAgentId, defaultActiveAgentId, onActiveAgentChange, title",
   ),
 ]
 type CatalogDefinition = Parameters<typeof entry>

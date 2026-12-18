@@ -160,10 +160,13 @@ export function UnsavedChangesPrompt({
   const [open, setOpen] = useState(false)
   const launcher = useRef<HTMLButtonElement>(null)
   const keepEditing = useRef<HTMLButtonElement>(null)
+  const leaving = useRef(false)
 
   useEffect(() => {
     if (!dirty || !warnOnUnload) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!leaving.current) event.preventDefault()
+    }
     window.addEventListener("beforeunload", warn)
     return () => window.removeEventListener("beforeunload", warn)
   }, [dirty, warnOnUnload])
@@ -193,7 +196,13 @@ export function UnsavedChangesPrompt({
               variant="danger"
               onClick={() => {
                 setOpen(false)
-                onLeave()
+                leaving.current = true
+                try {
+                  onLeave()
+                } finally {
+                  // Keep protecting the draft if the host cancels the navigation.
+                  leaving.current = false
+                }
               }}
             >
               Discard changes
