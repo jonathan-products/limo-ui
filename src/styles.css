@@ -7,4 +7,5 @@
 @import "./controls/one-time-code.css";
 @import "./ai/tool-approval.css";
 @import "./ai/run-trace.css";
+@import "./controls/hold-to-confirm.css";
 @import "./interaction.css";

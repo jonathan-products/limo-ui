@@ -313,5 +313,12 @@ export const catalog = [
     "Inspect nested spans on a shared timeline, filter by name or status, and view the selected span’s details.",
     "title, spans, className",
   ),
+  entry(
+    "HoldToConfirm",
+    "Hold to Confirm",
+    "Inputs",
+    "Require a deliberate hold before confirming an action, with a confirmation dialog for keyboard or assistive activation.",
+    "onConfirm, confirmTitle, confirmDescription, confirmLabel, duration, disabled, size",
+  ),
 ]
 export type Entry = (typeof catalog)[number]
