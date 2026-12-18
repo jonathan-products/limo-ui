@@ -341,5 +341,12 @@ export const catalog = [
     "Choose an inclusive date range, review the start and end dates, and apply the selection.",
     "value, defaultValue, onValueChange, disabledDates, defaultMonth, startMonth, endMonth, locale, messages",
   ),
+  entry(
+    "TreeView",
+    "Tree View",
+    "Display",
+    "Browse and select a nested outline with expandable branches.",
+    "items, label, selectedId, expandedIds, onSelectedChange, onExpandedChange",
+  ),
 ]
 export type Entry = (typeof catalog)[number]

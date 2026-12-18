@@ -128,7 +128,6 @@ export const roadmap: RoadmapGroup[] = [
       "Table",
       "Data Grid",
       "Virtual List",
-      "Tree View",
       "Description List",
       "Filter Builder",
       "Saved Views",

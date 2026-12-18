@@ -11,4 +11,5 @@
 @import "./controls/wheel-picker.css";
 @import "./patterns/sankey-chart.css";
 @import "./workflows/date-range-picker.css";
+@import "./patterns/tree-view.css";
 @import "./interaction.css";
