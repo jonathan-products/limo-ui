@@ -49,8 +49,8 @@ This is a design preview. The [roadmap](docs/roadmap.md) distinguishes the 39 wo
 **1 · Run the playground.** Use Node.js 24 and npm.
 
 ```sh
-git clone https://github.com/jonathan-products/limi-ui.git
-cd limi-ui
+git clone https://github.com/jonathan-products/limo-ui.git
+cd limo-ui
 npm ci
 npm run dev
 ```

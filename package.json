@@ -6,10 +6,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jonathan-products/limi-ui.git"
+    "url": "git+https://github.com/jonathan-products/limo-ui.git"
   },
-  "homepage": "https://github.com/jonathan-products/limi-ui#readme",
-  "bugs": "https://github.com/jonathan-products/limi-ui/issues",
+  "homepage": "https://github.com/jonathan-products/limo-ui#readme",
+  "bugs": "https://github.com/jonathan-products/limo-ui/issues",
   "files": [
     "dist"
   ],
