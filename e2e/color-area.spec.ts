@@ -57,10 +57,84 @@ test("tracks a held mouse drag to the edges and keeps both axes keyboard accessi
   await page.emulateMedia({ forcedColors: "active" })
   await expect(marker).toHaveCSS("border-top-style", "solid")
   await expect(marker).toHaveCSS("outline-style", "solid")
-  expect(await marker.evaluate((node) => getComputedStyle(node).borderColor)).not.toBe(
-    await plane.evaluate((node) => getComputedStyle(node).backgroundColor),
-  )
+  const surface = await plane.evaluate((node) => getComputedStyle(node, "::before").backgroundColor)
+  expect(surface).not.toBe("rgba(0, 0, 0, 0)")
+  expect(await marker.evaluate((node) => getComputedStyle(node).borderColor)).not.toBe(surface)
 })
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`restarts a drag at the plane corner and on the exposed marker (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 840 })
+    await page.emulateMedia({ reducedMotion })
+    await page.goto("/#/components/ColorArea")
+    const group = page.getByRole("group", { name: "Cover color" })
+    const plane = group.locator(".limo-color-area-plane")
+    const saturation = group.getByRole("slider", { name: "Saturation" })
+    const brightness = group.getByRole("slider", { name: "Brightness" })
+    await plane.scrollIntoViewIfNeeded()
+    const bounds = (await plane.boundingBox())!
+    const middle = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
+    const corner = { x: bounds.x + bounds.width, y: bounds.y + bounds.height }
+
+    for (const offset of [-1, 0, 3]) {
+      await page.mouse.move(middle.x, middle.y)
+      await page.mouse.down()
+      try {
+        await page.mouse.move(corner.x + 2, corner.y + 2)
+        await expect(saturation).toHaveValue("100")
+        await expect(brightness).toHaveValue("0")
+      } finally {
+        await page.mouse.up()
+      }
+
+      await page.mouse.move(corner.x + offset, corner.y + offset)
+      await page.mouse.down()
+      try {
+        await page.mouse.move(middle.x, middle.y)
+        await expect(saturation).toHaveValue("50")
+        await expect(brightness).toHaveValue("50")
+      } finally {
+        await page.mouse.up()
+      }
+    }
+  })
+}
+
+for (const direction of ["ltr", "rtl"] as const) {
+  test(`keeps both sliders and the corner marker within 224 px with larger text (${direction})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 420, height: 950 })
+    await page.goto("/#/components/ColorArea")
+    const group = page.getByRole("group", { name: "Cover color" })
+    await group.evaluate((field, dir) => {
+      document.documentElement.style.fontSize = "20px"
+      field.parentElement!.style.inlineSize = "224px"
+      field.setAttribute("dir", dir)
+    }, direction)
+    const saturation = group.getByRole("slider", { name: "Saturation" })
+    const brightness = group.getByRole("slider", { name: "Brightness" })
+    const marker = group.locator(".limo-color-area-marker")
+    const container = (await group.boundingBox())!
+    expect(container.width).toBe(224)
+
+    for (const key of ["Home", "End"]) {
+      await saturation.press(key)
+      await expect(saturation).toHaveValue(key === "Home" ? "0" : "100")
+      const bounds = await Promise.all([
+        saturation.boundingBox(),
+        brightness.boundingBox(),
+        marker.boundingBox(),
+      ])
+      for (const control of bounds) {
+        expect(control!.x).toBeGreaterThanOrEqual(container.x)
+        expect(control!.x + control!.width).toBeLessThanOrEqual(container.x + container.width)
+      }
+    }
+  })
+}
 
 test("updates the same marker during a touch gesture without scrolling", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 320, height: 820 }, hasTouch: true })
