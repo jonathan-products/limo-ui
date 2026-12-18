@@ -397,6 +397,13 @@ export const originalCatalog = [
     "Choose one of several options in a compact segmented control.",
     "options, value, defaultValue, onValueChange, name, disabled",
   ),
+  entry(
+    "Popconfirm",
+    "Popconfirm",
+    "Overlays",
+    "Confirm an action beside its trigger, with Cancel focused first.",
+    "trigger, title, description, cancelLabel, confirmLabel, confirmVariant, onConfirm, open, defaultOpen, onOpenChange, side, align, finalFocus",
+  ),
 ]
 type CatalogDefinition = Parameters<typeof entry>
 const roadmapCatalog = import.meta.glob<CatalogDefinition[]>("./roadmap-catalog/*.json", {
