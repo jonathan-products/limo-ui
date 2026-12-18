@@ -64,8 +64,16 @@ function RecordingSession({ onRecording, disabled, mimeType }: AudioRecorderProp
       const current = { recorder, stream }
       session.current = current
       const chunks: Blob[] = []
+      // start() can return before the encoder is ready to produce playable audio.
+      recorder.addEventListener(
+        "start",
+        () => {
+          if (session.current === current && recorder.state === "recording") setState("recording")
+        },
+        { once: true },
+      )
       recorder.addEventListener("dataavailable", (event) => {
-        if (event.data.size) chunks.push(event.data)
+        if (session.current === current && event.data.size) chunks.push(event.data)
       })
       recorder.addEventListener(
         "stop",
@@ -95,7 +103,6 @@ function RecordingSession({ onRecording, disabled, mimeType }: AudioRecorderProp
         { once: true },
       )
       recorder.start()
-      setState("recording")
     } catch (cause) {
       release(stream)
       session.current = null

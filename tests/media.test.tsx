@@ -125,9 +125,8 @@ it.each([false, true])("releases stale mic requests (re-enabled: %s)", async (re
   }
 })
 
-it("stops the microphone and discards queued audio when disabled during recording", async () => {
+function mockRecorder() {
   const stop = vi.fn()
-  const onRecording = vi.fn()
   const stream = { getTracks: () => [{ stop }] }
   const recorder = Object.assign(new EventTarget(), {
     start: vi.fn(),
@@ -143,14 +142,72 @@ it("stops the microphone and discards queued audio when disabled during recordin
   vi.stubGlobal("MediaRecorder", function () {
     return recorder
   })
+  return { recorder, stop }
+}
+
+it("offers Stop only after the recorder signals that capture has started", async () => {
+  const { recorder, stop } = mockRecorder()
+  const onRecording = vi.fn()
+  try {
+    render(<AudioRecorder onRecording={onRecording} />)
+    await userEvent.click(screen.getByRole("button", { name: "Record audio" }))
+    expect(recorder.start).toHaveBeenCalledOnce()
+    expect(screen.queryByRole("button", { name: "Stop recording" })).toBeNull()
+    expect(screen.queryByText("Recording")).toBeNull()
+    expect(screen.getByRole("button", { name: "Record audio" })).toBeDisabled()
+    act(() => {
+      recorder.dispatchEvent(new Event("start"))
+    })
+    expect(screen.getByText("Recording")).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Stop recording" }))
+    expect(recorder.stop).toHaveBeenCalledOnce()
+    act(() => {
+      recorder.dispatchEvent(Object.assign(new Event("dataavailable"), { data: new Blob(["clip"]) }))
+      recorder.dispatchEvent(new Event("stop"))
+    })
+    expect(onRecording).toHaveBeenCalledExactlyOnceWith(expect.any(Blob))
+    expect(stop).toHaveBeenCalledOnce()
+    expect(screen.getByRole("button", { name: "Record audio" })).toBeEnabled()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it("recovers from startup errors and ignores a late start event", async () => {
+  const { recorder, stop } = mockRecorder()
+  const onRecording = vi.fn()
+  try {
+    render(<AudioRecorder onRecording={onRecording} />)
+    await userEvent.click(screen.getByRole("button", { name: "Record audio" }))
+    act(() => {
+      recorder.dispatchEvent(new Event("error"))
+      recorder.dispatchEvent(new Event("start"))
+    })
+    expect(stop).toHaveBeenCalledOnce()
+    expect(screen.getByRole("alert")).toHaveTextContent("stopped unexpectedly")
+    expect(screen.getByRole("button", { name: "Record audio" })).toBeEnabled()
+    expect(onRecording).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it.each([false, true])("stops a disabled mic and drops late audio (started: %s)", async (started) => {
+  const { recorder, stop } = mockRecorder()
+  const onRecording = vi.fn()
+  const signalStart = () => {
+    recorder.dispatchEvent(new Event("start"))
+  }
   try {
     const { rerender } = render(<AudioRecorder onRecording={onRecording} />)
     await userEvent.click(screen.getByRole("button", { name: "Record audio" }))
     expect(recorder.start).toHaveBeenCalledOnce()
+    if (started) act(signalStart)
     rerender(<AudioRecorder onRecording={onRecording} disabled />)
     expect(recorder.stop).toHaveBeenCalledOnce()
     expect(stop).toHaveBeenCalledOnce()
     act(() => {
+      if (!started) signalStart()
       recorder.dispatchEvent(Object.assign(new Event("dataavailable"), { data: new Blob(["late"]) }))
       recorder.dispatchEvent(new Event("stop"))
     })
