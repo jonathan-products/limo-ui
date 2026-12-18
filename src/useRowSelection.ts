@@ -15,7 +15,7 @@ export function useRowSelection(
   useLayout(() => {
     const root = list.current
     if (!root) return
-    const watch = () => observeSelection(root, selector, fit !== "row")
+    const watch = () => observeSelection(root, selector, fit)
     let stop = watch()
     // Base UI can update an uncontrolled radio without re-rendering its group.
     const changes =
@@ -33,7 +33,23 @@ export function useRowSelection(
   }, [list, selector, selection, rows, fit])
 }
 
-function observeSelection(root: HTMLElement, selector: string, fitItem: boolean) {
+// An inherited direction change can mirror a wrapped row without resizing it.
+function trackDirection(root: HTMLElement, refresh: () => void) {
+  let direction = getComputedStyle(root).direction
+  const changes = new MutationObserver(() => {
+    const next = getComputedStyle(root).direction
+    if (direction === next) return
+    direction = next
+    refresh()
+  })
+  for (let parent = root.parentElement; parent; parent = parent.parentElement) {
+    changes.observe(parent, { attributes: true, attributeFilter: ["dir", "class", "style"] })
+  }
+  return changes
+}
+
+function observeSelection(root: HTMLElement, selector: string, fit: "row" | "radio" | "item") {
+  const fitItem = fit !== "row"
   const row = root.querySelector<HTMLElement>(selector)
   if (!row || typeof ResizeObserver === "undefined") {
     root.removeAttribute("data-limo-row-selection")
@@ -65,5 +81,9 @@ function observeSelection(root: HTMLElement, selector: string, fitItem: boolean)
   const observer = new ResizeObserver(() => place(true))
   observer.observe(root)
   observer.observe(row)
-  return () => observer.disconnect()
+  const direction = fit === "item" ? trackDirection(root, () => place(true)) : undefined
+  return () => {
+    direction?.disconnect()
+    observer.disconnect()
+  }
 }

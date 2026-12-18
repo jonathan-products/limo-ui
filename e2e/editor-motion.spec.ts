@@ -96,3 +96,20 @@ test("segmented selection follows the checked radio across wrapped lines", async
     )
     .toBeLessThan(1)
 })
+
+test("the current page marker follows an inherited direction change at constant width", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/#/components/Pagination")
+  const row = page.locator(".limo-pagination [data-limo-row-selection]")
+  await expect(row).toBeVisible()
+  const offset = () =>
+    row.evaluate((el) => el.querySelector<HTMLElement>("[aria-current=page]")!.offsetLeft)
+  const before = await offset()
+  await page.locator("html").evaluate((el) => el.setAttribute("dir", "rtl"))
+  await expect.poll(offset).not.toBe(before)
+  await expect
+    .poll(() => row.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el, "::before").transform).m41))
+    .toBe(await offset())
+})

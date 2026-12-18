@@ -21,45 +21,48 @@ export interface CarouselProps {
 function imageIndex(index: number, count: number) {
   return Number.isFinite(index) ? Math.min(Math.max(0, count - 1), Math.max(0, Math.trunc(index))) : 0
 }
-// Only retire the previous frame once the requested image has loaded.
+// Keep the opaque base and the incoming image in the same paint order on reversal.
 function CarouselPhoto({ image }: { image: GalleryImage }) {
-  const [frames, setFrames] = useState<{ loaded?: string; previous?: string }>({})
-  const overlay = useRef<HTMLImageElement>(null)
-  const ready = image.src === frames.loaded
-  const previous = ready ? frames.previous : frames.loaded
+  const [loaded, setLoaded] = useState([image.src])
+  const base = useRef<HTMLImageElement>(null)
+  const target = loaded.indexOf(image.src)
+  const layers = target < 0 ? [...loaded, image.src] : loaded
+  const visibleThrough = target < 0 ? loaded.length - 1 : target
+
   useEffect(() => {
-    if (!ready || !previous) return
-    // A preference change can cancel the fade without firing animationend.
-    let active = true
-    const fades = overlay.current?.getAnimations?.() ?? []
+    if (target < 0 || loaded.length === 1) return
+    const frame = base.current?.parentElement
+    const fades = frame?.getAnimations?.({ subtree: true }) ?? []
+    // Cancellation includes rapid changes of direction and switching to reduced motion.
+    let current = true
     void Promise.allSettled(fades.map((fade) => fade.finished)).then(() => {
-      if (active) setFrames({ loaded: image.src })
+      if (current) setLoaded([image.src])
     })
     return () => {
-      active = false
+      current = false
     }
-  }, [image.src, ready, previous])
+  }, [image.src, loaded, target])
+
   return (
     <>
-      <img
-        key={image.src}
-        src={image.src}
-        alt={image.alt}
-        draggable={false}
-        onLoad={() => setFrames({ loaded: image.src, previous: frames.loaded })}
-        onError={() => setFrames({})}
-      />
-      {previous && previous !== image.src && (
-        <img
-          src={previous}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className="limo-carousel-previous"
-          data-retiring={ready || undefined}
-          ref={overlay}
-        />
-      )}
+      {layers.map((src, index) => {
+        const active = src === image.src
+        const pending = active && target < 0
+        return (
+          <img
+            key={src}
+            ref={index === 0 ? base : undefined}
+            src={src}
+            alt={active ? image.alt : ""}
+            aria-hidden={!active || undefined}
+            draggable={false}
+            className={index === 0 ? undefined : "limo-carousel-overlay"}
+            data-visible={index <= visibleThrough || undefined}
+            onLoad={pending ? () => setLoaded(layers) : undefined}
+            onError={pending ? () => setLoaded([src]) : undefined}
+          />
+        )
+      })}
     </>
   )
 }

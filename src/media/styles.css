@@ -177,14 +177,15 @@
   color: var(--limo-muted);
 }
 
-.limo-carousel-previous {
+.limo-carousel-overlay {
+  opacity: 0;
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: var(--limo-subtle);
 }
-.limo-carousel-previous[data-retiring] {
-  opacity: 0;
+.limo-carousel-overlay[data-visible] {
+  opacity: 1;
 }
 .limo-media-chapters .limo-button[aria-current="true"] {
   color: var(--limo-accent);
@@ -196,8 +197,13 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .limo-carousel-previous[data-retiring] {
-    animation: limo-carousel-fade var(--limo-duration) var(--limo-ease);
+  .limo-carousel-overlay {
+    transition: opacity var(--limo-duration) var(--limo-ease);
+  }
+  @starting-style {
+    .limo-carousel-overlay[data-visible] {
+      opacity: 0;
+    }
   }
   .limo-voice-bars span {
     transition: transform var(--limo-fast) var(--limo-ease);
@@ -210,13 +216,5 @@
   }
   .limo-transcript p {
     transition: color var(--limo-fast) var(--limo-ease);
-  }
-}
-@keyframes limo-carousel-fade {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
   }
 }
