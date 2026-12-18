@@ -101,6 +101,28 @@ describe("planning", () => {
     expect(screen.getByText("Jan 6")).toHaveAttribute("datetime", "2026-01-06")
   })
 
+  it("disambiguates repeated local meeting times during fall-back", async () => {
+    const user = userEvent.setup()
+    const book = vi.fn()
+    render(
+      <MeetingScheduler
+        timeZone="America/New_York"
+        slots={[
+          { id: "first", start: "2026-11-01T05:00:00Z", end: "2026-11-01T05:30:00Z" },
+          { id: "second", start: "2026-11-01T06:00:00Z", end: "2026-11-01T06:30:00Z" },
+        ]}
+        onSchedule={book}
+      />,
+    )
+    const times = within(screen.getByRole("group", { name: "Meeting times" }))
+    const [first, second] = times.getAllByRole("button")
+    expect(first).toHaveAccessibleName(/1:00 AM.*GMT-4/)
+    expect(second).toHaveAccessibleName(/1:00 AM.*GMT-5/)
+    await user.click(second)
+    await user.click(screen.getByRole("button", { name: "Schedule" }))
+    expect(book).toHaveBeenCalledExactlyOnceWith("second")
+  })
+
   it("accepts available meeting times and rejects invalid or unavailable slots", async () => {
     const user = userEvent.setup()
     const book = vi.fn()

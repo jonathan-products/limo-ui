@@ -94,7 +94,7 @@ it("renders host audio state and transcript, and reports unavailable recording",
   expect(await screen.findByRole("alert")).toHaveTextContent("Recording is unavailable")
 })
 
-it("releases a microphone that becomes available after recording is disabled", async () => {
+it.each([false, true])("releases stale mic requests (re-enabled: %s)", async (reenabled) => {
   const descriptor = Object.getOwnPropertyDescriptor(navigator, "mediaDevices")
   const stop = vi.fn()
   const construct = vi.fn()
@@ -111,14 +111,54 @@ it("releases a microphone that becomes available after recording is disabled", a
     await userEvent.click(screen.getByRole("button", { name: "Record audio" }))
     expect(getUserMedia).toHaveBeenCalledWith({ audio: true })
     rerender(<AudioRecorder onRecording={onRecording} disabled />)
+    if (reenabled) rerender(<AudioRecorder onRecording={onRecording} />)
     await act(async () => resolve({ getTracks: () => [{ stop }] } as unknown as MediaStream))
     expect(stop).toHaveBeenCalledOnce()
     expect(construct).not.toHaveBeenCalled()
-    expect(screen.getByRole("button", { name: "Record audio" })).toBeDisabled()
+    const button = screen.getByRole("button", { name: "Record audio" })
+    if (reenabled) expect(button).toBeEnabled()
+    else expect(button).toBeDisabled()
   } finally {
     vi.unstubAllGlobals()
     if (descriptor) Object.defineProperty(navigator, "mediaDevices", descriptor)
     else Reflect.deleteProperty(navigator, "mediaDevices")
+  }
+})
+
+it("stops the microphone and discards queued audio when disabled during recording", async () => {
+  const stop = vi.fn()
+  const onRecording = vi.fn()
+  const stream = { getTracks: () => [{ stop }] }
+  const recorder = Object.assign(new EventTarget(), {
+    start: vi.fn(),
+    stop: vi.fn(),
+    state: "recording",
+  })
+  vi.stubGlobal(
+    "navigator",
+    Object.create(navigator, {
+      mediaDevices: { value: { getUserMedia: async () => stream } },
+    }),
+  )
+  vi.stubGlobal("MediaRecorder", function () {
+    return recorder
+  })
+  try {
+    const { rerender } = render(<AudioRecorder onRecording={onRecording} />)
+    await userEvent.click(screen.getByRole("button", { name: "Record audio" }))
+    expect(recorder.start).toHaveBeenCalledOnce()
+    rerender(<AudioRecorder onRecording={onRecording} disabled />)
+    expect(recorder.stop).toHaveBeenCalledOnce()
+    expect(stop).toHaveBeenCalledOnce()
+    act(() => {
+      recorder.dispatchEvent(Object.assign(new Event("dataavailable"), { data: new Blob(["late"]) }))
+      recorder.dispatchEvent(new Event("stop"))
+    })
+    expect(stop).toHaveBeenCalledOnce()
+    expect(onRecording).not.toHaveBeenCalled()
+    expect(screen.getByRole("button", { name: "Record audio" })).toBeDisabled()
+  } finally {
+    vi.unstubAllGlobals()
   }
 })
 

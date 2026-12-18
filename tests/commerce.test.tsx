@@ -52,6 +52,36 @@ describe("plans and billing", () => {
     expect(screen.getByRole("cell", { name: "10" })).toBeVisible()
   })
 
+  it("shows only a feature's own values when plan IDs match inherited keys", () => {
+    render(
+      <PlanComparison
+        plans={[
+          { id: "__proto__", name: "Free" },
+          { id: "constructor", name: "Team" },
+        ]}
+        features={[{ id: "seats", label: "Seats", values: { constructor: 10 } }]}
+      />,
+    )
+    expect(screen.getByRole("cell", { name: "—" })).toBeVisible()
+    expect(screen.getByRole("cell", { name: "10" })).toBeVisible()
+  })
+
+  it("blocks checkout when the currency cannot be displayed", async () => {
+    const next = vi.fn()
+    render(
+      <CheckoutSummary
+        items={[{ id: "plan", label: "Team plan", amount: 48 }]}
+        total={48}
+        currency=""
+        onContinue={next}
+      />,
+    )
+    const button = screen.getByRole("button", { name: "Continue" })
+    expect(button).toBeDisabled()
+    await userEvent.click(button)
+    expect(next).not.toHaveBeenCalled()
+  })
+
   it("displays host-supplied totals and lets the host continue the checkout", async () => {
     const user = userEvent.setup()
     const next = vi.fn()

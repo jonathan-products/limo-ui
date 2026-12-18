@@ -13,20 +13,21 @@ type RecorderState = "idle" | "requesting" | "recording" | "stopping"
 function release(stream?: MediaStream) {
   stream?.getTracks().forEach((track) => track.stop())
 }
-export function AudioRecorder({ onRecording, disabled, mimeType }: AudioRecorderProps) {
+export function AudioRecorder(props: AudioRecorderProps) {
+  // A disabled recorder must relinquish its stream, including pending permission requests.
+  return <RecordingSession key={props.disabled ? "disabled" : "enabled"} {...props} />
+}
+
+function RecordingSession({ onRecording, disabled, mimeType }: AudioRecorderProps) {
   const active = useRef(true)
   const session = useRef<{ stream: MediaStream; recorder: MediaRecorder } | null>(null)
   const requesting = useRef(false)
   const callback = useRef(onRecording)
-  const blocked = useRef(disabled)
   const [state, setState] = useState<RecorderState>("idle")
   const [error, setError] = useState("")
   useEffect(() => {
     callback.current = onRecording
   }, [onRecording])
-  useEffect(() => {
-    blocked.current = disabled
-  }, [disabled])
   useEffect(() => {
     active.current = true
     return () => {
@@ -38,7 +39,7 @@ export function AudioRecorder({ onRecording, disabled, mimeType }: AudioRecorder
     }
   }, [])
   async function start() {
-    if (blocked.current || requesting.current || session.current) return
+    if (disabled || requesting.current || session.current) return
     setError("")
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       setError("Recording is unavailable in this browser.")
@@ -49,9 +50,8 @@ export function AudioRecorder({ onRecording, disabled, mimeType }: AudioRecorder
     let stream: MediaStream | undefined
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      if (!active.current || blocked.current) {
+      if (!active.current) {
         release(stream)
-        if (active.current) setState("idle")
         return
       }
       const options = mimeType && MediaRecorder.isTypeSupported(mimeType) ? { mimeType } : undefined
@@ -65,9 +65,9 @@ export function AudioRecorder({ onRecording, disabled, mimeType }: AudioRecorder
       recorder.addEventListener(
         "stop",
         () => {
-          release(current.stream)
           if (session.current !== current) return
           session.current = null
+          release(current.stream)
           if (!active.current) return
           setState("idle")
           if (chunks.length)

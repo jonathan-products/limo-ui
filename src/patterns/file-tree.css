@@ -1,0 +1,20 @@
+.limo-file-tree-folder {
+  display: inline-flex;
+  color: var(--limo-accent);
+}
+
+.limo-file-tree-folder > :last-child {
+  display: none;
+}
+
+.limo-file-tree [aria-expanded="true"] > .limo-tree-row .limo-file-tree-folder > :first-child {
+  display: none;
+}
+
+.limo-file-tree [aria-expanded="true"] > .limo-tree-row .limo-file-tree-folder > :last-child {
+  display: block;
+}
+
+.limo-file-tree .limo-tree-row > :last-child {
+  min-inline-size: 0;
+}

@@ -231,7 +231,11 @@ export interface ClarificationRequestProps {
   className?: string
 }
 
-export function ClarificationRequest({
+export function ClarificationRequest(props: ClarificationRequestProps) {
+  return <ClarificationForm key={props.question} {...props} />
+}
+
+function ClarificationForm({
   question,
   description,
   options = [],

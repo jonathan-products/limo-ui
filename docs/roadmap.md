@@ -2,13 +2,13 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 244 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 247 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
 See the [component research](component-research.md) for the comparison with ten reference sites and the first implementation briefs.
 
-## Current · Live prototypes (48)
+## Current · Live prototypes (52)
 
 ### AI
 
@@ -20,6 +20,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Tool Approval
 - [x] Run Trace
 - [x] Approval Inbox
+- [x] Agent Network
 
 ### Application
 
@@ -27,6 +28,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Team Access
 - [x] File Dropzone
 - [x] Stepper
+- [x] Date Range Comparison
 
 ### Display
 
@@ -36,10 +38,12 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Avatar
 - [x] Accordion
 - [x] Badge
+- [x] Empty State
 - [x] Card
 - [x] Separator
 - [x] Sankey Chart
 - [x] Tree View
+- [x] File Tree
 
 ### Inputs
 
@@ -76,7 +80,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Skeleton
 - [x] Spinner
 
-## Phase 1 · Foundations (68)
+## Phase 1 · Foundations (67)
 
 ### Default design
 
@@ -164,13 +168,12 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Copy Button
 - [x] Status Indicator
 - [x] Meter
-- [x] Empty State
 - [x] Error State
 - [x] Live Region
 - [x] Numeric Ticker
 - [x] QR Code
 
-## Phase 2 · Applications (63)
+## Phase 2 · Applications (61)
 
 ### Workspace navigation
 
@@ -208,7 +211,6 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Scatter Chart
 - [x] Waterfall Chart
 - [x] Retention Cohort Table
-- [ ] Date Range Comparison
 - [x] Region Map
 
 ### Planning and collaboration
@@ -232,7 +234,6 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Inline Edit
 - [x] Code Block
 - [x] Diff Viewer
-- [ ] File Tree
 - [x] Log Explorer
 
 ### Accounts and permissions
@@ -256,7 +257,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Pull to Refresh
 - [x] Swipe Actions
 
-## Phase 3 · AI interfaces (46)
+## Phase 3 · AI interfaces (45)
 
 ### Prompts and models
 
@@ -296,7 +297,6 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Run Checkpoints
 - [x] Agent Handoff
 - [x] Background Task Queue
-- [ ] Agent Network
 - [x] Agent Activity Indicator
 - [x] Agent Change Ledger
 - [x] Agent Steering

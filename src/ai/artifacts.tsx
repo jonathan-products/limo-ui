@@ -200,6 +200,7 @@ export function SuggestedEditReview({
   className,
 }: SuggestedEditReviewProps) {
   const [local, setLocal] = useState(defaultDecisions)
+  const choices = decisions ?? local
   function change(id: string, decision: SuggestedEditDecision) {
     if (decisions === undefined) setLocal((previous) => ({ ...previous, [id]: decision }))
     onDecisionChange?.(id, decision)
@@ -207,7 +208,8 @@ export function SuggestedEditReview({
   return (
     <section className={clsx("limo-edit-review", className)} aria-label={label}>
       {edits.map((edit) => {
-        const active = (decisions ?? local)[edit.id] ?? "pending"
+        const decision = Object.hasOwn(choices, edit.id) ? choices[edit.id] : undefined
+        const active = decision ?? "pending"
         const state = decisionsDisplay[active]
         return (
           <section key={edit.id} className="limo-review-card" aria-label={edit.title}>

@@ -177,7 +177,11 @@ export function PlanComparison({
             <tr key={feature.id}>
               <th scope="row">{feature.label}</th>
               {plans.map((plan) => (
-                <td key={plan.id}>{renderFeature(feature.values[plan.id])}</td>
+                <td key={plan.id}>
+                  {renderFeature(
+                    Object.hasOwn(feature.values, plan.id) ? feature.values[plan.id] : undefined,
+                  )}
+                </td>
               ))}
             </tr>
           ))}

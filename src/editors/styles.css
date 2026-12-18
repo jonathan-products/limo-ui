@@ -132,7 +132,7 @@
 
 .limo-workflow-node {
   position: absolute;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   touch-action: none;
   max-inline-size: 30%;
   overflow-wrap: anywhere;

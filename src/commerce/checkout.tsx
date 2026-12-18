@@ -6,8 +6,12 @@ import { Button } from "../controls/actions.js"
 import { Badge, type Tone } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
 
+function canFormatAmount(amount: number, currency: string) {
+  return Number.isFinite(amount) && /^[A-Za-z]{3}$/.test(currency)
+}
+
 function formatAmount(amount: number, currency: string, locale: string | undefined) {
-  if (!Number.isFinite(amount) || !/^[A-Za-z]{3}$/.test(currency)) return "—"
+  if (!canFormatAmount(amount, currency)) return "—"
   try {
     return new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount)
   } catch (error) {
@@ -81,7 +85,7 @@ export function CheckoutSummary({
         <div>
           <Button
             loading={busy}
-            disabled={disabled || !items.length || !Number.isFinite(total)}
+            disabled={disabled || !items.length || !canFormatAmount(total, currency)}
             onClick={onContinue}
           >
             {continueLabel}
