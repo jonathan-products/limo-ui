@@ -43,13 +43,22 @@ test("tree disclosure moves following rows, reverses and preserves selection", a
   await open(page, "TreeView")
   const tree = page.getByRole("tree")
   const toggle = tree.locator(".limo-tree-disclosure").first()
+  const following = tree.getByText("Releases")
+  const rowTop = () =>
+    following.evaluate(
+      (row) => row.getBoundingClientRect().top - row.closest('[role="tree"]')!.getBoundingClientRect().top,
+    )
+  const initialTop = await rowTop()
   const before = await height(tree)
   await toggle.click()
   await expect(tree.getByRole("treeitem", { name: "Visual tokens" })).toHaveCount(0)
-  await midway(tree, "height")
+  await midway(tree.locator(".limo-tree-branch").first(), "height")
+  // Seeking the child can precede transitionrun on its enclosing height observer.
+  // Keep the branch paused and verify that the following row and outer box move together.
+  await expect.poll(() => height(tree)).toBeLessThan(before)
   const mid = await height(tree)
-  expect(mid).toBeLessThan(before)
   expect(mid).toBeGreaterThan(before - 75)
+  expect(Math.abs(initialTop - (await rowTop()) - (before - mid))).toBeLessThan(1)
   await toggle.evaluate((node: HTMLElement) => node.click())
   await expect(tree.getByRole("treeitem", { name: "Visual tokens" })).toHaveCount(1)
   await expect.poll(() => height(tree)).toBeCloseTo(before, 0)
