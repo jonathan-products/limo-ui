@@ -65,7 +65,6 @@ export const roadmap: RoadmapGroup[] = [
       "Number Field",
       "Currency Field",
       "Phone Field",
-      "One-time Code",
       "Tag Input",
       "Range Slider",
     ],
