@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useMemo, useState, type CSSProperties } from "react"
 import { EmptyState } from "../foundations/content.js"
 
@@ -63,8 +64,13 @@ export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFla
   const { rows, first, extent } = useMemo(() => layout(spans), [spans])
   const all = rows.flatMap((row) => row.spans)
   const selected = all.find((span) => span.id === (selectedId === undefined ? local : selectedId))
-  if (!rows.length) return <EmptyState title="No trace spans" />
-  return (
+  if (!rows.length)
+    return (
+      <AdaptiveHeight>
+        <EmptyState title="No trace spans" />
+      </AdaptiveHeight>
+    )
+  const graph = (
     <figure className="limo-flame">
       <figcaption>{label}</figcaption>
       <div className="limo-flame-scroll">
@@ -126,4 +132,5 @@ export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFla
       </details>
     </figure>
   )
+  return <AdaptiveHeight>{graph}</AdaptiveHeight>
 }

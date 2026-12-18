@@ -26,6 +26,7 @@
     .limo-tool-approval-details,
     .limo-sankey-values,
     .limo-report-chart details,
+    .limo-flame details,
     .limo-gantt details
   )::details-content {
     interpolate-size: allow-keywords;
@@ -41,6 +42,7 @@
       .limo-tool-approval-details,
       .limo-sankey-values,
       .limo-report-chart details,
+      .limo-flame details,
       .limo-gantt details
     )[open]::details-content {
     block-size: auto;
@@ -53,6 +55,7 @@
     .limo-tool-approval-details,
     .limo-sankey-values,
     .limo-report-chart details,
+    .limo-flame details,
     .limo-gantt details
   )::details-content {
     transition: none;

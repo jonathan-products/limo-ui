@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Checkbox, Select, type ChoiceOption } from "../controls/choices.js"
 import { Field, Input, Textarea } from "../controls/fields.js"
@@ -53,9 +54,7 @@ function AccountForm({
     }
   }
 
-  if (terminal && state === "complete") return <Alert tone="success">{success}</Alert>
-
-  return (
+  const form = (
     <Form
       method="post"
       aria-label={label}
@@ -81,6 +80,13 @@ function AccountForm({
         {submitLabel}
       </Button>
     </Form>
+  )
+
+  if (!terminal) return form
+  return (
+    <AdaptiveHeight className="limo-account-result">
+      {state === "complete" ? <Alert tone="success">{success}</Alert> : form}
+    </AdaptiveHeight>
   )
 }
 

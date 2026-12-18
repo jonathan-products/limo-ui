@@ -135,6 +135,7 @@ for (const [name, selector, trigger] of [
 for (const [name, selector, content] of [
   ["Accordion", ".limo-accordion", ".limo-accordion-content"],
   ["Alert", ".limo-alert", "strong"],
+  ["Result", ".limo-result", ".limo-result-details"],
   ["EmptyState", ".limo-empty-state", ".limo-empty-state-description"],
   ["Field", ".limo-field", "label"],
 ]) {
