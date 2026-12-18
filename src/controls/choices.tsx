@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox"
 import { Radio } from "@base-ui/react/radio"
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group"
@@ -175,16 +176,23 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           alignItemWithTrigger={false}
         >
           <BaseSelect.Popup className="limo-select-popup" data-limo-instant={instant}>
-            <BaseSelect.List className="limo-select-list">
-              {options.map(({ value, label, disabled }) => (
-                <BaseSelect.Item key={value} value={value} disabled={disabled} className="limo-select-item">
-                  <BaseSelect.ItemText>{label}</BaseSelect.ItemText>
-                  <BaseSelect.ItemIndicator className="limo-select-icon">
-                    <Check size={15} aria-hidden="true" />
-                  </BaseSelect.ItemIndicator>
-                </BaseSelect.Item>
-              ))}
-            </BaseSelect.List>
+            <AdaptiveHeight>
+              <BaseSelect.List className="limo-select-list">
+                {options.map(({ value, label, disabled }) => (
+                  <BaseSelect.Item
+                    key={value}
+                    value={value}
+                    disabled={disabled}
+                    className="limo-select-item"
+                  >
+                    <BaseSelect.ItemText>{label}</BaseSelect.ItemText>
+                    <BaseSelect.ItemIndicator className="limo-select-icon">
+                      <Check size={15} aria-hidden="true" />
+                    </BaseSelect.ItemIndicator>
+                  </BaseSelect.Item>
+                ))}
+              </BaseSelect.List>
+            </AdaptiveHeight>
           </BaseSelect.Popup>
         </BaseSelect.Positioner>
       </BaseSelect.Portal>

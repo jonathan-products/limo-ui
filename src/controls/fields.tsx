@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Field as BaseField } from "@base-ui/react/field"
 import { Input as BaseInput } from "@base-ui/react/input"
 import { Slider as BaseSlider } from "@base-ui/react/slider"
@@ -61,12 +62,17 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
       ref={ref}
       className={clsx("limo-field", className)}
     >
-      <BaseField.Label className="limo-field-label">{label}</BaseField.Label>
-      {children}
-      {description != null && (
-        <BaseField.Description className="limo-field-hint">{description}</BaseField.Description>
-      )}
-      <BaseField.Error className="limo-field-error" {...(error ? { match: true, children: error } : {})} />
+      <AdaptiveHeight contentClassName="limo-field-content">
+        <BaseField.Label className="limo-field-label">{label}</BaseField.Label>
+        {children}
+        {description != null && (
+          <BaseField.Description className="limo-field-hint">{description}</BaseField.Description>
+        )}
+        <BaseField.Error
+          className="limo-field-error"
+          {...(error ? { match: true, children: error } : {})}
+        />
+      </AdaptiveHeight>
     </BaseField.Root>
   )
 })

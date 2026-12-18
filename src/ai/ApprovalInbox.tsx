@@ -1,5 +1,8 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useRowSelection } from "../useRowSelection.js"
+
 import { clsx } from "clsx"
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
@@ -170,8 +173,12 @@ export function ApprovalInbox({
   const [selectedId, setSelectedId] = useState<string>()
   const submit = useDecisionGuard(requests, onDecision)
   const term = query.toLocaleLowerCase().trim()
-  const visible = requests.filter((request) => matches(request, filter, term))
+  const visible = useMemo(
+    () => requests.filter((request) => matches(request, filter, term)),
+    [requests, filter, term],
+  )
   const selected = visible.find(({ id }) => id === selectedId) ?? visible[0]
+  useRowSelection(list, 'button[aria-pressed="true"]', selected?.id, visible)
   const reviewed = requests.filter(({ decision }) => decision).length
   const counts = { pending: requests.length - reviewed, reviewed, all: requests.length }
 
@@ -214,28 +221,37 @@ export function ApprovalInbox({
           <p role="status" className="limo-approval-inbox-count">
             {resultLabel(visible.length, filter, term)}
           </p>
-          {!!visible.length && (
-            <ul ref={list} role="list" aria-label="Approval requests" className="limo-approval-inbox-list">
-              {visible.map((request) => (
-                <RequestRow
-                  key={request.id}
-                  request={request}
-                  selected={request === selected}
-                  onSelect={setSelectedId}
-                  restoreFocus={restoreFocus}
-                />
-              ))}
-            </ul>
-          )}
+          <AdaptiveHeight>
+            {!!visible.length && (
+              <ul
+                ref={list}
+                role="list"
+                aria-label="Approval requests"
+                className="limo-approval-inbox-list"
+              >
+                {visible.map((request) => (
+                  <RequestRow
+                    key={request.id}
+                    request={request}
+                    selected={request === selected}
+                    onSelect={setSelectedId}
+                    restoreFocus={restoreFocus}
+                  />
+                ))}
+              </ul>
+            )}
+          </AdaptiveHeight>
         </div>
-        {selected && (
-          <RequestDetail
-            key={selected.id + (selected.decision ? ":reviewed" : ":pending")}
-            request={selected}
-            onDecision={submit}
-            restoreFocus={restoreFocus}
-          />
-        )}
+        <AdaptiveHeight className="limo-approval-inspector">
+          {selected && (
+            <RequestDetail
+              key={selected.id + (selected.decision ? ":reviewed" : ":pending")}
+              request={selected}
+              onDecision={submit}
+              restoreFocus={restoreFocus}
+            />
+          )}
+        </AdaptiveHeight>
       </div>
     </section>
   )

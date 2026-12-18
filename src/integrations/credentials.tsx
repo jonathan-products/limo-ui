@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx"
 import { useState, type FormEvent, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { Badge } from "../controls/status.js"
@@ -87,22 +88,24 @@ export function ConnectedAccounts({
 }: ConnectedAccountsProps) {
   return (
     <section className={clsx("limo-connections", className)} aria-label={label}>
-      {accounts.length ? (
-        <ul className="limo-integration-results">
-          {accounts.map((account) => (
-            <ConnectedAccountEntry
-              key={account.id}
-              account={account}
-              onConnect={onConnect}
-              onDisconnect={onDisconnect}
-            />
-          ))}
-        </ul>
-      ) : (
-        <div className="limo-integration-empty" role="status">
-          {emptyMessage}
-        </div>
-      )}
+      <AdaptiveHeight>
+        {accounts.length ? (
+          <ul className="limo-integration-results">
+            {accounts.map((account) => (
+              <ConnectedAccountEntry
+                key={account.id}
+                account={account}
+                onConnect={onConnect}
+                onDisconnect={onDisconnect}
+              />
+            ))}
+          </ul>
+        ) : (
+          <div className="limo-integration-empty" role="status">
+            {emptyMessage}
+          </div>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }
@@ -136,25 +139,27 @@ function CreateKey({ onCreate }: { onCreate: NonNullable<APIKeyManagerProps["onC
   }
   return (
     <form className="limo-key-create" onSubmit={submit}>
-      <div className="limo-integration-actions">
-        <Input
-          aria-label="Key name"
-          placeholder="Key name"
-          maxLength={100}
-          value={name}
-          onValueChange={setName}
-          readOnly={save.state === "pending"}
-        />
-        <Button size="sm" type="submit" loading={save.state === "pending"} disabled={!name.trim()}>
-          Create key
-        </Button>
-      </div>
-      {save.state === "failed" && (
-        <div className="limo-integration-error" role="alert">
-          Could not create the key. Try again.
+      <AdaptiveHeight contentClassName="limo-key-layout">
+        <div className="limo-integration-actions">
+          <Input
+            aria-label="Key name"
+            placeholder="Key name"
+            maxLength={100}
+            value={name}
+            onValueChange={setName}
+            readOnly={save.state === "pending"}
+          />
+          <Button size="sm" type="submit" loading={save.state === "pending"} disabled={!name.trim()}>
+            Create key
+          </Button>
         </div>
-      )}
-      {save.state === "complete" && <div role="status">Key created.</div>}
+        {save.state === "failed" && (
+          <div className="limo-integration-error" role="alert">
+            Could not create the key. Try again.
+          </div>
+        )}
+        {save.state === "complete" && <div role="status">Key created.</div>}
+      </AdaptiveHeight>
     </form>
   )
 }
@@ -170,39 +175,41 @@ export function APIKeyManager({
   return (
     <section className={clsx("limo-api-keys", className)} aria-label={label}>
       {onCreate && <CreateKey onCreate={onCreate} />}
-      {keys.length ? (
-        <ul className="limo-integration-results">
-          {keys.map((key) => (
-            <li key={key.id}>
-              <div className="limo-integration-heading">
-                <strong>{key.name}</strong>
-                <Badge tone={key.status === "active" ? "success" : "neutral"}>
-                  {key.status === "active" ? "Active" : "Revoked"}
-                </Badge>
-              </div>
-              <div className="limo-integration-row">
-                <span>
-                  {key.prefix && <code>{key.prefix.slice(0, 6)}••••</code>}
-                  {key.lastUsed && <small>Last used {key.lastUsed}</small>}
-                </span>
-                {key.status === "active" && onRevoke && (
-                  <SettingsConfirmation
-                    title={"Revoke " + key.name + "?"}
-                    description="Clients using this key will lose access."
-                    triggerLabel={"Revoke " + key.name}
-                    confirmLabel="Revoke key"
-                    onConfirm={() => onRevoke(key.id)}
-                  />
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="limo-integration-empty" role="status">
-          {emptyMessage}
-        </div>
-      )}
+      <AdaptiveHeight>
+        {keys.length ? (
+          <ul className="limo-integration-results">
+            {keys.map((key) => (
+              <li key={key.id}>
+                <div className="limo-integration-heading">
+                  <strong>{key.name}</strong>
+                  <Badge tone={key.status === "active" ? "success" : "neutral"}>
+                    {key.status === "active" ? "Active" : "Revoked"}
+                  </Badge>
+                </div>
+                <div className="limo-integration-row">
+                  <span>
+                    {key.prefix && <code>{key.prefix.slice(0, 6)}••••</code>}
+                    {key.lastUsed && <small>Last used {key.lastUsed}</small>}
+                  </span>
+                  {key.status === "active" && onRevoke && (
+                    <SettingsConfirmation
+                      title={"Revoke " + key.name + "?"}
+                      description="Clients using this key will lose access."
+                      triggerLabel={"Revoke " + key.name}
+                      confirmLabel="Revoke key"
+                      onConfirm={() => onRevoke(key.id)}
+                    />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="limo-integration-empty" role="status">
+            {emptyMessage}
+          </div>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }

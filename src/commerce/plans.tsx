@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx"
 import { useState, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Badge, Card } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
@@ -43,14 +44,11 @@ export function PricingTable({
   const [local, setLocal] = useState(defaultInterval)
   const billing = interval ?? local
   const period = intervals.find(({ id }) => id === billing)?.period
-  if (!plans.length)
-    return (
-      <Text size="sm" tone="muted" className={className}>
-        No plans available
-      </Text>
-    )
-
-  return (
+  const pricing = !plans.length ? (
+    <Text size="sm" tone="muted" className={className}>
+      No plans available
+    </Text>
+  ) : (
     <section aria-label="Pricing plans" className={clsx("limo-pricing-table", className)}>
       <div className="limo-commerce-actions" role="group" aria-label="Billing interval">
         {intervals.map(({ id, label }) => (
@@ -80,7 +78,7 @@ export function PricingTable({
                 {plan.description}
               </Text>
             )}
-            <div className="limo-commerce-price">
+            <div key={billing} className="limo-commerce-price">
               <Text as="span" size="lg" weight="semibold">
                 {plan.price[billing]}
               </Text>
@@ -117,6 +115,7 @@ export function PricingTable({
       </div>
     </section>
   )
+  return <AdaptiveHeight>{pricing}</AdaptiveHeight>
 }
 
 export interface ComparedPlan {
@@ -148,45 +147,45 @@ export function PlanComparison({
   label = "Compare plans",
   className,
 }: PlanComparisonProps) {
-  if (!plans.length || !features.length)
-    return (
+  const comparison =
+    !plans.length || !features.length ? (
       <Text size="sm" tone="muted" className={className}>
         No plan features to compare
       </Text>
-    )
-  return (
-    <div
-      className={clsx("limo-commerce-table-scroll", className)}
-      role="region"
-      aria-label={label}
-      tabIndex={0}
-    >
-      <table className="limo-commerce-table" aria-label={label}>
-        <thead>
-          <tr>
-            <th scope="col">Feature</th>
-            {plans.map((plan) => (
-              <th key={plan.id} scope="col">
-                {plan.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {features.map((feature) => (
-            <tr key={feature.id}>
-              <th scope="row">{feature.label}</th>
+    ) : (
+      <div
+        className={clsx("limo-commerce-table-scroll", className)}
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+      >
+        <table className="limo-commerce-table" aria-label={label}>
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
               {plans.map((plan) => (
-                <td key={plan.id}>
-                  {renderFeature(
-                    Object.hasOwn(feature.values, plan.id) ? feature.values[plan.id] : undefined,
-                  )}
-                </td>
+                <th key={plan.id} scope="col">
+                  {plan.name}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
+          </thead>
+          <tbody>
+            {features.map((feature) => (
+              <tr key={feature.id}>
+                <th scope="row">{feature.label}</th>
+                {plans.map((plan) => (
+                  <td key={plan.id}>
+                    {renderFeature(
+                      Object.hasOwn(feature.values, plan.id) ? feature.values[plan.id] : undefined,
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  return <AdaptiveHeight>{comparison}</AdaptiveHeight>
 }

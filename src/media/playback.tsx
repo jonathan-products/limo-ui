@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 
 function positive(value: number) {
@@ -235,7 +236,7 @@ export function AudioTrim({ duration, value, defaultValue, onValueChange, onAppl
       if (!(cause instanceof DOMException && cause.name === "AbortError")) setError("Preview unavailable")
     }
   }
-  return (
+  const controls = (
     <div className="limo-media-controls">
       <label>
         Trim start
@@ -295,4 +296,5 @@ export function AudioTrim({ duration, value, defaultValue, onValueChange, onAppl
       {error && <p role="alert">{error}</p>}
     </div>
   )
+  return <AdaptiveHeight>{controls}</AdaptiveHeight>
 }

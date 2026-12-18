@@ -48,37 +48,39 @@ test("searches and selects a nested item by keyboard at 320px in dark reduced-mo
   await expect(popup).toBeHidden()
 })
 
-test("reveals the committed row in a scrolled tree without taking focus from search on reopen", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 320, height: 820 })
-  await page.emulateMedia({ reducedMotion: "reduce" })
-  await page.goto("/#/components/TreeSelect")
-  await page.addStyleTag({ content: ".limo-tree-select-options { max-block-size: 76px; }" })
-  const trigger = page.getByRole("button", { name: /Destination folder/ })
-  const popup = page.getByRole("dialog", { name: "Destination folder" })
-  const search = popup.getByRole("searchbox", { name: "Search items" })
-  const choice = popup.getByRole("treeitem", { name: "Customer interview summaries and observations" })
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test(`reveals the committed row in a scrolled tree while search keeps focus (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 820 })
+    await page.emulateMedia({ reducedMotion })
+    await page.goto("/#/components/TreeSelect")
+    await page.addStyleTag({ content: ".limo-tree-select-options { max-block-size: 76px; }" })
+    const trigger = page.getByRole("button", { name: /Destination folder/ })
+    const popup = page.getByRole("dialog", { name: "Destination folder" })
+    const search = popup.getByRole("searchbox", { name: "Search items" })
+    const choice = popup.getByRole("treeitem", { name: "Customer interview summaries and observations" })
 
-  await trigger.press("Enter")
-  await expect(search).toBeFocused()
-  await search.fill("interview")
-  await page.keyboard.press("Tab")
-  await page.keyboard.press("End")
-  await page.keyboard.press("Enter")
-  await expect(popup).toBeHidden()
+    await trigger.press("Enter")
+    await expect(search).toBeFocused()
+    await search.fill("interview")
+    await page.keyboard.press("Tab")
+    await page.keyboard.press("End")
+    await page.keyboard.press("Enter")
+    await expect(popup).toBeHidden()
 
-  await trigger.press("Enter")
-  await expect(search).toBeFocused()
-  await expect(choice).toHaveAttribute("aria-selected", "true")
-  await expect
-    .poll(() =>
-      choice.evaluate((item) => {
-        const options = item.closest(".limo-tree-select-options")!
-        const row = item.getBoundingClientRect()
-        const viewport = options.getBoundingClientRect()
-        return row.top >= viewport.top && row.bottom <= viewport.bottom
-      }),
-    )
-    .toBe(true)
-})
+    await trigger.press("Enter")
+    await expect(search).toBeFocused()
+    await expect(choice).toHaveAttribute("aria-selected", "true")
+    await expect
+      .poll(() =>
+        choice.evaluate((item) => {
+          const options = item.closest(".limo-tree-select-options")!
+          const row = item.getBoundingClientRect()
+          const viewport = options.getBoundingClientRect()
+          return row.top >= viewport.top && row.bottom <= viewport.bottom
+        }),
+      )
+      .toBe(true)
+  })
+}

@@ -3,6 +3,7 @@
 import { clsx } from "clsx"
 import { Plug } from "lucide-react"
 import { useState, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { Badge } from "../controls/status.js"
@@ -85,35 +86,37 @@ export function IntegrationDirectory({
           <CategoryFilter categories={categories} value={current} onValueChange={setCategory} />
         )}
       </div>
-      {shown.length ? (
-        <ul className="limo-integration-results">
-          {shown.map((item) => (
-            <li key={item.id}>
-              <div className="limo-integration-heading">
-                <span aria-hidden="true">{item.icon ?? <Plug size={16} />}</span>
-                <strong>{item.name}</strong>
-                {item.status === "connected" && <Badge tone="success">Connected</Badge>}
-                {item.status === "unavailable" && <Badge>Unavailable</Badge>}
-              </div>
-              <p>{item.description}</p>
-              {item.status !== "unavailable" && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  aria-label={(item.status === "connected" ? "Manage " : "Set up ") + item.name}
-                  onClick={() => onOpen(item.id)}
-                >
-                  {item.status === "connected" ? "Manage" : "Set up"}
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="limo-integration-empty" role="status">
-          {emptyMessage}
-        </div>
-      )}
+      <AdaptiveHeight className="limo-integration-matches">
+        {shown.length ? (
+          <ul className="limo-integration-results">
+            {shown.map((item) => (
+              <li key={item.id}>
+                <div className="limo-integration-heading">
+                  <span aria-hidden="true">{item.icon ?? <Plug size={16} />}</span>
+                  <strong>{item.name}</strong>
+                  {item.status === "connected" && <Badge tone="success">Connected</Badge>}
+                  {item.status === "unavailable" && <Badge>Unavailable</Badge>}
+                </div>
+                <p>{item.description}</p>
+                {item.status !== "unavailable" && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    aria-label={(item.status === "connected" ? "Manage " : "Set up ") + item.name}
+                    onClick={() => onOpen(item.id)}
+                  >
+                    {item.status === "connected" ? "Manage" : "Set up"}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="limo-integration-empty" role="status">
+            {emptyMessage}
+          </div>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }
@@ -182,28 +185,30 @@ export function AuditLog({
           <CategoryFilter categories={categories} value={current} onValueChange={setCategory} />
         )}
       </div>
-      {filtered.length ? (
-        <ol>
-          {filtered.map((event) => (
-            <li key={event.id}>
-              {event.detail != null ? (
-                <details>
-                  <summary>
-                    <AuditSummary event={event} />
-                  </summary>
-                  <div className="limo-audit-detail">{event.detail}</div>
-                </details>
-              ) : (
-                <AuditSummary event={event} />
-              )}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <div className="limo-integration-empty" role="status">
-          {emptyMessage}
-        </div>
-      )}
+      <AdaptiveHeight className="limo-integration-matches">
+        {filtered.length ? (
+          <ol>
+            {filtered.map((event) => (
+              <li key={event.id}>
+                {event.detail != null ? (
+                  <details>
+                    <summary>
+                      <AuditSummary event={event} />
+                    </summary>
+                    <div className="limo-audit-detail">{event.detail}</div>
+                  </details>
+                ) : (
+                  <AuditSummary event={event} />
+                )}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="limo-integration-empty" role="status">
+            {emptyMessage}
+          </div>
+        )}
+      </AdaptiveHeight>
     </section>
   )
 }

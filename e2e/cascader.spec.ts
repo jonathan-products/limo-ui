@@ -44,6 +44,11 @@ test("keeps one column visible on a phone and preserves a selection when cancell
 
   await trigger.press("Enter")
   await expect(getOption("Munich")).toBeFocused()
+  const selectedColumn = popup.locator("[data-active-column]")
+  await expect(selectedColumn).toHaveAttribute("data-limo-row-selection", /^(move|resize)$/)
+  expect(
+    await selectedColumn.evaluate((column) => getComputedStyle(column, "::before").transitionDuration),
+  ).toBe("0s")
   await page.keyboard.press("ArrowLeft")
   await expect(getOption("Germany")).toBeFocused()
   await page.keyboard.press("Escape")
@@ -53,6 +58,7 @@ test("keeps one column visible on a phone and preserves a selection when cancell
 
 test("shows multiple columns on desktop and takes the visually forward arrow in RTL", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 900 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.goto("/#/components/Cascader")
   await page.locator("html").evaluate((html) => html.setAttribute("dir", "rtl"))
   const trigger = page.getByRole("button", { name: /^Destination:/ })
@@ -72,5 +78,34 @@ test("shows multiple columns on desktop and takes the visually forward arrow in 
   await page.keyboard.press("ArrowRight")
   await expect(option("Germany")).toBeFocused()
   await expect(columns).toHaveCount(2)
+  const rootColumn = columns.first()
+  await expect(rootColumn).toHaveAttribute("data-limo-row-selection", /^(move|resize)$/)
+  await expect(rootColumn.locator('[aria-current="true"]')).toHaveText("Europe")
+  await rootColumn.evaluate((column) => {
+    column.addEventListener("transitionrun", (event) => {
+      if (
+        event instanceof TransitionEvent &&
+        event.pseudoElement === "::before" &&
+        event.propertyName === "transform"
+      ) {
+        column.setAttribute("data-marker-moved", "true")
+      }
+    })
+  })
+  await option("Americas").focus()
+  await page.keyboard.press("Enter")
+  await expect(option("Canada")).toBeFocused()
+  await expect(option("Canada")).toHaveCSS("outline-style", "solid")
+  await expect(rootColumn.locator('[aria-current="true"]')).toHaveText("Americas")
+  await expect(rootColumn).toHaveAttribute("data-marker-moved", "true")
+  await expect
+    .poll(() =>
+      rootColumn.evaluate((column) => {
+        const selected = column.querySelector<HTMLElement>('[aria-current="true"]')!
+        const marker = new DOMMatrixReadOnly(getComputedStyle(column, "::before").transform)
+        return Math.abs(marker.m42 - selected.offsetTop)
+      }),
+    )
+    .toBeLessThan(1)
   await expect(trigger).toHaveText("Choose a destination")
 })

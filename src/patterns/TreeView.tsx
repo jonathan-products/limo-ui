@@ -1,5 +1,9 @@
 "use client"
 
+import { Collapsible } from "@base-ui/react/collapsible"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useRowSelection } from "../useRowSelection.js"
+
 import { clsx } from "clsx"
 import { ChevronRight } from "lucide-react"
 import {
@@ -163,10 +167,14 @@ function TreeRows(props: TreeRowsProps) {
             {item.description}
           </span>
         )}
-        {open && (
-          <div role="group">
-            <TreeRows {...props} nodes={children} />
-          </div>
+        {branch && (
+          <Collapsible.Root open={open}>
+            <Collapsible.Panel className="limo-tree-branch" aria-hidden={!open || undefined}>
+              <div role="group">
+                <TreeRows {...props} nodes={children} />
+              </div>
+            </Collapsible.Panel>
+          </Collapsible.Root>
         )}
       </div>
     )
@@ -187,6 +195,7 @@ export function TreeView({
 }: TreeViewProps) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
+  const itemsRef = useRef<HTMLDivElement>(null)
   const [focusId, setFocusId] = useState<string>()
   const [localSelected, setLocalSelected] = useState(defaultSelectedId ?? null)
   const [localExpanded, setLocalExpanded] = useState(defaultExpandedIds)
@@ -200,6 +209,7 @@ export function TreeView({
     visibleAncestor(focusId === undefined ? undefined : nodes.get(focusId), byVisibleId) ?? initial
   const currentId = active?.item.id
   const find = useTreeSearch()
+  useRowSelection(itemsRef, '.limo-tree-row[data-selected]:not([aria-hidden="true"] *)', selected, visible)
 
   useEffect(() => {
     if (focusId !== undefined && currentId !== focusId) setFocusId(currentId)
@@ -282,25 +292,29 @@ export function TreeView({
       onFocus={() => move(initial)}
       onKeyDown={onKeyDown}
     >
-      {active ? (
-        <TreeRows
-          nodes={roots}
-          domId={domId}
-          activeId={currentId}
-          selectedId={selected}
-          expanded={expanded}
-          onClick={(node, disclose) => {
-            root.current?.focus({ preventScroll: true })
-            move(node)
-            if (disclose) toggle(node)
-            else activate(node)
-          }}
-        />
-      ) : (
-        <div className="limo-tree-empty" role="status">
-          No items
+      <AdaptiveHeight>
+        <div className="limo-tree-items" ref={itemsRef}>
+          {active ? (
+            <TreeRows
+              nodes={roots}
+              domId={domId}
+              activeId={currentId}
+              selectedId={selected}
+              expanded={expanded}
+              onClick={(node, disclose) => {
+                root.current?.focus({ preventScroll: true })
+                move(node)
+                if (disclose) toggle(node)
+                else activate(node)
+              }}
+            />
+          ) : (
+            <div className="limo-tree-empty" role="status">
+              No items
+            </div>
+          )}
         </div>
-      )}
+      </AdaptiveHeight>
     </div>
   )
 }

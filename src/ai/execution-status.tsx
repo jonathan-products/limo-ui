@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { ArrowRight } from "lucide-react"
 import { useState, type ReactNode } from "react"
@@ -80,11 +81,13 @@ export function ToolCallInspector({
   const selected = calls.find(({ id }) => id === (value ?? local)) ?? calls[0]
   if (!selected)
     return (
-      <Text size="sm" tone="muted" className={className}>
-        No tool calls
-      </Text>
+      <AdaptiveHeight className="limo-execution-size">
+        <Text size="sm" tone="muted" className={className}>
+          No tool calls
+        </Text>
+      </AdaptiveHeight>
     )
-  return (
+  const inspector = (
     <section aria-label={label} className={clsx("limo-tool-inspector", className)}>
       <ul>
         {calls.map((call) => (
@@ -147,6 +150,7 @@ export function ToolCallInspector({
       </div>
     </section>
   )
+  return <AdaptiveHeight className="limo-execution-size">{inspector}</AdaptiveHeight>
 }
 
 export type HandoffDecision = "accept" | "decline"
@@ -180,7 +184,7 @@ export function AgentHandoffCard({
   className,
 }: AgentHandoffProps) {
   const state = handoffStates[status]
-  return (
+  const card = (
     <section aria-label="Agent handoff" className={clsx("limo-agent-handoff", className)}>
       <div className="limo-agent-handoff-route">
         <Text size="sm" weight="semibold">
@@ -212,6 +216,7 @@ export function AgentHandoffCard({
       )}
     </section>
   )
+  return <AdaptiveHeight className="limo-execution-size">{card}</AdaptiveHeight>
 }
 
 export interface BackgroundTask {
@@ -245,7 +250,7 @@ export function BackgroundTaskQueue({
 }: BackgroundTaskQueueProps) {
   const [activeOnly, setActiveOnly] = useState(false)
   const shown = activeOnly ? tasks.filter(({ status }) => cancellable(status)) : tasks
-  return (
+  const queue = (
     <section aria-label={label} className={clsx("limo-background-task-queue", className)}>
       <div role="group" aria-label="Filter tasks" className="limo-execution-actions">
         <Button
@@ -326,4 +331,5 @@ export function BackgroundTaskQueue({
       )}
     </section>
   )
+  return <AdaptiveHeight className="limo-execution-size">{queue}</AdaptiveHeight>
 }

@@ -1,7 +1,17 @@
 "use client"
 
 import { clsx } from "clsx"
-import type { KeyboardEvent, ReactElement, SVGProps } from "react"
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactElement,
+  type SVGProps,
+} from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 
 export interface ChartDatum {
   label: string
@@ -31,11 +41,65 @@ function chartRows<T extends ChartDatum>(data: readonly T[], positive = false) {
   )
 }
 
+type Row = { datum: ChartDatum; index: number }
+const rowKey = ({ datum, index }: Row) => index + ":" + datum.label
+
+function useInspection(rows: readonly Row[]) {
+  const root = useRef<HTMLElement>(null)
+  const id = useId()
+  const [hover, setHover] = useState<string>()
+  const [focus, setFocus] = useState<string>()
+  const active = rows.find((row) => rowKey(row) === (hover ?? focus))
+  if (hover && !active) setHover(undefined)
+  if (focus && !rows.some((row) => rowKey(row) === focus)) setFocus(undefined)
+  const inspecting = !!active
+  useEffect(() => {
+    const figure = root.current
+    if (!figure || !inspecting) return
+    const owner = figure.ownerDocument
+    function clear() {
+      setHover(undefined)
+      setFocus(undefined)
+    }
+    function escape(event: globalThis.KeyboardEvent) {
+      if (event.key !== "Escape") return
+      if (event.composedPath().includes(figure!)) event.stopPropagation()
+      clear()
+    }
+    function outside(event: globalThis.PointerEvent) {
+      if (!event.composedPath().includes(figure!)) clear()
+    }
+    owner.addEventListener("keydown", escape, true)
+    owner.addEventListener("pointerdown", outside)
+    return () => {
+      owner.removeEventListener("keydown", escape, true)
+      owner.removeEventListener("pointerdown", outside)
+    }
+  }, [inspecting])
+
+  function preview(row: Row) {
+    return {
+      "data-active": active?.index === row.index ? "" : undefined,
+      onPointerEnter: (event: PointerEvent) => {
+        if (event.pointerType !== "touch") setHover(rowKey(row))
+      },
+      onPointerLeave: () => setHover(undefined),
+    }
+  }
+  function focusRow(row: Row) {
+    setFocus(rowKey(row))
+    setHover(undefined)
+  }
+  return { root, active, id, preview, focusRow, blur: () => setFocus(undefined) }
+}
+
+type Inspection = ReturnType<typeof useInspection>
 type ChartMarkProps = SVGProps<SVGGElement>
 function markProps<T extends ChartDatum>(
   row: { datum: T; index: number },
   format: (value: number) => string,
   select: ChartProps<T>["onSelect"],
+  inspection: Inspection,
   combined = false,
 ): ChartMarkProps {
   const { datum, index } = row
@@ -44,13 +108,22 @@ function markProps<T extends ChartDatum>(
   function onKeyDown(event: KeyboardEvent<SVGGElement>) {
     if (event.key !== "Enter" && event.key !== " ") return
     event.preventDefault()
+    inspection.focusRow(row)
     select?.(datum, index)
   }
   return {
     role: select ? "button" : "img",
     tabIndex: 0,
     "aria-label": label,
-    onClick: select ? () => select(datum, index) : undefined,
+    ...inspection.preview(row),
+    "aria-describedby": inspection.active?.index === index ? inspection.id : undefined,
+    onFocus: () => inspection.focusRow(row),
+    onBlur: inspection.blur,
+    onClick: (event) => {
+      event.currentTarget.focus({ preventScroll: true })
+      inspection.focusRow(row)
+      select?.(datum, index)
+    },
     onKeyDown: select ? onKeyDown : undefined,
     className: "limo-chart-mark",
   }
@@ -64,6 +137,8 @@ function ChartFigure<T extends ChartDatum>({
   children,
   combined = false,
   scatter = false,
+  share,
+  inspection,
 }: {
   label: string
   rows: readonly { datum: T; index: number }[]
@@ -72,42 +147,62 @@ function ChartFigure<T extends ChartDatum>({
   children: ReactElement
   combined?: boolean
   scatter?: boolean
+  share?: (row: Row) => number
+  inspection: Inspection
 }) {
+  const { active, root, id } = inspection
+  const datum = active?.datum
   return (
-    <figure className={clsx("limo-report-chart", className)}>
-      <figcaption>{label}</figcaption>
-      {rows.length === 0 ? (
-        <p>No data available</p>
-      ) : (
-        <>
-          {children}
-          <details>
-            <summary>View values</summary>
-            <table aria-label={label + " values"}>
-              <thead>
-                <tr>
-                  <th scope="col">Item</th>
-                  {scatter && <th scope="col">X</th>}
-                  <th scope="col">Value</th>
-                  {combined && <th scope="col">Comparison</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(({ datum, index }) => (
-                  <tr key={index}>
-                    <th scope="row">{datum.label}</th>
-                    {scatter && <td>{Number.isFinite(datum.x) ? format(datum.x!) : "—"}</td>}
-                    <td>{format(datum.value)}</td>
-                    {combined && (
-                      <td>{Number.isFinite(datum.comparison) ? format(datum.comparison!) : "—"}</td>
-                    )}
+    <figure ref={root} className={clsx("limo-report-chart", className)}>
+      <figcaption>
+        <span>{label}</span>
+        {active && datum && (
+          <span role="tooltip" id={id}>
+            {datum.label}: {format(datum.value)}
+            {combined && Number.isFinite(datum.comparison) && " · Comparison: " + format(datum.comparison!)}
+            {scatter && Number.isFinite(datum.x) && " · X: " + format(datum.x!)}
+            {share &&
+              " · " +
+                new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 2 }).format(
+                  share(active),
+                )}
+          </span>
+        )}
+      </figcaption>
+      <AdaptiveHeight contentClassName="limo-report-body">
+        {rows.length === 0 ? (
+          <p>No data available</p>
+        ) : (
+          <>
+            {children}
+            <details>
+              <summary>View values</summary>
+              <table aria-label={label + " values"}>
+                <thead>
+                  <tr>
+                    <th scope="col">Item</th>
+                    {scatter && <th scope="col">X</th>}
+                    <th scope="col">Value</th>
+                    {combined && <th scope="col">Comparison</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </details>
-        </>
-      )}
+                </thead>
+                <tbody>
+                  {rows.map(({ datum, index }) => (
+                    <tr key={index} {...inspection.preview({ datum, index })}>
+                      <th scope="row">{datum.label}</th>
+                      {scatter && <td>{Number.isFinite(datum.x) ? format(datum.x!) : "—"}</td>}
+                      <td>{format(datum.value)}</td>
+                      {combined && (
+                        <td>{Number.isFinite(datum.comparison) ? format(datum.comparison!) : "—"}</td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </>
+        )}
+      </AdaptiveHeight>
     </figure>
   )
 }
@@ -121,6 +216,7 @@ function Cartesian({
   onSelect,
 }: ChartProps & { mode: PlotMode }) {
   const rows = chartRows(data)
+  const inspection = useInspection(rows)
   const magnitude = rows.reduce(
     (max, { datum }) =>
       Math.max(
@@ -182,6 +278,7 @@ function Cartesian({
   ).path
   return (
     <ChartFigure
+      inspection={inspection}
       label={label}
       rows={rows}
       format={formatValue}
@@ -210,10 +307,7 @@ function Cartesian({
           <path d={comparisonPath} className="limo-chart-line limo-chart-comparison" aria-hidden="true" />
         )}
         {points.map(({ row, cx, start, end, comparison }) => (
-          <g key={row.index} {...markProps(row, formatValue, onSelect, mode === "combined")}>
-            <title>
-              {row.datum.label}: {formatValue(row.datum.value)}
-            </title>
+          <g key={row.index} {...markProps(row, formatValue, onSelect, inspection, mode === "combined")}>
             {isLine || mode === "scatter" ? (
               <circle cx={cx} cy={y(end)} r={5} className="limo-chart-dot" />
             ) : (
@@ -273,6 +367,7 @@ function Proportions({
   mode,
 }: ChartProps & { mode: "donut" | "radial" | "radar" | "funnel" }) {
   const rows = chartRows(data, true)
+  const inspection = useInspection(rows)
   const max = rows.reduce((result, { datum }) => Math.max(result, datum.value), 0)
   const values = rows.map(({ datum }) => datum.value / max)
   const total = values.reduce((sum, value) => sum + value, 0)
@@ -283,7 +378,14 @@ function Proportions({
     return [160 + radius * Math.cos(angle), 78 + radius * Math.sin(angle)] as const
   }
   return (
-    <ChartFigure label={label} rows={rows} format={formatValue} className={className}>
+    <ChartFigure
+      inspection={inspection}
+      share={mode === "donut" ? ({ datum }) => datum.value / max / total : undefined}
+      label={label}
+      rows={rows}
+      format={formatValue}
+      className={className}
+    >
       <svg viewBox="0 0 320 156" role="group" aria-label={label + " plot"}>
         {mode === "radar" && (
           <>
@@ -309,10 +411,7 @@ function Proportions({
           const top = PAD + i * step
           const [cx, cy] = polar(i, values[i] * 63)
           return (
-            <g key={row.index} {...markProps(row, formatValue, onSelect)} data-palette={i % 4}>
-              <title>
-                {row.datum.label}: {formatValue(row.datum.value)}
-              </title>
+            <g key={row.index} {...markProps(row, formatValue, onSelect, inspection)} data-palette={i % 4}>
               {(mode === "donut" || mode === "radial") && (
                 <circle
                   cx="160"
@@ -369,14 +468,22 @@ export function RegionMap({
   onSelect,
 }: RegionMapProps) {
   const rows = chartRows(regions)
+  const inspection = useInspection(rows)
   return (
-    <ChartFigure label={label} rows={rows} format={formatValue} className={className}>
+    <ChartFigure
+      inspection={inspection}
+      label={label}
+      rows={rows}
+      format={formatValue}
+      className={className}
+    >
       <svg viewBox={viewBox} role="group" aria-label={label + " map"}>
         {rows.map((row, index) => (
-          <g key={row.index} {...markProps(row, formatValue, onSelect)} data-palette={index % 4}>
-            <title>
-              {row.datum.label}: {formatValue(row.datum.value)}
-            </title>
+          <g
+            key={row.index}
+            {...markProps(row, formatValue, onSelect, inspection)}
+            data-palette={index % 4}
+          >
             <path className="limo-chart-region" d={row.datum.path} />
           </g>
         ))}

@@ -10,6 +10,7 @@ import {
   useState,
   type KeyboardEvent,
 } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Textarea, type TextareaProps } from "../controls/fields.js"
 
 export interface MentionOption {
@@ -260,25 +261,29 @@ export const Mentions = forwardRef<HTMLTextAreaElement, MentionsProps>(function 
         }}
         onKeyDown={keyDown}
       />
-      {open && (
-        <ul id={listId} role="listbox" aria-label={suggestionsLabel} className="limo-mentions-list">
-          {matches.map((option, position) => (
-            <li
-              id={optionId(position)}
-              key={option.value}
-              role="option"
-              aria-label={option.label + " @" + option.value}
-              aria-disabled={option.disabled || undefined}
-              aria-selected={position === index}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => choose(option)}
-            >
-              <span>{option.label} </span>
-              <small>@{option.value}</small>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="limo-mentions-popup" data-open={open || undefined}>
+        <AdaptiveHeight className="limo-mentions-results">
+          {open && (
+            <ul id={listId} role="listbox" aria-label={suggestionsLabel} className="limo-mentions-list">
+              {matches.map((option, position) => (
+                <li
+                  id={optionId(position)}
+                  key={option.value}
+                  role="option"
+                  aria-label={option.label + " @" + option.value}
+                  aria-disabled={option.disabled || undefined}
+                  aria-selected={position === index}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => choose(option)}
+                >
+                  <span>{option.label} </span>
+                  <small>@{option.value}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AdaptiveHeight>
+      </div>
     </div>
   )
 })

@@ -69,6 +69,8 @@
 }
 
 .limo-cascader-column {
+  position: relative;
+  isolation: isolate;
   flex: 1 0 min(100%, 9rem);
   min-inline-size: 0;
   min-block-size: var(--limo-control-md);
@@ -83,10 +85,15 @@
   padding: var(--limo-space-2);
 }
 
+.limo-cascader-column[data-limo-row-selection]::before {
+  inset-inline: var(--limo-space-1);
+}
+
 .limo-action-item.limo-cascader-option {
+  box-sizing: border-box;
   inline-size: 100%;
   justify-content: space-between;
-  border: 0;
+  border: 1px solid transparent;
   background: transparent;
   font-family: inherit;
   font-size: inherit;
@@ -105,8 +112,26 @@
   cursor: default;
 }
 
-.limo-cascader-option:is([aria-current="true"], :hover:not(:disabled)) {
+.limo-cascader-option:hover:not(:disabled) {
   background: var(--limo-hover);
+}
+
+.limo-cascader-option[aria-current="true"] {
+  border-color: var(--limo-control-border);
+  background: var(--limo-subtle);
+}
+
+@media (forced-colors: none) {
+  .limo-cascader-column[data-limo-row-selection] .limo-cascader-option[aria-current="true"] {
+    border-color: transparent;
+    background: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .limo-cascader-option[aria-current="true"] {
+    border-color: Highlight;
+  }
 }
 
 .limo-cascader-option:focus-visible {

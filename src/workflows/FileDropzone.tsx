@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { forwardRef, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react"
 import { File as FileIcon, CloudUpload, X } from "lucide-react"
 import { clsx } from "clsx"
@@ -194,33 +195,35 @@ export const FileDropzone = forwardRef<HTMLButtonElement, FileDropzoneProps>(
 
     return (
       <div className={clsx("limo-dropzone", className)}>
-        <input
-          type="file"
-          ref={input}
-          hidden
-          disabled={disabled}
-          multiple={maxFiles > 1}
-          accept={accept}
-          onChange={(event) => {
-            if (event.target.files) add(event.target.files)
-            event.target.value = ""
-          }}
-        />
-        <DropTarget
-          trigger={target}
-          disabled={disabled}
-          description={description ?? hint}
-          browse={() => input.current?.click()}
-          add={add}
-        />
-        <SelectedFiles files={files} disabled={disabled} remove={removeAndFocus} />
-        {errors.length > 0 && (
-          <div role="alert" className="limo-workflow-error">
-            {errors.map((message, index) => (
-              <div key={index}>{message}</div>
-            ))}
-          </div>
-        )}
+        <AdaptiveHeight contentClassName="limo-file-content">
+          <input
+            type="file"
+            ref={input}
+            hidden
+            disabled={disabled}
+            multiple={maxFiles > 1}
+            accept={accept}
+            onChange={(event) => {
+              if (event.target.files) add(event.target.files)
+              event.target.value = ""
+            }}
+          />
+          <DropTarget
+            trigger={target}
+            disabled={disabled}
+            description={description ?? hint}
+            browse={() => input.current?.click()}
+            add={add}
+          />
+          <SelectedFiles files={files} disabled={disabled} remove={removeAndFocus} />
+          {errors.length > 0 && (
+            <div role="alert" className="limo-workflow-error">
+              {errors.map((message, index) => (
+                <div key={index}>{message}</div>
+              ))}
+            </div>
+          )}
+        </AdaptiveHeight>
       </div>
     )
   },

@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
@@ -94,11 +95,13 @@ export interface RunCheckpointsProps {
 export function RunCheckpoints({ checkpoints, onRestore, pendingId, className }: RunCheckpointsProps) {
   if (!checkpoints.length)
     return (
-      <Text className={className} size="sm" tone="muted">
-        No checkpoints
-      </Text>
+      <AdaptiveHeight className="limo-execution-size">
+        <Text className={className} size="sm" tone="muted">
+          No checkpoints
+        </Text>
+      </AdaptiveHeight>
     )
-  return (
+  const history = (
     <ol aria-label="Run checkpoints" className={clsx("limo-execution-history", className)}>
       {checkpoints.map((point) => (
         <li key={point.id}>
@@ -141,6 +144,7 @@ export function RunCheckpoints({ checkpoints, onRestore, pendingId, className }:
       ))}
     </ol>
   )
+  return <AdaptiveHeight className="limo-execution-size">{history}</AdaptiveHeight>
 }
 
 export interface AgentChange {
@@ -193,12 +197,14 @@ function affectedChanges(
 export function AgentChangeLedger({ changes, onUndo, pendingId, className }: AgentChangeLedgerProps) {
   if (!changes.length)
     return (
-      <Text className={className} size="sm" tone="muted">
-        No changes
-      </Text>
+      <AdaptiveHeight className="limo-execution-size">
+        <Text className={className} size="sm" tone="muted">
+          No changes
+        </Text>
+      </AdaptiveHeight>
     )
   const relations = indexDependents(changes)
-  return (
+  const ledger = (
     <ol aria-label="Agent change ledger" className={clsx("limo-execution-history", className)}>
       {changes.map((change) => {
         const affected = change.undone ? [] : affectedChanges(changes, relations, change.id)
@@ -269,4 +275,5 @@ export function AgentChangeLedger({ changes, onUndo, pendingId, className }: Age
       })}
     </ol>
   )
+  return <AdaptiveHeight className="limo-execution-size">{ledger}</AdaptiveHeight>
 }

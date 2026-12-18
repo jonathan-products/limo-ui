@@ -1,6 +1,6 @@
 .limo-tool-approval {
   display: grid;
-  gap: var(--limo-space-3);
+  grid-template-columns: minmax(0, 1fr);
   inline-size: 100%;
   max-inline-size: 29rem;
   min-inline-size: 0;
@@ -15,19 +15,25 @@
   overflow-wrap: anywhere;
 }
 
-.limo-tool-approval > header {
+.limo-tool-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--limo-space-3);
+}
+
+.limo-tool-layout > header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--limo-space-2);
 }
 
-.limo-tool-approval > header > svg {
+.limo-tool-layout > header > svg {
   flex: none;
   color: var(--limo-accent);
 }
 
-.limo-tool-approval > header > h2 {
+.limo-tool-layout > header > h2 {
   flex: 1 1 8rem;
   min-inline-size: 0;
   margin: 0;

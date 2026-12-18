@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Checkbox } from "../controls/choices.js"
 import { Alert, Progress } from "../controls/status.js"
@@ -308,23 +309,28 @@ export function SessionTimeoutWarning({
   }
 
   if (!Number.isFinite(remaining) || remaining > warnBefore) return null
-  if (remaining <= 0) return <Alert tone="danger">Session expired.</Alert>
 
   const seconds = Math.ceil(remaining / 1000)
   const time = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
   return (
-    <section className="limo-guidance-stack" aria-label="Session timeout">
-      <Alert tone="warning">Session expiring.</Alert>
-      <div className="limo-guidance-actions">
-        <span aria-live="off">{time} remaining</span>
-        {onExtend && (
-          <Button size="sm" variant="secondary" loading={state === "pending"} onClick={extend}>
-            Stay signed in
-          </Button>
-        )}
-      </div>
-      {state === "error" && <Alert tone="danger">The session could not be extended. Try again.</Alert>}
-    </section>
+    <AdaptiveHeight className="limo-session-notice">
+      {remaining <= 0 ? (
+        <Alert tone="danger">Session expired.</Alert>
+      ) : (
+        <section className="limo-guidance-stack" aria-label="Session timeout">
+          <Alert tone="warning">Session expiring.</Alert>
+          <div className="limo-guidance-actions">
+            <span aria-live="off">{time} remaining</span>
+            {onExtend && (
+              <Button size="sm" variant="secondary" loading={state === "pending"} onClick={extend}>
+                Stay signed in
+              </Button>
+            )}
+          </div>
+          {state === "error" && <Alert tone="danger">The session could not be extended. Try again.</Alert>}
+        </section>
+      )}
+    </AdaptiveHeight>
   )
 }
 

@@ -7,22 +7,38 @@
   display: block;
 }
 
-.limo-mentions-list {
+.limo-mentions-popup {
   position: absolute;
   inset-inline: 0;
   inset-block-start: calc(100% + var(--limo-space-1));
   z-index: var(--limo-z-overlay, 1000);
+  box-sizing: border-box;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  background: var(--limo-surface);
+  box-shadow: var(--limo-shadow-lg);
+}
+
+.limo-mentions-popup:not([data-open]) {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s var(--limo-duration);
+}
+
+.limo-mentions-popup > .limo-adaptive.limo-mentions-results {
+  overflow: clip;
+  overflow-clip-margin: 0;
+  border-radius: inherit;
+}
+
+.limo-mentions-list {
   box-sizing: border-box;
   max-block-size: min(14rem, 45dvh);
   overflow: auto;
   overscroll-behavior: contain;
   margin: 0;
   padding: var(--limo-space-1);
-  border: 1px solid var(--limo-border);
-  border-radius: var(--limo-radius-lg);
-  background: var(--limo-surface);
   color: var(--limo-fg);
-  box-shadow: var(--limo-shadow-lg);
   font: 400 0.875rem/1.45 var(--limo-font);
   list-style: none;
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { createElement, useMemo, type ReactNode } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 
 const inlineToken = /(\x60[^\x60\n]+\x60)|\[([^\]\n]+)\]\(([^)\n]+)\)|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g
 const fenceStart = /^ {0,3}(\x60{3,}|~{3,})\s*([\w-]*)\s*$/
@@ -152,7 +153,7 @@ export function StreamingMarkdown({
   const blocks = useMemo(() => markdownBlocks(markdown), [markdown])
   return (
     <article className="limo-streaming-markdown" aria-label={label} aria-busy={streaming}>
-      {blocks}
+      <AdaptiveHeight contentClassName="limo-markdown-blocks">{blocks}</AdaptiveHeight>
     </article>
   )
 }

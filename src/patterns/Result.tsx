@@ -3,6 +3,7 @@
 import { forwardRef, useId, type ReactNode } from "react"
 import { clsx } from "clsx"
 import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Card, type CardProps } from "../controls/status.js"
 
 export type ResultStatus = "success" | "warning" | "error" | "info"
@@ -62,26 +63,28 @@ export const Result = forwardRef<HTMLDivElement, ResultProps>(function Result(
       data-status={status}
       className={clsx("limo-result", className)}
     >
-      <div className="limo-result-intro">
-        {hasContent(mark) && (
-          <span key={status} className="limo-result-mark" aria-hidden="true">
-            {mark}
-          </span>
-        )}
-        <div className="limo-result-copy">
-          <span className="limo-result-status" id={id + "-status"}>
-            {statusLabel?.trim() || label}
-          </span>
-          <Heading id={id + "-title"}>{title}</Heading>
-          {showDescription && (
-            <div id={id + "-description"} className="limo-result-description">
-              {description}
-            </div>
+      <AdaptiveHeight contentClassName="limo-result-body">
+        <div className="limo-result-intro">
+          {hasContent(mark) && (
+            <span key={status} className="limo-result-mark" aria-hidden="true">
+              {mark}
+            </span>
           )}
+          <div className="limo-result-copy">
+            <span className="limo-result-status" id={id + "-status"}>
+              {statusLabel?.trim() || label}
+            </span>
+            <Heading id={id + "-title"}>{title}</Heading>
+            {showDescription && (
+              <div id={id + "-description"} className="limo-result-description">
+                {description}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-      {hasContent(details) && <div className="limo-result-details">{details}</div>}
-      {hasContent(actions) && <div className="limo-result-actions">{actions}</div>}
+        {hasContent(details) && <div className="limo-result-details">{details}</div>}
+        {hasContent(actions) && <div className="limo-result-actions">{actions}</div>}
+      </AdaptiveHeight>
     </Card>
   )
 })

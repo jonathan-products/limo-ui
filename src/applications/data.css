@@ -107,7 +107,7 @@
 }
 
 .limo-filter-builder,
-.limo-saved-views {
+.limo-saved-views > .limo-natural {
   display: grid;
   justify-items: start;
   min-inline-size: 0;
@@ -171,4 +171,20 @@
 .limo-bulk-actions > span {
   padding-inline: var(--limo-space-2);
   font-variant-numeric: tabular-nums;
+}
+
+.limo-filter-builder {
+  row-gap: 0;
+}
+.limo-filter-builder > .limo-adaptive {
+  justify-self: stretch;
+}
+.limo-filter-rule {
+  margin-block-end: var(--limo-space-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .limo-data-grid tbody tr {
+    transition: background-color var(--limo-fast) var(--limo-ease);
+  }
 }

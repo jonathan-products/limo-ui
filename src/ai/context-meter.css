@@ -1,0 +1,166 @@
+.limo-context {
+  min-inline-size: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-capacity {
+  position: relative;
+  margin: var(--limo-space-2) 0;
+}
+
+.limo-capacity [role="meter"] {
+  font-size: 28px;
+  letter-spacing: -0.04em;
+}
+
+.limo-capacity small {
+  font-size: 13px;
+  color: var(--limo-muted);
+  letter-spacing: normal;
+}
+
+/* The aggregate owns the space. Inspecting a segment never moves the cursor target. */
+.limo-capacity:has(.limo-meter-detail) [role="meter"] {
+  opacity: 0;
+}
+
+.limo-meter-detail {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  min-block-size: 100%;
+  display: flex;
+  align-items: baseline;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: 0 var(--limo-space-2);
+  font-size: 13px;
+  background: var(--limo-surface);
+  pointer-events: none;
+  transition: opacity var(--limo-fast) var(--limo-ease);
+}
+
+@starting-style {
+  .limo-meter-detail {
+    opacity: 0;
+  }
+}
+
+.limo-meter-detail > span {
+  max-inline-size: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.limo-meter-detail strong {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+
+.limo-meter {
+  display: flex;
+  block-size: 34px;
+  gap: min(3px, calc(25% / var(--limo-segments)));
+}
+
+.limo-meter button {
+  background: transparent;
+  border-radius: var(--limo-radius-sm);
+  min-inline-size: 0;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition:
+    flex-grow var(--limo-duration) var(--limo-ease),
+    opacity var(--limo-fast) var(--limo-ease);
+}
+
+/* The highlight may extend past the bar. Its pointer target stays fixed. */
+.limo-meter button > span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: transform var(--limo-fast) var(--limo-ease);
+}
+
+.limo-meter button[data-muted] {
+  opacity: 0.5;
+}
+
+.limo-meter button[data-active] > span {
+  transform: scaleY(1.12);
+  box-shadow:
+    var(--limo-shadow-md),
+    inset 0 0 0 1px color-mix(in srgb, var(--limo-fg) 16%, transparent);
+}
+
+.limo-meter button:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+
+.limo-key {
+  display: flex;
+  gap: var(--limo-space-1) var(--limo-space-3);
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin-top: var(--limo-space-2);
+}
+
+.limo-key > * {
+  display: inline-flex;
+  min-inline-size: 0;
+  min-block-size: 24px;
+  gap: 4px;
+  align-items: center;
+}
+
+.limo-key-number {
+  flex: none;
+  max-inline-size: 45%;
+}
+
+.limo-key label {
+  cursor: pointer;
+}
+
+.limo-key label[data-active] span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.limo-key i {
+  flex: none;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 2px;
+}
+
+@media (forced-colors: active) {
+  .limo-meter button {
+    border: 1px solid ButtonText;
+  }
+  .limo-meter button:is([data-active], :focus-visible) {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limo-meter button,
+  .limo-meter button > span,
+  .limo-meter-detail {
+    transition: none;
+  }
+  .limo-meter button[data-active] > span {
+    transform: none;
+  }
+  .limo-meter button[data-active] {
+    outline: 2px solid var(--limo-ring);
+  }
+}
