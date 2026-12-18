@@ -1,6 +1,53 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test(`preserves the edit when an ancestor cancels an activated reset (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.emulateMedia({ reducedMotion })
+    await page.goto("/#/components/ColorField")
+    const form = page.getByRole("form", { name: "Theme settings" })
+    const input = form.getByRole("textbox", { name: "Accent color" })
+    const reset = form.getByRole("button", { name: "Reset" })
+    const submittedColor = () =>
+      form.evaluate((node) => new FormData(node as HTMLFormElement).get("accent"))
+    await input.fill("#A9C")
+    await input.press("Enter")
+    await expect(input).toHaveValue("#aa99cc")
+
+    await form.evaluate((node) => {
+      node.ownerDocument.addEventListener(
+        "reset",
+        (event) => {
+          if (event.target !== node) return
+          event.preventDefault()
+          node.dataset.resetCancelled = "true"
+        },
+        { once: true },
+      )
+    })
+    if (reducedMotion === "reduce") {
+      await reset.focus()
+      await reset.press("Space")
+    } else {
+      await reset.click()
+    }
+    await expect(form).toHaveAttribute("data-reset-cancelled", "true")
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    )
+    await expect(input).toHaveValue("#aa99cc")
+    expect(await submittedColor()).toBe("#aa99cc")
+    await expect(form.getByRole("img", { name: "Color preview #aa99cc" })).toBeVisible()
+
+    await reset.click()
+    await expect(input).toHaveValue("#275b92")
+    expect(await submittedColor()).toBe("#275b92")
+  })
+}
+
 test("blocks an incomplete hex edit and submits the accepted canonical color at phone width", async ({
   page,
 }) => {
