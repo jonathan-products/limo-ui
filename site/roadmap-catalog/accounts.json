@@ -1,0 +1,51 @@
+[
+  [
+    "SignIn",
+    "Sign In",
+    "Application",
+    "Validate credentials locally and delegate authentication to your application.",
+    "onSubmit, defaultEmail, onForgotPassword, failureMessage"
+  ],
+  [
+    "SignUp",
+    "Sign Up",
+    "Application",
+    "Collect a name, email, and password with optional terms acknowledgement.",
+    "onSubmit, terms, minPasswordLength, failureMessage"
+  ],
+  [
+    "PasswordRecovery",
+    "Password Recovery",
+    "Application",
+    "Request a recovery link with a generic confirmation to avoid revealing whether an account exists.",
+    "onRequest, defaultEmail"
+  ],
+  [
+    "TwoFactorSetup",
+    "Two-factor Setup",
+    "Application",
+    "Display a setup key or scan target and delegate verification of a one-time code.",
+    "setupKey, qrCode, codeLength, onVerify"
+  ],
+  [
+    "ProfileSettings",
+    "Profile Settings",
+    "Application",
+    "Edit account identity fields and delegate persistence to your application.",
+    "defaultValues, onSave"
+  ],
+  [
+    "PermissionMatrix",
+    "Permission Matrix",
+    "Application",
+    "Review role permissions, distinguish locked grants and toggle editable access.",
+    "roles, permissions, grants, onChange, caption"
+  ],
+  [
+    "ShareDialog",
+    "Share Dialog",
+    "Application",
+    "Invite by email with a role or copy a link provided by your application.",
+    "resource, roles, onInvite, shareUrl, copy, open"
+  ]
+]

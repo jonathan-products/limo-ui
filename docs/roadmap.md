@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 146 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 247 components and product patterns, plus 8 decisions about the design system. The 171 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -215,16 +215,16 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Planning and collaboration
 
-- [ ] Kanban Board
-- [ ] Sortable List
-- [ ] Event Calendar
-- [ ] Activity Timeline
-- [ ] Comment Thread
-- [ ] Assignee Picker
-- [ ] Notification Center
-- [ ] Gantt Timeline
-- [ ] Meeting Scheduler
-- [ ] Live Presence
+- [x] Kanban Board
+- [x] Sortable List
+- [x] Event Calendar
+- [x] Activity Timeline
+- [x] Comment Thread
+- [x] Assignee Picker
+- [x] Notification Center
+- [x] Gantt Timeline
+- [x] Meeting Scheduler
+- [x] Live Presence
 
 ### Files and editing
 
@@ -238,24 +238,24 @@ See the [component research](component-research.md) for the comparison with ten 
 
 ### Accounts and permissions
 
-- [ ] Sign In
-- [ ] Sign Up
-- [ ] Password Recovery
-- [ ] Two-factor Setup
-- [ ] Profile Settings
-- [ ] Permission Matrix
-- [ ] Share Dialog
+- [x] Sign In
+- [x] Sign Up
+- [x] Password Recovery
+- [x] Two-factor Setup
+- [x] Profile Settings
+- [x] Permission Matrix
+- [x] Share Dialog
 
 ### Guidance and recovery
 
-- [ ] Onboarding Checklist
-- [ ] Product Tour
-- [ ] Unsaved Changes Prompt
-- [ ] Offline Banner
-- [ ] Session Timeout Warning
-- [ ] Undoable Action
-- [ ] Pull to Refresh
-- [ ] Swipe Actions
+- [x] Onboarding Checklist
+- [x] Product Tour
+- [x] Unsaved Changes Prompt
+- [x] Offline Banner
+- [x] Session Timeout Warning
+- [x] Undoable Action
+- [x] Pull to Refresh
+- [x] Swipe Actions
 
 ## Phase 3 · AI interfaces (45)
 
