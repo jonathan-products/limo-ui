@@ -146,7 +146,6 @@ export const roadmap: RoadmapGroup[] = [
       "Bar Chart",
       "Donut Chart",
       "Heatmap",
-      "Sankey Chart",
       "Area Chart",
       "Combined Chart",
       "Radar Chart",

@@ -9,4 +9,5 @@
 @import "./ai/run-trace.css";
 @import "./controls/hold-to-confirm.css";
 @import "./controls/wheel-picker.css";
+@import "./patterns/sankey-chart.css";
 @import "./interaction.css";
