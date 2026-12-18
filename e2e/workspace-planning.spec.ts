@@ -10,7 +10,10 @@ test("resizes panels by pointer and keyboard with a live accessible value", asyn
   const y = marker.y + marker.height / 2
   await page.mouse.move(x, y)
   await page.mouse.down()
-  await page.mouse.move(x + frame.width / 5, y, { steps: 6 })
+  const targetX = x + (frame.width - marker.width) / 5
+  await page.mouse.move(targetX, y, { steps: 6 })
+  const moved = (await handle.boundingBox())!
+  expect(Math.abs(moved.x + moved.width / 2 - targetX)).toBeLessThanOrEqual(1)
   await page.mouse.up()
   await expect(handle).toHaveAttribute("aria-valuenow", "70")
   await handle.press("ArrowLeft")
