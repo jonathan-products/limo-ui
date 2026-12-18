@@ -9,9 +9,10 @@ const vite = await createServer({
 })
 try {
   const { roadmap } = await vite.ssrLoadModule("/site/roadmap.ts")
+  const { catalogByTitle } = await vite.ssrLoadModule("/site/catalog.ts")
   const { phases } = await vite.ssrLoadModule("/site/PlanPage.tsx")
   const items = roadmap.flatMap((group) => group.items)
-  const live = roadmap.filter((g) => g.phase === 0).flatMap((g) => g.items).length
+  const live = catalogByTitle.size
   const checks = roadmap.find((g) => g.group === "Default design").items.length
   const intro = [
     "# Limo UI roadmap",
@@ -40,7 +41,7 @@ try {
         "",
         "### " + g.group,
         "",
-        ...g.items.map((label) => "- [" + (i === 0 ? "x" : " ") + "] " + label),
+        ...g.items.map((label) => "- [" + (catalogByTitle.has(label) ? "x" : " ") + "] " + label),
       ]),
     ]
   })

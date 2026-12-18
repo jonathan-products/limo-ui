@@ -11,3 +11,7 @@
 @import "./controls/wheel-picker.css";
 @import "./patterns/sankey-chart.css";
 @import "./interaction.css";
+@import "./foundations/layout.css";
+@import "./foundations/content.css";
+@import "./foundations/disclosure.css";
+@import "./foundations/form.css";

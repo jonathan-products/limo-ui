@@ -72,16 +72,21 @@ describe("Limo UI design review", () => {
     await user.click(within(row).getByRole("link", { name: "View AI Task code" }))
     await waitFor(() => expect(document.querySelector("pre")).toHaveTextContent("AITask"))
   })
+  it("links completed prototypes from their original roadmap phase", async () => {
+    history.replaceState(null, "", "/#/roadmap")
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole("button", { name: "Foundations" }))
+    await user.type(screen.getByRole("searchbox"), "Numeric Ticker")
+    await user.click(screen.getByRole("link", { name: "Numeric Ticker" }))
+    expect(await screen.findByRole("heading", { name: "Numeric Ticker" })).toBeVisible()
+  })
   it("checks catalog identity and roadmap integrity", () => {
     const all = roadmap.flatMap((g) => g.items)
     expect(new Set(all).size).toBe(all.length)
     expect(all.length).toBeGreaterThan(190)
-    expect(
-      roadmap
-        .filter((g) => !g.phase)
-        .flatMap((g) => g.items)
-        .sort(),
-    ).toEqual(catalog.map((c) => c.title).sort())
+    expect(catalog.filter((c) => !all.includes(c.title))).toEqual([])
+    expect(new Set(catalog.map((c) => c.id)).size).toBe(catalog.length)
     for (const item of catalog) expect(item.code).toContain("@limo-ui/react")
   })
 })

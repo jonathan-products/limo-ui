@@ -1,4 +1,4 @@
-import { catalog } from "./catalog"
+import { originalCatalog as catalog } from "./catalog"
 
 export type RoadmapGroup = {
   phase: number
