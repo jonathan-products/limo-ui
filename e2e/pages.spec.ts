@@ -6,7 +6,7 @@ test("visitors can open the playground, follow the docs and use a component deep
   const failures: string[] = []
   const loaded = new Set<string>()
   page.on("pageerror", (error) => failures.push(error.message))
-  page.on("requestfailed", (request) => failures.push(request.url()))
+  page.on("requestfailed", (request) => failures.push(`${request.failure()?.errorText} ${request.url()}`))
   page.on("response", (response) => {
     if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`)
     if (response.ok()) loaded.add(response.request().resourceType())
@@ -21,6 +21,15 @@ test("visitors can open the playground, follow the docs and use a component deep
   await page.getByRole("link", { name: "Get started" }).click()
   await expect(page).toHaveURL("/#/docs")
   await expect(page.getByRole("heading", { name: "Install the package" })).toBeVisible()
+  // Let the guide's code font finish loading before the deep-link reload can cancel it.
+  const code = page.locator("pre code").first()
+  await expect(code).toContainText("npm ci")
+  const fontLoaded = await code.evaluate(async (element) => {
+    const { fontSize, fontFamily } = getComputedStyle(element)
+    const faces = await document.fonts.load(`${fontSize} ${fontFamily}`, "npm ci")
+    return faces.length > 0 && faces.every((face) => face.status === "loaded")
+  })
+  expect(fontLoaded).toBe(true)
   await page.getByRole("link", { name: "AI Chat" }).click()
   await expect(page.getByPlaceholder("Ask anything...")).toBeEditable()
 
