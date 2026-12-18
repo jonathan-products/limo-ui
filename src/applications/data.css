@@ -1,0 +1,174 @@
+.limo-data-scroll {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow: auto;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+}
+
+.limo-data-table {
+  border: 0;
+  border-spacing: 0;
+  min-inline-size: 100%;
+  color: var(--limo-fg);
+  font: 400 13px/1.4 var(--limo-font);
+  text-align: start;
+}
+
+.limo-data-table :is(th, td) {
+  padding: var(--limo-space-2) var(--limo-space-3);
+  border-block-end: 1px solid var(--limo-border);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.limo-data-table thead {
+  background: var(--limo-subtle);
+  color: var(--limo-muted);
+}
+
+.limo-data-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+.limo-data-table tr[aria-selected="true"] {
+  background: color-mix(in srgb, var(--limo-accent) 9%, var(--limo-surface));
+}
+
+.limo-data-grid th .limo-button {
+  margin-inline-start: calc(-1 * var(--limo-space-1));
+}
+
+.limo-data-grid td:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+
+.limo-grid-width {
+  display: block;
+  inline-size: 100%;
+}
+
+.limo-data-grid :is(input[type="checkbox"], .limo-grid-width) {
+  accent-color: var(--limo-accent);
+}
+
+.limo-virtual-list {
+  overflow: auto;
+  max-inline-size: 100%;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  color: var(--limo-fg);
+  font: 400 13px/1.4 var(--limo-font);
+}
+
+.limo-virtual-spacer {
+  position: relative;
+}
+
+.limo-virtual-row {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding-inline: var(--limo-space-3);
+  border-block-end: 1px solid var(--limo-border);
+}
+
+.limo-description-list {
+  display: grid;
+  margin: 0;
+  color: var(--limo-fg);
+  font: 400 14px/1.4 var(--limo-font);
+}
+
+.limo-description-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  padding-block: var(--limo-space-2);
+  gap: var(--limo-space-3);
+  border-block-end: 1px solid var(--limo-border);
+  overflow-wrap: anywhere;
+}
+
+.limo-description-list > div:last-child {
+  border: none;
+}
+
+.limo-description-list dt {
+  color: var(--limo-muted);
+}
+
+.limo-description-list dd {
+  margin: 0;
+  font-weight: 550;
+}
+
+.limo-filter-builder,
+.limo-saved-views {
+  display: grid;
+  justify-items: start;
+  min-inline-size: 0;
+  gap: var(--limo-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.limo-filter-builder > legend {
+  margin-block-end: var(--limo-space-2);
+}
+
+.limo-filter-rule,
+.limo-data-actions,
+.limo-bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+}
+
+.limo-filter-rule .limo-input,
+.limo-data-actions .limo-input {
+  flex: 1 1 8rem;
+  inline-size: auto;
+  min-inline-size: 4rem;
+  max-inline-size: 100%;
+}
+
+.limo-data-select {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  color: var(--limo-fg);
+  background: var(--limo-surface);
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-md);
+  padding: var(--limo-space-1) var(--limo-space-2);
+  min-block-size: var(--limo-control-md);
+  font: 400 14px/1.4 var(--limo-font);
+}
+
+.limo-data-select:focus-visible,
+.limo-virtual-list:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+
+.limo-bulk-actions {
+  box-sizing: border-box;
+  padding: var(--limo-space-2);
+  color: var(--limo-fg);
+  background: var(--limo-surface);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  box-shadow: var(--limo-shadow-sm);
+  font: 500 13px/1.4 var(--limo-font);
+}
+
+.limo-bulk-actions > span {
+  padding-inline: var(--limo-space-2);
+  font-variant-numeric: tabular-nums;
+}
