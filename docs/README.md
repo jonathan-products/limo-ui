@@ -12,7 +12,7 @@ Use `npm run build` to produce the ESM package in `dist`, the static site in `si
 
 ## Website
 
-Every push to `main` runs the [Pages workflow](../.github/workflows/pages.yml). It waits for [verification](../.github/workflows/verify.yml), builds the site with `npm run build:site` and deploys only `site-dist/` to [limoui.com](https://limoui.com/). GitHub Pages manages the custom domain and TLS certificate. Cloudflare hosts DNS with proxying disabled.
+Every push to `main` runs the [Pages workflow](../.github/workflows/pages.yml). It waits for [verification](../.github/workflows/pr-ci.yml), builds the site with `npm run build:site` and deploys only `site-dist/` to [limoui.com](https://limoui.com/). GitHub Pages manages the custom domain and TLS certificate. Cloudflare hosts DNS with proxying disabled.
 
 After installing Playwright Chromium, run `LIMO_TEST_LIVE=1 npm run e2e` to check the public playground, asset loading, [installation guide](https://limoui.com/#/docs) and [Select demo](https://limoui.com/#/components/Select).
 

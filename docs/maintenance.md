@@ -53,7 +53,7 @@ disposable copy. Add confirmed cases to [lessons](lessons.md) through review.
 
 ## Verification
 
-Use the lockfile in a fresh Node 24 checkout. The [verification workflow](../.github/workflows/verify.yml)
+Use the lockfile in a fresh Node 24 checkout. The [verification workflow](../.github/workflows/pr-ci.yml)
 runs on PRs and before [Pages](../.github/workflows/pages.yml) builds the
 deployment. Only the deployment job receives Pages write permissions. A
 repository administrator controls required checks separately.
