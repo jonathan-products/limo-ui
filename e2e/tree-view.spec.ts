@@ -42,3 +42,32 @@ test("navigates and expands the outline at phone width without losing keyboard f
     .analyze()
   expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
 })
+
+test("scrolls a preselected item into view when tabbing into a scrollable tree", async ({ page }) => {
+  await page.goto("/#/components/TreeView")
+  const tree = page.getByRole("tree", { name: "Library outline" })
+  const selected = tree.getByRole("treeitem", { name: "Design principles" })
+  await tree.evaluate((element) => {
+    Object.assign(element.style, { blockSize: "56px", overflowY: "auto", alignContent: "start" })
+    const previous = document.createElement("button")
+    previous.textContent = "Before outline"
+    element.before(previous)
+    previous.focus()
+    element.scrollTop = 0
+  })
+
+  await page.keyboard.press("Tab")
+  await expect(tree).toBeFocused()
+  await expect(tree).toHaveAttribute("aria-activedescendant", (await selected.getAttribute("id"))!)
+  const visibility = await selected.evaluate((element) => {
+    const scrollport = element.closest('[role="tree"]')!
+    const viewport = scrollport.getBoundingClientRect()
+    const row = element.getBoundingClientRect()
+    return {
+      scrollTop: scrollport.scrollTop,
+      inside: row.top >= viewport.top && row.bottom <= viewport.bottom,
+    }
+  })
+  expect(visibility.scrollTop).toBeGreaterThan(0)
+  expect(visibility.inside).toBe(true)
+})
