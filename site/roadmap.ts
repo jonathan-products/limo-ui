@@ -101,7 +101,6 @@ export const roadmap: RoadmapGroup[] = [
       "Copy Button",
       "Status Indicator",
       "Meter",
-      "Empty State",
       "Error State",
       "Live Region",
       "Numeric Ticker",

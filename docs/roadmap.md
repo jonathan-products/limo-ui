@@ -38,6 +38,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Avatar
 - [x] Accordion
 - [x] Badge
+- [x] Empty State
 - [x] Card
 - [x] Separator
 - [x] Sankey Chart
@@ -79,7 +80,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Skeleton
 - [x] Spinner
 
-## Phase 1 · Foundations (68)
+## Phase 1 · Foundations (67)
 
 ### Default design
 
@@ -167,7 +168,6 @@ See the [component research](component-research.md) for the comparison with ten 
 - [ ] Copy Button
 - [ ] Status Indicator
 - [ ] Meter
-- [ ] Empty State
 - [ ] Error State
 - [ ] Live Region
 - [ ] Numeric Ticker
