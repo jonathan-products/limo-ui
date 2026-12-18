@@ -38,11 +38,44 @@ describe("SankeyChart", () => {
     )
     const plot = container.querySelector("svg")!
     expect(plot).toHaveAttribute("aria-hidden", "true")
+    expect(plot).toHaveAttribute("viewBox", "0 0 560 184")
     expect(ribbonWidth(linkNode(container, "ot")) / ribbonWidth(linkNode(container, "mt"))).toBeCloseTo(3)
     expect(ribbonWidth(linkNode(container, "ta")) / ribbonWidth(linkNode(container, "tr"))).toBeCloseTo(1.5)
     const paths = [...plot.querySelectorAll("path")].map((path) => path.getAttribute("d"))
     rerender(<SankeyChart title="Flow distribution" nodes={[...nodes]} links={[...links]} />)
     expect([...plot.querySelectorAll("path")].map((path) => path.getAttribute("d"))).toEqual(paths)
+  })
+
+  it("separates each pair of columns and keeps ribbons forward in a dense chart", () => {
+    const chain = Array.from({ length: 50 }, (_, layer) => ({
+      id: "node-" + layer,
+      label: "Step " + layer,
+      layer,
+    }))
+    const connections = chain.slice(1).map((target, index) => ({
+      id: "flow-" + index,
+      source: chain[index].id,
+      target: target.id,
+      value: 1,
+    }))
+    const { container } = render(<SankeyChart title="Dense flow" nodes={chain} links={connections} />)
+    const plot = container.querySelector("svg")!
+    const columns = [...plot.querySelectorAll("rect")].map((rect) => ({
+      x: Number(rect.getAttribute("x")),
+      width: Number(rect.getAttribute("width")),
+    }))
+    expect(columns).toHaveLength(50)
+    for (const [index, column] of columns.slice(1).entries()) {
+      const source = columns[index]
+      expect(column.x).toBeGreaterThan(source.x + source.width)
+      const path = linkNode(container, connections[index].id).getAttribute("d")!.split(" ")
+      expect(Number(path[1])).toBeCloseTo(source.x + source.width)
+      expect(Number(path[8])).toBeCloseTo(column.x)
+    }
+    const viewWidth = Number(plot.getAttribute("viewBox")!.split(" ")[2])
+    const last = columns.at(-1)!
+    expect(viewWidth).toBeGreaterThan(560)
+    expect(last.x + last.width).toBeLessThan(viewWidth)
   })
 
   it("highlights lineage from the same links for pointer, focus and pinned selection", async () => {

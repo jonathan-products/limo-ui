@@ -38,7 +38,7 @@ export interface SankeyLayout {
 
 export type SankeySelection = { type: "node" | "link"; id: string }
 
-const width = 560
+const minWidth = 560
 const nodeWidth = 12
 const margin = 12
 const gap = 12
@@ -103,6 +103,9 @@ function placeNodes(
   nodeWeight: (node: SankeyNode) => number,
 ) {
   const columns = [...layers].sort(([a], [b]) => a - b).map(([, column]) => column)
+  const intervals = Math.max(0, columns.length - 1)
+  const width = Math.max(minWidth, 2 * margin + nodeWidth + intervals * (nodeWidth + gap))
+  const columnStep = (width - 2 * margin - nodeWidth) / Math.max(1, intervals)
   const tallest = columns.reduce((max, column) => Math.max(max, column.length), 0)
   const height = Math.max(184, 2 * margin + tallest * (gap + 10))
   const available = height - 2 * margin
@@ -117,7 +120,7 @@ function placeNodes(
   const nodes = new Map<string, DrawnNode>()
 
   for (const [index, column] of columns.entries()) {
-    const x = margin + ((width - 2 * margin - nodeWidth) * index) / (columns.length - 1)
+    const x = margin + index * columnStep
     const { gapTotal, sum } = sizes[index]
     let y = (height - (sum * scale + gapTotal)) / 2
     for (const node of column) {
@@ -126,7 +129,7 @@ function placeNodes(
       y += nodeHeight + gap
     }
   }
-  return { nodes, height, scale }
+  return { nodes, width, height, scale }
 }
 
 function edgeOffsets(
@@ -185,7 +188,7 @@ export function layoutSankey(
   const links = validLinks(inputLinks, byId)
   const { incoming, outgoing, layers, inputWeight, outputWeight, weight } = getWeights(byId.values(), links)
   const nodeWeight = ({ id }: SankeyNode) => Math.max(inputWeight.get(id)!, outputWeight.get(id)!)
-  const { nodes, height, scale } = placeNodes(layers, nodeWeight)
+  const { nodes, width, height, scale } = placeNodes(layers, nodeWeight)
   const thickness = (link: SankeyLink) => weight(link) * scale
   const starts = edgeOffsets(nodes, outgoing, outputWeight, (link) => link.target, thickness, scale)
   const ends = edgeOffsets(nodes, incoming, inputWeight, (link) => link.source, thickness, scale)
