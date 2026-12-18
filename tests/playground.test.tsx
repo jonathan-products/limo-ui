@@ -69,13 +69,17 @@ describe("Limo UI design review", () => {
     )
     const filters = screen.getByRole("navigation", { name: "Filter components" })
     await user.click(within(filters).getByRole("button", { name: "AI" }))
+    expect(container.querySelectorAll(".gallery .grid > article")).toHaveLength(
+      catalog.filter(({ category }) => category === "AI").length,
+    )
     const task = container.querySelector('[data-component="AITask"]')!.closest("article")!
     await user.click(within(task).getByRole("button", { name: "Bookmark AI Task" }))
-    await user.click(screen.getByRole("button", { name: "Show bookmarks" }))
+    const toolbar = container.querySelector<HTMLElement>(".gallery .filter-actions")!
+    await user.click(within(toolbar).getByRole("button", { name: "Show bookmarks" }))
     const row = screen.getByRole("article")
     await user.click(within(row).getByRole("link", { name: "View AI Task code" }))
     await waitFor(() => expect(document.querySelector("pre")).toHaveTextContent("AITask"))
-  }, 15000)
+  })
   it("links completed prototypes from their original roadmap phase", async () => {
     history.replaceState(null, "", "/#/roadmap")
     const user = userEvent.setup()
