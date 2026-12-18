@@ -19,11 +19,21 @@ for (const id of [
           content: ".limo-review-card > .limo-artifact-toolbar:last-child { max-width: 110px }",
         })
       }
-      await shell.evaluate(async (el) => {
-        await document.fonts.ready
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-        await Promise.allSettled(el.getAnimations().map((effect) => effect.finished))
-      })
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      // The toolbar can wrap before ResizeObserver has scheduled the outer height transition.
+      // Measure the starting frame only once both boxes agree and the transition has settled.
+      await expect
+        .poll(() =>
+          shell.evaluate((el) => {
+            const target = Math.ceil(el.firstElementChild!.getBoundingClientRect().height)
+            return (
+              el.style.height === target + "px" &&
+              el.getBoundingClientRect().height === target &&
+              el.getAnimations().length === 0
+            )
+          }),
+        )
+        .toBe(true)
       const before = (await shell.boundingBox())!.height
       await page.addStyleTag({ content: ".preview-content { --limo-duration: 2s }" })
 
