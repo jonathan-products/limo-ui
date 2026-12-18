@@ -38,7 +38,7 @@ test("search navigates by keyboard, code is accessible and bookmarks persist", a
   await page.getByRole("combobox", { name: /Search components/ }).fill("File Dropzone")
   await page.keyboard.press("Enter")
   await expect(page.getByRole("heading", { name: "File Dropzone" })).toBeVisible()
-  await page.getByRole("link", { name: "Code", exact: true }).click()
+  await page.getByRole("link", { name: "Code Example", exact: true }).click()
   await expect(page.locator("pre")).toContainText("import")
   await page.getByRole("link", { name: "Components", exact: true }).first().click()
   await page.getByRole("button", { name: "Bookmark AI Chat" }).click()

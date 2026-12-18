@@ -30,6 +30,19 @@
 .docs.page {
   max-width: 780px;
 }
+.docs h3 {
+  margin-block: 20px 5px;
+  font-size: 16px;
+  font-weight: 550;
+}
+.page-tabs,
+.preview-actions,
+.prompt-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .detail .back,
 .api h2,
 .custom-actions a {
@@ -44,6 +57,14 @@
 .detail-controls {
   margin-block: 30px 14px;
   gap: 8px;
+  flex-wrap: wrap;
+}
+.preview-actions {
+  margin-inline-start: auto;
+  gap: 4px;
+}
+.detail section h2 {
+  margin-top: 18px;
 }
 .detail-stage.stage {
   min-height: 395px;
@@ -159,6 +180,139 @@ kbd {
 .code [data-token="keyword"] {
   color: var(--limo-muted);
 }
+.prompt-card {
+  margin-top: 16px;
+  background: var(--stage);
+  border: 1px solid var(--limo-border);
+  border-radius: 16px;
+}
+.prompt-tools {
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--limo-border);
+}
+.prompt-tools .copy,
+.prompt-tools .copy:hover {
+  height: 36px;
+  padding-inline: 13px;
+  background: var(--limo-primary);
+  color: var(--limo-on-primary);
+}
+.prompt-tools .copy:hover {
+  background: color-mix(in srgb, var(--limo-primary) 86%, var(--limo-on-primary));
+}
+.agent-launcher {
+  position: relative;
+  flex: none;
+}
+.agent-split {
+  display: flex;
+  border: 1px solid var(--limo-border);
+  border-radius: 999px;
+  background: var(--limo-surface);
+}
+.agent-split .site-btn {
+  height: 36px;
+  font-size: 13px;
+}
+.agent-split .agent-main {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.agent-split .agent-picker {
+  border-inline-start: 1px solid var(--limo-border);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  width: 35px;
+  padding: 0;
+}
+.agent-picker[data-popup-open] {
+  background: var(--limo-hover);
+}
+.agent-split :is(img, svg),
+.agent-menu img {
+  flex: none;
+}
+[data-limo-theme="dark"] :is(.agent-split, .agent-menu) [data-monochrome] {
+  filter: invert(1);
+}
+.agent-menu.limo-menu {
+  width: min(15rem, var(--available-width));
+  max-height: var(--available-height);
+  overflow-y: auto;
+}
+.agent-menu :is(small, .agent-selected) {
+  color: var(--limo-muted);
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.agent-menu small + .agent-selected {
+  margin-inline-start: 0;
+}
+.agent-copy-error {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  width: max-content;
+  max-width: 13rem;
+  padding: 6px 10px;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-surface);
+  font-size: 12px;
+}
+.setup-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  margin-top: 20px;
+  border: 1px solid var(--limo-border);
+  border-radius: 16px;
+  background: var(--stage);
+}
+.setup-prompt .agent-launcher {
+  margin-inline-start: auto;
+}
+.setup-prompt .copy-sentence {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  justify-items: start;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--limo-fg);
+  font-size: 14px;
+  white-space: normal;
+  text-align: start;
+}
+.setup-prompt .copy-sentence:hover {
+  background: var(--limo-hover);
+}
+.copy-sentence .copy-value {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.copy-sentence [aria-live] {
+  grid-column: 2;
+  font-size: 12px;
+}
+.prompt-card pre {
+  margin: 0;
+  padding: 18px;
+  font: 400 14px/1.7 var(--limo-font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.inner-page .example-note {
+  margin-top: 12px;
+  font-size: 13px;
+}
 .roadmap input {
   background: var(--limo-subtle);
   border: 0;
@@ -207,12 +361,21 @@ kbd {
     gap: 0;
   }
 }
+@media (max-width: 620px) {
+  .setup-prompt {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
 @media (max-width: 500px) {
   .roadmap-grid {
     grid-template-columns: 1fr;
   }
-  .detail-controls {
-    gap: 3px;
+  .detail-controls .page-tabs {
+    gap: 4px;
+  }
+  .detail-controls .filter {
+    padding-inline: 10px;
   }
 }
 .feel {
