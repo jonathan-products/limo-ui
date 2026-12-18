@@ -262,13 +262,19 @@ export function TreeView({
         target = visible.at(-1)
         break
       case "ArrowRight":
-        if (open) target = active.children[0]
-        else if (active.children.length > 0) toggle(active)
+      case "ArrowLeft": {
+        const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+        const forward = rtl ? "ArrowLeft" : "ArrowRight"
+        if (event.key === forward) {
+          if (open) target = active.children[0]
+          else if (active.children.length > 0) toggle(active)
+        } else if (active.children.length > 0 && open) {
+          toggle(active)
+        } else {
+          target = active.parent
+        }
         break
-      case "ArrowLeft":
-        if (active.children.length > 0 && open) toggle(active)
-        else target = active.parent
-        break
+      }
       case "Enter":
       case " ":
         if (!event.repeat) activate(active)

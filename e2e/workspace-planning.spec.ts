@@ -29,7 +29,24 @@ test("moves cards by the visible destination control and by dragging", async ({ 
   const done = page.getByRole("region", { name: "Done", exact: true })
   await planned.getByRole("combobox", { name: "Move Design the cover to column" }).selectOption("done")
   await expect(done.getByRole("combobox", { name: "Move Design the cover to column" })).toBeFocused()
-  await review.getByText("Update the brief").dragTo(planned)
+  const card = review.getByText("Update the brief")
+  await card.hover()
+  const source = await card.boundingBox()
+  const destination = await planned.getByRole("heading").boundingBox()
+  if (!source || !destination) throw new Error("Expected visible card and destination")
+  await page.mouse.down()
+  try {
+    // Start the drag inside the card. Move within the destination to generate dragover.
+    await page.mouse.move(source.x + source.width * 0.75, source.y + source.height / 2)
+    const y = destination.y + destination.height / 2
+    await page.mouse.move(destination.x + destination.width / 3, y)
+    await page.mouse.move(destination.x + (destination.width * 2) / 3, y)
+    await expect(planned).toHaveAttribute("data-drop-target", "")
+    await expect(card).toBeVisible()
+  } finally {
+    await page.mouse.up()
+  }
   await expect(planned.getByText("Update the brief")).toBeVisible()
-  await expect(review.getByText("Update the brief")).toHaveCount(0)
+  await expect(card).toHaveCount(0)
+  await expect(planned).not.toHaveAttribute("data-drop-target", "")
 })
