@@ -1,0 +1,100 @@
+.limo-radio-group.limo-segmented {
+  box-sizing: border-box;
+  flex-flow: row wrap;
+  align-items: stretch;
+  gap: var(--limo-space-1);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--limo-space-1);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  background: var(--limo-subtle);
+}
+
+.limo-segmented > .limo-check-label {
+  position: relative;
+  flex: 1 1 0;
+  justify-content: center;
+  min-inline-size: min(100%, 4.5rem);
+  min-block-size: var(--limo-control-md);
+  padding: var(--limo-space-1) var(--limo-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--limo-radius-md);
+  transition:
+    background-color var(--limo-fast) var(--limo-ease),
+    border-color var(--limo-fast) var(--limo-ease);
+}
+
+.limo-segmented > .limo-check-label:has(.limo-radio[data-checked]) {
+  border-color: var(--limo-control-border);
+  background: var(--limo-surface);
+  box-shadow: var(--limo-shadow-sm);
+}
+
+@media (hover: hover) {
+  .limo-segmented
+    > .limo-check-label:hover:not(:has(.limo-radio:is([data-checked], [data-disabled], [data-readonly]))) {
+    background: var(--limo-hover);
+  }
+}
+
+.limo-segmented > .limo-check-label:has(.limo-radio:focus-visible) {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+
+/* Keep the underlying radio focused and clickable across the segment. */
+.limo-segmented .limo-radio {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  border-radius: inherit;
+  opacity: 0;
+}
+
+.limo-segmented .limo-radio::before {
+  content: none;
+}
+
+.limo-segmented-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  gap: var(--limo-space-1);
+  font-weight: 500;
+  text-align: start;
+}
+
+.limo-segmented-label > :last-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.limo-segmented-check {
+  flex: none;
+  color: var(--limo-accent);
+  opacity: 0;
+  transition: opacity var(--limo-fast) var(--limo-ease);
+}
+
+.limo-segmented .limo-radio[data-checked] ~ .limo-segmented-label .limo-segmented-check {
+  opacity: 1;
+}
+
+@media (forced-colors: active) {
+  .limo-segmented > .limo-check-label:has(.limo-radio[data-checked]) {
+    border-color: CanvasText;
+  }
+
+  .limo-segmented > .limo-check-label:has(.limo-radio:focus-visible) {
+    outline-color: Highlight;
+  }
+
+  .limo-segmented-check {
+    color: CanvasText;
+  }
+}

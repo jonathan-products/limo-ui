@@ -390,6 +390,13 @@ export const originalCatalog = [
     "Show a task outcome with its status, details and next steps.",
     "title, status, statusLabel, headingLevel, description, details, actions, icon",
   ),
+  entry(
+    "Segmented",
+    "Segmented",
+    "Inputs",
+    "Choose one of several options in a compact segmented control.",
+    "options, value, defaultValue, onValueChange, name, disabled",
+  ),
 ]
 type CatalogDefinition = Parameters<typeof entry>
 const roadmapCatalog = import.meta.glob<CatalogDefinition[]>("./roadmap-catalog/*.json", {
