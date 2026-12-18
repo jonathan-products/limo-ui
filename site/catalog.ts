@@ -299,5 +299,12 @@ export const catalog = [
     "Enter or paste a verification code through one native field with segmented feedback.",
     "length, name, value, defaultValue, onValueChange, onComplete, invalid, disabled",
   ),
+  entry(
+    "ToolApproval",
+    "Tool Approval",
+    "AI",
+    "Review a tool’s scope and risk, submit one decision, and retry if the host can’t save it.",
+    "request, onDecision, resolvedDecision, disabled",
+  ),
 ]
 export type Entry = (typeof catalog)[number]

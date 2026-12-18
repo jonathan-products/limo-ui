@@ -1,0 +1,153 @@
+.limo-tool-approval {
+  display: grid;
+  gap: var(--limo-space-3);
+  inline-size: 100%;
+  max-inline-size: 29rem;
+  min-inline-size: 0;
+  padding: var(--limo-space-4);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-xl);
+  background: var(--limo-surface);
+  box-shadow: var(--limo-shadow-sm);
+  color: var(--limo-fg);
+  font: 400 0.875rem / 1.5 var(--limo-font);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.limo-tool-approval > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-2);
+}
+
+.limo-tool-approval > header > svg {
+  flex: none;
+  color: var(--limo-accent);
+}
+
+.limo-tool-approval > header > h2 {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  margin: 0;
+  font: 600 0.9375rem / 1.35 var(--limo-font);
+  letter-spacing: -0.01em;
+}
+
+.limo-tool-approval :is(h2, summary):focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 3px;
+  border-radius: var(--limo-radius-sm);
+}
+
+.limo-tool-approval-risk {
+  padding: var(--limo-space-1) var(--limo-space-2);
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-subtle);
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.limo-tool-approval-risk[data-risk="medium"] {
+  color: var(--limo-warning);
+}
+
+.limo-tool-approval-risk[data-risk="high"] {
+  color: var(--limo-danger);
+}
+
+.limo-tool-approval-summary,
+.limo-tool-approval-status,
+.limo-tool-approval-error {
+  margin: 0;
+  color: var(--limo-muted);
+}
+
+.limo-tool-approval-details {
+  min-inline-size: 0;
+  padding: var(--limo-space-2) var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-subtle);
+}
+
+.limo-tool-approval-details summary {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-2);
+  min-block-size: var(--limo-control-sm);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.limo-tool-approval-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.limo-tool-approval-details summary svg {
+  flex: none;
+  rotate: -90deg;
+  transition: rotate var(--limo-fast) var(--limo-ease);
+}
+
+.limo-tool-approval-details[open] summary svg {
+  rotate: 0deg;
+}
+
+.limo-tool-approval-details > div {
+  min-inline-size: 0;
+  padding-block-start: var(--limo-space-2);
+  border-block-start: 1px solid var(--limo-border);
+}
+
+.limo-tool-approval-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-2) var(--limo-space-3);
+  min-block-size: var(--limo-control-md);
+  padding-block-start: var(--limo-space-3);
+  border-block-start: 1px solid var(--limo-border);
+}
+
+.limo-tool-approval-status {
+  flex: 1 1 7.5rem;
+  font-size: 0.8125rem;
+}
+
+.limo-tool-approval-status:empty {
+  position: absolute;
+}
+
+.limo-tool-approval-status[data-decision] {
+  animation: limo-tool-approval-outcome var(--limo-fast) var(--limo-ease);
+  font-weight: 600;
+}
+
+.limo-tool-approval-status[data-decision="approve"] {
+  color: var(--limo-success);
+}
+
+.limo-tool-approval-status[data-decision="reject"] {
+  color: var(--limo-fg);
+}
+
+.limo-tool-approval-error {
+  flex: 1 1 9rem;
+  color: var(--limo-danger);
+}
+
+.limo-tool-approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+  margin-inline-start: auto;
+}
+
+@keyframes limo-tool-approval-outcome {
+  from {
+    opacity: 0.65;
+  }
+}
