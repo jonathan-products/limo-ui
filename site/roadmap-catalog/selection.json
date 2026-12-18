@@ -82,5 +82,12 @@
     "Inputs",
     "Remove active filters while keeping focus in the group.",
     "label, filters, onRemove, formatRemoveLabel"
+  ],
+  [
+    "DateField",
+    "Date Field",
+    "Inputs",
+    "Enter a calendar date directly using the native date control and submit a date-only value with optional bounds.",
+    "label, description, error, value, defaultValue, onValueChange, min, max, required, disabled, readOnly, name"
   ]
 ]
