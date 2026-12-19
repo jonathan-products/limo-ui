@@ -109,10 +109,10 @@ export const DurationField = forwardRef<HTMLInputElement, DurationFieldProps>(fu
           defaultValue={controlled ? undefined : (initial ?? "")}
           onInput={(event) => {
             onInput?.(event)
-            if (!controlled && !event.defaultPrevented) {
+            if (!controlled) {
               const next = wholeMinutes(event.currentTarget.valueAsNumber)
               setLocal(next)
-              onValueChange?.(next)
+              if (!event.defaultPrevented) onValueChange?.(next)
             }
           }}
           onChange={(event) => {

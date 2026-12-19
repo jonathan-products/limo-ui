@@ -43,6 +43,27 @@ describe("DurationField", () => {
     expect(equivalent()).toHaveTextContent("—")
   })
 
+  it("keeps the uncontrolled equivalent current when the host prevents the value callback", async () => {
+    const changed = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <form aria-label="Render budget">
+        <DurationField
+          label="Render time"
+          name="minutes"
+          defaultValue={41}
+          onInput={(event) => event.preventDefault()}
+          onValueChange={changed}
+        />
+      </form>,
+    )
+    await user.clear(field())
+    await user.type(field(), "65")
+    expect(new FormData(form()).get("minutes")).toBe("65")
+    expect(equivalent()).toHaveTextContent("1 hour 5 minutes")
+    expect(changed).not.toHaveBeenCalled()
+  })
+
   it("honors native required, range, and whole-minute step validation", () => {
     const change = vi.fn()
     render(
