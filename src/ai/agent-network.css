@@ -152,7 +152,7 @@
   }
 
   .limo-agent-network-map {
-    --agent-row-size: 5.5rem;
+    --agent-row-size: 6rem;
     min-inline-size: calc(var(--agent-min-columns) * 8rem);
   }
 
@@ -180,9 +180,10 @@
   }
 
   .limo-agent-network-nodes button {
-    block-size: calc(var(--agent-row-size) * 0.56);
+    block-size: 3.75rem;
     min-block-size: 0;
-    line-height: 1.15;
+    padding-block: 0.375rem;
+    line-height: 1.35;
   }
 
   .limo-agent-network-name {

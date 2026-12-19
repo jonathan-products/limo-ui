@@ -110,6 +110,41 @@ describe("AgentNetwork", () => {
     for (const link of links) expect(link.getAttribute("d")).not.toMatch(/NaN|Infinity/)
   })
 
+  it("keeps the diagram in CSS pixels as the network resizes", () => {
+    let resize: ((width: number) => void) | undefined
+    const disconnect = vi.fn()
+    const mock = vi.spyOn(window, "ResizeObserver").mockImplementation(function (callback) {
+      let diagram = false
+      return {
+        observe(target: Element) {
+          if (target.matches(".limo-agent-network-connections")) {
+            diagram = true
+            resize = (width) =>
+              callback([{ target, contentRect: { width, height: 168 } } as ResizeObserverEntry], this)
+          }
+        },
+        unobserve: vi.fn(),
+        disconnect() {
+          if (diagram) disconnect()
+        },
+      }
+    })
+    try {
+      const { container, unmount } = render(<AgentNetwork agents={agents} handoffs={handoffs} />)
+      const diagram = container.querySelector("svg")!
+      for (const width of [360, 900]) {
+        act(() => resize?.(width))
+        expect(diagram).toHaveAttribute("viewBox", `0 0 ${width} 168`)
+        const startX = diagram.querySelector("path")!.getAttribute("d")!.split(" ")[1]
+        expect(Number(startX)).toBeCloseTo(width / 2, 6)
+      }
+      unmount()
+      expect(disconnect).toHaveBeenCalled()
+    } finally {
+      mock.mockRestore()
+    }
+  })
+
   it("routes opposite skip-stage paths around the middle card with separate arrow endpoints", () => {
     const { container } = render(
       <AgentNetwork
