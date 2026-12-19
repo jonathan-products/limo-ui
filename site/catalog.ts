@@ -380,7 +380,7 @@ export const originalCatalog = [
     "AgentNetwork",
     "Agent Network",
     "AI",
-    "Inspect agent status and follow directed handoffs through the run.",
+    "Inspect agent status and follow handoffs across stages. Select an agent to read its full name.",
     "agents, handoffs, activeAgentId, defaultActiveAgentId, onActiveAgentChange, title",
   ),
   entry(
