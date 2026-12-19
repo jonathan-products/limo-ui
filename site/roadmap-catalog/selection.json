@@ -131,5 +131,12 @@
     "Inputs",
     "Enter elapsed time as whole minutes, with a live hours-and-minutes equivalent and native form validation.",
     "label, description, error, value, defaultValue, min, max, step, onValueChange, name, form"
+  ],
+  [
+    "AlphaSlider",
+    "Alpha Slider",
+    "Inputs",
+    "Adjust an exact opacity percentage on a color ramp and preview the overlay.",
+    "label, color, value, defaultValue, onValueChange, name, form, disabled"
   ]
 ]
