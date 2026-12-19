@@ -138,5 +138,12 @@
     "Inputs",
     "Adjust an exact opacity percentage on a color ramp and preview the overlay.",
     "label, color, value, defaultValue, onValueChange, name, form, disabled"
+  ],
+  [
+    "ContrastPreview",
+    "Contrast Preview",
+    "Display",
+    "Compare an opaque text and background color, preview the pair, and check AA for normal and large text.",
+    "foreground, background, label, className"
   ]
 ]
