@@ -1,0 +1,99 @@
+.limo-transfer-list {
+  position: relative;
+  container-type: inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--limo-fg);
+  font: 400 0.875rem/1.45 var(--limo-font);
+}
+
+.limo-transfer-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--limo-space-3);
+}
+
+@container (min-width: 27rem) {
+  .limo-transfer-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.limo-transfer-panel {
+  background: var(--limo-surface);
+}
+
+.limo-transfer-panel-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--limo-space-2);
+}
+
+.limo-transfer-panel-content > .limo-button {
+  block-size: auto;
+  min-block-size: var(--limo-control-sm);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.limo-transfer-scroll {
+  max-block-size: min(14rem, 45vh);
+  overflow: auto;
+  padding: var(--limo-space-1);
+  overscroll-behavior: contain;
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-sm);
+  background: var(--limo-subtle);
+}
+
+.limo-transfer-options {
+  display: grid;
+  gap: var(--limo-space-1);
+}
+
+.limo-transfer-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--limo-space-2);
+  min-block-size: var(--limo-control-sm);
+  padding: var(--limo-space-1) var(--limo-space-2);
+  border-radius: var(--limo-radius-sm);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.limo-transfer-option:has(input:disabled) {
+  color: var(--limo-muted);
+  cursor: default;
+}
+
+.limo-transfer-option:has(input:checked:not(:disabled)) {
+  background: var(--limo-surface);
+}
+
+.limo-transfer-option input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--limo-accent);
+}
+
+.limo-transfer-option input:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+
+.limo-transfer-empty {
+  margin: 0;
+  padding: var(--limo-space-2);
+  color: var(--limo-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .limo-transfer-option input:focus-visible {
+    outline-color: Highlight;
+  }
+}
