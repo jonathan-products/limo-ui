@@ -108,3 +108,25 @@ first, then add bulk membership editing as a larger interaction.
    groups. Keep separate search and selection state in each group, show
    disabled and empty states, and keep a keyboard target after a move.
    Stack the groups at narrow widths. [Ant Design Transfer](https://ant.design/components/transfer/)
+
+## Duration, opacity, and text contrast
+
+The catalog provides a Time Picker for a local clock time. The next form
+gap is an elapsed duration, followed by transparency control and checking a
+text color pair. Use the Soft preset and original examples for all three.
+
+1. **Duration Field** · Enter elapsed time as whole minutes, display the
+   equivalent in hours and minutes, and submit the minute value. Keep the input
+   and units in place as details change. Cover durations beyond 24 hours,
+   empty and invalid values, bounds, native reset and forced colors.
+   [Vitality Duration Input](https://www.vitalitydesignsystem.com/components/duration-input)
+2. **Alpha Slider** · Adjust transparency from 0% to 100% independently of the
+   base color. Use a checkerboard under a color ramp, retain the exact percent
+   in forced colors, and keep direct keyboard and pointer response in both
+   writing directions. Demonstrate the result on a sample surface.
+   [React Aria Color Slider](https://react-aria.adobe.com/ColorSlider)
+3. **Contrast Preview** · Compare an opaque text and background color. Keep a
+   stable sample beside the ratio and separate AA results for normal and large
+   text. Calculate against full precision and preserve the text result in
+   forced colors. Use Color Field for editing in the example.
+   [WCAG 2.2 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
