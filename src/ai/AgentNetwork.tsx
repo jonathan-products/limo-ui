@@ -3,7 +3,16 @@
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 
 import { clsx } from "clsx"
-import { useCallback, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react"
 import {
   layoutAgentNetwork,
   networkCellHeight,
@@ -101,16 +110,59 @@ function AgentNode({
   )
 }
 
+function NetworkViewport({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const viewport = ref.current
+    if (!viewport || typeof ResizeObserver === "undefined") return
+    // A stacked list can become a scrollable grid without a new focus event.
+    const observer = new ResizeObserver(() => {
+      const focused = viewport.querySelector("button:focus")
+      if (!focused || viewport.scrollWidth <= viewport.clientWidth) return
+      const clip = viewport.getBoundingClientRect()
+      const card = focused.getBoundingClientRect()
+      const ring = 4 // 2px outline and 2px offset
+      const left = Math.floor(card.left - clip.left - ring)
+      const right = Math.ceil(card.right - clip.right + ring)
+      if (left < 0) viewport.scrollLeft += left
+      else if (right > 0) viewport.scrollLeft += right
+    })
+    observer.observe(viewport)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div ref={ref} className="limo-agent-network-viewport">
+      {children}
+    </div>
+  )
+}
+
 function Connections({ layout, active }: { layout: NetworkLayout; active: string }) {
   const id = useId()
+  const svg = useRef<SVGSVGElement>(null)
+  const [measured, setMeasured] = useState<{ width: number; height: number }>()
+  useEffect(() => {
+    const element = svg.current
+    if (!element || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return
+      const { width, height } = entry.contentRect
+      if (width && height) setMeasured({ width, height })
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  const size = measured ?? { width: layout.width, height: layout.rows * networkCellHeight }
   const byId = new Map(layout.nodes.map((node) => [node.agent.id, node]))
   return (
     <svg
       aria-hidden="true"
       focusable="false"
       className="limo-agent-network-connections"
-      viewBox={`0 0 ${layout.width} ${layout.rows * networkCellHeight}`}
+      ref={svg}
+      // Anchor paths to the grid between measurements. At rest the viewBox matches CSS pixels.
       preserveAspectRatio="none"
+      viewBox={`0 0 ${size.width} ${size.height}`}
     >
       <defs>
         {["base", "active"].map((tone) => (
@@ -136,7 +188,7 @@ function Connections({ layout, active }: { layout: NetworkLayout; active: string
         return (
           <path
             key={linkId}
-            d={networkConnector(source, target, layout)}
+            d={networkConnector(source, target, layout, size)}
             data-active={connected || undefined}
             markerEnd={`url(#${id}-${connected ? "active" : "base"})`}
             vectorEffect="non-scaling-stroke"
@@ -253,7 +305,7 @@ export function AgentNetwork({
       <AdaptiveHeight contentClassName="limo-agent-network-content">
         {active ? (
           <>
-            <div className="limo-agent-network-viewport">
+            <NetworkViewport>
               <div
                 className="limo-agent-network-map"
                 style={
@@ -278,7 +330,7 @@ export function AgentNetwork({
                   ))}
                 </ul>
               </div>
-            </div>
+            </NetworkViewport>
             <AgentDetails key={active.id} agent={active} id={detailsId} layout={layout} />
           </>
         ) : (

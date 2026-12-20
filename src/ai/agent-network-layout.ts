@@ -95,40 +95,63 @@ export function layoutAgentNetwork(
 type NetworkLayout = ReturnType<typeof layoutAgentNetwork>
 type RenderNode = NetworkLayout["nodes"][number]
 
-export function networkConnector(from: RenderNode, to: RenderNode, { railWidth, width }: NetworkLayout) {
-  const x1 = railWidth + (from.gridColumn * networkCellWidth) / 2
-  const x2 = railWidth + (to.gridColumn * networkCellWidth) / 2
-  const start = from.stage * networkCellHeight + networkCellHeight / 2
-  const end = to.stage * networkCellHeight + networkCellHeight / 2
+interface NetworkSize {
+  width: number
+  height: number
+}
+
+export function networkConnector(
+  from: RenderNode,
+  to: RenderNode,
+  layout: NetworkLayout,
+  size: NetworkSize,
+) {
+  // Scale grid positions, leaving the SVG's strokes, markers and turns in CSS pixels.
+  const sx = size.width / layout.width
+  const sy = size.height / (layout.rows * networkCellHeight)
+  const x1 = (layout.railWidth + (from.gridColumn * networkCellWidth) / 2) * sx
+  const x2 = (layout.railWidth + (to.gridColumn * networkCellWidth) / 2) * sx
+  const start = (from.stage + 0.5) * networkCellHeight * sy
+  const end = (to.stage + 0.5) * networkCellHeight * sy
+  // 3.75rem card in a 6rem row, plus a small gap for the arrow tip.
+  const edge = 32 * sy
   if (from === to) {
-    return `M ${x1 + 42} ${start + 28} C ${x1 + 83} ${start + 42}, ${x1 + 83} ${start - 42}, ${x1 + 42} ${start - 28}`
+    const x = x1 + 42 * sx
+    const outer = x1 + 83 * sx
+    return `M ${x} ${start + edge} C ${outer} ${start + 42 * sy}, ${outer} ${start - 42 * sy}, ${x} ${start - edge}`
   }
   if (start === end) {
-    // Opposite directions use opposite row gutters. Vertical anchors stay outside fluid-width cards.
+    // Opposite directions use opposite row gutters.
     const direction = x1 < x2 ? 1 : -1
-    const source = x1 + direction * 12
-    const target = x2 - direction * 12
-    const anchor = start + direction * 31
-    const gutter = start + direction * 44
+    const source = x1 + direction * 12 * sx
+    const target = x2 - direction * 12 * sx
+    const anchor = start + direction * edge
+    const gutter = start + direction * 44 * sy
     return `M ${source} ${anchor} C ${source} ${gutter}, ${target} ${gutter}, ${target} ${anchor}`
   }
   const backwards = start > end
-  const y1 = start + (backwards ? -28 : 28)
-  const y2 = end + (backwards ? 28 : -28)
+  const direction = backwards ? -1 : 1
+  const y1 = start + direction * edge
+  const y2 = end - direction * edge
   if (Math.abs(from.stage - to.stage) > 1) {
-    // Use the gutters for skip-stage links, with returns on the opposite side.
-    const direction = backwards ? -1 : 1
-    const rail = backwards ? railWidth / 2 : width - railWidth / 2
-    const source = x1 + direction * 42
-    const target = x2 + direction * 42
-    const leaveRow = y1 + direction * 12
-    const enterRow = y2 - direction * 12
-    return `M ${source} ${y1} C ${source} ${leaveRow}, ${rail} ${leaveRow}, ${rail} ${leaveRow + direction * 7} L ${rail} ${enterRow - direction * 7} C ${rail} ${enterRow}, ${target} ${enterRow}, ${target} ${y2}`
+    const inset = (layout.railWidth * sx) / 2
+    const rail = backwards ? inset : size.width - inset
+    const source = x1 + direction * 42 * sx
+    const target = x2 + direction * 42 * sx
+    // Fit two quarter turns between each anchor and the rail, centered on the row gutter.
+    const r = Math.min(16 * sy, Math.abs(rail - source) / 2, Math.abs(rail - target) / 2)
+    const d = direction * r
+    return [
+      `M ${source} ${y1} a ${r} ${r} 0 0 0 ${d} ${d}`,
+      `H ${rail - d} a ${r} ${r} 0 0 1 ${d} ${d}`,
+      `L ${rail} ${y2 - 2 * d} a ${r} ${r} 0 0 1 ${-d} ${d}`,
+      `H ${target + d} A ${r} ${r} 0 0 0 ${target} ${y2}`,
+    ].join(" ")
   }
   const middle = (y1 + y2) / 2
   // Offset returns so a pair of opposite handoffs remains distinguishable.
   if (backwards) {
-    return `M ${x1 + 24} ${y1} C ${x1 + 38} ${middle}, ${x2 + 38} ${middle}, ${x2 + 24} ${y2}`
+    return `M ${x1 + 24 * sx} ${y1} C ${x1 + 38 * sx} ${middle}, ${x2 + 38 * sx} ${middle}, ${x2 + 24 * sx} ${y2}`
   }
   return `M ${x1} ${y1} C ${x1} ${middle}, ${x2} ${middle}, ${x2} ${y2}`
 }

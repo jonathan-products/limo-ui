@@ -42,6 +42,8 @@ test("previews exact values without moving the meter, across sizes and input mod
     } else {
       await expect(highlight).not.toHaveCSS("transform", "none")
     }
+    // Check the tooltip at full opacity so axe measures the final text contrast.
+    await expect(tooltip).toHaveCSS("opacity", "1")
     const { violations } = await new AxeBuilder({ page })
       .include(".limo-context")
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

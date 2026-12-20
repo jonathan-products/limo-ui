@@ -5,7 +5,7 @@ const agents: readonly AgentNetworkAgent[] = [
   { id: "lead", name: "Release lead", status: "running", details: "Preparing the weekly release brief." },
   {
     id: "accessibility",
-    name: "Accessibility review",
+    name: "Accessibility and keyboard navigation review",
     status: "waiting",
     details: "Waiting on the corrected preview.",
   },
