@@ -151,3 +151,47 @@ test("keeps skip connectors anchored while a narrower layout awaits measurement"
     expect(gap).toBeLessThan(4)
   }
 })
+
+for (const dir of ["ltr", "rtl"]) {
+  test(`keeps the focused card in view when the stacked list becomes a wide grid in ${dir}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: dir === "ltr" ? "no-preference" : "reduce" })
+    await page.goto("/#/components/AgentNetwork")
+    const network = page.locator(".limo-agent-network")
+    const viewport = network.locator(".limo-agent-network-viewport")
+    const buttons = network.locator("button")
+    // Recreate the outer columns of a four-column stage using the gallery's existing cards.
+    await network.evaluate((el, direction) => {
+      el.setAttribute("dir", direction)
+      el.style.width = "224px"
+      const map = el.querySelector<HTMLElement>(".limo-agent-network-map")!
+      map.style.setProperty("--agent-columns", "4")
+      const gridWidth = 4 * 156 + 2 * 28
+      map.style.setProperty("--agent-min-columns", String(gridWidth / 156))
+      map.style.setProperty("--agent-rail-ratio", String(28 / gridWidth))
+      const cards = map.querySelectorAll<HTMLElement>("li")
+      cards[0].style.setProperty("--agent-grid-column", "1")
+      cards[1].style.setProperty("--agent-grid-column", "7")
+    }, dir)
+    const target = buttons.nth(dir === "ltr" ? 1 : 0)
+    await buttons.first().focus()
+    if (dir === "ltr") await page.keyboard.press("Tab")
+    await page.keyboard.press("Enter")
+    await expect(target).toHaveAttribute("aria-pressed", "true")
+    await network.evaluate((el) => (el.style.width = "364px"))
+    await expect.poll(() => viewport.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0)
+    await expect
+      .poll(() =>
+        target.evaluate((button) => {
+          const box = button.getBoundingClientRect()
+          const clip = button.closest(".limo-agent-network-viewport")!.getBoundingClientRect()
+          return Math.min(box.left - clip.left, clip.right - box.right)
+        }),
+      )
+      .toBeGreaterThanOrEqual(4)
+    await expect(target).toBeFocused()
+    await expect(target).toHaveCSS("outline-width", "2px")
+    await expect(target).toHaveAttribute("aria-pressed", "true")
+  })
+}
