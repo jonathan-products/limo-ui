@@ -66,18 +66,26 @@
   text-align: center;
 }
 
+.limo-stepper > li:not(:last-child)::before,
 .limo-stepper > li:not(:last-child)::after {
-  --limo-step-offset: calc(var(--limo-step-marker) / 2 + var(--limo-space-2));
+  --limo-step-connector-gap: calc(var(--limo-step-marker) / 2 + var(--limo-space-2));
+  --limo-step-connector-span: max(0px, calc(100% - 2 * var(--limo-step-connector-gap)));
   content: "";
   position: absolute;
   inset-block-start: calc(var(--limo-step-marker) / 2);
-  inset-inline-start: calc(50% + var(--limo-step-offset));
-  inline-size: calc(100% - 2 * var(--limo-step-offset));
+  inset-inline-start: calc(50% + var(--limo-step-connector-gap));
+  inline-size: var(--limo-step-connector-span);
   border-block-start: 1px solid var(--limo-border);
+  pointer-events: none;
 }
 
-.limo-stepper > li[data-complete]::after {
+.limo-stepper > li:not(:last-child)::after {
+  inline-size: 0;
   border-color: var(--limo-success);
+}
+
+.limo-stepper > li[data-complete]:not(:last-child)::after {
+  inline-size: var(--limo-step-connector-span);
 }
 
 .limo-stepper .limo-step {
@@ -100,7 +108,6 @@
   background: var(--limo-subtle);
   font-weight: 550;
   font-variant-numeric: tabular-nums;
-  transition: background-color var(--limo-duration) var(--limo-ease);
 }
 
 .limo-stepper [data-complete] .limo-step-marker {
@@ -116,6 +123,7 @@
 .limo-stepper [aria-current] .limo-step-marker {
   background: var(--limo-primary);
   color: var(--limo-on-primary);
+  box-shadow: 0 0 0 2px var(--limo-border);
 }
 
 .limo-step-form {
@@ -327,7 +335,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .limo-stepper button:active,
   .limo-calendar button:enabled:active {
     transform: scale(0.96);
   }
@@ -366,8 +373,20 @@
     transform: scale(0.4) rotate(-22deg);
   }
 }
-.limo-stepper [data-complete] .limo-step-marker svg {
-  animation: limo-step-tick var(--limo-duration) var(--limo-spring);
+@media (prefers-reduced-motion: no-preference) {
+  .limo-stepper > li:not(:last-child)::after {
+    transition: inline-size var(--limo-duration) var(--limo-ease);
+  }
+
+  .limo-step-marker {
+    transition:
+      background-color var(--limo-duration) var(--limo-ease),
+      box-shadow var(--limo-duration) var(--limo-ease);
+  }
+
+  .limo-stepper [data-complete] .limo-step-marker svg {
+    animation: limo-step-tick var(--limo-duration) var(--limo-spring);
+  }
 }
 .limo-step-actions .limo-button svg {
   transition: translate var(--limo-duration) var(--limo-spring);
