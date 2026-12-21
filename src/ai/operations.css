@@ -25,6 +25,13 @@
   border-block-end: 1px solid var(--limo-border);
   overflow-wrap: anywhere;
 }
+.limo-evaluation-results li > div {
+  min-inline-size: 0;
+}
+.limo-evaluation-results li > .limo-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .limo-ops-list p,
 .limo-ops-panel p {
   margin: var(--limo-space-1) 0 0;
