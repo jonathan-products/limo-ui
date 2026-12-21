@@ -181,9 +181,13 @@
 }
 
 .limo-generated-options button {
+  box-sizing: border-box;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: start;
   gap: var(--limo-space-1);
-  max-inline-size: 100%;
+  min-inline-size: 0;
+  inline-size: min(6rem, 100%);
   padding: var(--limo-space-1);
   border: 1px solid var(--limo-control-border);
   border-radius: var(--limo-radius-md);
@@ -199,7 +203,7 @@
 
 .limo-generated-options img {
   display: block;
-  inline-size: min(5rem, 100%);
+  inline-size: 100%;
   aspect-ratio: 4 / 3;
   border-radius: var(--limo-radius-sm);
   object-fit: cover;
