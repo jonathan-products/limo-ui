@@ -63,6 +63,27 @@ describe("Composing messages", () => {
     expect(remove).not.toBeInTheDocument()
     expect(screen.getByRole("textbox")).toHaveFocus()
   })
+  it.each(["prepended history", "equivalent JSX"])("ignores %s while reading back", (change) => {
+    const reply = { id: "a", role: "assistant" as const, content: <p>Reply</p> }
+    const older = { id: "u", role: "user" as const, content: "Prior question" }
+    const { rerender } = render(<AIChat messages={[reply]} onSend={vi.fn()} />)
+    const log = screen.getByRole("log")
+    Object.defineProperties(log, {
+      clientHeight: { value: 100 },
+      scrollHeight: { value: 500 },
+    })
+    const messages = log.firstElementChild!
+    Object.defineProperty(messages, "scrollHeight", { get: () => messages.childElementCount * 500 })
+    log.scrollTop = 400
+    rerender(<AIChat messages={[reply]} onSend={vi.fn()} />)
+    fireEvent.scroll(log, { target: { scrollTop: 0 } })
+    const jump = screen.getByRole("button", { name: "Jump to latest" })
+    const next = change === "prepended history" ? [older, reply] : [{ ...reply, content: <p>Reply</p> }]
+    rerender(<AIChat messages={next} onSend={vi.fn()} />)
+    expect(jump).toHaveAccessibleName("Jump to latest")
+    rerender(<AIChat messages={[{ ...reply, content: <p>More!</p> }]} onSend={vi.fn()} />)
+    expect(jump).toHaveAccessibleName("Jump to latest, New output")
+  })
   it("shows a conversation, pending state, retry and literal untrusted text", () => {
     const retry = vi.fn()
     const props = {

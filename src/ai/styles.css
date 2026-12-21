@@ -26,6 +26,12 @@
   align-items: center;
   gap: inherit;
 }
+.limo-chat-viewport {
+  position: relative;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
 .limo-chat-log {
   max-height: var(--limo-chat-height, 20rem);
   width: 100%;
@@ -36,6 +42,34 @@
   gap: var(--limo-space-3);
   scrollbar-width: thin;
 }
+.limo-chat-messages {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: inherit;
+}
+
+.limo-chat-messages:empty {
+  display: none;
+}
+
+.limo-chat-jump {
+  position: absolute;
+  inset-block-end: var(--limo-space-2);
+  inset-inline-end: var(--limo-space-4);
+  max-inline-size: calc(100% - 2 * var(--limo-space-4));
+  min-block-size: max(24px, var(--limo-size));
+  height: auto;
+  flex-wrap: wrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: var(--limo-shadow-sm);
+}
+
+.limo-chat-new-output {
+  color: var(--limo-accent);
+}
+
 .limo-message {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
