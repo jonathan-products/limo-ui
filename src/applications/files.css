@@ -90,6 +90,10 @@
   color: var(--limo-danger);
 }
 
+.limo-file-preview:has(> :is(img, video)) {
+  overflow: clip;
+}
+
 .limo-file-preview :is(img, video, audio) {
   display: block;
   inline-size: auto;
@@ -247,7 +251,7 @@
 .limo-log-entries:focus-visible,
 .limo-diff-wrapper:focus-visible,
 .limo-app-code pre:focus-visible,
-.limo-file-preview pre:focus-visible {
+.limo-file-preview :is(pre, video):focus-visible {
   outline: 2px solid var(--limo-ring);
   outline-offset: -2px;
 }
