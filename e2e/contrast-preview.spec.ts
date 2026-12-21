@@ -86,3 +86,73 @@ test("fits narrow RTL at enlarged text and preserves pair results in forced colo
   await expect(result.getByText("Pass")).toHaveCount(2)
   await expect(sample).not.toHaveCSS("background-color", "rgb(237, 245, 250)")
 })
+
+for (const { theme, reducedMotion } of [
+  { theme: "light", reducedMotion: "no-preference" },
+  { theme: "dark", reducedMotion: "reduce" },
+] as const) {
+  test(`keeps both preview columns in place while clearing and restoring color (${theme})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1150, height: 800 })
+    await page.emulateMedia({ colorScheme: "light", reducedMotion })
+    await page.goto("/#/components/ContrastPreview")
+    if (theme === "dark") await page.getByRole("button", { name: "Switch to dark theme" }).click()
+
+    const region = page.getByRole("region", { name: "Text contrast" })
+    const result = region.getByRole("status")
+    const foreground = page.getByRole("textbox", { name: "Text color" })
+    const background = page.getByRole("textbox", { name: "Background color" })
+    await region.evaluate(async (node) => {
+      node.style.inlineSize = "588px"
+      await document.fonts.ready
+    })
+    await background.fill("#ffffff")
+    await foreground.fill("#000000")
+    await expect(result).toContainText("21.00:1")
+
+    const measureColumns = () =>
+      region.evaluate((node) => {
+        const bounds = node.getBoundingClientRect()
+        return Array.from(node.children, (child) => {
+          const { left, top, width } = child.getBoundingClientRect()
+          return {
+            x: left - bounds.left,
+            y: top - bounds.top,
+            width,
+            overflow: child.scrollWidth - child.clientWidth,
+          }
+        })
+      })
+    const initial = await measureColumns()
+    expect(initial).toHaveLength(2)
+    expect(initial[0].y).toBe(initial[1].y)
+    expect(initial[1].x).toBeGreaterThan(initial[0].width)
+
+    const expectStableColumns = async () => {
+      const columns = await measureColumns()
+      for (const [index, column] of columns.entries()) {
+        expect(Math.abs(column.x - initial[index].x), `column ${index + 1} position`).toBeLessThanOrEqual(1)
+        expect(
+          Math.abs(column.width - initial[index].width),
+          `column ${index + 1} width`,
+        ).toBeLessThanOrEqual(1)
+        expect(column.overflow).toBeLessThanOrEqual(0)
+      }
+    }
+
+    await foreground.clear()
+    await expect(result).toContainText("Use two opaque hex colors.")
+    await expect(result.getByText(/^(Pass|Fail)$/)).toHaveCount(0)
+    await expect(foreground).toBeFocused()
+    await expectStableColumns()
+
+    await foreground.fill("#000000")
+    await expect(result).toContainText("21.00:1")
+    await expect(result.getByText("Pass")).toHaveCount(2)
+    await expectStableColumns()
+    expect(Math.abs(initial[0].width - initial[1].width)).toBeLessThanOrEqual(1)
+    await foreground.press("Tab")
+    await expect(background).toBeFocused()
+  })
+}
