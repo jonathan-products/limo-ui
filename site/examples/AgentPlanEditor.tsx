@@ -5,7 +5,7 @@ export default function Example() {
   const seq = useRef(0)
   const [steps, setSteps] = useState<PlanEditorStep[]>([
     { id: "review", title: "Review the notes", locked: true },
-    { id: "outline", title: "Prepare an outline" },
+    { id: "outline", title: "Prepare an outline", details: "Group the notes by topic." },
     { id: "summary", title: "Write a summary" },
   ])
   return (
