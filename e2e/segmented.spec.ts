@@ -58,10 +58,15 @@ test("follows the visible direction of an inherited RTL layout", async ({ page }
 
   await page.locator("html").evaluate((html) => html.setAttribute("dir", "rtl"))
   await expect(group).toHaveCSS("direction", "rtl")
-  const middle = await comfortable.boundingBox()
-  const left = await spacious.boundingBox()
-  expect(left!.y).toBe(middle!.y)
-  expect(left!.x).toBeLessThan(middle!.x)
+  // The preview can move vertically between frames. Compare both radios in one layout pass.
+  const [middle, left] = await comfortable.or(spacious).evaluateAll((radios) =>
+    radios.map((radio) => {
+      const { x, y } = radio.getBoundingClientRect()
+      return { x, y }
+    }),
+  )
+  expect(left.y).toBe(middle.y)
+  expect(left.x).toBeLessThan(middle.x)
   await comfortable.focus()
   await page.keyboard.press("ArrowLeft")
   await expect(spacious).toBeFocused()

@@ -51,6 +51,7 @@ test("keyboard search opens immediately and resizes between long, empty and rest
   await page.setViewportSize({ width: 360, height: 580 })
   await page.goto("/")
   await page.getByRole("heading", { name: "Design playground" }).waitFor()
+  await expect(page).toHaveTitle("Design playground · Limo UI")
   await page.keyboard.press("Control+k")
   const palette = page.getByRole("dialog", { name: "Search Limo UI" })
   const input = palette.getByRole("combobox")
