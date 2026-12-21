@@ -38,7 +38,7 @@
     "WaveformPlayer",
     "Waveform Player",
     "Display",
-    "Play an audio clip and track its position across supplied waveform samples.",
+    "Play an audio clip and seek directly on its waveform by clicking, dragging, or using the keyboard.",
     "label, src, samples"
   ],
   [

@@ -132,16 +132,74 @@
   border-radius: var(--limo-radius-full);
 }
 .limo-wave-bars {
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: min(2px, 0.35%);
 }
+.limo-wave-bars > input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: inherit;
+  touch-action: pan-y;
+}
+
+.limo-wave-bars > input::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 1px;
+}
+
+.limo-wave-bars > input::-moz-range-thumb {
+  inline-size: 1px;
+  border: 0;
+}
+
+.limo-wave-bars:has(> input:enabled) {
+  cursor: ew-resize;
+}
+
+.limo-wave-bars:has(> input:focus-visible) {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+  border-radius: var(--limo-radius-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .limo-wave-bars:has(> input:enabled:hover)::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset-block: 0;
+    inset-inline-start: min(var(--limo-wave-preview, 0%), calc(100% - 1px));
+    inline-size: 1px;
+    background: var(--limo-accent);
+  }
+}
+
 .limo-wave-bars span {
   min-inline-size: 0;
 }
 .limo-wave-bars [data-played] {
   background: var(--limo-accent);
+}
+@media (forced-colors: active) {
+  .limo-wave-bars span {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+  .limo-wave-bars [data-played] {
+    background: Highlight;
+  }
+  .limo-wave-bars:has(> input:enabled:hover)::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 .limo-voice-bars {
   inline-size: 40px;

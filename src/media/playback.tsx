@@ -1,6 +1,14 @@
 "use client"
 
-import { useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type KeyboardEvent,
+  type PointerEvent,
+  type SyntheticEvent,
+} from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 
@@ -134,20 +142,103 @@ export interface WaveformPlayerProps {
   src: string
   samples: readonly number[]
 }
+function wavePosition(element: HTMLAudioElement) {
+  const duration = element.error ? 0 : positive(element.duration)
+  return {
+    time: clamp(element.currentTime, duration),
+    duration,
+    canSeek: duration > 0 && element.seekable.length > 0,
+  }
+}
+
+function previewWavePosition(event: PointerEvent<HTMLInputElement>) {
+  const input = event.currentTarget
+  const { left, width } = input.getBoundingClientRect()
+  if (!width) return
+  const offset = clamp((event.clientX - left) / width, 1)
+  const fromStart = getComputedStyle(input).direction === "rtl" ? 1 - offset : offset
+  input.parentElement?.style.setProperty("--limo-wave-preview", fromStart * 100 + "%")
+}
+
 function WaveformPlayback({ label, src, samples }: WaveformPlayerProps) {
-  const [position, setPosition] = useState({ time: 0, duration: 0 })
-  function sync(element: HTMLAudioElement) {
-    setPosition({ time: element.currentTime, duration: positive(element.duration) })
+  const audio = useRef<HTMLAudioElement>(null)
+  const [position, setPosition] = useState({ time: 0, duration: 0, canSeek: false })
+
+  useEffect(() => {
+    // Server-rendered audio can finish loading metadata before hydration.
+    const element = audio.current
+    if (element && element.duration > 0) setPosition(wavePosition(element))
+  }, [])
+
+  function syncEvent(event: SyntheticEvent<HTMLAudioElement>) {
+    setPosition(wavePosition(event.currentTarget))
+  }
+  function seek(time: number) {
+    const element = audio.current
+    if (!element) return
+    const { duration, canSeek } = wavePosition(element)
+    if (!canSeek || !Number.isFinite(time)) return
+    element.currentTime = clamp(time, duration)
+    setPosition(wavePosition(element))
+  }
+  function seekWithKey(event: KeyboardEvent<HTMLInputElement>) {
+    const element = audio.current
+    if (!element || event.altKey || event.ctrlKey || event.metaKey) return
+    let time = element.currentTime
+    switch (event.key) {
+      case "ArrowLeft":
+      case "ArrowRight": {
+        const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+        time += (event.key === "ArrowRight") !== rtl ? 5 : -5
+        break
+      }
+      case "ArrowUp":
+        time += 5
+        break
+      case "ArrowDown":
+        time -= 5
+        break
+      case "PageUp":
+        time += 15
+        break
+      case "PageDown":
+        time -= 15
+        break
+      case "Home":
+        time = 0
+        break
+      case "End":
+        time = element.duration
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+    seek(time)
   }
   const wave =
     samples.length > 160 ? samples.filter((_, i) => i % Math.ceil(samples.length / 160) === 0) : samples
   return (
     <div className="limo-wave-player" role="group" aria-label={label}>
       {wave.length > 0 && (
-        <div className="limo-wave-bars" aria-hidden="true">
+        <div className="limo-wave-bars">
+          <input
+            type="range"
+            min={0}
+            max={position.duration}
+            value={position.time}
+            step="any"
+            disabled={!position.canSeek}
+            aria-label={label + " seek"}
+            aria-valuetext={elapsed(position.time) + " of " + elapsed(position.duration)}
+            onChange={(event) => seek(event.currentTarget.valueAsNumber)}
+            onKeyDown={seekWithKey}
+            onPointerMove={previewWavePosition}
+          />
           {wave.map((sample, i) => (
             <span
               key={i}
+              aria-hidden="true"
               data-played={
                 (position.duration > 0 && i / wave.length < position.time / position.duration) || undefined
               }
@@ -158,12 +249,21 @@ function WaveformPlayback({ label, src, samples }: WaveformPlayerProps) {
       )}
       <audio
         className="limo-media-element"
+        ref={audio}
         src={src}
         controls
         aria-label={label + " audio"}
-        preload="none"
-        onTimeUpdate={(event) => sync(event.currentTarget)}
-        onLoadedMetadata={(event) => sync(event.currentTarget)}
+        preload={wave.length > 0 ? "metadata" : "none"}
+        onTimeUpdate={syncEvent}
+        onLoadedMetadata={syncEvent}
+        onLoadedData={syncEvent}
+        onProgress={syncEvent}
+        onCanPlay={syncEvent}
+        onDurationChange={syncEvent}
+        onSeeking={syncEvent}
+        onSeeked={syncEvent}
+        onEmptied={syncEvent}
+        onError={syncEvent}
       />
     </div>
   )
