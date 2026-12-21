@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx"
 import qrcode from "qrcode-generator"
-import { useEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react"
+import { useMemo, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react"
 import { Button, type ButtonProps, type ControlSize } from "../controls/actions.js"
 import { Avatar, type Tone } from "../controls/status.js"
 
@@ -183,24 +183,7 @@ export function LiveRegion({ priority = "polite", visuallyHidden, className, ...
   )
 }
 
-export interface NumericTickerProps extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
-  value: number
-  format?: (value: number) => string
-}
-export function NumericTicker({ value, format, className, ...props }: NumericTickerProps) {
-  const previous = useRef(value)
-  const changed = !Object.is(previous.current, value)
-  useEffect(() => {
-    previous.current = value
-  }, [value])
-  return (
-    <span {...props} className={clsx("limo-numeric-ticker", className)}>
-      <span key={String(value)} data-changed={changed || undefined}>
-        {format ? format(value) : Number.isFinite(value) ? String(value) : "—"}
-      </span>
-    </span>
-  )
-}
+export { NumericTicker, type NumericTickerProps } from "./NumericTicker.js"
 
 export interface QRCodeProps extends ComponentPropsWithoutRef<"figure"> {
   value: string

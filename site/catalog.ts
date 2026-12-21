@@ -30,7 +30,7 @@ export const originalCatalog = [
     "AI Chat",
     "AI",
     "Build a conversation with a custom empty state, attachments, cancellation and retry. This local demo supports simple text transformations.",
-    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions",
+    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, scrollToBottomLabel, newOutputLabel",
   ),
   entry(
     "MultiStepForm",
@@ -282,8 +282,8 @@ export const originalCatalog = [
     "Tooltip",
     "Tooltip",
     "Overlays",
-    "Add a short explanation to a labeled control on hover or focus.",
-    "trigger, content, side, align",
+    "Explain a control on hover or focus. Group nearby controls with TooltipProvider to share the hover delay.",
+    "trigger, content, side, align, delay",
   ),
   entry(
     "Spinner",

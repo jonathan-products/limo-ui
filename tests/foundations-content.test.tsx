@@ -67,6 +67,24 @@ describe("foundation content", () => {
     expect(screen.getByText("13 orders")).toBeVisible()
   })
 
+  it("keeps ticker formatting and host accessibility attributes across updates", () => {
+    const { rerender } = render(<NumericTicker value={Infinity} role="status" data-owner="metrics" />)
+    const status = screen.getByRole("status")
+    expect(status).toHaveTextContent("—")
+    expect(status).toHaveAttribute("data-owner", "metrics")
+
+    const format = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format
+    rerender(<NumericTicker value={-1234.5} format={format} role="status" data-owner="metrics" />)
+    expect(screen.getByRole("status")).toBe(status)
+    expect(status.textContent).toBe(format(-1234.5))
+    expect(status.querySelector("[aria-hidden=true]")).toBeEmptyDOMElement()
+
+    const unavailable = vi.fn(() => "Rate unavailable")
+    rerender(<NumericTicker value={NaN} format={unavailable} role="status" />)
+    expect(unavailable).toHaveBeenCalledWith(NaN)
+    expect(status.textContent).toBe("Rate unavailable")
+  })
+
   it("encodes QR modules with a four-module quiet zone and a text fallback", () => {
     const { rerender } = render(<QRCode value="https://limoui.com/" label="Limo UI playground" />)
     const qr = screen.getByRole("img", { name: "Limo UI playground" })

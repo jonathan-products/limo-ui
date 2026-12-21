@@ -83,11 +83,27 @@
   display: inline-block;
   font-variant-numeric: tabular-nums;
 }
+.limo-ticker-viewport {
+  display: block;
+  position: relative;
+  overflow: clip;
+}
+.limo-ticker-value {
+  display: block;
+  /* Resolve the duration and easing tokens for the element's Web Animations effect. */
+  animation-duration: var(--limo-duration);
+  animation-timing-function: var(--limo-ease);
+}
+.limo-ticker-outgoing {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: no-preference) {
   .limo-status-dot {
     transition: background-color var(--limo-fast) var(--limo-ease);
   }
-  .limo-numeric-ticker [data-changed],
   .limo-copy-action > [aria-live]:not(:empty) {
     animation: limo-value-highlight var(--limo-fast) var(--limo-ease);
   }

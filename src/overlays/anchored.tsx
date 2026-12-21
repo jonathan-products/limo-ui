@@ -6,8 +6,10 @@ import { Tooltip as Hint } from "@base-ui/react/tooltip"
 import { clsx } from "clsx"
 import {
   cloneElement,
+  createContext,
   forwardRef,
   isValidElement,
+  useContext,
   useId,
   useState,
   type AriaAttributes,
@@ -57,9 +59,37 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
   )
 })
 
+const defaultTooltipDelay = 350
+const TooltipGroupContext = createContext(false)
+
+export interface TooltipProviderProps {
+  children?: ReactNode
+  /** Delay in milliseconds before a cold hover opens a tooltip in the group. */
+  delay?: number
+  /** Delay in milliseconds before closing a hovered tooltip. */
+  closeDelay?: number
+  /** Milliseconds the group stays warm after closing a tooltip. */
+  timeout?: number
+}
+
+export function TooltipProvider({
+  children,
+  delay = defaultTooltipDelay,
+  closeDelay = 0,
+  timeout = 400,
+}: TooltipProviderProps) {
+  return (
+    <TooltipGroupContext.Provider value={true}>
+      <Hint.Provider delay={delay} closeDelay={closeDelay} timeout={timeout}>
+        {children}
+      </Hint.Provider>
+    </TooltipGroupContext.Provider>
+  )
+}
+
 export interface TooltipProps extends AnchoredProps {
   content: ReactNode
-  /** Delay in milliseconds before a pointer hover opens the tooltip. */
+  /** Delay in milliseconds before a cold hover opens the tooltip. */
   delay?: number
 }
 
@@ -70,7 +100,8 @@ function describeTrigger(trigger: ReactElement, id: string) {
 }
 
 export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip(props, ref) {
-  const { trigger, content, side = "top", align, delay = 350, className, style } = props
+  const { trigger, content, side = "top", align, delay, className, style } = props
+  const grouped = useContext(TooltipGroupContext)
   const id = useId()
   const [visible, setVisible] = useState(props.defaultOpen)
   function change(next: boolean) {
@@ -82,7 +113,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
       <Hint.Trigger
         render={(props.open ?? visible) ? describeTrigger(trigger, id) : trigger}
         type="button"
-        delay={delay}
+        delay={delay ?? (grouped ? undefined : defaultTooltipDelay)}
       />
       <Hint.Portal>
         <Hint.Positioner side={side} align={align} sideOffset={6} className="limo-positioner">

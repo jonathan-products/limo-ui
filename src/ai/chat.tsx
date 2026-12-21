@@ -1,9 +1,11 @@
 "use client"
 
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import { ArrowUp, Paperclip, Plus, Square, X } from "lucide-react"
+import { useRef, useState, type ReactNode } from "react"
+import { ArrowDown, ArrowUp, Paperclip, Plus, Square, X } from "lucide-react"
 import { clsx } from "clsx"
+import { Button } from "../controls/actions.js"
+import { useChatTail } from "./useChatTail.js"
 
 export interface ChatComposerProps {
   onSend: (message: string, files: readonly File[]) => void
@@ -167,6 +169,8 @@ export interface AIChatProps extends ChatComposerProps {
   error?: ReactNode
   onRetry?: () => void
   conversationLabel?: string
+  scrollToBottomLabel?: string
+  newOutputLabel?: string
 }
 export function AIChat({
   messages,
@@ -174,44 +178,77 @@ export function AIChat({
   error,
   onRetry,
   conversationLabel = "Conversation",
+  scrollToBottomLabel = "Jump to latest",
+  newOutputLabel = "New output",
   className,
   ...composer
 }: AIChatProps) {
-  const log = useRef<HTMLDivElement>(null)
-  const atBottom = useRef(true)
-  useEffect(() => {
-    const el = log.current
-    if (el && (atBottom.current || messages.at(-1)?.role === "user")) el.scrollTop = el.scrollHeight
-  }, [messages, composer.loading])
+  const loading = Boolean(composer.loading)
+  const visible = messages.length > 0 || loading
+  const { log, content, control, state, onScroll, jump, noteScrollIntent } = useChatTail(
+    messages,
+    loading,
+    visible,
+  )
   return (
     <div className={clsx("limo-chat", className)}>
       <AdaptiveHeight className="limo-history" contentClassName="limo-history-content">
-        {!messages.length && !composer.loading ? (
-          emptyState
-        ) : (
-          <div
-            className="limo-chat-log"
-            role="log"
-            aria-label={conversationLabel}
-            tabIndex={0}
-            ref={log}
-            onScroll={(e) => {
-              const { scrollTop, scrollHeight, clientHeight } = e.currentTarget
-              atBottom.current = scrollHeight - clientHeight - scrollTop < 24
-            }}
-          >
-            {messages.map((message) => (
-              <div key={message.id} className="limo-message" data-role={message.role}>
-                <span className="limo-visually-hidden">{message.role}: </span>
-                {message.content}
+        {visible ? (
+          <div className="limo-chat-viewport">
+            <div
+              className="limo-chat-log"
+              role="log"
+              aria-label={conversationLabel}
+              tabIndex={0}
+              ref={log}
+              onScroll={onScroll}
+              onWheel={noteScrollIntent}
+              onTouchMove={noteScrollIntent}
+              onPointerDown={(event) => {
+                if (event.target === event.currentTarget) noteScrollIntent()
+              }}
+              onKeyDown={(event) => {
+                if (
+                  event.target === event.currentTarget &&
+                  [" ", "ArrowDown", "ArrowUp", "Home", "End", "PageUp", "PageDown"].includes(event.key)
+                ) {
+                  noteScrollIntent()
+                }
+              }}
+            >
+              <div className="limo-chat-messages" ref={content}>
+                {messages.map((message) => (
+                  <div key={message.id} className="limo-message" data-role={message.role}>
+                    <span className="limo-visually-hidden">{message.role}: </span>
+                    {message.content}
+                  </div>
+                ))}
               </div>
-            ))}
-            {composer.loading && (
-              <span className="limo-thinking" role="status">
-                Thinking…
-              </span>
+              {loading && (
+                <span className="limo-thinking" role="status">
+                  Thinking…
+                </span>
+              )}
+            </div>
+            {state !== "pinned" && (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="limo-chat-jump"
+                ref={control}
+                aria-label={
+                  state === "unseen" ? scrollToBottomLabel + ", " + newOutputLabel : scrollToBottomLabel
+                }
+                onClick={jump}
+              >
+                <ArrowDown size={14} aria-hidden="true" />
+                <span>{scrollToBottomLabel}</span>
+                {state === "unseen" && <span className="limo-chat-new-output">{newOutputLabel}</span>}
+              </Button>
             )}
           </div>
+        ) : (
+          emptyState
         )}
         {error && (
           <div role="alert" className="limo-chat-error">

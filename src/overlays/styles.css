@@ -239,6 +239,10 @@
   max-width: min(18rem, var(--available-width));
 }
 
+.limo-positioner .limo-tooltip[data-instant] {
+  transition-duration: 0ms;
+}
+
 .limo-menu {
   width: 12rem;
   padding: var(--limo-space-1);
