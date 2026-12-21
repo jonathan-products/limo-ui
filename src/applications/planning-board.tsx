@@ -3,6 +3,7 @@
 import { clsx } from "clsx"
 import { ArrowDown, ArrowUp } from "lucide-react"
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { ReorderList } from "../ReorderList.js"
 import { Button } from "../controls/actions.js"
 import { Card } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
@@ -186,7 +187,7 @@ export function SortableList({
   }
 
   return (
-    <ol aria-label={label} className={clsx("limo-sortable-list", className)}>
+    <ReorderList items={items} aria-label={label} className={clsx("limo-sortable-list", className)}>
       {items.map((item, index) => (
         <li
           key={item.id}
@@ -254,6 +255,6 @@ export function SortableList({
           </div>
         </li>
       ))}
-    </ol>
+    </ReorderList>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { ReorderList } from "../ReorderList.js"
 import { clsx } from "clsx"
 import { ArrowDown, ArrowUp } from "lucide-react"
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
@@ -60,7 +61,7 @@ export function AgentPlanEditor({
           No plan steps
         </Text>
       )}
-      <ol>
+      <ReorderList items={steps} motion={Boolean(onMove && !disabled)}>
         {steps.map((step, index) => {
           const canEdit = !step.locked && !disabled
           const before = index > 0 && !steps[index - 1].locked
@@ -178,7 +179,7 @@ export function AgentPlanEditor({
             </li>
           )
         })}
-      </ol>
+      </ReorderList>
       {onAdd && (
         <form
           className="limo-execution-form"

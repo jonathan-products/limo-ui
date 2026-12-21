@@ -120,3 +120,13 @@
     display: none;
   }
 }
+
+/* Resolve the motion tokens for the list's local Web Animations effects. */
+.limo-reorder-list {
+  isolation: isolate;
+  animation-duration: var(--limo-duration);
+  animation-timing-function: var(--limo-ease);
+}
+.limo-reorder-list > li:focus-within {
+  z-index: 1;
+}

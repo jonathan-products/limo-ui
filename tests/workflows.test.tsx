@@ -89,6 +89,37 @@ describe("MultiStepForm", () => {
     await user.click(button("Previous"))
     expect(change).toHaveBeenLastCalledWith(1)
   })
+  it("keeps progress on the current step until async validation succeeds", async () => {
+    let resolveValidation!: (message?: string) => void
+    const validate = () =>
+      new Promise<string | void>((resolve) => {
+        resolveValidation = resolve
+      })
+    const user = userEvent.setup()
+    render(
+      <MultiStepForm
+        steps={[steps[0], { ...steps[1], validate }, steps[2]]}
+        defaultCurrent={1}
+        onComplete={vi.fn()}
+      />,
+    )
+    const [, workspace, review] = screen.getAllByRole("listitem")
+    await user.click(button("Continue"))
+    expect(button("Continue")).toBeDisabled()
+    expect(workspace).toHaveAttribute("aria-current", "step")
+    expect(workspace).not.toHaveAttribute("data-complete")
+    await act(async () => resolveValidation("Name unavailable"))
+    expect(screen.getByRole("alert")).toHaveTextContent("Name unavailable")
+    expect(workspace).toHaveAttribute("aria-current", "step")
+    expect(workspace).not.toHaveAttribute("data-complete")
+
+    await user.click(button("Continue"))
+    expect(workspace).toHaveAttribute("aria-current", "step")
+    expect(workspace).not.toHaveAttribute("data-complete")
+    await act(async () => resolveValidation())
+    expect(workspace).toHaveAttribute("data-complete", "true")
+    expect(review).toHaveAttribute("aria-current", "step")
+  })
   it("ignores delayed validation after the active step changes or the form is unmounted", async () => {
     let finish!: () => void
     const validation = new Promise<void>((resolve) => {
