@@ -282,8 +282,8 @@ export const originalCatalog = [
     "Tooltip",
     "Tooltip",
     "Overlays",
-    "Add a short explanation to a labeled control on hover or focus.",
-    "trigger, content, side, align",
+    "Explain a control on hover or focus. Group nearby controls with TooltipProvider to share the hover delay.",
+    "trigger, content, side, align, delay",
   ),
   entry(
     "Spinner",
