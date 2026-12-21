@@ -1,7 +1,7 @@
 "use client"
 
 import { clsx } from "clsx"
-import { Plug } from "lucide-react"
+import { ChevronRight, Plug } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
@@ -192,7 +192,8 @@ export function AuditLog({
               <li key={event.id}>
                 {event.detail != null ? (
                   <details>
-                    <summary>
+                    <summary className="limo-audit-trigger">
+                      <ChevronRight aria-hidden="true" className="limo-audit-disclosure" size={14} />
                       <AuditSummary event={event} />
                     </summary>
                     <div className="limo-audit-detail">{event.detail}</div>
