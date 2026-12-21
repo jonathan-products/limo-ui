@@ -46,11 +46,21 @@
   block-size: auto;
 }
 
-.limo-offline-banner {
+.limo-offline-banner-content {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
+  gap: var(--limo-space-2) var(--limo-space-3);
+}
+
+.limo-offline-banner-content > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.limo-offline-banner-content > .limo-button {
+  flex-shrink: 0;
 }
 
 .limo-pull-region {
