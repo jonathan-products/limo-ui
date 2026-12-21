@@ -170,6 +170,7 @@
 
 .limo-diff-table :is(td, th):not(:last-child) {
   inline-size: 1%;
+  white-space: nowrap;
   color: var(--limo-muted);
 }
 
