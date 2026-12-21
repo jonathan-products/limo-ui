@@ -1,0 +1,46 @@
+.limo-duration-field-entry,
+.limo-duration-field-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+}
+
+.limo-duration-field-entry > .limo-input {
+  box-sizing: border-box;
+}
+
+.limo-duration-field-unit {
+  color: var(--limo-muted);
+  font-weight: 500;
+}
+
+.limo-duration-field-summary {
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: var(--limo-space-2) var(--limo-space-3);
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-surface);
+  color: var(--limo-muted);
+}
+
+.limo-duration-field-summary > output {
+  color: var(--limo-fg);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+@media (forced-colors: active) {
+  .limo-duration-field-unit,
+  .limo-duration-field-summary,
+  .limo-duration-field-summary > output {
+    color: CanvasText;
+  }
+
+  .limo-duration-field-summary {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+}

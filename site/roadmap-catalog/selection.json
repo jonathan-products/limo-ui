@@ -124,5 +124,12 @@
     "Inputs",
     "Filter available and included options independently, check matching rows, then move them between groups.",
     "label, options, value, defaultValue, onValueChange, messages, disabled, className"
+  ],
+  [
+    "DurationField",
+    "Duration Field",
+    "Inputs",
+    "Enter elapsed time as whole minutes, with a live hours-and-minutes equivalent and native form validation.",
+    "label, description, error, value, defaultValue, min, max, step, onValueChange, name, form"
   ]
 ]

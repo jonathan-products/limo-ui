@@ -66,6 +66,7 @@ export const roadmap: RoadmapGroup[] = [
       "Phone Field",
       "Tag Input",
       "Range Slider",
+      "Duration Field",
     ],
   },
   {
@@ -83,6 +84,7 @@ export const roadmap: RoadmapGroup[] = [
       "Color Area",
       "Date Time Field",
       "Hue Slider",
+      "Alpha Slider",
       "Transfer List",
       "Time Picker",
       "Time Zone Picker",
@@ -107,6 +109,7 @@ export const roadmap: RoadmapGroup[] = [
       "Copy Button",
       "Status Indicator",
       "Meter",
+      "Contrast Preview",
       "Error State",
       "Live Region",
       "Numeric Ticker",
