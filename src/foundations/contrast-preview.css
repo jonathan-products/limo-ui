@@ -1,0 +1,111 @@
+.limo-contrast-preview {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+  color: var(--limo-fg);
+  font: 400 0.875rem/1.45 var(--limo-font);
+  overflow-wrap: anywhere;
+}
+
+.limo-contrast-preview-sample,
+.limo-contrast-preview-result {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  padding: var(--limo-space-3);
+  background: var(--limo-surface);
+}
+
+.limo-contrast-preview-sample {
+  display: grid;
+  align-content: center;
+  gap: var(--limo-space-1);
+  min-block-size: calc(var(--limo-control-lg) * 2);
+  font-size: 1rem;
+}
+
+.limo-contrast-preview-sample > :first-child {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.limo-contrast-preview-heading,
+.limo-contrast-preview-levels > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--limo-space-2);
+}
+
+.limo-contrast-preview-heading {
+  font-weight: 600;
+}
+
+.limo-contrast-preview-heading strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-contrast-preview-pair,
+.limo-contrast-preview-forced {
+  margin: var(--limo-space-1) 0 0;
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+}
+
+.limo-contrast-preview-levels {
+  display: grid;
+  gap: var(--limo-space-1);
+  margin: var(--limo-space-2) 0 0;
+  border-block-start: 1px solid var(--limo-border);
+  padding-block-start: var(--limo-space-2);
+}
+
+.limo-contrast-preview-levels small {
+  color: var(--limo-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.limo-contrast-preview-levels dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.limo-contrast-preview-levels [data-result="pass"] {
+  color: var(--limo-success);
+}
+
+.limo-contrast-preview-levels [data-result="fail"] {
+  color: var(--limo-danger);
+}
+
+.limo-contrast-preview-forced {
+  display: none;
+}
+
+@container (min-width: 30rem) {
+  .limo-contrast-preview-sample,
+  .limo-contrast-preview-result {
+    grid-row: 1;
+  }
+
+  .limo-contrast-preview-sample {
+    grid-column: 1;
+  }
+
+  .limo-contrast-preview-result {
+    grid-column: 2;
+  }
+}
+
+@media (forced-colors: active) {
+  .limo-contrast-preview-forced {
+    display: block;
+  }
+}
