@@ -125,6 +125,7 @@ function TransferColumn({
           ref={search}
           type="search"
           aria-label={searchLabel}
+          placeholder={searchLabel}
           value={query}
           onValueChange={setQuery}
           onKeyDown={(event) => {

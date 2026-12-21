@@ -12,7 +12,12 @@ test("filters and moves checked rows with the keyboard while the list follows it
   const availableBounds = (await available.boundingBox())!
   const includedBounds = (await included.boundingBox())!
   expect(includedBounds.x).toBeGreaterThanOrEqual(availableBounds.x + availableBounds.width)
-  const search = available.getByRole("searchbox")
+  const search = available.getByRole("searchbox", { name: "Search available" })
+  await expect(search).toHaveAttribute("placeholder", "Search available")
+  await expect(included.getByRole("searchbox", { name: "Search included" })).toHaveAttribute(
+    "placeholder",
+    "Search included",
+  )
   const previewReports = available.getByRole("checkbox", { name: "Preview reports" })
   const action = available.getByRole("button", { name: "Include selected" })
   await expect(available.getByRole("checkbox", { name: "Security policy" })).toBeDisabled()
@@ -72,10 +77,16 @@ test("shows an entire filtered row after the height transition settles", async (
   await available.getByRole("searchbox").fill("preview")
   await expect(available.getByRole("checkbox")).toHaveCount(1)
   await expect(shell).not.toHaveAttribute("style", `height: ${initialHeight};`)
-  await expect.poll(() => shell.evaluate((element: HTMLElement) => {
-    return element.getAnimations().length === 0
-      && Math.abs(element.getBoundingClientRect().height - parseFloat(element.style.height)) <= 1
-  })).toBe(true)
+  await expect
+    .poll(() =>
+      shell.evaluate((element: HTMLElement) => {
+        return (
+          element.getAnimations().length === 0 &&
+          Math.abs(element.getBoundingClientRect().height - parseFloat(element.style.height)) <= 1
+        )
+      }),
+    )
+    .toBe(true)
   const row = scroll.locator(".limo-transfer-option")
   const viewport = (await scroll.boundingBox())!
   const bounds = (await row.boundingBox())!

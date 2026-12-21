@@ -78,6 +78,34 @@ describe("TransferList", () => {
     expect(available.getByRole("checkbox", { name: "Build logs" })).toBeChecked()
   })
 
+  it("uses each localized search message for the accessible name and placeholder", async () => {
+    const user = userEvent.setup()
+    render(
+      <TransferList
+        label="Review artifacts"
+        options={options}
+        defaultValue={["notes"]}
+        messages={{
+          searchAvailable: "Find available artifacts",
+          searchIncluded: "Find included artifacts",
+        }}
+      />,
+    )
+    const { available, included } = setup()
+    const search = available.getByRole("searchbox", { name: "Find available artifacts" })
+    expect(search).toHaveAttribute("placeholder", "Find available artifacts")
+    expect(included.getByRole("searchbox", { name: "Find included artifacts" })).toHaveAttribute(
+      "placeholder",
+      "Find included artifacts",
+    )
+    await user.type(search, "report")
+    expect(available.getByRole("checkbox", { name: "Preview reports" })).toBeVisible()
+    expect(available.queryByRole("checkbox", { name: "Build logs" })).not.toBeInTheDocument()
+    await user.clear(search)
+    expect(search).toHaveValue("")
+    expect(available.getByRole("checkbox", { name: "Build logs" })).toBeVisible()
+  })
+
   it("honors a controlled veto and clears drafts only when the owner moves the item", async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
