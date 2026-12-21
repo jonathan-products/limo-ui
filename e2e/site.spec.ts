@@ -34,6 +34,8 @@ test("local chat works with keyboard and clears pending responses", async ({ pag
 })
 test("search navigates by keyboard, code is accessible and bookmarks persist", async ({ page }) => {
   await page.goto("/")
+  // App updates the title after installing the global keydown listener.
+  await expect(page).toHaveTitle("Design playground · Limo UI")
   await page.keyboard.press("Control+k")
   await page.getByRole("combobox", { name: /Search components/ }).fill("File Dropzone")
   await page.keyboard.press("Enter")
