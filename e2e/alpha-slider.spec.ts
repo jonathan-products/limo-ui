@@ -114,3 +114,40 @@ test("links touch to the preview and restores submitted opacity after an accepte
     await page.close()
   }
 })
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`updates alpha and hue ramps when a host attribute changes CSS direction (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 900 })
+    await page.emulateMedia({ reducedMotion })
+
+    for (const { component, label, track } of [
+      { component: "AlphaSlider", label: "Opacity", track: "--limo-alpha-slider-track" },
+      { component: "HueSlider", label: "Hue", track: "--limo-hue-slider-track" },
+    ]) {
+      await page.goto(`/#/components/${component}`)
+      const slider = page.getByRole("slider", { name: label })
+      const rampDirection = () =>
+        slider.evaluate((node, prop) => getComputedStyle(node).getPropertyValue(prop), track)
+      await slider.press("Home")
+      await expect(slider).toHaveValue("0")
+      await expect.poll(rampDirection).toContain("to right")
+
+      await page.addStyleTag({ content: '[data-test-locale="ar"] input[type="range"] { direction: rtl; }' })
+      await slider.evaluate((node) => node.parentElement!.setAttribute("data-test-locale", "ar"))
+      await expect(slider).toHaveCSS("direction", "rtl")
+      await slider.press("ArrowLeft")
+      await expect(slider).toHaveValue("1")
+      await expect.poll(rampDirection).toContain("to left")
+      await expect(slider).toBeFocused()
+
+      await slider.evaluate((node) => node.parentElement!.removeAttribute("data-test-locale"))
+      await expect(slider).toHaveCSS("direction", "ltr")
+      await expect.poll(rampDirection).toContain("to right")
+      await slider.press("ArrowRight")
+      await expect(slider).toHaveValue("2")
+      await expect(slider).toBeFocused()
+    }
+  })
+}

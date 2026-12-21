@@ -83,6 +83,41 @@ describe("AlphaSlider", () => {
     expect(onValueChange.mock.calls).toEqual([[80], [80]])
   })
 
+  it("keeps the readout synchronized when the associated form node is replaced", async () => {
+    const onValueChange = vi.fn()
+    const user = userEvent.setup()
+    const view = (formKey: string) => (
+      <>
+        <form key={formKey} id="overlay-settings" aria-label="Overlay settings">
+          <button type="reset">Reset opacity</button>
+        </form>
+        <AlphaSlider
+          label="Opacity"
+          name="opacity"
+          form="overlay-settings"
+          defaultValue={60}
+          onValueChange={onValueChange}
+        />
+      </>
+    )
+    const { rerender } = render(view("original"))
+    const slider = alpha()
+    const originalForm = slider.form
+    fireEvent.input(slider, { target: { value: "100" } })
+
+    rerender(view("replacement"))
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "Overlay settings" })
+    expect(alpha()).toBe(slider)
+    expect(form).not.toBe(originalForm)
+    expect(slider.form).toBe(form)
+    await user.click(screen.getByRole("button", { name: "Reset opacity" }))
+
+    expect(new FormData(form).get("opacity")).toBe("60")
+    await waitFor(() => expect(slider).toHaveAttribute("aria-valuetext", "60%"))
+    expect(screen.getByText("60%")).toBeVisible()
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(100)
+  })
+
   it("skips disabled controls in form data and in keyboard navigation", async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()

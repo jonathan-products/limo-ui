@@ -67,10 +67,19 @@ export function useColorRange({ value, defaultValue, normalize, onValueChange, f
       if (scope) text.observe(scope, { subtree: true, childList: true, characterData: true })
     }
 
-    const attributes = new view.MutationObserver(refresh)
-    attributes.observe(control, { attributeFilter: ["dir", "class", "lang"] })
+    const attributes = new view.MutationObserver((changes) => {
+      // data-direction reflects this calculation. Host CSS can use any other attribute.
+      if (
+        changes.some(
+          ({ target, attributeName }) => target !== control || attributeName !== "data-direction",
+        )
+      ) {
+        refresh()
+      }
+    })
+    attributes.observe(control, { attributes: true })
     for (let parent = control.parentElement; parent; parent = parent.parentElement) {
-      attributes.observe(parent, { attributeFilter: ["dir", "class", "style", "lang"] })
+      attributes.observe(parent, { attributes: true })
     }
     view.addEventListener("resize", readDirection)
     refresh()
