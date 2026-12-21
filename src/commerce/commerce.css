@@ -68,12 +68,16 @@
 }
 .limo-commerce-table th,
 .limo-commerce-table td {
+  overflow-wrap: normal;
   text-align: start;
   padding: var(--limo-space-2);
   border-block-end: 1px solid var(--limo-border);
 }
 .limo-commerce-table th {
   font-weight: 600;
+}
+.limo-invoice-history .limo-commerce-table {
+  white-space: nowrap;
 }
 .limo-commerce-table thead {
   background: var(--limo-subtle);
