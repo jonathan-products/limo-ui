@@ -11,22 +11,25 @@ export function useFormReset(
   }, [onReset])
 
   useEffect(() => {
-    const owner = inputRef.current?.form
-    if (!owner) return
+    const input = inputRef.current
+    if (!input) return
+    // The host can replace an external form without remounting the input.
+    const root = input.getRootNode()
     const pending = new Set<ReturnType<typeof setTimeout>>()
     const reset = (event: Event) => {
-      if (!callback.current || event.defaultPrevented) return
+      const owner = input.form
+      if (event.target !== owner || !callback.current || event.defaultPrevented) return
 
       // Browser-initiated reset can run microtasks between bubble listeners.
       const timer = setTimeout(() => {
         pending.delete(timer)
-        if (!event.defaultPrevented && inputRef.current?.form === owner) callback.current?.()
+        if (!event.defaultPrevented && inputRef.current === input && input.form === owner) callback.current?.()
       }, 0)
       pending.add(timer)
     }
-    owner.addEventListener("reset", reset)
+    root.addEventListener("reset", reset, true)
     return () => {
-      owner.removeEventListener("reset", reset)
+      root.removeEventListener("reset", reset, true)
       pending.forEach((timer) => clearTimeout(timer))
     }
   }, [inputRef, form])

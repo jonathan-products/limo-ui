@@ -119,6 +119,56 @@ describe("DurationField", () => {
     expect(change).toHaveBeenCalledExactlyOnceWith(181)
   })
 
+  it("reads the current external form after its node is replaced", async () => {
+    const change = vi.fn()
+    const user = userEvent.setup()
+    const view = (formKey: string) => (
+      <>
+        <form aria-label="Unrelated form">
+          <button type="reset">Reset unrelated form</button>
+        </form>
+        <form key={formKey} id="budget" aria-label="Render budget">
+          <button type="reset">Reset render budget</button>
+        </form>
+        <DurationField
+          label="Render time"
+          name="minutes"
+          form="budget"
+          defaultValue={95}
+          onValueChange={change}
+        />
+      </>
+    )
+    const { rerender } = render(view("original"))
+    const input = field()
+    const originalForm = form()
+    fireEvent.input(input, { target: { value: "125" } })
+    expect(equivalent()).toHaveTextContent("2 hours 5 minutes")
+
+    rerender(view("replacement"))
+    expect(field()).toBe(input)
+    expect(form()).not.toBe(originalForm)
+    expect(input.form).toBe(form())
+    const reset = screen.getByRole("button", { name: "Reset render budget" })
+
+    const keepEditing = async (button: HTMLElement) => {
+      await user.click(button)
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+      expect(new FormData(form()).get("minutes")).toBe("125")
+      expect(equivalent()).toHaveTextContent("2 hours 5 minutes")
+    }
+
+    await keepEditing(screen.getByRole("button", { name: "Reset unrelated form" }))
+    document.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+    await keepEditing(reset)
+
+    await user.click(reset)
+    expect(input).toHaveValue(95)
+    expect(new FormData(form()).get("minutes")).toBe("95")
+    await waitFor(() => expect(equivalent()).toHaveTextContent("1 hour 35 minutes"))
+    expect(change).toHaveBeenCalledExactlyOnceWith(125)
+  })
+
   it("reports the same edited value again immediately after a native reset", async () => {
     const change = vi.fn()
     render(
