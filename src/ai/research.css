@@ -1,6 +1,7 @@
 .limo-inline-citation {
   display: inline-flex;
   align-items: center;
+  gap: var(--limo-space-1);
   max-inline-size: 100%;
   padding-inline: var(--limo-space-1);
   border: 1px solid var(--limo-border);
@@ -8,12 +9,72 @@
   color: var(--limo-accent);
   background: var(--limo-subtle);
   font: 550 12px/1.35 var(--limo-font);
-  text-decoration: none;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.limo-inline-citation[data-status="loading"] {
+  border-style: dashed;
+}
+
+.limo-inline-citation[data-status="error"] {
+  color: var(--limo-danger);
+}
+
+.limo-citation-claim:has(.limo-inline-citation:is(:focus-visible, [aria-expanded="true"])) {
+  background: color-mix(in srgb, var(--limo-accent) 14%, transparent);
+}
+
+@media (hover: hover) {
+  .limo-citation-claim:has(.limo-inline-citation:hover) {
+    background: color-mix(in srgb, var(--limo-accent) 14%, transparent);
+  }
+}
+
+.limo-citation-popover {
+  inline-size: min(19rem, var(--available-width, calc(100vw - 2rem)));
   overflow-wrap: anywhere;
 }
 
-a.limo-inline-citation:hover {
-  text-decoration: underline;
+.limo-citation-navigation,
+.limo-citation-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+}
+
+.limo-citation-navigation {
+  justify-content: space-between;
+}
+
+.limo-citation-navigation:dir(rtl) svg {
+  scale: -1 1;
+}
+
+.limo-citation-count,
+.limo-citation-meta {
+  margin: 0;
+  color: var(--limo-muted);
+}
+
+.limo-citation-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-citation-content {
+  display: grid;
+  justify-items: start;
+  gap: var(--limo-space-2);
+}
+
+.limo-citation-quote {
+  margin: 0;
+  padding-inline-start: var(--limo-space-2);
+  border-inline-start: 2px solid var(--limo-border);
+  white-space: pre-wrap;
 }
 
 .limo-source-list,
