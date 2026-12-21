@@ -157,3 +157,78 @@
     opacity: 0.65;
   }
 }
+
+.limo-tool-arguments,
+.limo-tool-argument {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.limo-tool-arguments {
+  gap: var(--limo-space-3);
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+}
+
+.limo-tool-argument {
+  gap: var(--limo-space-1);
+}
+
+.limo-tool-argument-label,
+.limo-tool-argument-readout dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--limo-space-1) var(--limo-space-2);
+  font-weight: 600;
+}
+
+.limo-tool-argument-label > label {
+  min-inline-size: 0;
+}
+
+.limo-tool-argument-edited {
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.limo-tool-arguments > .limo-button,
+.limo-tool-argument > input[type="checkbox"] {
+  justify-self: start;
+}
+
+.limo-tool-argument > input[type="checkbox"] {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: var(--limo-space-1);
+  accent-color: var(--limo-accent);
+}
+
+.limo-tool-argument > .limo-textarea {
+  min-block-size: var(--limo-control-md);
+}
+
+.limo-tool-argument :is(.limo-input, .limo-textarea)[aria-invalid="true"] {
+  border-color: var(--limo-danger);
+}
+
+.limo-tool-argument-readout,
+.limo-tool-argument-readout dd,
+.limo-tool-argument > p {
+  margin: 0;
+}
+
+.limo-tool-argument-readout dd {
+  white-space: pre-wrap;
+}
+
+.limo-tool-argument > p {
+  color: var(--limo-muted);
+  font-size: 0.8125rem;
+}
+
+.limo-tool-approval .limo-tool-argument-error {
+  color: var(--limo-danger);
+}

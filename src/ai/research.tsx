@@ -9,12 +9,21 @@ import { Input } from "../controls/fields.js"
 import { Badge, Progress, type Tone } from "../controls/status.js"
 import { Dialog, type DialogProps } from "../overlays/surfaces.js"
 
+export {
+  CitationClaim,
+  InlineCitation,
+  type CitationClaimProps,
+  type InlineCitationGroupProps,
+  type InlineCitationProps,
+} from "./InlineCitation.js"
+
 export interface ResearchSource {
   id: string
   title: string
   url?: string
   publisher?: string
   excerpt?: string
+  location?: string
 }
 
 function sourceUrl(url: string | undefined) {
@@ -25,31 +34,6 @@ function sourceUrl(url: string | undefined) {
   } catch {
     return undefined
   }
-}
-
-export interface InlineCitationProps {
-  source: ResearchSource
-  index?: number
-  className?: string
-}
-
-export function InlineCitation({ source, index, className }: InlineCitationProps) {
-  const url = sourceUrl(source.url)
-  const text = index === undefined ? source.title : "[" + index + "]"
-  const style = clsx("limo-inline-citation", className)
-  return url ? (
-    <a
-      href={url}
-      className={style}
-      aria-label={index === undefined ? undefined : index + ". " + source.title}
-    >
-      {text}
-    </a>
-  ) : (
-    <span className={style} title={index === undefined ? undefined : source.title}>
-      {text}
-    </span>
-  )
 }
 
 export interface SourceListProps {

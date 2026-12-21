@@ -5,10 +5,15 @@ const initial: readonly ApprovalInboxRequest[] = [
   {
     id: "brief",
     tool: "Publish weekly brief",
-    summary: "Make the summary available to workspace members.",
+    summary: "Share the summary with the selected audience.",
     requester: "Maya",
     risk: "medium",
-    details: "Audience: Workspace members of Harbour Research.",
+    details: "The proposed audience is everyone in the Harbour Research workspace.",
+    allowEdit: true,
+    arguments: [
+      { type: "text", name: "audience", label: "Audience", value: "Workspace members", required: true },
+      { type: "boolean", name: "appendix", label: "Include appendix", value: false },
+    ],
   },
   {
     id: "archive",
@@ -31,10 +36,16 @@ export default function Example() {
   return (
     <ApprovalInbox
       requests={requests}
-      onDecision={async ({ decision, requestId, signal }) => {
+      onDecision={async ({ decision, requestId, signal, arguments: submitted, edited }) => {
         await new Promise<void>((resolve) => setTimeout(resolve, 400))
         if (signal.aborted) return { error: "Review was cancelled." }
-        setRequests((items) => items.map((item) => (item.id === requestId ? { ...item, decision } : item)))
+        setRequests((items) =>
+          items.map((item) =>
+            item.id === requestId
+              ? { ...item, decision, resolvedArguments: submitted, resolvedEdited: edited }
+              : item,
+          ),
+        )
       }}
     />
   )

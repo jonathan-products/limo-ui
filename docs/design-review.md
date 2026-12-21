@@ -57,7 +57,7 @@ Use the [motion rules](../AGENTS.md) for changes to the package and previews. Ea
 | `EmptyState`              | Clear a filter to reveal results.                                 | Adapt to a longer description or action. Resize the region on replacement and focus the results heading immediately.                                |
 | `TreeView`                | Select a distant row, then fold an earlier branch.                | One highlight follows selection. The branch moves the rows below it. Keyboard focus and selection remain independent, even in a scrollport. Branch keys follow the writing direction.         |
 | `RunTrace`                | Change spans, filter to zero results, then clear.                 | The shared highlight moves to the inspected row. Details change immediately and their height follows the text. The search field keeps focus.        |
-| `ApprovalInbox`           | Switch requests, filter and resolve the last one.                 | Keep the search controls in place. Reflow the queue and inspector independently, then restore focus to a valid row or search.                       |
+| `ApprovalInbox`           | Switch requests, edit a proposal, then reopen an approved request.                 | Keep search stable. Restore focus to a row or search, and show the host’s persisted approved arguments when reopened.                       |
 | `OneTimeCode`             | Type, paste, select and backspace.                                | Move one ring across real cell strides. Show digits immediately and keep one native input, including on a narrow screen.                            |
 | `ContextMeter`            | Explore each segment, including remaining capacity.               | Emphasize the segment and legend. Show the label, exact value and percent of the limit in the summary slot. Keep hit targets and proportions fixed. |
 | `SankeyChart`             | Focus a node, hover a ribbon and leave it.                        | Fade unrelated paths, show the precise flow value and restore the focused lineage. Opening the values list moves following content.                 |
@@ -74,7 +74,7 @@ Use the [motion rules](../AGENTS.md) for changes to the package and previews. Ea
 | `ChatComposer`            | Add an attachment or wrap a draft across lines.                   | The composer fits the draft and files up to the scrolling limit. The caret and IME remain native.                                                   |
 | `AIChat`                  | Send from the empty state, stop and retry.                        | History adjusts up to the scroll limit. Keep the composer usable and respect the reader’s scroll position.                                          |
 | `AITask`                  | Expand details, receive a new step and pause.                     | The arrow tracks disclosure, subsequent steps move with the change, and pausing stops the activity indicator.                                       |
-| `ToolApproval`            | Inspect scope, submit and receive an error or result.             | Fit the explanation and action area without duplicating actions. Keep a focus destination after resolution.                                         |
+| `ToolApproval`            | Edit or reset a proposal, then approve or reject it.             | Keep invalid fields in focus, preserve drafts on retry and move focus to the heading on resolution. Fit errors and readouts with one height transition; resolve immediately in reduced motion.                                         |
 | `CommandPalette`          | Open by shortcut and filter to no matches.                        | Search is ready immediately. Resize only as needed for results and keep keyboard navigation visible.                                                |
 | `Dialog`                  | Add a validation message while open.                              | Keep the dialog centered as its contents settle. Cap the visible size and scroll long content.                                                      |
 | `Drawer`                  | Drag, release and change edges while editing a draft.             | Follow the gesture. Keep drafts and focus when switching edges. Sides stay full height. Bottom sheets adapt to content and safe areas.              |
@@ -262,7 +262,7 @@ Use the [motion rules](../AGENTS.md) for changes to the package and previews. Ea
 | `PromptVariables`         | Edit a variable and read the updated preview.                     | Preserve caret position and let substituted lines reflow without resetting the fields.                                                              |
 | `ContextPicker`           | Choose documents and workspaces.                                  | Mark each choice in place and preserve the distinction between selected and focused rows.                                                           |
 | `ToolSelector`            | Toggle allowed tools and inspect access requirements.             | Keep each label and its permissions visible. Unavailable tools remain static.                                                                       |
-| `InlineCitation`          | Focus a citation or follow its link.                              | Preserve text flow, the accessible source name and a visible keyboard outline.                                                                      |
+| `InlineCitation`          | Open a citation, page between sources and preview a document.    | Keep prose and trigger position fixed. Reflow the anchored panel around each source and return focus to the citation on dismissal. Keep claim highlighting in reduced motion. |
 | `SourceList`              | Read source details and open an excerpt.                          | Preserve citation order and keep the source available for focus return.                                                                             |
 | `SourcePreview`           | Open or close a source dialog.                                    | Keep the reading surface stable and restore focus to the originating control.                                                                       |
 | `ResearchProgress`        | Update step progress or retry after failure.                      | Keep step order fixed and follow the height of retry controls and status text.                                                                      |
@@ -314,4 +314,25 @@ Use the [motion rules](../AGENTS.md) for changes to the package and previews. Ea
 | `AlphaSlider` | Adjust opacity with the keyboard, pointer, or touch, then reset the form. | Keep one thumb and exact percentage aligned with the native value. Show transparency on a checkerboard and preserve focus and readable values in forced colors. Native reset restores the default without emitting an edit. The interaction tracks immediately in both motion settings. |
 | `ContrastPreview` | Edit either color or clear the pair in the demo. | Keep the same sample and status in place. Recalculate both WCAG AA text thresholds without animating the pair or result. In forced colors, use system colors for the sample and retain the original pair in the result. |
 
+An `InlineCitation` opens its source details in the text flow. External sources open in a new tab from the panel. Supply `location` for a document without a URL, and pass the citation trigger to `SourcePreview` as its focus return target.
+
 For a new component, add its catalog ID once. The inventory test checks this table against the gallery. Test the actual component as well as its preview so a smooth demo cannot mask an abrupt package interaction.
+
+## Approving edited tool arguments
+
+Pass `allowEdit: true` and flat, uniquely named `arguments` on the request to
+enable editing. Each field declares its value type. A field can be marked
+`readOnly` to preserve its proposed value. Use a new request ID whenever the
+host replaces the proposal. A request with no editable proposal keeps the
+original approval behavior.
+
+An opted-in approval includes the complete validated `arguments` snapshot
+and whether any value was `edited`. Rejection carries the decision and
+signal. Keep the proposal and approved snapshot in host state. For reopened
+inbox items, pass the recorded `decision`, `resolvedArguments` and
+`resolvedEdited` to render the final approval. Standalone cards use
+`resolvedDecision` for the recorded decision.
+
+Run authorization and validation on the approved arguments immediately
+before execution. Store a suitable audit reference to both the original
+proposal and the approved snapshot in the host application.

@@ -1,0 +1,62 @@
+import { expect, test } from "@playwright/test"
+
+test("inspects grouped citations and restores the trigger after Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/#/components/InlineCitation")
+
+  const trigger = page.getByRole("button", { name: /Design references/ })
+  await expect(trigger).toBeVisible()
+  const claim = page.locator(".limo-citation-claim").filter({ has: trigger })
+  const restingColor = await claim.evaluate((el) => getComputedStyle(el).backgroundColor)
+  await trigger.focus()
+  await expect(claim).not.toHaveCSS("background-color", restingColor)
+  await page.keyboard.press("Enter")
+  const sources = page.getByRole("dialog", { name: "Citation sources" })
+  await expect(sources).toBeVisible()
+  await expect(trigger).toHaveAttribute("aria-expanded", "true")
+
+  const next = sources.getByRole("button", { name: "Next source" })
+  const previous = sources.getByRole("button", { name: "Previous source" })
+  await expect(previous).toBeVisible()
+  await next.focus()
+  await page.keyboard.press("ArrowRight")
+  await expect(sources.getByText(/(?:2\s*\/\s*3|Source 2 of 3)/i).first()).toBeVisible()
+  await previous.click()
+  await expect(sources.getByText(/(?:1\s*\/\s*3|Source 1 of 3)/i).first()).toBeVisible()
+  const links = await sources.getByRole("link").evaluateAll((nodes) =>
+    nodes.map((node) => (node as HTMLAnchorElement).protocol),
+  )
+  expect(links.length).toBeGreaterThan(0)
+  await expect(sources.getByRole("link", { name: "Open source" })).toHaveAttribute("target", "_blank")
+  await expect(sources.getByRole("link", { name: "Open source" })).toHaveAttribute("rel", /noopener/)
+  expect(links.every((protocol) => protocol === "https:" || protocol === "http:")).toBe(true)
+
+  await page.keyboard.press("Escape")
+  await expect(sources).toBeHidden()
+  await expect(trigger).toBeFocused()
+  await trigger.blur()
+  await page.mouse.move(0, 0)
+  await expect(claim).toHaveCSS("background-color", restingColor)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test("opens a private document preview and returns focus to the inline citation", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 840 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/#/components/InlineCitation")
+
+  const trigger = page.getByRole("button", { name: /Motion handbook/ })
+  await expect(trigger).toBeVisible()
+  await trigger.press("Space")
+  const sources = page.getByRole("dialog", { name: "Citation sources" })
+  await expect(sources).toBeVisible()
+  await expect(sources.getByRole("link")).toHaveCount(0)
+  await sources.getByRole("button", { name: "Preview Motion handbook" }).press("Enter")
+  const preview = page.getByRole("dialog", { name: "Motion handbook" })
+  await expect(preview).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(preview).toBeHidden()
+  await expect(sources).toBeHidden()
+  await expect(trigger).toBeFocused()
+})

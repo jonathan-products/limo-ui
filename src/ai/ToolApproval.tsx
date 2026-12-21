@@ -1,10 +1,23 @@
 "use client"
 
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react"
 import { clsx } from "clsx"
 import { ChevronDown, ShieldCheck } from "lucide-react"
 import { Button } from "../controls/actions.js"
+import {
+  ToolApprovalArgumentFields,
+  useApprovalArguments,
+  type ArgumentSubmission,
+  type ToolApprovalArgument,
+  type ToolApprovalArguments,
+} from "./ToolApprovalArguments.js"
+
+export type {
+  ToolApprovalArgument,
+  ToolApprovalArguments,
+  ToolApprovalArgumentValue,
+} from "./ToolApprovalArguments.js"
 
 export type ToolApprovalDecision = "approve" | "reject"
 export type ToolApprovalRisk = "low" | "medium" | "high"
@@ -16,6 +29,9 @@ export interface ToolApprovalRequest {
   risk: ToolApprovalRisk
   summary?: string
   details?: ReactNode
+  /** Let reviewers edit the supplied primitive arguments before approving. */
+  allowEdit?: boolean
+  arguments?: readonly ToolApprovalArgument[]
 }
 
 export interface ToolApprovalAction {
@@ -23,6 +39,9 @@ export interface ToolApprovalAction {
   decision: ToolApprovalDecision
   /** Cooperatively cancels a pending handler when its request is removed or replaced. */
   signal: AbortSignal
+  /** The complete snapshot after local validation, for opted-in approvals only. */
+  arguments?: ToolApprovalArguments
+  edited?: boolean
 }
 
 /** A safe error message from the host, or void when the decision was saved. */
@@ -34,13 +53,21 @@ export interface ToolApprovalProps {
   onDecision: (action: ToolApprovalAction) => ToolApprovalOutcome | Promise<ToolApprovalOutcome>
   /** Apply a decision from the host. A different request ID starts a fresh review. */
   resolvedDecision?: ToolApprovalDecision
+  /** Pass the persisted arguments when displaying a decision supplied by the host. */
+  resolvedArguments?: ToolApprovalArguments
+  resolvedEdited?: boolean
   disabled?: boolean
   className?: string
 }
 
 type ApprovalState =
   | { phase: "awaiting" }
-  | { phase: "submitting" | "resolved"; decision: ToolApprovalDecision }
+  | {
+      phase: "submitting" | "resolved"
+      decision: ToolApprovalDecision
+      arguments?: ToolApprovalArguments
+      edited?: boolean
+    }
   | { phase: "error"; message: string }
 
 const riskLabels: Record<ToolApprovalRisk, string> = {
@@ -50,7 +77,14 @@ const riskLabels: Record<ToolApprovalRisk, string> = {
 }
 const defaultError = "Unable to submit the decision. Try again."
 
-function useApprovalDecision({ request, disabled, resolvedDecision, onDecision }: ToolApprovalProps) {
+function useApprovalDecision({
+  request,
+  disabled,
+  resolvedDecision,
+  resolvedArguments,
+  resolvedEdited,
+  onDecision,
+}: ToolApprovalProps) {
   const [state, setState] = useState<ApprovalState>({ phase: "awaiting" })
   const active = useRef<AbortController | "resolved" | null>(null)
   useEffect(
@@ -65,18 +99,33 @@ function useApprovalDecision({ request, disabled, resolvedDecision, onDecision }
     const current = active.current
     active.current = "resolved"
     if (current && current !== "resolved") current.abort()
-    setState({ phase: "resolved", decision: resolvedDecision })
-  }, [resolvedDecision])
+    setState({
+      phase: "resolved",
+      decision: resolvedDecision,
+      arguments: resolvedArguments,
+      edited: resolvedEdited,
+    })
+  }, [resolvedDecision, resolvedArguments, resolvedEdited])
 
-  async function submit(decision: ToolApprovalDecision) {
+  async function submit(decision: ToolApprovalDecision, prepare?: () => ArgumentSubmission | false) {
     if (active.current || disabled || resolvedDecision) return
     const controller = new AbortController()
     active.current = controller
-    setState({ phase: "submitting", decision })
+    const snapshot = prepare?.()
+    if (snapshot === false) {
+      active.current = null
+      return
+    }
+    setState({ phase: "submitting", decision, ...snapshot })
 
     let error: string | undefined
     try {
-      const outcome = await onDecision({ requestId: request.id, decision, signal: controller.signal })
+      const outcome = await onDecision({
+        requestId: request.id,
+        decision,
+        signal: controller.signal,
+        ...snapshot,
+      })
       if (outcome) error = outcome.error || defaultError
     } catch {
       error = defaultError
@@ -88,16 +137,18 @@ function useApprovalDecision({ request, disabled, resolvedDecision, onDecision }
       return
     }
     active.current = "resolved"
-    setState({ phase: "resolved", decision })
+    setState({ phase: "resolved", decision, ...snapshot })
   }
 
   return { state, submit }
 }
 
-function statusText(state: ApprovalState, decision?: ToolApprovalDecision) {
-  if (decision) return decision === "approve" ? "Request approved" : "Request rejected"
+function statusText(state: ApprovalState, decision?: ToolApprovalDecision, edited?: boolean) {
+  if (decision === "approve") return edited ? "Request approved with edits" : "Request approved"
+  if (decision === "reject") return "Request rejected"
   if (state.phase === "submitting") {
-    return state.decision === "approve" ? "Submitting approval…" : "Submitting rejection…"
+    if (state.decision === "reject") return "Submitting rejection…"
+    return state.edited ? "Submitting edited approval…" : "Submitting approval…"
   }
   return state.phase === "error" ? "" : "Awaiting decision"
 }
@@ -106,20 +157,33 @@ export function ToolApproval(props: ToolApprovalProps) {
   return <ApprovalCard key={props.request.id} {...props} />
 }
 
+function useFocusOnRemoval(heading: RefObject<HTMLHeadingElement | null>) {
+  const previous = useRef<HTMLDivElement | null>(null)
+  return useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node && previous.current?.contains(previous.current.ownerDocument.activeElement)) {
+        heading.current?.focus({ preventScroll: true })
+      }
+      previous.current = node
+    },
+    [heading],
+  )
+}
+
 function ApprovalCard(props: ToolApprovalProps) {
-  const { request, disabled, className, resolvedDecision } = props
+  const { request, disabled, className, resolvedDecision, resolvedArguments, resolvedEdited } = props
   const heading = useRef<HTMLHeadingElement>(null)
-  const actions = useRef<HTMLDivElement>(null)
   const titleId = useId()
+  const fields = request.allowEdit ? (request.arguments ?? []) : []
+  const editor = useApprovalArguments(fields)
   const { state, submit } = useApprovalDecision(props)
-  const setActions = useCallback((node: HTMLDivElement | null) => {
-    // Transfer focus just before the decision controls are removed.
-    if (!node && actions.current?.contains(actions.current.ownerDocument.activeElement)) {
-      heading.current?.focus({ preventScroll: true })
-    }
-    actions.current = node
-  }, [])
-  const decision = resolvedDecision ?? (state.phase === "resolved" ? state.decision : undefined)
+  const setActions = useFocusOnRemoval(heading)
+  const setFields = useFocusOnRemoval(heading)
+  const resolved = state.phase === "resolved" ? state : undefined
+  const decision = resolvedDecision ?? resolved?.decision
+  const approved =
+    decision === "approve" ? (resolvedDecision ? resolvedArguments : resolved?.arguments) : undefined
+  const edited = resolvedDecision ? resolvedEdited : resolved?.edited
   const working = state.phase === "submitting"
   const error = !decision && state.phase === "error" ? state.message : undefined
 
@@ -136,6 +200,17 @@ function ApprovalCard(props: ToolApprovalProps) {
           </span>
         </header>
         {request.summary && <p className="limo-tool-approval-summary">{request.summary}</p>}
+        {fields.length > 0 && (
+          <ToolApprovalArgumentFields
+            key={decision ?? "pending"}
+            fields={fields}
+            editor={editor}
+            readOnly={Boolean(decision)}
+            disabled={Boolean(disabled || working)}
+            approved={approved}
+            contentRef={setFields}
+          />
+        )}
         {request.details != null && (
           <details className="limo-tool-approval-details">
             <summary>
@@ -146,7 +221,7 @@ function ApprovalCard(props: ToolApprovalProps) {
         )}
         <div className="limo-tool-approval-footer">
           <p className="limo-tool-approval-status" role="status" data-decision={decision}>
-            {statusText(state, decision)}
+            {statusText(state, decision, edited)}
           </p>
           {error && (
             <p className="limo-tool-approval-error" role="alert">
@@ -166,9 +241,9 @@ function ApprovalCard(props: ToolApprovalProps) {
               <Button
                 disabled={disabled}
                 aria-disabled={working || undefined}
-                onClick={() => void submit("approve")}
+                onClick={() => void submit("approve", fields.length ? editor.prepare : undefined)}
               >
-                Approve
+                {editor.dirty ? "Approve edits" : "Approve"}
               </Button>
             </div>
           )}

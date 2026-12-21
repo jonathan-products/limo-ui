@@ -9,6 +9,7 @@ import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import {
   ToolApproval,
+  type ToolApprovalArguments,
   type ToolApprovalDecision,
   type ToolApprovalProps,
   type ToolApprovalRequest,
@@ -18,6 +19,9 @@ export interface ApprovalInboxRequest extends ToolApprovalRequest {
   requester?: string
   /** The decision recorded by the host. Omit for an open request. */
   decision?: ToolApprovalDecision
+  /** The original proposal remains in arguments. Save the approved snapshot separately. */
+  resolvedArguments?: ToolApprovalArguments
+  resolvedEdited?: boolean
 }
 
 export interface ApprovalInboxProps {
@@ -37,8 +41,8 @@ type Filter = (typeof filters)[number]["value"]
 type FocusRecovery = (removed: HTMLElement) => void
 type DecisionAttempt = { phase: "pending" | "saved" }
 
-function decisionLabel(decision?: ToolApprovalDecision) {
-  if (decision === "approve") return "Approved"
+function decisionLabel(decision?: ToolApprovalDecision, edited?: boolean) {
+  if (decision === "approve") return edited ? "Approved with edits" : "Approved"
   if (decision === "reject") return "Rejected"
   return "Pending"
 }
@@ -135,7 +139,7 @@ function RequestRow({
           {request.requester && <small>{request.requester}</small>}
         </span>
         <span className="limo-approval-inbox-state" data-decision={request.decision}>
-          {decisionLabel(request.decision)}
+          {decisionLabel(request.decision, request.resolvedEdited)}
         </span>
       </button>
     </li>
@@ -154,7 +158,13 @@ function RequestDetail({
   const ref = useRestoreOnRemoval<HTMLDivElement>(restoreFocus)
   return (
     <div className="limo-approval-inbox-detail" ref={ref}>
-      <ToolApproval request={request} onDecision={onDecision} resolvedDecision={request.decision} />
+      <ToolApproval
+        request={request}
+        onDecision={onDecision}
+        resolvedDecision={request.decision}
+        resolvedArguments={request.resolvedArguments}
+        resolvedEdited={request.resolvedEdited}
+      />
     </div>
   )
 }
