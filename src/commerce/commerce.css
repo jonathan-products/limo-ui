@@ -174,12 +174,22 @@
 }
 
 .limo-tracking-updates {
+  --limo-timeline-marker-size: 7px;
+  --limo-timeline-gutter: calc(var(--limo-space-3) + var(--limo-timeline-marker-size) / 2);
+  position: relative;
   display: grid;
   gap: var(--limo-space-3);
   list-style: none;
   margin: 0;
   padding: 0;
-  padding-inline-start: var(--limo-space-3);
+  padding-inline-start: var(--limo-timeline-gutter);
+}
+
+.limo-tracking-updates::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc((var(--limo-timeline-marker-size) - 1px) / 2);
   border-inline-start: 1px solid var(--limo-control-border);
 }
 
@@ -189,10 +199,10 @@
 .limo-order-tracking li::before {
   content: "";
   position: absolute;
-  inline-size: 7px;
-  block-size: 7px;
-  inset-inline-start: calc(-1 * var(--limo-space-3) - 4px);
+  inset-inline-start: calc(-1 * var(--limo-timeline-gutter));
   inset-block-start: 0.5em;
+  inline-size: var(--limo-timeline-marker-size);
+  block-size: var(--limo-timeline-marker-size);
   border-radius: var(--limo-radius-full);
   background: var(--limo-control-border);
 }
