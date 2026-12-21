@@ -140,9 +140,27 @@
   border-block-start: 1px solid var(--limo-border);
 }
 
-.limo-audit-log summary {
+.limo-audit-trigger {
+  display: flex;
+  align-items: start;
+  gap: var(--limo-space-2);
+  list-style: none;
   border-radius: var(--limo-radius-sm);
   cursor: pointer;
+}
+.limo-audit-trigger::-webkit-details-marker {
+  display: none;
+}
+.limo-audit-disclosure {
+  flex: none;
+  margin-block-start: 0.2em;
+}
+.limo-audit-disclosure:dir(rtl) {
+  scale: -1 1;
+}
+details[open] > .limo-audit-trigger > .limo-audit-disclosure {
+  scale: 1;
+  rotate: 90deg;
 }
 
 .limo-audit-summary {

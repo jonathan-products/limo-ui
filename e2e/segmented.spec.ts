@@ -45,8 +45,12 @@ test("keeps the segmented keyboard controls and selection clear in both themes a
 })
 
 test("follows the visible direction of an inherited RTL layout", async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 800 })
+  await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto("/#/components/Segmented")
+  // Keep these options on one row so this check isolates horizontal navigation.
+  await page.locator(".detail-stage .preview").evaluate((preview) => {
+    ;(preview as HTMLElement).style.setProperty("--demo-width", "640px")
+  })
   const group = page.getByRole("radiogroup", { name: "Reading density" })
   const compact = group.getByRole("radio", { name: "Compact" })
   const comfortable = group.getByRole("radio", { name: "Comfortable reading" })
@@ -56,6 +60,7 @@ test("follows the visible direction of an inherited RTL layout", async ({ page }
   await expect(group).toHaveCSS("direction", "rtl")
   const middle = await comfortable.boundingBox()
   const left = await spacious.boundingBox()
+  expect(left!.y).toBe(middle!.y)
   expect(left!.x).toBeLessThan(middle!.x)
   await comfortable.focus()
   await page.keyboard.press("ArrowLeft")

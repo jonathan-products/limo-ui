@@ -85,6 +85,8 @@
   gap: var(--limo-space-2);
 }
 .limo-gallery-picker button {
+  display: grid;
+  align-content: start;
   padding: var(--limo-space-1);
   border: 1px solid var(--limo-control-border);
   border-radius: var(--limo-radius-md);

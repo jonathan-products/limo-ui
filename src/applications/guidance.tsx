@@ -240,12 +240,14 @@ export function OfflineBanner({ online, onRetry, message = "You're offline." }: 
   if (online ?? connected) return null
   return (
     <Alert tone="warning" className="limo-offline-banner">
-      <span>{message}</span>
-      {onRetry && (
-        <Button size="sm" variant="secondary" onClick={onRetry}>
-          Try again
-        </Button>
-      )}
+      <div className="limo-offline-banner-content">
+        <span>{message}</span>
+        {onRetry && (
+          <Button size="sm" variant="secondary" onClick={onRetry}>
+            Try again
+          </Button>
+        )}
+      </div>
     </Alert>
   )
 }

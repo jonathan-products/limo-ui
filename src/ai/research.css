@@ -119,6 +119,8 @@ a.limo-inline-citation:hover {
 }
 
 .limo-knowledge-browser li .limo-button {
+  block-size: auto;
+  min-block-size: var(--limo-size);
   align-items: flex-start;
   justify-content: flex-start;
   flex-wrap: wrap;

@@ -214,7 +214,17 @@
 }
 
 .limo-activity-timeline {
-  padding-inline-start: var(--limo-space-3);
+  --limo-timeline-marker-size: 7px;
+  --limo-timeline-gutter: calc(var(--limo-space-3) + var(--limo-timeline-marker-size) / 2);
+  position: relative;
+  padding-inline-start: var(--limo-timeline-gutter);
+}
+
+.limo-activity-timeline::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc((var(--limo-timeline-marker-size) - 1px) / 2);
   border-inline-start: 1px solid var(--limo-control-border);
 }
 .limo-activity-timeline li {
@@ -227,10 +237,10 @@
 .limo-activity-timeline li::before {
   content: "";
   position: absolute;
-  inset-inline-start: calc(-1 * var(--limo-space-3) - 4px);
+  inset-inline-start: calc(-1 * var(--limo-timeline-gutter));
   inset-block-start: 0.375rem;
-  inline-size: 7px;
-  block-size: 7px;
+  inline-size: var(--limo-timeline-marker-size);
+  block-size: var(--limo-timeline-marker-size);
   background: var(--limo-accent);
   border-radius: var(--limo-radius-full);
 }

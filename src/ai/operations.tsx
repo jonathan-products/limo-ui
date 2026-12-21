@@ -210,7 +210,7 @@ export function EvaluationResults({ results }: { results: readonly EvaluationCas
         Show failed cases only
       </label>
       {visible.length > 0 ? (
-        <ul className="limo-ops-list">
+        <ul className="limo-ops-list limo-evaluation-results">
           {visible.map(({ id, label, status, detail }) => (
             <li key={id}>
               <div>

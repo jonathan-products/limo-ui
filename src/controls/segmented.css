@@ -16,9 +16,11 @@
 
 .limo-segmented > .limo-check-label {
   position: relative;
-  flex: 1 1 0;
+  box-sizing: border-box;
+  flex: 1 1 min-content;
   justify-content: center;
   min-inline-size: min(100%, 4.5rem);
+  max-inline-size: 100%;
   min-block-size: var(--limo-control-md);
   padding: var(--limo-space-1) var(--limo-space-2);
   border: 1px solid transparent;
@@ -73,7 +75,7 @@
 
 .limo-segmented-label > :last-child {
   min-inline-size: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .limo-segmented-check {

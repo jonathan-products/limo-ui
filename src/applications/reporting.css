@@ -136,7 +136,6 @@
   pointer-events: none;
   font-variant-numeric: tabular-nums;
   font-size: 0.875rem;
-  background: var(--limo-surface);
 }
 .limo-report-chart svg:has([data-active]) .limo-chart-mark:not([data-active]) {
   opacity: 0.55;

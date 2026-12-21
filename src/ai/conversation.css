@@ -6,6 +6,16 @@
   gap: var(--limo-space-2);
 }
 
+.limo-conversation-history li > .limo-button {
+  max-inline-size: 100%;
+}
+
+.limo-conversation-history li > span {
+  min-inline-size: 0;
+  margin-inline-end: var(--limo-space-2);
+  overflow-wrap: anywhere;
+}
+
 .limo-conversation-history li > span,
 .limo-collaboration-meta span,
 .limo-collaboration-meta time {
