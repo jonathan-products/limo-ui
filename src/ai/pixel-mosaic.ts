@@ -76,14 +76,25 @@ export function usePixelMosaic({ active, image, previous, pixelSize, resolve, on
   const playback = useRef({
     previous,
     breaking: 0,
+    breakFrom: 1,
+    breakSweep: false,
     image,
     revealing: 0,
+    sweep: resolve === "sweep",
   })
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas || !active) {
-      playback.current = { previous: undefined, breaking: 0, image: undefined, revealing: 0 }
+      playback.current = {
+        previous: undefined,
+        breaking: 0,
+        breakFrom: 1,
+        breakSweep: false,
+        image: undefined,
+        revealing: 0,
+        sweep: false,
+      }
       return
     }
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)")
@@ -98,7 +109,10 @@ export function usePixelMosaic({ active, image, previous, pixelSize, resolve, on
     let visible = !window.IntersectionObserver
     const progress = playback.current
     if (progress.previous !== previous) {
+      const interruptingReveal = previous !== undefined && previous === progress.image
       progress.previous = previous
+      progress.breakFrom = interruptingReveal ? progress.revealing / revealDuration : 1
+      progress.breakSweep = interruptingReveal && progress.sweep
       progress.breaking = 0
     }
     if (progress.image !== image) {
@@ -147,9 +161,12 @@ export function usePixelMosaic({ active, image, previous, pixelSize, resolve, on
         paint(context, getComputedStyle(canvas), width, height, time, {
           size: Math.max(pixelSize, Math.ceil(Math.sqrt((width * height) / 1800))),
           image: breaking ? previous : image,
-          progress: breaking ? 1 - progress.breaking / breakDuration : progress.revealing / revealDuration,
-          sweep: !breaking && resolve === "sweep",
+          progress: breaking
+            ? progress.breakFrom * (1 - progress.breaking / breakDuration)
+            : progress.revealing / revealDuration,
+          sweep: breaking ? progress.breakSweep : resolve === "sweep",
         })
+        if (!breaking) progress.sweep = resolve === "sweep"
         if (!canvas.hasAttribute("data-painted")) canvas.setAttribute("data-painted", "")
       }
       schedule()
@@ -189,14 +206,17 @@ export function usePixelMosaic({ active, image, previous, pixelSize, resolve, on
       : undefined
     observer?.observe(canvas)
     document.addEventListener("visibilitychange", sync)
-    motion?.addEventListener("change", sync)
+    const modernMotionListener = typeof motion?.addEventListener === "function"
+    if (modernMotionListener) motion?.addEventListener("change", sync)
+    else motion?.addListener?.(sync)
     sync()
 
     return () => {
       disposed = true
       observer?.disconnect()
       document.removeEventListener("visibilitychange", sync)
-      motion?.removeEventListener("change", sync)
+      if (modernMotionListener) motion?.removeEventListener("change", sync)
+      else motion?.removeListener?.(sync)
       stop()
     }
   }, [active, image, previous, pixelSize, resolve, onRevealed])

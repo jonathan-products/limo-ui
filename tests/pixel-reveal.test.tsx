@@ -184,6 +184,50 @@ it("finishes a partial resolve without moving or replacing the live status", () 
   expect(painter.frames.size).toBe(0)
 })
 
+it("breaks from the current sweep without exposing more of the old image", () => {
+  const painter = mockMosaic()
+  const { container, rerender } = render(
+    <PixelReveal status="ready" src="/a.jpg" alt="Old result" resolve="sweep" />,
+  )
+  const image = container.querySelector("img")!
+  Object.defineProperties(image, { naturalWidth: { value: 100 }, naturalHeight: { value: 75 } })
+  fireEvent.load(image)
+  painter.intersect(true)
+  for (let time = 0; time <= 200; time += 50) painter.tick(time)
+  painter.context.fillRect.mockClear()
+  painter.tick(250)
+  const coveredBefore = painter.context.fillRect.mock.calls.slice(1)
+  expect(coveredBefore.length).toBeGreaterThan(0)
+
+  rerender(<PixelReveal status="generating" alt="New result" resolve="dissolve" />)
+  painter.intersect(true)
+  painter.context.fillRect.mockClear()
+  painter.tick(300)
+  expect(painter.context.fillRect.mock.calls.slice(1)).toEqual(coveredBefore)
+  painter.context.fillRect.mockClear()
+  painter.tick(350)
+  expect(painter.context.fillRect.mock.calls.length).toBeGreaterThan(coveredBefore.length + 1)
+})
+
+it("honors and cleans up a legacy reduced-motion listener", () => {
+  const painter = mockMosaic()
+  const motion = { matches: false, addListener: vi.fn(), removeListener: vi.fn() }
+  vi.stubGlobal("matchMedia", () => motion)
+  const { container, unmount } = render(<PixelReveal status="generating" alt="Pending result" />)
+  painter.intersect(true)
+  painter.tick(0)
+  expect(container.querySelector("canvas")).toHaveAttribute("data-painted")
+  expect(motion.addListener).toHaveBeenCalledOnce()
+
+  const sync = motion.addListener.mock.calls[0][0]
+  motion.matches = true
+  act(() => sync())
+  expect(painter.frames.size).toBe(0)
+  expect(container.querySelector("canvas")).not.toHaveAttribute("data-painted")
+  unmount()
+  expect(motion.removeListener).toHaveBeenCalledExactlyOnceWith(sync)
+})
+
 function mockMosaic() {
   const frames = new Map<number, FrameRequestCallback>()
   let handle = 0
