@@ -235,6 +235,7 @@ export const roadmap: RoadmapGroup[] = [
     phase: 3,
     group: "Conversation",
     items: [
+      "Border Beam",
       "Conversation History",
       "Message Actions",
       "Message Branches",

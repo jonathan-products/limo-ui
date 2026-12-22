@@ -1,0 +1,109 @@
+.limo-border-beam {
+  display: flow-root;
+  min-inline-size: 0;
+  position: relative;
+  isolation: isolate;
+  --limo-beam-light: var(--limo-accent);
+  --limo-beam-mid: color-mix(in srgb, var(--limo-accent) 64%, transparent);
+}
+.limo-border-beam[data-palette="spectrum"] {
+  --limo-beam-mid: color-mix(in srgb, var(--limo-success) 82%, var(--limo-accent));
+}
+.limo-border-beam[data-palette="neutral"] {
+  --limo-beam-light: var(--limo-fg);
+  --limo-beam-mid: var(--limo-muted);
+}
+.limo-border-beam-effect {
+  position: absolute;
+  inset: var(--limo-effect-inset, 0px);
+  pointer-events: none;
+  border-radius: var(--limo-effect-radius, var(--limo-effect-measured-radius, 0px));
+  box-sizing: border-box;
+  container-type: size;
+  padding: 2px;
+  opacity: 0;
+  overflow: hidden;
+  color: var(--limo-beam-light);
+  transition: opacity var(--limo-duration) var(--limo-ease);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+/* Paint the moving edge behind the surface when a host may be drawing a focus ring. */
+.limo-border-beam:focus-within > .limo-border-beam-effect {
+  z-index: -1;
+  margin: -2px;
+}
+.limo-border-beam[data-active="true"] > .limo-border-beam-effect {
+  opacity: var(--limo-beam-intensity);
+}
+.limo-border-beam-effect::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180cqmax;
+  height: 180cqmax;
+  background: conic-gradient(transparent 14%, var(--limo-beam-mid) 27%, currentColor 34%, transparent 49%);
+  animation: limo-border-beam-rotate var(--limo-beam-cycle) linear infinite;
+  animation-play-state: paused;
+}
+.limo-border-beam[data-active="true"] > .limo-border-beam-effect::before {
+  animation-play-state: running;
+}
+.limo-border-beam[data-variant="line"] > .limo-border-beam-effect {
+  padding: 0;
+  mask: linear-gradient(to top, #fff 2px, transparent 2px);
+}
+.limo-border-beam:where([data-variant="line"]) > .limo-border-beam-effect::before {
+  inset: auto 0 0;
+  width: 40%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--limo-beam-mid), currentColor, transparent);
+  animation-name: limo-border-beam-travel;
+}
+.limo-border-beam:where([data-variant="pulse"]) > .limo-border-beam-effect::before {
+  inset: 0;
+  width: auto;
+  height: auto;
+  background: linear-gradient(115deg, currentColor, var(--limo-beam-mid));
+  animation-name: limo-border-beam-pulse;
+}
+@keyframes limo-border-beam-rotate {
+  from {
+    transform: translate(-50%, -50%) rotate(0turn);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+@keyframes limo-border-beam-travel {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@keyframes limo-border-beam-pulse {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-border-beam-effect {
+    transition: none;
+  }
+  .limo-border-beam > .limo-border-beam-effect::before {
+    inset: 0;
+    width: auto;
+    height: auto;
+    background: currentColor;
+    animation: none;
+  }
+}
