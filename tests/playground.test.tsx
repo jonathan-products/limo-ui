@@ -120,3 +120,17 @@ it("searches by keyboard, including within grouped results", async () => {
   await user.keyboard("{ArrowDown}{Enter}")
   expect(await screen.findByRole("heading", { name: "File Dropzone" })).toBeVisible()
 })
+
+it("compares the standalone workflow surface without sharing graph state", async () => {
+  history.replaceState(null, "", "/#/playground")
+  const user = userEvent.setup()
+  render(<App />)
+  await user.click(screen.getByRole("button", { name: "Compare" }))
+  await user.click(screen.getByRole("button", { name: "Preferences" }))
+  await user.click(await screen.findByRole("menuitem", { name: "Workflow Surface" }))
+  const examples = screen.getAllByRole("group", { name: "Workflow surface" })
+  expect(examples).toHaveLength(3)
+  await user.click(within(examples[0]).getByRole("button", { name: "Connect from Draft" }))
+  await user.click(within(examples[0]).getByRole("button", { name: "Publish" }))
+  expect(screen.getAllByText("Draft → Publish")).toHaveLength(1)
+})

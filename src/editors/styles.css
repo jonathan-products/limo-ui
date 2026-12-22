@@ -165,3 +165,159 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.limo-workflow-surface {
+  position: relative;
+  flex: none;
+  color: var(--limo-fg);
+  font: 400 0.875rem/1.4 var(--limo-font);
+}
+.limo-workflow-surface > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.limo-workflow-surface > svg > path {
+  fill: none;
+  stroke: var(--limo-muted);
+  stroke-width: 1.8;
+}
+.limo-workflow-surface > svg > path[data-active] {
+  stroke: var(--limo-accent);
+  stroke-width: 2.5;
+}
+.limo-workflow-frame {
+  position: absolute;
+}
+.limo-workflow-frame[data-active] {
+  z-index: 1;
+}
+.limo-workflow-frame:focus-within {
+  z-index: 2;
+}
+.limo-workflow-card {
+  scroll-margin: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--limo-space-2);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  background: var(--limo-surface);
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-md);
+  box-shadow: var(--limo-shadow-sm);
+}
+.limo-workflow-card[data-movable] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.limo-workflow-card[data-movable]:active {
+  cursor: grabbing;
+}
+.limo-workflow-card[aria-pressed="true"] {
+  border-color: var(--limo-accent);
+  box-shadow:
+    0 0 0 1px var(--limo-accent),
+    0 0 0 5px color-mix(in srgb, var(--limo-accent) 12%, transparent),
+    var(--limo-shadow-lg);
+}
+.limo-workflow-port,
+.limo-workflow-inlet {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--limo-surface);
+  border: 1.5px solid var(--limo-accent);
+  color: var(--limo-accent);
+}
+.limo-workflow-inlet {
+  left: -5px;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+.limo-workflow-port {
+  right: -11px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  cursor: crosshair;
+}
+.limo-workflow-port::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+.limo-workflow-port[aria-pressed="true"] {
+  background: var(--limo-accent);
+  color: var(--limo-on-accent);
+  box-shadow:
+    0 0 0 2px var(--limo-surface),
+    0 0 0 3px var(--limo-accent);
+}
+.limo-workflow-port:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.limo-workflow-surface:has(.limo-workflow-port[aria-pressed="true"]) .limo-workflow-card {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.limo-workflow-surface[data-vertical] :is(.limo-workflow-inlet, .limo-workflow-port) {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.limo-workflow-surface[data-vertical] .limo-workflow-inlet {
+  top: 0;
+}
+.limo-workflow-surface[data-vertical] .limo-workflow-port {
+  top: 100%;
+}
+:is(.limo-workflow-card, .limo-workflow-port):focus-visible {
+  outline: 3px solid var(--limo-ring);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .limo-workflow-card:hover {
+    border-color: var(--limo-accent);
+  }
+  .limo-workflow-port:enabled:hover {
+    background: var(--limo-accent);
+    color: var(--limo-on-accent);
+  }
+}
+
+.limo-workflow-card {
+  transition:
+    border-color var(--limo-fast) var(--limo-ease),
+    box-shadow var(--limo-fast) var(--limo-ease);
+}
+.limo-workflow-surface > svg > path {
+  transition: stroke var(--limo-fast) var(--limo-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-workflow-card {
+    transition-duration: 0s, 0s;
+  }
+  .limo-workflow-surface > svg > path {
+    transition-duration: 0s;
+  }
+}
+@media (forced-colors: active) {
+  :is(.limo-workflow-card, .limo-workflow-port)[aria-pressed="true"] {
+    border: 3px double Highlight;
+  }
+  .limo-workflow-surface > svg > path,
+  .limo-workflow-surface > svg > path[data-active] {
+    stroke: CanvasText;
+  }
+}

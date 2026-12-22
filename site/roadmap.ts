@@ -307,7 +307,14 @@ export const roadmap: RoadmapGroup[] = [
   {
     phase: 4,
     group: "Specialized editors",
-    items: ["Rich Text Editor", "Code Editor", "Workflow Canvas", "JSON Tree Editor", "Signature Pad"],
+    items: [
+      "Rich Text Editor",
+      "Code Editor",
+      "Workflow Canvas",
+      "Workflow Surface",
+      "JSON Tree Editor",
+      "Signature Pad",
+    ],
   },
   {
     phase: 4,
