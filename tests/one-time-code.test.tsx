@@ -166,6 +166,8 @@ describe("OneTimeCode", () => {
 
   it.each([
     "Valid for 10 minutes: 482-910",
+    "10 482910",
+    "482910 - 10",
     "Valid for 10 minutes: 482 - 910",
     "Valid for 10 minutes: 482  910",
     "Your code is 482 910. Expires in 5m",

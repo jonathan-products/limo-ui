@@ -52,7 +52,9 @@ function pastedDigits(text: string, count: number) {
     const candidate = run.replace(/[^0-9]/g, "")
     if (candidate.length === count) return candidate
   }
-  return normalized.replace(/[^0-9]/g, "")
+  // Adjacent metadata can make a grouped run too long while leaving a complete token intact.
+  const completeToken = normalized.match(/[0-9]+/g)?.find((token) => token.length === count)
+  return completeToken ?? normalized.replace(/[^0-9]/g, "")
 }
 
 type CodeCellProps = {
