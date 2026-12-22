@@ -180,6 +180,41 @@ describe("DockablePanel", () => {
     expect(panel).toBeVisible()
   })
 
+  it.each([false, true])(
+    "focuses and restores the compact sheet opener without native focus (native handler: %s)",
+    (native) => {
+      workspaceWidth = 320
+      render(
+        <DockablePanel
+          label="Record"
+          defaultOpen={false}
+          closeOnEscape
+          primary={({ openPanel }) => (
+            <button
+              onClick={native ? undefined : openPanel}
+              ref={(button) => {
+                if (button && native) button.onclick = openPanel
+              }}
+            >
+              Open record
+            </button>
+          )}
+        >
+          <input aria-label="Review note" />
+        </DockablePanel>,
+      )
+      const opener = screen.getByRole("button", { name: "Open record" })
+      expect(document.body).toHaveFocus()
+      fireEvent.click(opener)
+      expect(screen.getByRole("button", { name: "Close panel" })).toHaveFocus()
+      const note = screen.getByRole("textbox", { name: "Review note" })
+      note.focus()
+      fireEvent.keyDown(note, { key: "Escape" })
+      expect(screen.queryByRole("complementary", { name: "Record" })).not.toBeInTheDocument()
+      expect(opener).toHaveFocus()
+    },
+  )
+
   it("returns focus to the primary area if the host closes an initially open panel", () => {
     const view = (open: boolean) => (
       <>

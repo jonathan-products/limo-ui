@@ -255,6 +255,23 @@ for (const width of [224, 320, 364]) {
   })
 }
 
+test("returns focus to the compact sheet opener after an unfocused click", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  const root = panels(page).nth(1)
+  const opener = root.getByRole("button", { name: "Review access request" })
+  await opener.evaluate((button: HTMLButtonElement) => {
+    const active = button.ownerDocument.activeElement
+    if (active instanceof HTMLElement) active.blur()
+    button.click()
+  })
+  const panel = root.getByRole("complementary", { name: "Request details" })
+  await expect(panel.getByRole("button", { name: "Close panel" })).toBeFocused()
+  await panel.getByRole("textbox", { name: "Review note" }).focus()
+  await page.keyboard.press("Escape")
+  await expect(panel).not.toBeVisible()
+  await expect(opener).toBeFocused()
+})
+
 test.describe("coarse pointer", () => {
   test.use({ hasTouch: true })
 
