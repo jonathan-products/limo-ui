@@ -5,16 +5,7 @@ import { clsx } from "clsx"
 import { Image as ImageIcon } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { Skeleton } from "../controls/status.js"
-
-function imageSource(src: string | undefined) {
-  if (!src?.trim()) return undefined
-  try {
-    const protocol = new URL(src, "https://limo.invalid").protocol
-    return protocol === "https:" || protocol === "http:" || protocol === "blob:" ? src : undefined
-  } catch {
-    return undefined
-  }
-}
+import { imageSource } from "./artifact-image-source.js"
 
 export type GeneratedImageStatus = "generating" | "ready" | "error"
 

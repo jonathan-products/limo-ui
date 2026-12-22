@@ -1,0 +1,66 @@
+.limo-pixel-reveal {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.limo-pixel-reveal-frame {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border-radius: var(--limo-radius-lg);
+  background: var(--limo-subtle);
+}
+
+.limo-pixel-reveal-frame > img,
+.limo-pixel-reveal-frame > canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.limo-pixel-reveal-frame > img {
+  object-fit: cover;
+}
+
+.limo-pixel-reveal-frame > canvas {
+  color: var(--limo-accent);
+  background-color: var(--limo-subtle);
+  pointer-events: none;
+}
+
+.limo-pixel-reveal-frame > canvas[data-complete] {
+  visibility: hidden;
+}
+
+.limo-pixel-reveal-feedback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--limo-space-2);
+  padding: var(--limo-space-3);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  text-align: center;
+}
+
+.limo-pixel-reveal-feedback > [role="status"]:not(:empty) {
+  padding: var(--limo-space-2) var(--limo-space-3);
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-surface);
+  color: var(--limo-fg);
+  font-size: 0.875rem;
+}
+
+.limo-pixel-reveal-retry {
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limo-pixel-reveal-frame > canvas {
+    visibility: hidden;
+  }
+}
