@@ -269,6 +269,7 @@ export const roadmap: RoadmapGroup[] = [
       "Agent Handoff",
       "Background Task Queue",
       "Agent Activity Indicator",
+      "Thinking Orb",
       "Agent Change Ledger",
       "Agent Steering",
     ],

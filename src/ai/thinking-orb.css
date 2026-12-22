@@ -1,0 +1,47 @@
+:root,
+[data-limo-theme="light"],
+.limo-thinking-orb[data-theme="light"] {
+  --limo-thinking-invert: 0;
+}
+
+[data-limo-theme="dark"],
+.limo-thinking-orb[data-theme="dark"] {
+  --limo-thinking-invert: 1;
+}
+
+.limo-thinking-orb {
+  display: inline-flex;
+  vertical-align: middle;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--limo-fg, CanvasText);
+}
+
+.limo-thinking-orb canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  filter: invert(var(--limo-thinking-invert));
+}
+
+.limo-thinking-orb canvas:not([data-painted]) {
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 13%, transparent 19%) 50% 50% / 26% 26%;
+  transform: scale(0.72);
+  filter: none;
+}
+
+@media (forced-colors: active) {
+  .limo-thinking-orb {
+    color: CanvasText;
+  }
+
+  .limo-thinking-orb canvas {
+    filter: none;
+  }
+
+  .limo-thinking-orb canvas:not([data-painted]) {
+    forced-color-adjust: none;
+  }
+}
