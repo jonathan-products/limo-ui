@@ -35,7 +35,25 @@ export interface OneTimeCodeProps extends Omit<
 }
 
 const fallbackLength = 6
-const digits = (text: string) => text.replace(/[^0-9]/g, "")
+function normalizeDigits(text: string) {
+  return text
+    .normalize("NFKC")
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+}
+
+const digits = (text: string) => normalizeDigits(text).replace(/[^0-9]/g, "")
+
+function pastedDigits(text: string, count: number) {
+  const normalized = normalizeDigits(text)
+  // A message may contain unrelated numbers before or after one complete code.
+  const runs = normalized.matchAll(/[0-9]+(?:(?:[ \t]+|[ \t]*[\u2010-\u2014\u2212-][ \t]*)[0-9]+)*/g)
+  for (const [run] of runs) {
+    const candidate = run.replace(/[^0-9]/g, "")
+    if (candidate.length === count) return candidate
+  }
+  return normalized.replace(/[^0-9]/g, "")
+}
 
 type CodeCellProps = {
   index: number
@@ -113,16 +131,20 @@ export const OneTimeCode = forwardRef<HTMLInputElement, OneTimeCodeProps>(functi
 
   function paste(event: ClipboardEvent<HTMLInputElement>) {
     onPaste?.(event)
-    if (event.defaultPrevented || props.readOnly) return
+    if (event.defaultPrevented || props.readOnly || disabled) return
     event.preventDefault()
     const input = event.currentTarget
     const start = input.selectionStart ?? code.length
     const end = input.selectionEnd ?? start
-    const inserted = digits(event.clipboardData.getData("text")).slice(0, count - code.length + end - start)
+    const pasted = pastedDigits(event.clipboardData.getData("text"), count)
+    const replace = pasted.length >= count && (start === end || code.length === count)
+    const from = replace ? 0 : start
+    const to = replace ? code.length : end
+    const inserted = pasted.slice(0, count - code.length + to - from)
     if (!inserted) return
 
-    const next = code.slice(0, start) + inserted + code.slice(end)
-    const position = start + inserted.length
+    const next = code.slice(0, from) + inserted + code.slice(to)
+    const position = from + inserted.length
     if (!controlled) input.value = next
     commit(next, position)
     // A parent may also accept this edit through a controlled value. After it has
