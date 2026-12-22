@@ -40,5 +40,12 @@
     "AI",
     "Reveal an image after loading inside a stable frame with reduced motion support.",
     "alt, src, status, aspectRatio, loadingLabel, errorLabel, onLoad, onError"
+  ],
+  [
+    "PixelReveal",
+    "Pixel Reveal",
+    "AI",
+    "Turn a generation placeholder into an image with a pixel mosaic.",
+    "src, alt, status, previousSrc, pixelSize, resolve, aspectRatio, labels, retry, onLoad, onError"
   ]
 ]
