@@ -13,6 +13,7 @@ beforeEach(() => {
 
 describe("Limo UI design review", () => {
   it("starts with six interactive samples, preserves form state on restyling and resizing", async () => {
+    history.replaceState(null, "", "/#/playground")
     const user = userEvent.setup()
     render(<App />)
     expect(screen.getAllByRole("article")).toHaveLength(6)
@@ -37,6 +38,7 @@ describe("Limo UI design review", () => {
     expect(screen.getByLabelText("Workspace name")).toHaveValue("Orchard")
   })
   it("previews all three springs on one synchronized control", async () => {
+    history.replaceState(null, "", "/#/playground")
     const user = userEvent.setup()
     render(<App />)
     await user.click(screen.getByRole("button", { name: "Compare" }))
@@ -51,6 +53,7 @@ describe("Limo UI design review", () => {
     expect(screen.getByRole("button", { name: "Precise" })).toHaveAttribute("aria-pressed", "true")
   })
   it("retains the draft when expanding and collapsing, resets explicitly", async () => {
+    history.replaceState(null, "", "/#/playground")
     const user = userEvent.setup()
     render(<App />)
     await user.type(screen.getByPlaceholderText("Ask anything..."), "draft")

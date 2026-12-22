@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 
 test("presets preserve interactive state and support reduced motion", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#/playground")
   const field = page.getByLabel("Workspace name")
   await field.fill("Cedar")
   await page.getByRole("button", { name: "Fluid", exact: true }).click()
@@ -24,7 +24,7 @@ test("presets preserve interactive state and support reduced motion", async ({ p
 })
 
 test("local chat works with keyboard and clears pending responses", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#/playground")
   const input = page.getByPlaceholder("Ask anything...")
   await input.fill("Can we test?")
   await input.press("Enter")
@@ -33,7 +33,7 @@ test("local chat works with keyboard and clears pending responses", async ({ pag
   await expect(page.getByText("Thinking…")).toHaveCount(0)
 })
 test("search navigates by keyboard, code is accessible and bookmarks persist", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#/playground")
   // App updates the title after installing the global keydown listener.
   await expect(page).toHaveTitle("Design playground · Limo UI")
   await page.keyboard.press("Control+k")

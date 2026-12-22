@@ -152,14 +152,15 @@ export function Editor({ theme }: { theme: ThemeSettings }) {
 export function TokenStudio({ theme }: { theme: ThemeSettings }) {
   return (
     <main className="page inner-page">
+      <p className="page-kicker">Design system</p>
       <h1>Design tokens</h1>
       <p className="subtitle">
         Tune the library across every preview. Your theme is saved in this browser.
       </p>
       <div className="split">
-        <div>
+        <div id="token-editor">
           <Editor theme={theme} />
-          <h2>Theme CSS</h2>
+          <h2 id="theme-css">Theme CSS</h2>
           <p>Import these overrides after the Limo UI stylesheet.</p>
           <CodeBlock text={theme.css} label="theme.css" />
         </div>
@@ -174,7 +175,7 @@ export function TokenStudio({ theme }: { theme: ThemeSettings }) {
           </Card>
         </div>
       </div>
-      <h2>Token layers</h2>
+      <h2 id="token-layers">Token layers</h2>
       <p>
         Set a primitive like <code>--limo-unit</code> to change the scale, a semantic role like{" "}
         <code>--limo-surface</code> to restyle panels, or a component variable like{" "}

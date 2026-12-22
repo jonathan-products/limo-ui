@@ -36,7 +36,7 @@ function alphaMassNearCenter(pixels: number[]) {
 test("the particle wave drifts and spreads outward around a nearby mouse", async ({ page }) => {
   await page.clock.install()
   await page.clock.pauseAt(new Date(Date.now() + 1000))
-  await page.goto("/#/components")
+  await page.goto("/#/playground")
   const wave = page.locator(".intro .wave")
   await expect(wave).toHaveAttribute("aria-hidden", "true")
   await expect(wave).toHaveCSS("pointer-events", "none")
@@ -82,7 +82,7 @@ test("the particle wave drifts and spreads outward around a nearby mouse", async
 
 test("reduced motion keeps the wave visible and still while switching themes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" })
-  await page.goto("/#/components")
+  await page.goto("/#/playground")
   const wave = page.locator(".intro .wave")
   await expect.poll(async () => Math.max(...(await sample(wave)))).toBeGreaterThan(0)
   const light = await frame(wave)
@@ -98,7 +98,7 @@ test("reduced motion keeps the wave visible and still while switching themes", a
 })
 
 test("the wave pauses when scrolled away and resumes on return", async ({ page }) => {
-  await page.goto("/#/components")
+  await page.goto("/#/playground")
   const wave = page.locator(".intro .wave")
   await expect(wave).toBeInViewport()
   const first = await frame(wave)
@@ -116,13 +116,13 @@ test("the wave pauses when scrolled away and resumes on return", async ({ page }
   await expect.poll(() => frame(wave)).not.toBe(offscreen)
 })
 
-test("both headers show one still effect without a blank-area switch under reduced motion", async ({
+test("the playground header shows one still effect under reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.clock.install()
 
-  for (const route of ["/#/components", "/#/"]) {
+  for (const route of ["/#/playground"]) {
     await test.step(route, async () => {
       await page.goto(route)
       const intro = page.locator(".intro")

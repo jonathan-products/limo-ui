@@ -49,7 +49,7 @@ test("keyboard search opens immediately and resizes between long, empty and rest
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 580 })
-  await page.goto("/")
+  await page.goto("/#/playground")
   await page.getByRole("heading", { name: "Design playground" }).waitFor()
   await expect(page).toHaveTitle("Design playground · Limo UI")
   await page.keyboard.press("Control+k")

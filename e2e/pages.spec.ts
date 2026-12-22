@@ -19,7 +19,7 @@ test("visitors can open the playground, follow the docs and use a component deep
 
   await page.goto("/")
   await expect(page).toHaveURL("/")
-  await expect(page.getByRole("heading", { name: "Design playground" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "UI for modern applications" })).toBeVisible()
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   expect([...loaded]).toEqual(expect.arrayContaining(["script", "stylesheet", "font", "image"]))
 

@@ -9,6 +9,8 @@ import { useTheme, TokenStudio } from "./theme"
 import { Roadmap } from "./PlanPage"
 import Docs from "./Docs"
 import Playground from "./Playground"
+import Home from "./Home"
+import LibraryIndex from "./LibraryIndex"
 
 const githubRepo = "https://github.com/jonathan-products/limo-ui"
 const githubApi = "https://api.github.com/repos/jonathan-products/limo-ui"
@@ -52,9 +54,17 @@ function GitHubLink() {
 }
 
 const installationPath = "docs/installation"
+const pageLabels: Record<string, string> = {
+  components: "Components",
+  docs: "Installation",
+  tokens: "Design tokens",
+  roadmap: "Roadmap",
+  playground: "Playground",
+}
 const pages = [
-  ["", "Playground"],
+  ["", "Home"],
   ["components", "Components"],
+  ["playground", "Playground"],
   [installationPath, "Installation"],
   ["tokens", "Tokens"],
   ["roadmap", "Roadmap"],
@@ -81,6 +91,8 @@ export function App() {
   const theme = useTheme()
   const gallery = useGallery()
   const item = catalog.find((c) => c.id === id)
+  const workspace = ["components", "docs", "tokens", "roadmap", "playground"].includes(route)
+  const pageLabel = pageLabels[route] ?? ""
   useEffect(() => {
     function change() {
       setHash(location.hash)
@@ -117,77 +129,109 @@ export function App() {
       ))}
     </nav>
   )
+  const footer = (
+    <footer className="page">
+      Limo UI · MIT License <a href={"#/" + installationPath}>Documentation</a>
+    </footer>
+  )
   return (
     <MotionConfig reducedMotion="user">
       <style>{theme.css}</style>
-      <header className="topbar">
-        <div className="page">
-          <a href="#/" className="brand">
-            <img src="./limo.svg" alt="" />
-            Limo UI
-          </a>
-          {nav}
-          <div className="spacer" />
-          <CommandPalette
-            title="Search Limo UI"
-            placeholder="Search components…"
-            items={searchItems}
-            open={search}
-            onOpenChange={setSearch}
-            onSelect={(url) => {
-              setSearch(false)
-              location.hash = url
-            }}
-            trigger={
-              <button className="site-btn search" aria-keyshortcuts="Meta+K Control+K">
-                <Search size={16} />
-                <span>Search</span>
-                <kbd>⌘ K</kbd>
-              </button>
-            }
+      <div className={workspace ? "library-shell" : undefined}>
+        {workspace && (
+          <LibraryIndex
+            route={route}
+            current={route === "components" ? item?.id : undefined}
+            onSearch={() => setSearch(true)}
           />
-          <button
-            className="micro mode"
-            title="Toggle theme"
-            aria-label={"Switch to " + (theme.dark ? "light" : "dark") + " theme"}
-            onClick={theme.toggle}
-          >
-            {theme.dark ? <Sun size={19} /> : <Moon size={18} />}
-          </button>
-          <GitHubLink />
-          <Drawer
-            className="mobile-drawer"
-            title="Limo UI"
-            trigger={
-              <button className="micro mobile-menu" aria-label="Open navigation">
-                <Menu size={21} />
-              </button>
-            }
-            open={menu}
-            onOpenChange={setMenu}
-          >
+        )}
+        <header className="topbar">
+          <div className="page">
+            {workspace && (
+              <span className="library-crumb">
+                <a href="#/">Home</a> /{" "}
+                {item && route === "components" ? (
+                  <>
+                    <a href="#/components">Components</a> / {item.title}
+                  </>
+                ) : (
+                  pageLabel
+                )}
+              </span>
+            )}
+            <a href="#/" className="brand">
+              <img src="./limo.svg" alt="" />
+              Limo UI
+            </a>
             {nav}
-          </Drawer>
-        </div>
-      </header>
-      {route === "components" ? (
-        item ? (
-          <Detail key={id} item={item} tab={tab} theme={theme} />
+            <div className="spacer" />
+            <CommandPalette
+              title="Search Limo UI"
+              placeholder="Search components…"
+              items={searchItems}
+              open={search}
+              onOpenChange={setSearch}
+              onSelect={(url) => {
+                setSearch(false)
+                location.hash = url
+              }}
+              trigger={
+                <button className="site-btn search" aria-keyshortcuts="Meta+K Control+K">
+                  <Search size={16} />
+                  <span>Search</span>
+                  <kbd>⌘ K</kbd>
+                </button>
+              }
+            />
+            <button
+              className="micro mode"
+              title="Toggle theme"
+              aria-label={"Switch to " + (theme.dark ? "light" : "dark") + " theme"}
+              onClick={theme.toggle}
+            >
+              {theme.dark ? <Sun size={19} /> : <Moon size={18} />}
+            </button>
+            <GitHubLink />
+            {!route && (
+              <a className="header-browse" href="#/components">
+                Browse library
+              </a>
+            )}
+            <Drawer
+              className="mobile-drawer"
+              title="Limo UI"
+              trigger={
+                <button className="micro mobile-menu" aria-label="Open navigation">
+                  <Menu size={21} />
+                </button>
+              }
+              open={menu}
+              onOpenChange={setMenu}
+            >
+              {nav}
+            </Drawer>
+          </div>
+        </header>
+        {route === "components" ? (
+          item ? (
+            <Detail key={id} item={item} tab={tab} theme={theme} />
+          ) : (
+            <Gallery g={gallery} theme={theme} />
+          )
+        ) : route === "tokens" ? (
+          <TokenStudio theme={theme} />
+        ) : route === "docs" ? (
+          <Docs />
+        ) : route === "roadmap" ? (
+          <Roadmap />
+        ) : route === "playground" ? (
+          <Playground theme={theme} />
         ) : (
-          <Gallery g={gallery} theme={theme} />
-        )
-      ) : route === "tokens" ? (
-        <TokenStudio theme={theme} />
-      ) : route === "docs" ? (
-        <Docs />
-      ) : route === "roadmap" ? (
-        <Roadmap />
-      ) : (
-        <Playground theme={theme} />
-      )}
-      <footer className="page">
-        Limo UI · MIT License <a href={"#/" + installationPath}>Documentation</a>
-      </footer>
+          <Home />
+        )}
+        {workspace && footer}
+      </div>
+      {!workspace && footer}
     </MotionConfig>
   )
 }

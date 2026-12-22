@@ -16,9 +16,10 @@ export function Roadmap() {
     .filter((g) => g.items.length)
   return (
     <main className="page inner-page roadmap">
+      <p className="page-kicker">Project</p>
       <h1>Roadmap</h1>
       <p className="subtitle">Open a linked component to try its prototype and see the React example.</p>
-      <div className="filters">
+      <div className="filters" id="roadmap-filters">
         <nav>
           {["All", ...phases].map((name, i) => (
             <button
@@ -40,27 +41,29 @@ export function Roadmap() {
         />
       </div>
       <p role="status">{groups.reduce((sum, g) => sum + g.items.length, 0)} checklist items</p>
-      {phases.map((name, i) => {
-        const matches = groups.filter((g) => g.phase === i)
-        return !matches.length ? null : (
-          <section key={i}>
-            <h2>{name}</h2>
-            <div className="roadmap-grid">
-              {matches.map((g) => (
-                <div key={g.group}>
-                  <h3>{g.group}</h3>
-                  <ul>
-                    {g.items.map((item) => {
-                      const example = catalogByTitle.get(item)
-                      return <li key={item}>{example ? <a href={example.url}>{item}</a> : item}</li>
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        )
-      })}
+      <div id="roadmap-phases">
+        {phases.map((name, i) => {
+          const matches = groups.filter((g) => g.phase === i)
+          return !matches.length ? null : (
+            <section key={i}>
+              <h2>{name}</h2>
+              <div className="roadmap-grid">
+                {matches.map((g) => (
+                  <div key={g.group}>
+                    <h3>{g.group}</h3>
+                    <ul>
+                      {g.items.map((item) => {
+                        const example = catalogByTitle.get(item)
+                        return <li key={item}>{example ? <a href={example.url}>{item}</a> : item}</li>
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )
+        })}
+      </div>
     </main>
   )
 }
