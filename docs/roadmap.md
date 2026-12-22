@@ -273,7 +273,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Pull to Refresh
 - [x] Swipe Actions
 
-## Phase 3 · AI interfaces (46)
+## Phase 3 · AI interfaces (47)
 
 ### Prompts and models
 
@@ -326,6 +326,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Structured Output Viewer
 - [x] Generated Image Gallery
 - [x] Generated Image Reveal
+- [x] Pixel Reveal
 
 ### Agent operations
 

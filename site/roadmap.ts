@@ -285,6 +285,7 @@ export const roadmap: RoadmapGroup[] = [
       "Structured Output Viewer",
       "Generated Image Gallery",
       "Generated Image Reveal",
+      "Pixel Reveal",
     ],
   },
   {
