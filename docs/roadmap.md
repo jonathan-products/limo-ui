@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 263 components and product patterns, plus 8 decisions about the design system. The 263 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 264 components and product patterns, plus 8 decisions about the design system. The 264 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -188,7 +188,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Numeric Ticker
 - [x] QR Code
 
-## Phase 2 · Applications (61)
+## Phase 2 · Applications (62)
 
 ### Workspace navigation
 
@@ -198,6 +198,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Workspace Switcher
 - [x] Account Menu
 - [x] Resizable Panels
+- [x] Dockable Panel
 - [x] Mobile Tab Bar
 
 ### Data browsing

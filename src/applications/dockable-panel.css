@@ -1,0 +1,170 @@
+.limo-dockable {
+  --limo-dock-inset: var(--limo-space-4);
+  --limo-dock-space: 0px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-inline-size: 0;
+  min-block-size: 14rem;
+  color: var(--limo-fg);
+}
+
+.limo-dockable[data-reserved] {
+  --limo-dock-space: var(--limo-dock-panel-width);
+}
+
+.limo-dockable-primary {
+  min-inline-size: 0;
+}
+
+.limo-dockable[data-side="right"] > .limo-dockable-primary {
+  margin-right: var(--limo-dock-space);
+}
+
+.limo-dockable[data-side="left"] > .limo-dockable-primary {
+  margin-left: var(--limo-dock-space);
+}
+
+.limo-dockable-panel,
+.limo-dockable-preview {
+  box-sizing: border-box;
+  position: absolute;
+  min-inline-size: 0;
+  inline-size: var(--limo-dock-panel-width);
+}
+
+.limo-dockable[data-side="right"] > :is(.limo-dockable-panel, .limo-dockable-preview) {
+  right: var(--limo-dock-edge, 0px);
+}
+
+.limo-dockable[data-side="left"] > :is(.limo-dockable-panel, .limo-dockable-preview) {
+  left: var(--limo-dock-edge, 0px);
+}
+
+.limo-dockable-preview {
+  inset-block: 0;
+  max-inline-size: 100%;
+  opacity: 0;
+  border: 1px dashed var(--limo-accent);
+  background: color-mix(in srgb, var(--limo-surface), var(--limo-accent) 8%);
+  pointer-events: none;
+}
+
+.limo-dockable[data-preview] > .limo-dockable-preview {
+  opacity: 1;
+}
+
+.limo-dockable-panel {
+  --limo-dock-edge: var(--limo-dock-inset);
+  inset-block: var(--limo-dock-inset);
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-inline-size: calc(100% - 2 * var(--limo-dock-inset));
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  background: var(--limo-surface);
+  box-shadow: var(--limo-shadow-lg);
+  translate: var(--limo-dock-drag-x) var(--limo-dock-drag-y);
+  font: 0.875rem/1.5 var(--limo-font);
+}
+
+.limo-dockable-panel[hidden] {
+  display: none;
+}
+
+.limo-dockable-panel[data-mode="docked"] {
+  --limo-dock-edge: 0px;
+  inset-block: 0;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.limo-dockable[data-side="right"] > .limo-dockable-panel[data-mode="docked"] {
+  border-left-color: var(--limo-border);
+}
+
+.limo-dockable[data-side="left"] > .limo-dockable-panel[data-mode="docked"] {
+  border-right-color: var(--limo-border);
+}
+
+.limo-dockable-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-1);
+  min-inline-size: 0;
+  padding: var(--limo-space-2);
+  border-block-end: 1px solid var(--limo-border);
+}
+
+.limo-dockable-header > button {
+  flex-shrink: 0;
+}
+
+.limo-dockable-header > button[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+.limo-dockable-handle {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: var(--limo-space-2);
+  box-sizing: border-box;
+  min-inline-size: min(4.5rem, 100%);
+  padding: var(--limo-space-2);
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.limo-dockable-grip {
+  display: none;
+  flex-shrink: 0;
+  color: var(--limo-muted);
+}
+
+.limo-dockable-body {
+  min-inline-size: 0;
+  overflow: auto;
+  padding: var(--limo-space-3);
+}
+
+@media (any-pointer: fine) {
+  .limo-dockable-handle[data-draggable] {
+    cursor: grab;
+    user-select: none;
+  }
+
+  .limo-dockable-handle[data-draggable] > .limo-dockable-grip {
+    display: block;
+  }
+
+  .limo-dockable[data-dragging] .limo-dockable-handle[data-draggable] {
+    cursor: grabbing;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .limo-dockable-primary {
+    transition:
+      margin-left var(--limo-duration) var(--limo-ease),
+      margin-right var(--limo-duration) var(--limo-ease);
+  }
+
+  .limo-dockable-preview {
+    transition: opacity var(--limo-fast) var(--limo-ease);
+  }
+
+  .limo-dockable:not([data-dragging]) > .limo-dockable-panel {
+    transition:
+      left var(--limo-duration) var(--limo-ease),
+      right var(--limo-duration) var(--limo-ease),
+      top var(--limo-duration) var(--limo-ease),
+      bottom var(--limo-duration) var(--limo-ease),
+      translate var(--limo-duration) var(--limo-ease),
+      border-radius var(--limo-duration) var(--limo-ease),
+      box-shadow var(--limo-duration) var(--limo-ease);
+  }
+}

@@ -126,6 +126,7 @@ export const roadmap: RoadmapGroup[] = [
       "Workspace Switcher",
       "Account Menu",
       "Resizable Panels",
+      "Dockable Panel",
       "Mobile Tab Bar",
     ],
   },
