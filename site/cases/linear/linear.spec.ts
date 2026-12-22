@@ -1,0 +1,165 @@
+import { test, expect } from "@playwright/test"
+import AxeBuilder from "@axe-core/playwright"
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/site/cases/linear/preview.html")
+  await expect(page.getByRole("button", { name: /RLY-128/ })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+})
+
+test("workspace layouts", async ({ page }, info) => {
+  for (const [width, scheme] of [
+    [1440, "light"],
+    [1180, "dark"],
+    [390, "light"],
+    [224, "dark"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 860 })
+    await page.emulateMedia({ colorScheme: scheme })
+    await expect(page.locator("html")).toHaveAttribute("data-limo-theme", scheme)
+    await page.evaluate(async () => {
+      await new Promise(requestAnimationFrame)
+      await Promise.allSettled(document.getAnimations().map((animation) => animation.finished))
+    })
+    if (width > 1040) {
+      await expect(page.getByRole("textbox", { name: "Comment" })).toBeInViewport({ ratio: 1 })
+      await expect(page.getByText("Linear-inspired demo", { exact: true })).toBeInViewport({ ratio: 1 })
+    }
+    await page.screenshot({ animations: "disabled", path: info.outputPath(`relay-${width}.png`) })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+})
+test("accessible workspace", async ({ page }) => {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(
+    violations.map((v) => [v.id, v.nodes.slice(0, 3).map((n) => [n.target, n.failureSummary])]),
+  ).toEqual([])
+})
+
+test("filters combine, reset and sort independently; a draft stays with its issue", async ({ page }) => {
+  const pick = async (name: string, value: string) => {
+    await page.getByRole("combobox", { name, exact: true }).click()
+    await page.getByRole("option", { name: value, exact: true }).click()
+  }
+  const rows = page.getByRole("group", { name: "Issues" }).getByRole("button")
+  const comment = page.getByRole("textbox", { name: "Comment" })
+  await comment.fill("Draft one")
+  await pick("Sort by", "Priority")
+  await expect(rows.first()).toContainText("RLY-127")
+  await expect(comment).toHaveValue("")
+  await pick("Sort by", "Newest")
+  await expect(rows.first()).toContainText("RLY-128")
+  await expect(comment).toHaveValue("Draft one")
+  await page.getByRole("button", { name: "Filter" }).click()
+  await pick("Filter by status", "Todo")
+  await pick("Filter by priority", "Medium")
+  await pick("Filter by assignee", "Unassigned")
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText("RLY-122")
+  await page.getByRole("button", { name: "Reset filters" }).click()
+  await page.keyboard.press("Escape")
+  await expect(rows).toHaveCount(15)
+  await rows.nth(2).focus()
+  await page.keyboard.press("ArrowDown")
+  await expect(rows.nth(3)).toBeFocused()
+  await page.keyboard.press("ArrowUp")
+  await page.keyboard.press("Enter")
+  await pick("Status", "Done")
+  await pick("Priority", "High")
+  await pick("Assignee", "Sam Cruz")
+  await comment.fill("Validated on web")
+  await comment.press("Control+Enter")
+  await expect(comment).toHaveValue("")
+  await expect(page.getByRole("list", { name: "Activity" })).toContainText("Validated on web")
+  await pick("Sort by", "Updated")
+  await expect(rows.first()).toContainText("RLY-126")
+  await page.getByRole("button", { name: "Next issue" }).click()
+  await expect(comment).toHaveValue("Draft one")
+  await page.getByRole("button", { name: "Previous issue" }).click()
+  await page.keyboard.press("Escape")
+  await expect(rows.first()).toBeFocused()
+})
+
+test("keyboard creation returns focus on cancel and reveals a new issue", async ({ page }) => {
+  const trigger = page.getByRole("button", { name: /New issue/ })
+  await trigger.focus()
+  await page.keyboard.press("c")
+  const title = page.getByRole("textbox", { name: "Issue title" })
+  await expect(title).toBeFocused()
+  await title.fill("a draft")
+  await page.keyboard.press("Escape")
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await expect(title).toHaveValue("")
+  await title.fill("Resolve offline conflicts")
+  await page.getByRole("button", { name: "Create issue" }).click()
+  await expect(page.getByRole("heading", { name: "Resolve offline conflicts" })).toBeFocused()
+  await expect(page.getByRole("button", { name: /RLY-129/ })).toBeInViewport()
+})
+
+test.describe("compact", () => {
+  test.use({
+    hasTouch: true,
+    viewport: { width: 390, height: 800 },
+    colorScheme: "dark",
+    contextOptions: { reducedMotion: "reduce" },
+  })
+  test("touch drilldown, search shortcut, long text, RTL, and focus return", async ({ page }, info) => {
+    await page.getByRole("combobox", { name: "Issue view" }).tap()
+    await page.getByRole("option", { name: "Studio web" }).tap()
+    const row = page.getByRole("button", { name: /RLY-127/ })
+    await row.tap()
+    await expect(page.getByRole("heading", { name: /Fix flicker/ })).toBeFocused()
+    await page.keyboard.press("/")
+    const search = page.getByRole("searchbox")
+    await expect(search).toBeFocused()
+    await search.fill("127")
+    await row.tap()
+    await page.getByRole("button", { name: "Close details" }).tap()
+    await expect(row).toBeFocused()
+    await page.evaluate(() => (document.documentElement.dir = "rtl"))
+    await page.getByRole("button", { name: /New issue/ }).tap()
+    await page.getByRole("textbox", { name: "Issue title" }).fill("Sync".repeat(37))
+    await page.getByRole("button", { name: "Create issue" }).tap()
+    await expect(page.getByRole("heading", { name: /SyncSync/ })).toBeInViewport()
+    await page.screenshot({ path: info.outputPath("relay-detail.png") })
+    await page.emulateMedia({ forcedColors: "active" })
+    await page.setViewportSize({ width: 224, height: 680 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(224)
+    await page.getByRole("button", { name: "Close details" }).tap()
+    await expect(page.getByRole("button", { name: /RLY-129/ })).toBeFocused()
+  })
+})
+
+test("the selection marker can reverse mid-flight without moving the row", async ({ page }) => {
+  const list = page.getByRole("group", { name: "Issues" })
+  const rows = list.getByRole("button")
+  const top = () =>
+    list.evaluate((element) => new DOMMatrix(getComputedStyle(element, "::before").transform).m42)
+  const first = await top()
+  const destination = await rows.nth(2).evaluate((element) => (element as HTMLElement).offsetTop)
+  const middle = await list.evaluate(async (element) => {
+    const buttons = element.querySelectorAll("button")
+    buttons[2].click()
+    await Promise.resolve()
+    const slide = element
+      .getAnimations({ subtree: true })
+      .find(
+        (animation) => animation instanceof CSSTransition && animation.transitionProperty === "transform",
+      )
+    if (!slide) throw new Error("Missing selection transition")
+    slide.pause()
+    slide.currentTime = Number(slide.effect?.getTiming().duration) / 2
+    const y = new DOMMatrix(getComputedStyle(element, "::before").transform).m42
+    buttons[0].click()
+    return y
+  })
+  expect(middle).toBeGreaterThan(first)
+  expect(middle).toBeLessThan(destination)
+  await expect(rows.first()).toHaveAttribute("aria-pressed", "true")
+  await expect.poll(top).toBe(first)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await rows.nth(2).click()
+  expect(await top()).toBe(destination)
+  expect(await rows.nth(2).evaluate((element) => (element as HTMLElement).offsetTop)).toBe(destination)
+})
