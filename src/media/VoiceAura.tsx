@@ -108,7 +108,9 @@ function observeAura(layer: HTMLSpanElement) {
       : undefined
   if (layer.parentElement) observer?.observe(layer.parentElement)
   doc.addEventListener("visibilitychange", sync)
-  reduce?.addEventListener("change", sync)
+  const modernMotionListener = typeof reduce?.addEventListener === "function"
+  if (modernMotionListener) reduce?.addEventListener("change", sync)
+  else reduce?.addListener?.(sync)
   return {
     update(next: AuraInput) {
       const changedState = next.active !== input.active || next.reactive !== input.reactive
@@ -120,7 +122,8 @@ function observeAura(layer: HTMLSpanElement) {
       cancel()
       observer?.disconnect()
       doc.removeEventListener("visibilitychange", sync)
-      reduce?.removeEventListener("change", sync)
+      if (modernMotionListener) reduce?.removeEventListener("change", sync)
+      else reduce?.removeListener?.(sync)
     },
   }
 }

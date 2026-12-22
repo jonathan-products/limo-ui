@@ -44,6 +44,9 @@ export function useEffectBounds(root: RefObject<HTMLDivElement | null>, radius: 
       // Leave the host in its normal flow. A compact button may be narrower than its wrapper.
       const host = wrapper.getBoundingClientRect()
       const box = surface.getBoundingClientRect()
+      // Client rectangles include shared ancestor transforms, but CSS insets are in layout pixels.
+      const scaleX = host.width && wrapper.offsetWidth ? host.width / wrapper.offsetWidth : 1
+      const scaleY = host.height && wrapper.offsetHeight ? host.height / wrapper.offsetHeight : 1
       const style = view.getComputedStyle(wrapper)
       const borders = [
         style.borderTopWidth,
@@ -52,10 +55,10 @@ export function useEffectBounds(root: RefObject<HTMLDivElement | null>, radius: 
         style.borderLeftWidth,
       ]
       const insets = [
-        box.top - host.top,
-        host.right - box.right,
-        host.bottom - box.bottom,
-        box.left - host.left,
+        (box.top - host.top) / scaleY,
+        (host.right - box.right) / scaleX,
+        (host.bottom - box.bottom) / scaleY,
+        (box.left - host.left) / scaleX,
       ].map((distance, index) => distance - (Number.parseFloat(borders[index]) || 0) + "px")
       write("--limo-effect-inset", insets.join(" "))
     }

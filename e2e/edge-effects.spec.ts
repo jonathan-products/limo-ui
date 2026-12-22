@@ -114,6 +114,25 @@ test("border beam animates without changing the host geometry or intercepting co
   await expect(page.getByText("Activity ended", { exact: true })).toBeVisible()
 })
 
+test("keeps the beam aligned to a compact button inside a scaled container", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 880 })
+  await page.goto("/#/components/BorderBeam")
+  const wrapper = page.locator('.limo-border-beam[data-variant="line"]')
+  const button = wrapper.getByRole("button", { name: "Run draft" })
+  await expect(button).toBeVisible()
+  await wrapper.evaluate((element) => {
+    element.parentElement!.style.transform = "scale(1.75, 0.8)"
+  })
+  await expect.poll(() =>
+    wrapper.evaluate((element) => {
+      const control = element.querySelector("button")!.getBoundingClientRect()
+      const beam = element.querySelector(".limo-border-beam-effect")!.getBoundingClientRect()
+      const sides = ["left", "right", "top", "bottom"] as const
+      return Math.max(...sides.map((side) => Math.abs(control[side] - beam[side])))
+    }),
+  ).toBeLessThan(1)
+})
+
 test("voice aura separates input levels from voice states and pauses on an offscreen surface", async ({
   page,
 }) => {

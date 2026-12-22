@@ -107,3 +107,15 @@
     animation: none;
   }
 }
+
+/* Without mask compositing, a filled effect would obscure the wrapped content. */
+@supports not (mask-composite: exclude) {
+  .limo-border-beam > .limo-border-beam-effect {
+    padding: 0;
+    border: 1px solid currentColor;
+    mask: none;
+  }
+  .limo-border-beam > .limo-border-beam-effect::before {
+    display: none;
+  }
+}

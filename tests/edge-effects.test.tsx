@@ -84,6 +84,30 @@ function mockFrames() {
   return { scheduled, advance }
 }
 
+it("uses and cleans up the legacy VoiceAura motion listener", () => {
+  const motion = { matches: false, addListener: vi.fn(), removeListener: vi.fn() }
+  vi.stubGlobal("matchMedia", () => motion)
+  vi.stubGlobal("IntersectionObserver", undefined)
+  const { container, rerender, unmount } = render(
+    <Limo.VoiceAura state="listening" level={0}>
+      <button>Voice</button>
+    </Limo.VoiceAura>,
+  )
+  expect(motion.addListener).toHaveBeenCalledOnce()
+  const sync = motion.addListener.mock.calls[0][0]
+  motion.matches = true
+  act(() => sync())
+  rerender(
+    <Limo.VoiceAura state="listening" level={0.62}>
+      <button>Voice</button>
+    </Limo.VoiceAura>,
+  )
+  const effect = container.querySelector<HTMLElement>(".limo-voice-aura-effect")!
+  expect(effect.style.getPropertyValue("--limo-aura-level")).toBe("0.5")
+  unmount()
+  expect(motion.removeListener).toHaveBeenCalledExactlyOnceWith(sync)
+})
+
 it("smooths a getter in the decorative layer without re-rendering the surface and stops while hidden and offscreen", () => {
   const { scheduled, advance } = mockFrames()
   const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false)
