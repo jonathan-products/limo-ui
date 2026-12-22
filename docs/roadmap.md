@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 262 components and product patterns, plus 8 decisions about the design system. The 262 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 263 components and product patterns, plus 8 decisions about the design system. The 263 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -272,7 +272,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Pull to Refresh
 - [x] Swipe Actions
 
-## Phase 3 · AI interfaces (45)
+## Phase 3 · AI interfaces (46)
 
 ### Prompts and models
 
@@ -313,6 +313,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Agent Handoff
 - [x] Background Task Queue
 - [x] Agent Activity Indicator
+- [x] Thinking Orb
 - [x] Agent Change Ledger
 - [x] Agent Steering
 

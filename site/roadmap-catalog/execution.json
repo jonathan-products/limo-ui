@@ -61,5 +61,12 @@
     "AI",
     "Send direction for a running agent and choose when the host should apply it.",
     "onSubmit, busy, allowImmediate, lastDirection, error"
+  ],
+  [
+    "ThinkingOrb",
+    "Thinking Orb",
+    "AI",
+    "Show the current agent phase as a particle orb at inline or avatar size.",
+    "state, size, theme, speed, paused, label, decorative, className"
   ]
 ]
