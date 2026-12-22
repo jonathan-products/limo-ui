@@ -19,7 +19,8 @@ export type DockablePanelMode = "floating" | "docked"
 
 interface DockablePanelControls {
   open: boolean
-  openPanel: () => void
+  /** Pass the activation event to restore focus even if the browser leaves the button unfocused. */
+  openPanel(event?: { readonly currentTarget: EventTarget | null }): void
 }
 
 interface DockablePanelLabels {
@@ -163,7 +164,8 @@ export function DockablePanel({
     const focused = doc.activeElement
     if (isOpen) {
       if (docked) return
-      if (focused === doc.body && returnFocus.current && !returnFocus.current.isConnected) {
+      const opener = returnFocus.current
+      if (focused === doc.body && opener && (!canDock || !opener.isConnected)) {
         closeButton.current?.focus()
       } else if (focused instanceof HTMLElement && primaryContent.current?.contains(focused)) {
         const { left, top, width, height } = focused.getBoundingClientRect()
@@ -187,11 +189,11 @@ export function DockablePanel({
     returnFocus.current = null
   }, [canDock, docked, isOpen])
 
-  function requestOpen(next: boolean) {
+  function requestOpen(next: boolean, trigger?: EventTarget | null) {
     if (isOpen === next) return
-    const focused = panel.current?.ownerDocument.activeElement
-    if (next && focused instanceof HTMLElement && focused !== focused.ownerDocument.body) {
-      returnFocus.current = focused
+    const opener = trigger instanceof HTMLElement ? trigger : panel.current?.ownerDocument.activeElement
+    if (next && opener instanceof HTMLElement && opener !== opener.ownerDocument.body) {
+      returnFocus.current = opener
     }
     if (open === undefined) setLocalOpen(next)
     onOpenChange?.(next)
@@ -314,7 +316,7 @@ export function DockablePanel({
     >
       <div className="limo-dockable-primary" ref={primaryContent} tabIndex={-1}>
         {typeof primary === "function"
-          ? primary({ open: isOpen, openPanel: () => requestOpen(true) })
+          ? primary({ open: isOpen, openPanel: (event) => requestOpen(true, event?.currentTarget) })
           : primary}
       </div>
       <div className="limo-dockable-preview" aria-hidden="true" />
