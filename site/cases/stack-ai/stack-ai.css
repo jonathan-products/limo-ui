@@ -9,7 +9,7 @@
   --sa-blue: var(--limo-accent);
   --sa-subtle: color-mix(in srgb, var(--limo-bg), var(--limo-subtle) 54%);
 }
-.stack-ai-case :is(.sa-card, .sa-port, .sa-chip button):focus-visible {
+.stack-ai-case .sa-chip button:focus-visible {
   outline: 3px solid var(--limo-ring);
   outline-offset: 4px;
 }
@@ -104,26 +104,6 @@
   display: flex;
   scroll-padding: 28px;
 }
-.sa-board {
-  position: relative;
-  margin: auto;
-  flex: none;
-}
-.sa-board > svg {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-.sa-board > svg > path {
-  fill: none;
-  stroke: var(--limo-muted);
-  stroke-width: 1.8;
-  transition: stroke var(--limo-fast) var(--limo-ease);
-}
-.sa-board > svg > path[data-active="true"] {
-  stroke: var(--sa-blue);
-}
 .stack-ai-case [data-kind="input"] {
   --sa-tone: var(--limo-success);
 }
@@ -133,46 +113,14 @@
 .stack-ai-case [data-kind="output"] {
   --sa-tone: var(--limo-accent);
 }
-.sa-node {
-  position: absolute;
-}
-.sa-node[data-active="true"] {
-  z-index: 1;
-}
-.sa-node:focus-within {
-  z-index: 2;
-}
-.sa-card {
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  box-sizing: border-box;
+.stack-ai-case .sa-card {
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 10px;
-  width: 100%;
-  height: 100%;
   padding: 15px 15px 10px;
-  background: var(--limo-surface);
-  color: var(--limo-fg);
   font: 14px/1.4 var(--limo-font);
-  border: 1px solid var(--limo-control-border);
   border-radius: 15px;
   text-align: start;
-  box-shadow: var(--limo-shadow-md);
-  transition:
-    border-color var(--limo-fast) var(--limo-ease),
-    box-shadow var(--limo-fast) var(--limo-ease);
-}
-.sa-card:active {
-  cursor: grabbing;
-}
-.sa-card[aria-pressed="true"] {
-  border-color: var(--sa-blue);
-  box-shadow:
-    0 0 0 1px var(--sa-blue),
-    0 0 0 5px color-mix(in srgb, var(--sa-blue) 12%, transparent),
-    var(--limo-shadow-lg);
 }
 .sa-card strong,
 .sa-chip button:first-child {
@@ -223,44 +171,6 @@
 .stack-ai-case [data-state="running"] {
   color: var(--limo-accent);
 }
-.sa-port,
-.sa-in {
-  position: absolute;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  transform: translateY(-50%);
-  border-radius: 50%;
-  background: var(--limo-surface);
-  border: 1.5px solid var(--sa-blue);
-  color: var(--sa-blue);
-}
-.sa-in {
-  left: -5px;
-  width: 8px;
-  height: 8px;
-  pointer-events: none;
-}
-.sa-port {
-  right: -11px;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  cursor: crosshair;
-}
-.sa-port::after {
-  content: "";
-  position: absolute;
-  inset: -9px;
-}
-.sa-port[aria-pressed="true"] {
-  background: var(--sa-blue);
-  color: var(--limo-on-accent);
-}
-.sa-viewport:has(.sa-port[aria-pressed="true"]) .sa-card {
-  cursor: crosshair;
-  touch-action: manipulation;
-}
 .sa-inspector {
   min-height: 0;
   display: flex;
@@ -270,9 +180,8 @@
   padding-top: 20px;
 }
 .sa-inspector .limo-segmented {
-  width: calc(100% - 40px);
-  margin-inline: 20px;
-  flex: none;
+  flex: 1;
+  min-width: 0;
 }
 .sa-scroll {
   overflow: auto;
@@ -359,24 +268,8 @@
   flex: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .sa-card:hover {
-    border-color: var(--limo-accent);
-  }
-  .sa-port:hover {
-    background: var(--sa-blue);
-    color: var(--limo-on-accent);
-  }
   .sa-chip button:hover {
     color: var(--limo-accent);
-  }
-}
-@media (forced-colors: active) {
-  .sa-card[aria-pressed="true"] {
-    border: 3px double Highlight;
-  }
-  .sa-board > svg > path,
-  .sa-board > svg > path[data-active="true"] {
-    stroke: CanvasText;
   }
 }
 @container stack-ai (max-width: 940px) {
@@ -420,19 +313,27 @@
   }
 }
 
-.sa-board[data-vertical="true"] .sa-in,
-.sa-board[data-vertical="true"] .sa-port {
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-.sa-board[data-vertical="true"] .sa-in {
-  top: 0;
-}
-.sa-board[data-vertical="true"] .sa-port {
-  top: 100%;
-}
 @container stack-ai (max-width:669px) {
   .sa-layout {
     grid-template-rows: clamp(570px, 155cqi, 690px) auto;
+  }
+}
+
+.sa-inspector-tabs {
+  padding-inline: 20px;
+  flex: none;
+  flex-wrap: wrap;
+}
+.sa-inspector:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+.stack-ai-case .sa-jump {
+  display: none;
+}
+@container stack-ai (max-width: 940px) {
+  .stack-ai-case .sa-jump {
+    display: inline-flex;
+    flex: none;
   }
 }

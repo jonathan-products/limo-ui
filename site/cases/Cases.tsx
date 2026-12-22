@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ArrowLeft, ArrowUpRight, Code2, Moon, Sun } from "lucide-react"
 import { Drawer } from "@limo-ui/react"
 import { catalog } from "../catalog"
@@ -56,7 +56,9 @@ export function Cases() {
       <section tabIndex={-1} id="case-collection" aria-labelledby="case-title">
         <p className="page-kicker">Product examples</p>
         <h1 id="case-title">Cases</h1>
-        <p className="subtitle">Explore the Limo UI components behind three everyday workflows.</p>
+        <p className="subtitle">
+          Try three interactive workspaces built with Limo UI. All data and responses stay local.
+        </p>
         <div className="case-grid">
           {projects.map((project) => (
             <CaseCard key={project.id} project={project} />
@@ -80,6 +82,27 @@ export function Cases() {
       </section>
     </main>
   )
+}
+
+function FileContent({ file }: { file: Implementation["files"][number] }) {
+  const [text, setText] = useState<string | null>()
+  useEffect(() => {
+    let active = true
+    file.load().then(
+      (source) => {
+        if (active) setText(source)
+      },
+      () => {
+        if (active) setText(null)
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [file])
+  if (text === null) return <p role="alert">Could not load {file.path}. Reopen Source to retry.</p>
+  if (text === undefined) return <p role="status">Loading {file.path}…</p>
+  return <CodeBlock label={file.path} text={text} />
 }
 
 function CaseSource({ files, components }: Implementation) {
@@ -110,7 +133,7 @@ function CaseSource({ files, components }: Implementation) {
           ))}
         </select>
       )}
-      <CodeBlock key={file.path} label={file.path} text={file.text} />
+      <FileContent key={file.path} file={file} />
     </Drawer>
   )
 }
@@ -122,13 +145,14 @@ export function CaseWorkspace({
   entry: (typeof available)[number]
   theme: { dark: boolean; toggle: () => void }
 }) {
+  const Title = entry.id === "chatgpt" ? "span" : "h1"
   return (
     <div className="case-workspace">
       <header className="case-toolbar">
         <a href="#/cases">
           <ArrowLeft size={16} /> Cases
         </a>
-        <span>{entry.name}</span>
+        <Title>{entry.name}</Title>
         <button
           className="micro"
           aria-label={"Switch to " + (theme.dark ? "light" : "dark") + " theme"}

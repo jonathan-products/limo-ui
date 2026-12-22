@@ -63,10 +63,11 @@ export default function LibraryIndex({
       const nav = index.current
       const selected = nav?.querySelector<HTMLElement>('a[aria-current="page"]')
       if (!nav || !selected) return
-      const bounds = nav.getBoundingClientRect()
+      const scroller = getComputedStyle(nav).overflowY === "visible" ? (nav.parentElement ?? nav) : nav
+      const bounds = scroller.getBoundingClientRect()
       const item = selected.getBoundingClientRect()
       if (item.top < bounds.top || item.bottom > bounds.bottom) {
-        nav.scrollTop += item.top - bounds.top - 12
+        scroller.scrollTop += item.top - bounds.top - 12
       }
     })
     return () => cancelAnimationFrame(frame)

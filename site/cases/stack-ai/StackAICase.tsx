@@ -1,5 +1,5 @@
 import { Button, DropdownMenu } from "@limo-ui/react"
-import { ChevronDown, Play, Plus, RotateCw, Square, Workflow } from "lucide-react"
+import { ChevronDown, PanelBottomOpen, Play, Plus, RotateCw, Square, Workflow } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Canvas, icons } from "./Canvas"
 import { Inspector } from "./Inspector"
@@ -67,10 +67,16 @@ function useWorkflow() {
 
 export function StackAICase() {
   const { node, add, toggle, current, setGraph, ...state } = useWorkflow()
+  const root = useRef<HTMLElement>(null)
+  function jump(selector: string) {
+    const target = root.current?.querySelector<HTMLElement>(selector)
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: "center", inline: "nearest" })
+  }
   const { run, running } = state
   const Trigger = running ? Square : run?.error ? RotateCw : Play
   return (
-    <section className="stack-ai-case" aria-label="Workflow builder">
+    <section ref={root} className="stack-ai-case" aria-label="Workflow builder">
       <header className="sa-header sa-row">
         <div className="sa-brand sa-row">
           <span className="sa-mark">
@@ -82,6 +88,16 @@ export function StackAICase() {
           </div>
         </div>
         <div className="sa-row sa-actions">
+          <Button
+            className="sa-jump"
+            variant="secondary"
+            iconOnly
+            aria-label="Show inspector"
+            title="Show inspector"
+            onClick={() => jump(".sa-inspector")}
+          >
+            <PanelBottomOpen size={17} />
+          </Button>
           <DropdownMenu
             align="end"
             trigger={
@@ -113,7 +129,7 @@ export function StackAICase() {
             }))
           }
         />
-        <Inspector {...state} node={node} />
+        <Inspector {...state} node={node} returnToCanvas={() => jump('.sa-card[aria-pressed="true"]')} />
       </div>
       <footer className="sa-row sa-bottom">
         <span className="sa-row" role="status">

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react"
-import { Button, Field, Input, RunTrace, Segmented, Switch, Textarea } from "@limo-ui/react"
-import { Cable, SlidersHorizontal, Trash2, X } from "lucide-react"
-import { AdaptiveHeight } from "../../../src/AdaptiveHeight"
+import { AdaptiveHeight, Button, Field, Input, RunTrace, Segmented, Switch, Textarea } from "@limo-ui/react"
+import { Cable, PanelTopOpen, SlidersHorizontal, Trash2, X } from "lucide-react"
 import { icons } from "./Canvas"
 import { dependencies, kinds, spans, type Graph, type Run, type Step } from "./workflow"
 
@@ -139,7 +138,7 @@ function Results({ run, graph, choose }: Props) {
   )
 }
 
-export function Inspector(props: Props) {
+export function Inspector(props: Props & { returnToCanvas: () => void }) {
   const edit = useRef(false)
   const scroll = useRef<HTMLDivElement>(null)
   function editFailed(id: string) {
@@ -151,16 +150,28 @@ export function Inspector(props: Props) {
     if (scroll.current) scroll.current.scrollTop = 0
   }, [props.panel])
   return (
-    <aside className="sa-inspector" aria-label="Inspector">
-      <Segmented
-        aria-label="Inspector view"
-        options={[
-          { value: "setup", label: "Configure" },
-          { value: "results", label: "Results" },
-        ]}
-        value={props.panel}
-        onValueChange={props.show}
-      />
+    <aside className="sa-inspector" aria-label="Inspector" tabIndex={-1}>
+      <div className="sa-row sa-inspector-tabs">
+        <Segmented
+          aria-label="Inspector view"
+          options={[
+            { value: "setup", label: "Configure" },
+            { value: "results", label: "Results" },
+          ]}
+          value={props.panel}
+          onValueChange={props.show}
+        />
+        <Button
+          className="sa-jump"
+          variant="secondary"
+          iconOnly
+          title="Back to canvas"
+          aria-label="Back to canvas"
+          onClick={props.returnToCanvas}
+        >
+          <PanelTopOpen size={17} />
+        </Button>
+      </div>
       <div className="sa-scroll" ref={scroll}>
         <AdaptiveHeight>
           {props.panel === "setup" ? (

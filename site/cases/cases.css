@@ -193,6 +193,9 @@
   height: 100dvh;
 }
 .case-workspace > main {
+  container: workspace / size;
+  --linear-case-height: 100cqh;
+  --folio-height: 100%;
   min-width: 0;
   overflow: auto;
 }
@@ -206,7 +209,9 @@
   min-height: 36px;
   color: var(--limo-muted);
 }
-.case-toolbar span {
+.case-toolbar > :is(span, h1) {
+  font: inherit;
+  letter-spacing: normal;
   font-weight: 560;
   margin-inline-end: auto;
   padding-inline-start: 8px;
@@ -236,5 +241,22 @@
   .case-toolbar :is(button, a) {
     min-height: 44px;
     box-sizing: border-box;
+  }
+}
+
+.case-workspace .stack-ai-case {
+  border: 0;
+  border-radius: 0;
+}
+@container workspace (min-width: 941px) {
+  .case-workspace .stack-ai-case {
+    display: grid;
+    height: 100%;
+    min-height: 540px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .case-workspace .sa-layout {
+    height: auto;
+    min-height: 0;
   }
 }

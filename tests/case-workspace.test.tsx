@@ -17,8 +17,8 @@ vi.mock("../site/cases/registry", async (load) => {
         View,
         components: ["Input"],
         files: [
-          { path: "Input.tsx", text },
-          { path: "note.ts", text: 'const label = "<b>example</b>"' },
+          { path: "Input.tsx", load: async () => text },
+          { path: "note.ts", load: async () => 'const label = "<b>example</b>"' },
         ],
       },
     ],
@@ -40,9 +40,11 @@ it("keeps the running example mounted while exploring source and component docs"
   await user.click(source)
   const drawer = within(await screen.findByRole("dialog", { name: "Source code" }))
   expect(drawer.getByRole("link", { name: "Input" })).toHaveAttribute("href", "#/components/Input")
-  expect(document.querySelector("code")).toHaveTextContent('import { Input } from "@limo-ui/react"')
+  await waitFor(() =>
+    expect(document.querySelector("code")).toHaveTextContent('import { Input } from "@limo-ui/react"'),
+  )
   await user.selectOptions(drawer.getByLabelText("Source file"), "1")
-  expect(document.querySelector("code")).toHaveTextContent("<b>example</b>")
+  await waitFor(() => expect(document.querySelector("code")).toHaveTextContent("<b>example</b>"))
   expect(document.querySelector("code b")).toBeNull()
   await user.keyboard("{Escape}")
   await waitFor(() => expect(source).toHaveFocus())

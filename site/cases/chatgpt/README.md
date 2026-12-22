@@ -4,7 +4,7 @@ A ChatGPT-inspired color assistant built from Limo UI. The field notes, palettes
 
 ## Integration
 
-Import `{ ChatGPTCase }` from `./cases/chatgpt/ChatGPTCase` in the site. It loads its own scoped stylesheet. The host provides `@limo-ui/react/styles.css`, the Geist fonts and the document's `data-limo-theme` for portaled controls. Set `--folio-height` on a parent to fit a shorter stage. The default is `100dvh`. No new library exports or global CSS imports are needed.
+Import `{ ChatGPTCase }` from `./cases/chatgpt/ChatGPTCase` in the site. It loads its own scoped stylesheet. The host provides `@limo-ui/react/styles.css`, the Geist fonts and the document's `data-limo-theme` for portaled controls. Set `--folio-height` on a parent to fit a shorter stage. The default is `100dvh`. Open `#/cases/chatgpt` to try the integrated workspace.
 
 ## Try the workspace
 

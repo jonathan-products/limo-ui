@@ -42,6 +42,8 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     environment: "jsdom",
+    // Keep raw stylesheet text in the case source drawer instead of Vitest's empty CSS stub.
+    css: { include: [/\.css\?raw(?:&|$)/] },
     setupFiles: ["tests/setup.ts"],
     include: ["tests/**/*.test.{ts,tsx}"],
     globals: true,

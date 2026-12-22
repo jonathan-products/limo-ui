@@ -140,3 +140,12 @@ it("rejects a cycle between AI steps and recovers an empty prompt", async () => 
   await finish()
   expect(screen.getByText("Run complete")).toBeVisible()
 })
+
+it("moves focus between the inspector and the selected canvas node", () => {
+  render(<StackAICase />)
+  click("Customer notes")
+  click("Show inspector")
+  expect(screen.getByRole("complementary", { name: "Inspector" })).toHaveFocus()
+  click("Back to canvas")
+  expect(button("Customer notes")).toHaveFocus()
+})

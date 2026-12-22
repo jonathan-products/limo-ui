@@ -3,7 +3,7 @@
 An original Stack AI-inspired workflow editor for the Limo UI site. Import the named
 `StackAICase` from `./StackAICase`. It loads its own `stack-ai.css` and expects the
 host to load Limo styles and set the theme on the document for portaled menus.
-No package exports, global style entries, credentials or network requests are needed.
+The simulation runs locally without credentials. The integrated route is `#/cases/stack-ai`.
 
 ## Try it
 
@@ -17,7 +17,7 @@ browser's color scheme on load. All edits and results live in memory.
    to edit it or use its × button to disconnect it.
 2. Drag a card or focus it and press an arrow key. Attached curves follow the card.
    The canvas scrolls independently and stacks the graph vertically on narrow screens.
-   Zoom changes the view without changing the workflow.
+   Zoom changes the view without changing the workflow. On narrow screens use **Show inspector** beside Add node and **Back to canvas** beside Results.
 3. Set **Fail next attempt**, then **Run workflow**. Completed inputs remain available
    when the AI step times out. Downstream steps stay pending. **Retry** resumes
    at the failed step. **Stop run** cancels the timer. Editing the graph or content
@@ -29,11 +29,11 @@ browser's color scheme on load. All edits and results live in memory.
 
 ## Design review and checks
 
-The editor uses Limo workflow types, RunTrace, DropdownMenu, Popover, Segmented,
-Field, Input, Textarea, Switch and Button. The library WorkflowCanvas keeps its
-selection private and has no card or port renderer. The controlled canvas and
-execution model stay local to this example. No shared navigation or catalog edits
-are included.
+The editor uses the public [WorkflowSurface](../../examples/WorkflowSurface.tsx)
+for controlled card selection, node movement and connection ports. The example
+owns responsive positions, zoom, graph validation and execution. RunTrace,
+DropdownMenu, Popover, Segmented, Field, Input, Textarea, Switch, AdaptiveHeight
+and Button come from the same package.
 
 Keep the card under the pointer during drag and reversal. Keyboard movement must
 leave focus visible. Changing configuration should keep the inspector header in

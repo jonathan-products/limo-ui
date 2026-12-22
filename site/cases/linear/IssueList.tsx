@@ -1,4 +1,4 @@
-import { Avatar, Button, EmptyState, Popover, SearchField, Select } from "@limo-ui/react"
+import { useRowSelection, Avatar, Button, EmptyState, Popover, SearchField, Select } from "@limo-ui/react"
 import {
   ArrowDownWideNarrow,
   Box,
@@ -18,7 +18,6 @@ import {
   UserRoundMinus,
 } from "lucide-react"
 import { useRef, type RefObject } from "react"
-import { useRowSelection } from "../../../src/useRowSelection"
 import { Choice } from "./IssueFields"
 import {
   belongs,

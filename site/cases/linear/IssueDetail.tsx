@@ -1,7 +1,6 @@
-import { ActivityTimeline, Button, Textarea } from "@limo-ui/react"
+import { AdaptiveHeight, ActivityTimeline, Button, Textarea } from "@limo-ui/react"
 import { ArrowUp, ChevronDown, ChevronUp, X } from "lucide-react"
 import { type RefObject } from "react"
-import { AdaptiveHeight } from "../../../src/AdaptiveHeight"
 import { IssueFields } from "./IssueFields"
 import { Project } from "./IssueList"
 import type { Issue, Properties } from "./issues"

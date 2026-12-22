@@ -6,7 +6,7 @@ Relay uses fictional people, projects and issues. It stores edits, comments and 
 
 Import `{ LinearCase }` from `./cases/linear/LinearCase` from a site entry. The module imports `./linear.css`. Load the existing `@limo-ui/react/styles.css` once in the host, and apply `data-limo-theme` to the document element so portaled menus and dialogs match the page. Set `--linear-case-height` on the host when embedding below navigation. It defaults to the full dynamic viewport with a 320px minimum.
 
-No public export or library stylesheet changes are needed. The case uses AppShell, SearchField, Select, Popover, Dialog, AssigneePicker, ActivityTimeline and other existing controls. The site also reuses the internal AdaptiveHeight and useRowSelection helpers.
+Open `#/cases/linear` to try the integrated workspace. The case uses AppShell, SearchField, Select, Popover, Dialog, AssigneePicker, ActivityTimeline and other existing controls. AdaptiveHeight and useRowSelection are imported from the public package entry point.
 
 ## Walkthrough
 
