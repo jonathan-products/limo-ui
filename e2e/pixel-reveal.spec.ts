@@ -3,69 +3,112 @@ import { expect, test, type Locator } from "@playwright/test"
 const route = "/#/components/PixelReveal"
 const selector = '.preview[data-component="PixelReveal"] .limo-pixel-reveal'
 
-function sample(canvas: Locator, color: number[]) {
-  return canvas.evaluate((element: HTMLCanvasElement, expected) => {
+type RecordedCanvas = HTMLCanvasElement & { imageSamples?: Map<string, number[]> }
+
+async function recordImageFrames(canvas: Locator, colors: Record<string, readonly number[]>) {
+  await canvas.evaluate((element: RecordedCanvas, colors) => {
     const context = element.getContext("2d")!
+    const drawImage = context.drawImage
+    const samples = new Map<string, number[]>()
+    element.imageSamples = samples
     const coordinates = [0.12, 0.32, 0.52, 0.72, 0.92]
-    return coordinates
-      .flatMap((y) =>
-        coordinates.map((x) => {
-          const [r, g, b] = context.getImageData(x * element.width, y * element.height, 1, 1).data
-          return r === expected[0] && g === expected[1] && b === expected[2]
-        }),
-      )
-      .filter(Boolean).length
-  }, color)
+
+    context.drawImage = function (
+      this: CanvasRenderingContext2D,
+      image: CanvasImageSource,
+      ...args: number[]
+    ) {
+      Reflect.apply(drawImage, this, [image, ...args])
+      if (!(image instanceof HTMLImageElement)) return
+      const file = image.currentSrc.split("/").at(-1)
+      const expected = file && colors[file]
+      if (!file || !expected) return
+
+      // Read the bitmap after the remaining cell paints in this frame. A driver polling later
+      // can miss a whole transition even when the browser rendered the intermediate frames.
+      queueMicrotask(() => {
+        const { width, height } = element
+        const pixels = context.getImageData(0, 0, width, height).data
+        const matches = coordinates
+          .flatMap((y) =>
+            coordinates.map((x) => {
+              const offset = (Math.floor(y * height) * width + Math.floor(x * width)) * 4
+              return (
+                pixels[offset] === expected[0] &&
+                pixels[offset + 1] === expected[1] &&
+                pixels[offset + 2] === expected[2]
+              )
+            }),
+          )
+          .filter(Boolean).length
+        const history = samples.get(file) ?? []
+        samples.set(file, [...history, matches])
+      })
+    }
+  }, colors)
+}
+
+function recordedSamples(canvas: Locator, file: string) {
+  return canvas.evaluate((element: RecordedCanvas, file) => element.imageSamples?.get(file) ?? [], file)
+}
+
+function hasPartialFrame(samples: number[]) {
+  return samples.some((matches) => matches > 0 && matches < 25)
 }
 
 test("breaks the last image into a mosaic, then resolves the next image cell by cell", async ({ page }) => {
-  const initial = [198, 32, 58]
-  const next = [18, 178, 124]
-  for (const [file, color] of [
-    ["lake.jpg", initial],
-    ["1494790108377-be9c29b29330.jpg", next],
-  ] as const) {
-    await page.route("**/photos/" + file, (request) =>
-      request.fulfill({
+  const previous = "lake.jpg"
+  const next = "1494790108377-be9c29b29330.jpg"
+  const colors = { [previous]: [198, 32, 58], [next]: [18, 178, 124] }
+  let releaseNext = () => {}
+  const nextResponse = new Promise<void>((resolve) => {
+    releaseNext = resolve
+  })
+  for (const [file, color] of Object.entries(colors)) {
+    await page.route("**/photos/" + file, async (request) => {
+      if (file === next) await nextResponse
+      await request.fulfill({
         contentType: "image/svg+xml",
         body: `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="96"><path fill="rgb(${color.join(",")})" d="M0 0h128v96H0z"/></svg>`,
-      }),
-    )
+      })
+    })
   }
-  await page.setViewportSize({ width: 360, height: 760 })
-  await page.goto(route)
-  const reveal = page.locator(selector)
-  const { x, width, height } = (await reveal.boundingBox())!
-  const canvas = reveal.locator("canvas")
-  await expect(reveal.getByRole("img", { name: "Still water framed by rocks" })).toBeVisible()
-  await expect(canvas).toBeHidden()
-  const trigger = page.getByRole("button", { name: "Regenerate" })
-  await trigger.focus()
-  await trigger.press("Space")
-  await expect(trigger).toBeFocused()
-  await expect(reveal.getByRole("status")).toHaveText("Generating image")
-  await expect(reveal.locator("figure")).toHaveAttribute("aria-busy", "true")
-  await expect(canvas).toHaveAttribute("aria-hidden", "true")
-  await expect(canvas).toHaveCSS("pointer-events", "none")
-  await expect
-    .poll(async () => {
-      const previous = await sample(canvas, initial)
-      return previous > 0 && previous < 25
-    })
-    .toBe(true)
-  await expect(reveal.getByRole("img", { name: "A woman smiling outdoors" })).toBeVisible()
-  await expect
-    .poll(async () => {
-      const cells = await sample(canvas, next)
-      return cells > 0 && cells < 25
-    })
-    .toBe(true)
-  await expect(canvas).toBeHidden()
-  await expect(reveal.locator("figure")).toHaveAttribute("aria-busy", "false")
-  const resolved = (await reveal.boundingBox())!
-  expect(resolved.x).toBe(x)
-  expect(resolved.width).toBe(width)
-  expect(resolved.height).toBe(height)
+
+  try {
+    await page.setViewportSize({ width: 360, height: 760 })
+    await page.goto(route)
+    const reveal = page.locator(selector)
+    const { x, width, height } = (await reveal.boundingBox())!
+    const canvas = reveal.locator("canvas")
+    await expect(reveal.getByRole("img", { name: "Still water framed by rocks" })).toBeVisible()
+    await expect(canvas).toBeHidden()
+    await recordImageFrames(canvas, colors)
+    const trigger = page.getByRole("button", { name: "Regenerate" })
+    await trigger.focus()
+    await trigger.press("Space")
+    await expect(trigger).toBeFocused()
+    await expect(reveal.getByRole("status")).toHaveText("Generating image")
+    await expect(reveal.locator("figure")).toHaveAttribute("aria-busy", "true")
+    await expect(canvas).toHaveAttribute("aria-hidden", "true")
+    await expect(canvas).toHaveCSS("pointer-events", "none")
+    await expect.poll(async () => hasPartialFrame(await recordedSamples(canvas, previous))).toBe(true)
+
+    releaseNext()
+    await expect(reveal.getByRole("img", { name: "A woman smiling outdoors" })).toBeVisible()
+    await expect(canvas).toBeHidden()
+    const nextFrames = await recordedSamples(canvas, next)
+    expect(
+      hasPartialFrame(nextFrames),
+      `Next image matches out of 25 by frame: ${nextFrames.join(", ")}`,
+    ).toBe(true)
+    await expect(reveal.locator("figure")).toHaveAttribute("aria-busy", "false")
+    const resolved = (await reveal.boundingBox())!
+    expect(resolved.x).toBe(x)
+    expect(resolved.width).toBe(width)
+    expect(resolved.height).toBe(height)
+  } finally {
+    releaseNext()
+  }
 })
 
 test.describe("touch", () => {
