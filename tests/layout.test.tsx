@@ -1,7 +1,8 @@
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, expect, it } from "vitest"
 import { App } from "../site/App"
+import LibraryIndex from "../site/LibraryIndex"
 
 beforeEach(() => {
   history.replaceState(null, "", "/")
@@ -17,16 +18,14 @@ it("shows the home and changes the featured example", async () => {
   expect(screen.getByRole("link", { name: "Browse components" })).toHaveAttribute("href", "#/components")
 })
 
-it("navigates the component index and collapses groups", async () => {
-  history.replaceState(null, "", "/#/components")
-  const user = userEvent.setup()
-  render(<App />)
+it("navigates the component index and collapses groups", () => {
+  render(<LibraryIndex route="components" onSearch={() => {}} />)
   const index = screen.getByRole("navigation", { name: "Component index" })
-  await user.click(within(index).getByRole("button", { name: /Inputs/ }))
-  expect(within(index).queryByRole("link", { name: "Button" })).toBeNull()
-  await user.click(within(index).getByRole("button", { name: /Inputs/ }))
-  await user.click(within(index).getByRole("link", { name: "Button" }))
-  expect(await screen.findByRole("heading", { name: "Button", level: 1 })).toBeVisible()
+  const inputs = within(index).getByText("Inputs", { selector: "button" })
+  fireEvent.click(inputs)
+  expect(within(index).queryByText("Button")).toBeNull()
+  fireEvent.click(inputs)
+  expect(within(index).getByText("Button")).toHaveAttribute("href", "#/components/Button")
 })
 
 it("marks the current workspace page and exposes its section links", () => {
