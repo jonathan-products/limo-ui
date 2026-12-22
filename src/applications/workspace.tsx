@@ -241,3 +241,5 @@ export function MobileTabBar({ items, label, className }: MobileTabBarProps) {
     </nav>
   )
 }
+
+export { DockablePanel, type DockablePanelMode, type DockablePanelProps } from "./DockablePanel.js"
