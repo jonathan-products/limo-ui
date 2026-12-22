@@ -244,3 +244,34 @@ it("does not take focus from an external control when an asynchronous retry beco
   rerender(form(false, "Try again"))
   expect(outside).toHaveFocus()
 })
+
+it("accepts spread legacy props when questions was left undefined", async () => {
+  const user = userEvent.setup()
+  const onAnswer = vi.fn()
+  const legacy = {
+    questions: undefined,
+    question: "Choose a storage engine",
+    options: [{ id: "db", label: "PostgreSQL" }],
+    onAnswer,
+  }
+  render(<ClarificationRequest {...legacy} />)
+  await user.click(screen.getByRole("radio", { name: "PostgreSQL" }))
+  await user.click(screen.getByRole("button", { name: "Submit answer" }))
+  expect(onAnswer).toHaveBeenCalledExactlyOnceWith({ optionId: "db", note: undefined })
+})
+
+it("isolates the draft from mutation by a submit handler", async () => {
+  const user = userEvent.setup()
+  const onSubmitAnswers = vi.fn((answers: { targets?: { optionIds: readonly string[] } }) => {
+    const optionIds = answers.targets?.optionIds as string[] | undefined
+    optionIds?.pop()
+  })
+  const props = { questions: [questions[1]], onSubmitAnswers }
+  const { rerender } = render(<ClarificationRequest {...props} />)
+  const production = screen.getByRole("checkbox", { name: "Production" })
+  await user.click(production)
+  await user.click(screen.getByRole("button", { name: "Submit answers" }))
+  rerender(<ClarificationRequest {...props} error="Try again" />)
+  expect(production).toBeChecked()
+  expect(screen.getByRole("button", { name: "Submit answers" })).toBeEnabled()
+})

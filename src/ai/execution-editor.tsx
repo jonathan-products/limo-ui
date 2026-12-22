@@ -241,10 +241,16 @@ export interface ClarificationRequestProps {
   className?: string
 }
 
+function isClarificationBatch(
+  props: ClarificationRequestProps | ClarificationBatchProps,
+): props is ClarificationBatchProps {
+  return "questions" in props && Array.isArray(props.questions)
+}
+
 export function ClarificationRequest(props: ClarificationRequestProps | ClarificationBatchProps) {
   return (
     <AdaptiveHeight className="limo-execution-size">
-      {"questions" in props ? (
+      {isClarificationBatch(props) ? (
         <ClarificationBatch {...props} />
       ) : (
         <ClarificationForm key={props.question} {...props} />

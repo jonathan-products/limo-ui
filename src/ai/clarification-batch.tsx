@@ -274,7 +274,9 @@ export function ClarificationBatch({
           event.currentTarget.ownerDocument.activeElement,
         )
         const payload: Record<string, ClarificationBatchAnswer> = Object.create(null)
-        for (const [id, answer] of entries) payload[id] = answer
+        for (const [id, answer] of entries) {
+          payload[id] = { ...answer, optionIds: [...answer.optionIds] }
+        }
         onSubmitAnswers(payload)
       }}
     >
