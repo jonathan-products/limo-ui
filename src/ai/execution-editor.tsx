@@ -8,6 +8,13 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
 import { Input, Textarea } from "../controls/fields.js"
 import { Heading, Text } from "../foundations/layout.js"
+import { ClarificationBatch, type ClarificationBatchProps } from "./clarification-batch.js"
+export type {
+  ClarificationBatchAnswer,
+  ClarificationBatchAnswers,
+  ClarificationBatchProps,
+  ClarificationQuestion,
+} from "./clarification-batch.js"
 
 export interface PlanEditorStep {
   id: string
@@ -234,10 +241,20 @@ export interface ClarificationRequestProps {
   className?: string
 }
 
-export function ClarificationRequest(props: ClarificationRequestProps) {
+function isClarificationBatch(
+  props: ClarificationRequestProps | ClarificationBatchProps,
+): props is ClarificationBatchProps {
+  return "questions" in props && Array.isArray(props.questions)
+}
+
+export function ClarificationRequest(props: ClarificationRequestProps | ClarificationBatchProps) {
   return (
     <AdaptiveHeight className="limo-execution-size">
-      <ClarificationForm key={props.question} {...props} />
+      {isClarificationBatch(props) ? (
+        <ClarificationBatch {...props} />
+      ) : (
+        <ClarificationForm key={props.question} {...props} />
+      )}
     </AdaptiveHeight>
   )
 }

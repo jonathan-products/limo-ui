@@ -1,0 +1,118 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type Page } from "@playwright/test"
+
+const route = "/#/components/ClarificationRequest"
+const batchSelector = '.preview[data-component="ClarificationRequest"] .limo-clarification-batch'
+
+async function fillPresets(page: Page) {
+  const batch = page.locator(batchSelector)
+  await batch.getByRole("radio", { name: "Redis" }).click()
+  await batch.getByRole("checkbox", { name: "Development" }).click()
+  return batch
+}
+
+test("supports native keyboard navigation, custom answers and multiple selections in a compact card", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 850 })
+  await page.goto(route)
+  const batch = page.locator(batchSelector)
+  const store = batch.getByRole("group", { name: "Which session store should we use?" })
+  const environments = batch.getByRole("group", { name: "Which environments should receive the rollout?" })
+  const submit = batch.getByRole("button", { name: "Submit answers" })
+  const reset = batch.getByRole("button", { name: "Reset answers" })
+  const skip = batch.getByRole("button", { name: "Skip & use defaults" })
+  await expect(batch.getByText("0 of 3 answered")).toBeVisible()
+  await expect(submit).toBeDisabled()
+  await store.getByRole("radio", { name: "Redis" }).focus()
+  await page.keyboard.press("Space")
+  await page.keyboard.press("ArrowRight")
+  await expect(store.getByRole("radio", { name: "PostgreSQL" })).toBeChecked()
+  await page.keyboard.press("ArrowRight")
+  const custom = store.getByRole("textbox", { name: "Custom answer" })
+  await expect(custom).toBeFocused()
+  await expect(batch.getByText("0 of 3 answered")).toBeVisible()
+  await page.keyboard.press("Shift+Tab")
+  await expect(store.getByRole("radio", { name: "Other…" })).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(custom).toBeFocused()
+  await custom.fill(" SQLite ")
+  await expect(batch.getByText("1 of 3 answered")).toBeVisible()
+  await page.keyboard.press("Tab")
+  await expect(environments.getByRole("checkbox", { name: "Development" })).toBeFocused()
+  await page.keyboard.press("Space")
+  await page.keyboard.press("Tab")
+  await expect(environments.getByRole("checkbox", { name: "Production" })).toBeFocused()
+  await page.keyboard.press("Space")
+  await expect(batch.getByText("2 of 3 answered")).toBeVisible()
+  await page.keyboard.press("Tab")
+  await expect(environments.getByRole("checkbox", { name: "Other…" })).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(batch.getByRole("textbox", { name: "Answer", exact: true })).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(submit).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(reset).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(skip).toBeFocused()
+  await page.keyboard.press("Shift+Tab")
+  await page.keyboard.press("Shift+Tab")
+  await expect(submit).toBeFocused()
+  expect((await new AxeBuilder({ page }).include(batchSelector).analyze()).violations).toEqual([])
+  await batch.evaluate((element) => element.setAttribute("data-limo-theme", "dark"))
+  await expect(custom).toHaveCSS("background-color", "rgb(33, 33, 36)")
+  await expect(skip).toHaveCSS("color", "rgb(245, 245, 246)")
+  expect((await new AxeBuilder({ page }).include(batchSelector).analyze()).violations).toEqual([])
+  await expect(submit).toBeFocused()
+
+  await page.keyboard.press("Enter")
+  await expect(batch.getByText("Answers submitted")).toBeFocused()
+  await expect(page.locator("dd", { hasText: "SQLite" })).toHaveText("SQLite")
+  await expect(page.locator("dd", { hasText: /Development/ })).toHaveText("Development, Production")
+})
+
+test("an error leaves draft answers ready for retry and a reset also allows an unanswered skip", async ({
+  page,
+}) => {
+  await page.goto(route)
+  await page.getByRole("button", { name: "Simulate failure" }).click()
+  const batch = await fillPresets(page)
+  const submit = batch.getByRole("button", { name: "Submit answers" })
+  await submit.focus()
+  await page.keyboard.press("Enter")
+  await expect(batch.getByRole("alert")).toHaveText("The sample submission failed. Try again.")
+  await expect(batch.getByRole("radio", { name: "Redis" })).toBeChecked()
+  await expect(batch.getByRole("checkbox", { name: "Development" })).toBeChecked()
+  await expect(submit).toBeEnabled()
+  await expect(submit).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(batch.getByText("Answers submitted")).toBeFocused()
+  await page.getByRole("button", { name: "New clarification" }).click()
+  await fillPresets(page)
+  await batch.getByRole("button", { name: "Reset answers" }).click()
+  await expect(batch.getByText("0 of 3 answered")).toBeVisible()
+  await expect(batch.getByRole("heading", { name: "Clarification questions" })).toBeFocused()
+  await batch.getByRole("button", { name: "Skip & use defaults" }).click()
+  await expect(batch.getByText("Clarification skipped")).toBeFocused()
+  await expect(batch.getByRole("radio", { name: "Redis" })).toBeDisabled()
+})
+
+test.describe("touch, compact and forced colors", () => {
+  test.use({ hasTouch: true, viewport: { width: 224, height: 780 } })
+
+  test("keeps focus visible and the narrow card within its bounds", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark", forcedColors: "active", reducedMotion: "reduce" })
+    await page.goto(route)
+    const batch = page.locator(batchSelector)
+    const store = batch.getByRole("group", { name: "Which session store should we use?" })
+    const other = store.getByRole("radio", { name: "Other…" })
+    await other.tap()
+    await expect(store.getByRole("textbox", { name: "Custom answer" })).toBeFocused()
+    await page.keyboard.press("Shift+Tab")
+    await expect(other).toBeFocused()
+    await expect(other).toHaveCSS("outline-width", "2px")
+    await expect(batch.getByRole("heading", { name: "Clarification questions" })).toBeVisible()
+    expect(await batch.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+    expect((await new AxeBuilder({ page }).include(batchSelector).analyze()).violations).toEqual([])
+  })
+})

@@ -17,8 +17,8 @@
     "ClarificationRequest",
     "Clarification Request",
     "AI",
-    "Show a blocking question and collect a choice, a written answer or both.",
-    "question, options, allowNote, onAnswer, busy, answered, error"
+    "Collect a single answer or review several questions in one clarification card.",
+    "question, options, allowNote, onAnswer, questions, onSubmitAnswers, onSkip, skipLabel, onReset, busy, answered, skipped, error"
   ],
   [
     "RunCheckpoints",
