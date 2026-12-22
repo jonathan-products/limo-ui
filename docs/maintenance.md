@@ -84,3 +84,44 @@ Once the checks land, removing a gate is a change requiring explicit review.
    restored result, unaffected neighbor, remaining uncertainty and reviewer
    findings. Attach the evidence to the handoff. Never infer success from a
    scheduled run, an unrelated green check or a deployment alone.
+
+## Cloud preflight and recovery
+
+Before cloud work, check the selected environment's observed network policy,
+repository access, checkout, remote, current main SHA, worktree and existing
+branches and PRs. Use the intended client to test required destinations. A
+proxy 403 can be a destination-policy denial, not a GitHub permission error:
+stop and report the exact host and error. Do not bypass policy or blindly retry
+403. Ask an environment owner to review the smallest necessary host grants;
+retain existing required grants. The [Cloud environment guide](https://learn.chatgpt.com/docs/environments/cloud-environments#connect-to-services)
+explains saving and republishing settings. Verify a new task after publication;
+existing tasks retain their state. The current host-based policy covers all
+methods and paths, so a host grant is not a GET/HEAD-only grant.
+
+For site checks, `limoui.com` is the observed denied host. For the locked
+Playwright version, run `./node_modules/.bin/playwright install --dry-run chromium`
+to inspect current download hosts and use the official installer during setup.
+The observed blocked host was `cdn.playwright.dev`; the installer also lists
+`playwright.download.prss.microsoft.com` as an FFmpeg fallback. Chrome for
+Testing may redirect to `storage.googleapis.com`: verify the actual redirect
+before requesting that additional host. Do not grant wildcard or unrestricted
+access. Prepare the matching browser binaries and system dependencies in the
+published environment, using the same `PLAYWRIGHT_BROWSERS_PATH` for setup and
+tasks when configuring a shared cache. Recheck after Playwright or the lockfile
+changes. A system Chromium smoke test is useful evidence, but is not a pass for
+the required suite with Playwright's matching browser.
+
+For an uncertain push or PR creation, first read the remote branch SHA and
+query PRs by head and base, including closed PRs. If the branch has the intended
+SHA, the push succeeded; if the intended PR with that head SHA and base exists,
+record its URL. Do not repeat a completed write. If the branch has a different
+SHA, the PR is ambiguous, or the read fails, stop and investigate; never
+force-push to resolve uncertainty. Only when reads establish the write did not
+happen may a transient error such as a temporary HTTP 503 be retried. Inspect
+the response: a proxy size-limit error requires fixing the cause, not retries.
+Use bounded exponential
+backoff with jitter (for example, at most three total attempts), rechecking
+remote state after each uncertain result. Respect `Retry-After` when supplied.
+Stop on permission errors, policy denials, persistent failures or ambiguous
+state and report the error and verified state. Never recreate the commit just to
+retry a push.
