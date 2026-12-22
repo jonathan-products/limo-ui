@@ -163,4 +163,94 @@ describe("OneTimeCode", () => {
     expect(input).toHaveValue("1234")
     expect(complete).toHaveBeenCalledOnce()
   })
+
+  it.each([
+    "Valid for 10 minutes: 482-910",
+    "10 482910",
+    "482910 - 10",
+    "Valid for 10 minutes: 482 - 910",
+    "Valid for 10 minutes: 482  910",
+    "Your code is 482 910. Expires in 5m",
+    "Use ۴۸۲–۹۱۰ within 5 minutes",
+    "４８２９１０",
+    "٤٨٢٩١٠",
+  ])("extracts and normalizes a full pasted code from %s", async (text) => {
+    const user = userEvent.setup()
+    const complete = vi.fn()
+    render(<OneTimeCode aria-label="Verification code" onComplete={complete} />)
+    const input = screen.getByRole<HTMLInputElement>("textbox")
+    await user.click(input)
+    await user.paste(text)
+    expect(input).toHaveValue("482910")
+    expect(input.selectionStart).toBe(6)
+    expect(complete).toHaveBeenCalledExactlyOnceWith("482910")
+  })
+
+  it.each([false, true])(
+    "replaces a full invalid code without selection (controlled: %s)",
+    async (controlled) => {
+      const user = userEvent.setup()
+      const change = vi.fn()
+      const complete = vi.fn()
+      function Demo() {
+        const [value, setValue] = useState("123456")
+        return (
+          <OneTimeCode
+            aria-label="Verification code"
+            value={controlled ? value : undefined}
+            defaultValue="123456"
+            invalid={value === "123456"}
+            onValueChange={(next) => {
+              change(next)
+              setValue(next)
+            }}
+            onComplete={complete}
+          />
+        )
+      }
+      render(<Demo />)
+      const input = screen.getByRole<HTMLInputElement>("textbox")
+      await user.click(input)
+      input.setSelectionRange(6, 6)
+      await user.paste("483105")
+      expect(input).toHaveValue("483105")
+      expect(input).not.toHaveAttribute("aria-invalid")
+      expect(input.selectionStart).toBe(6)
+      expect(change).toHaveBeenCalledExactlyOnceWith("483105")
+      expect(complete).toHaveBeenCalledExactlyOnceWith("483105")
+    },
+  )
+
+  it("preserves caret insertion for partial paste and normalizes native edits", async () => {
+    const user = userEvent.setup()
+    render(<OneTimeCode aria-label="Verification code" defaultValue="12" />)
+    const input = screen.getByRole<HTMLInputElement>("textbox")
+    await user.click(input)
+    input.setSelectionRange(2, 2)
+    await user.paste("۴۵")
+    expect(input).toHaveValue("1245")
+    expect(input.selectionStart).toBe(4)
+    fireEvent.change(input, { target: { value: "１２٣", selectionStart: 3, selectionEnd: 3 } })
+    expect(input).toHaveValue("123")
+    expect(input.selectionStart).toBe(3)
+  })
+
+  it.each([{ disabled: true }, { readOnly: true }])("ignores paste on a protected input (%o)", (props) => {
+    const change = vi.fn()
+    const complete = vi.fn()
+    render(
+      <OneTimeCode
+        aria-label="Verification code"
+        defaultValue="123456"
+        onValueChange={change}
+        onComplete={complete}
+        {...props}
+      />,
+    )
+    const input = screen.getByRole<HTMLInputElement>("textbox")
+    fireEvent.paste(input, { clipboardData: { getData: () => "483105" } })
+    expect(input).toHaveValue("123456")
+    expect(change).not.toHaveBeenCalled()
+    expect(complete).not.toHaveBeenCalled()
+  })
 })
