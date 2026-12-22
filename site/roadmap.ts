@@ -126,6 +126,7 @@ export const roadmap: RoadmapGroup[] = [
       "Workspace Switcher",
       "Account Menu",
       "Resizable Panels",
+      "Dockable Panel",
       "Mobile Tab Bar",
     ],
   },
@@ -285,6 +286,7 @@ export const roadmap: RoadmapGroup[] = [
       "Structured Output Viewer",
       "Generated Image Gallery",
       "Generated Image Reveal",
+      "Pixel Reveal",
     ],
   },
   {

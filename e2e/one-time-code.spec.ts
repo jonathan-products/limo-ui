@@ -45,3 +45,27 @@ test("keeps the oversized native hit area inside the visible code field", async 
   })
   expect(hit).toBe(false)
 })
+
+test("replaces an expired code with localized digits from clipboard text", async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/#/components/OneTimeCode")
+
+  const input = page.getByRole("textbox", { name: "Verification code" })
+  await input.fill("123456")
+  await input.press("End")
+  await input.press("Enter")
+  await expect(input).toHaveAttribute("aria-invalid", "true")
+  expect(
+    await input.evaluate((element: HTMLInputElement) => [element.selectionStart, element.selectionEnd]),
+  ).toEqual([6, 6])
+
+  await page.evaluate(() => navigator.clipboard.writeText("Valid for 10 minutes: ۴۸۲–۹۱۰"))
+  await input.press("ControlOrMeta+v")
+  await expect(input).toHaveValue("482910")
+  await expect(input).toBeFocused()
+  await expect(input).not.toHaveAttribute("aria-invalid", "true")
+  expect(
+    await input.evaluate((element: HTMLInputElement) => [element.selectionStart, element.selectionEnd]),
+  ).toEqual([6, 6])
+})

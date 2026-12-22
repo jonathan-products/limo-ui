@@ -73,6 +73,10 @@
   --limo-chat-height: 22rem;
   --demo-width: 382px;
 }
+
+.detail-stage > .preview[data-component="DockablePanel"] {
+  --demo-width: 44rem;
+}
 .api code,
 p code {
   background: var(--limo-subtle);

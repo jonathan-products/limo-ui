@@ -35,6 +35,7 @@
 @import "./foundations/selection.css";
 @import "./foundations/scheduling.css";
 @import "./applications/workspace.css";
+@import "./applications/dockable-panel.css";
 @import "./applications/data.css";
 @import "./applications/files.css";
 @import "./applications/reporting.css";
@@ -47,6 +48,7 @@
 @import "./ai/conversation.css";
 @import "./ai/research.css";
 @import "./ai/artifacts.css";
+@import "./ai/pixel-reveal.css";
 @import "./editors/styles.css";
 @import "./media/styles.css";
 @import "./commerce/commerce.css";
