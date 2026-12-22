@@ -42,6 +42,13 @@
     "primary, secondary, label, orientation, size, defaultSize, min, max, onSizeChange"
   ],
   [
+    "DockablePanel",
+    "Dockable Panel",
+    "Application",
+    "Keep a secondary panel mounted while switching between a floating overlay and a docked column.",
+    "label, primary, children, open, mode, onOpenChange, onModeChange, side, panelWidth, dockBreakpoint"
+  ],
+  [
     "MobileTabBar",
     "Mobile Tab Bar",
     "Application",
