@@ -31,6 +31,12 @@ Built with TypeScript, Base UI, and plain CSS.
 
 <br>
 
+## Try it in 30 seconds
+
+Open [AI Chat](https://limoui.com/#/components/AIChat) and select **Load sample conversation**. Scroll up in the conversation, then select **Stream sample reply**. The conversation stays where you are reading while new output arrives; select **Jump to latest** to see it at the bottom.
+
+Also try [AI Task](https://limoui.com/#/components/AITask): use the **Pause task** and **Resume task** controls to pause and start the local timed demo.
+
 ## Is Limo UI for you?
 
 If you build React apps, you probably make the same small decisions in several places. How should a menu open near the bottom of the screen? What happens to a form when the next step is twice as tall? Should a focus ring move the text?
