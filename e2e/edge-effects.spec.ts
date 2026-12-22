@@ -114,6 +114,82 @@ test("border beam animates without changing the host geometry or intercepting co
   await expect(page.getByText("Activity ended", { exact: true })).toBeVisible()
 })
 
+test("voice aura separates input levels from voice states and pauses on an offscreen surface", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1180, height: 950 })
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" })
+  await page.goto("/#/components/VoiceAura")
+  const aura = page.locator(".limo-voice-aura")
+  const effect = aura.locator(".limo-voice-aura-effect")
+  const slider = page.getByRole("slider", { name: "Sample level" })
+  const composer = page.getByRole("textbox", { name: "Voice composer message" })
+  const opacity = () => effect.evaluate((element) => Number(getComputedStyle(element).opacity))
+  const scale = () =>
+    effect.evaluate((element) => new DOMMatrix(getComputedStyle(element, "::before").transform).d)
+  await expect(effect).toHaveAttribute("data-suspended", "false")
+  await expect(effect).toHaveAttribute("aria-hidden", "true")
+  await expect(effect).toHaveCSS("pointer-events", "none")
+  await slider.press("Home")
+  await expect.poll(scale).toBeLessThan(0.46)
+  const quiet = await opacity()
+  await slider.press("End")
+  await expect.poll(scale).toBeGreaterThan(0.98)
+  await expect.poll(opacity).toBeGreaterThan(quiet + 0.45)
+
+  for (const name of ["Thinking", "Muted"]) {
+    await page.getByRole("radio", { name }).click()
+    await expect(aura).toHaveAttribute("data-state", name.toLowerCase())
+    await expect.poll(scale).toBe(0.45)
+    await slider.press("Home")
+    await expect.poll(scale).toBe(0.45)
+  }
+  await page.getByRole("radio", { name: "Speaking" }).click()
+  await page.getByRole("button", { name: "Simulate voice level" }).click()
+  await expect.poll(scale).toBeGreaterThan(0.52)
+  const offscreen = await page.addStyleTag({
+    content: ".limo-voice-aura { transform: translateY(3000px); }",
+  })
+  await expect(effect).toHaveAttribute("data-suspended", "true")
+  expect(await effect.evaluate((element) => getComputedStyle(element, "::after").animationPlayState)).toBe(
+    "paused",
+  )
+  await offscreen.evaluate((element) => element.parentNode?.removeChild(element))
+  await expect(effect).toHaveAttribute("data-suspended", "false")
+  await page.getByRole("button", { name: "Show aura" }).click()
+  await expect(effect).toHaveCSS("opacity", "0")
+  await composer.click()
+  await composer.fill("Conversation remains editable.")
+  await expect(composer).toHaveValue("Conversation remains editable.")
+})
+
+test.describe("compact touch and reduced motion", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 780 } })
+  test("aura stays decorative while the composer takes touch and shows reduced-motion level steps", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" })
+    await page.goto("/#/components/VoiceAura")
+    const effect = page.locator(".limo-voice-aura-effect")
+    const slider = page.getByRole("slider", { name: "Sample level" })
+    const composer = page.getByRole("textbox", { name: "Voice composer message" })
+    const level = () =>
+      effect.evaluate((element) => Number(getComputedStyle(element).getPropertyValue("--limo-aura-level")))
+    await expect(effect).toHaveAttribute("data-suspended", "false")
+    await expect.poll(level).toBe(0.5)
+    expect(await effect.evaluate((element) => getComputedStyle(element, "::after").animationName)).toBe(
+      "none",
+    )
+    await composer.tap()
+    await expect(composer).toBeFocused()
+    await slider.press("End")
+    await expect.poll(level).toBe(1)
+    await page.getByRole("radio", { name: "Error" }).tap()
+    await expect(effect).toHaveCSS("opacity", "0")
+    await expect(page.getByText("Error", { exact: true }).last()).toBeVisible()
+  })
+})
+
 test("a border beam leaves an inset host focus outline visible at full intensity", async ({ page }) => {
   await page.goto("/#/components/BorderBeam")
   const composer = page.locator(".limo-composer")

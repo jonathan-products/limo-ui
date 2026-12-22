@@ -322,6 +322,7 @@ export const roadmap: RoadmapGroup[] = [
       "Chapter Scrubber",
       "Media Player",
       "Voice Activity Indicator",
+      "Voice Aura",
       "Image Gallery Picker",
     ],
   },

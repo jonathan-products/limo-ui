@@ -2,7 +2,7 @@
 
 Start with the [design review](design-review.md). Soft is the visual baseline. The first six examples are where we test motion, keyboard interaction and adaptive layouts.
 
-This inventory covers 264 components and product patterns, plus 8 decisions about the design system. The 264 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
+This inventory covers 265 components and product patterns, plus 8 decisions about the design system. The 265 checked items have working examples. They still need design approval and release review. Unchecked items are proposed work.
 
 The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.
 
@@ -339,7 +339,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Trace Flame Graph
 - [x] Model Traffic
 
-## Phase 4 · Specialized (30)
+## Phase 4 · Specialized (31)
 
 ### Specialized editors
 
@@ -362,6 +362,7 @@ See the [component research](component-research.md) for the comparison with ten 
 - [x] Chapter Scrubber
 - [x] Media Player
 - [x] Voice Activity Indicator
+- [x] Voice Aura
 - [x] Image Gallery Picker
 
 ### Commerce and subscriptions

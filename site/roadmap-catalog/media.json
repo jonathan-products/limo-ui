@@ -82,5 +82,12 @@
     "AI",
     "Read attributed utterances and announce finalized speech.",
     "lines, label"
+  ],
+  [
+    "VoiceAura",
+    "Voice Aura",
+    "AI",
+    "Give a voice surface ambient state and level feedback using values supplied by the host.",
+    "state, level, active, placement, intensity, radius, palette"
   ]
 ]
