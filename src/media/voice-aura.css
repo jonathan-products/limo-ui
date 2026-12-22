@@ -1,0 +1,98 @@
+.limo-voice-aura {
+  display: flow-root;
+  position: relative;
+  isolation: isolate;
+  min-inline-size: 0;
+  --limo-aura-color: var(--limo-accent);
+  --limo-aura-color-edge: var(--limo-accent);
+  --limo-aura-strength: 0.28;
+}
+.limo-voice-aura[data-state="listening"] {
+  --limo-aura-color: var(--limo-success);
+}
+.limo-voice-aura[data-state="speaking"] {
+  --limo-aura-color-edge: var(--limo-warning);
+}
+.limo-voice-aura[data-state="thinking"] {
+  --limo-aura-strength: 0.46;
+}
+.limo-voice-aura[data-state="muted"] {
+  --limo-aura-color: var(--limo-muted);
+  --limo-aura-color-edge: var(--limo-muted);
+  --limo-aura-strength: 0.18;
+}
+.limo-voice-aura[data-palette="accent"] {
+  --limo-aura-color: var(--limo-accent);
+  --limo-aura-color-edge: var(--limo-accent);
+}
+.limo-voice-aura[data-palette="neutral"] {
+  --limo-aura-color: var(--limo-muted);
+  --limo-aura-color-edge: var(--limo-muted);
+}
+.limo-voice-aura-effect {
+  --limo-aura-spread: calc(0.7 + var(--limo-aura-level) * 0.3);
+  position: absolute;
+  z-index: -1;
+  inset: var(--limo-effect-inset, 0px);
+  margin: -2px;
+  border-radius: var(--limo-effect-radius, var(--limo-effect-measured-radius, 0px));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--limo-duration) var(--limo-ease);
+}
+.limo-voice-aura:is([data-state="listening"], [data-state="speaking"]) > .limo-voice-aura-effect {
+  --limo-aura-strength: calc(0.28 + 0.72 * var(--limo-aura-level));
+}
+.limo-voice-aura[data-active="true"]:not([data-state="error"]) > .limo-voice-aura-effect {
+  opacity: calc(var(--limo-aura-intensity) * var(--limo-aura-strength));
+}
+.limo-voice-aura-effect::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 2px calc(4px + var(--limo-aura-level) * 10px) var(--limo-aura-color);
+  background: radial-gradient(ellipse at 50% 100%, var(--limo-aura-color), transparent 60%);
+  clip-path: inset(0 -18px -18px);
+  transform-origin: center bottom;
+  transform: scale(var(--limo-aura-spread), calc(0.45 + 0.55 * var(--limo-aura-level)));
+}
+.limo-voice-aura-effect::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 1px var(--limo-aura-color-edge);
+  background: radial-gradient(
+      ellipse at 50% 100%,
+      color-mix(in srgb, var(--limo-aura-color-edge) 76%, transparent),
+      transparent 70%
+    )
+    50% 100% / 150% 80% no-repeat;
+  animation: limo-voice-aura-flow 3.6s var(--limo-ease) infinite alternate;
+  animation-play-state: paused;
+}
+.limo-voice-aura:is([data-state="listening"], [data-state="speaking"])
+  > .limo-voice-aura-effect[data-suspended="false"]::after {
+  animation-play-state: running;
+}
+.limo-voice-aura[data-placement="edge"] > .limo-voice-aura-effect::before {
+  transform: none;
+  box-shadow: 0 0 calc(4px + var(--limo-aura-level) * 10px) var(--limo-aura-color);
+}
+@keyframes limo-voice-aura-flow {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-voice-aura-effect {
+    transition: none;
+  }
+  .limo-voice-aura-effect::after {
+    animation: none;
+  }
+}

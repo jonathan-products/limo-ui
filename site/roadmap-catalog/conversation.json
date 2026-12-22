@@ -61,5 +61,12 @@
     "AI",
     "Show contextual actions beside selected text and dismiss them with Escape.",
     "actions, children, label"
+  ],
+  [
+    "BorderBeam",
+    "Border Beam",
+    "AI",
+    "Highlight a running composer, task or button with a decorative border effect.",
+    "active, variant, radius, duration, intensity, palette, onFadeOutEnd"
   ]
 ]
