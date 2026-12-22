@@ -168,7 +168,8 @@ export function DockablePanel({
       } else if (focused instanceof HTMLElement && primaryContent.current?.contains(focused)) {
         const { left, top, width, height } = focused.getBoundingClientRect()
         const aboveFocus = doc.elementFromPoint?.(left + width / 2, top + height / 2)
-        if (aboveFocus && surface.contains(aboveFocus)) {
+        const openingCompactSheet = !canDock && returnFocus.current === focused
+        if (openingCompactSheet || (aboveFocus && surface.contains(aboveFocus))) {
           returnFocus.current = focused
           closeButton.current?.focus()
         }
@@ -184,7 +185,7 @@ export function DockablePanel({
     }
     panelOwnedFocus.current = false
     returnFocus.current = null
-  }, [docked, isOpen])
+  }, [canDock, docked, isOpen])
 
   function requestOpen(next: boolean) {
     if (isOpen === next) return
@@ -306,6 +307,7 @@ export function DockablePanel({
       style={panelStyle}
       data-side={side}
       data-mode={presentation}
+      data-compact={!canDock || undefined}
       data-reserved={isOpen && (docked || dragPreview) ? "" : undefined}
       data-dragging={canDrag && drag ? "" : undefined}
       data-preview={dragPreview ? "" : undefined}
@@ -372,7 +374,7 @@ export function DockablePanel({
             <X size={16} aria-hidden="true" />
           </Button>
         </div>
-        <div className="limo-dockable-body">{children}</div>
+        <div className="limo-dockable-body">{isOpen ? children : null}</div>
       </aside>
     </div>
   )

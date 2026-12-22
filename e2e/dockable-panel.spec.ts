@@ -221,7 +221,7 @@ test("keeps both example workspaces within a 224px viewport", async ({ page }) =
 })
 
 for (const width of [224, 320, 364]) {
-  test(`moves keyboard focus above the floating record at ${width}px and restores it on close`, async ({
+  test(`keeps focus visible in the compact record sheet at ${width}px and restores it on close`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
@@ -240,6 +240,13 @@ for (const width of [224, 320, 364]) {
         return hit !== null && focus.contains(hit)
       })
     await expect.poll(visibleFocus).toBe(true)
+    await expect(close).toBeFocused()
+    await page.keyboard.press("Shift+Tab")
+    await page.keyboard.press("Shift+Tab")
+    await expect(opener).toBeFocused()
+    await expect.poll(visibleFocus).toBe(true)
+    await page.keyboard.press("Tab")
+    await page.keyboard.press("Tab")
     await expect(close).toBeFocused()
     await page.keyboard.press("Escape")
     await expect(panel).not.toBeVisible()

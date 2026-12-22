@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { createPortal } from "react-dom"
 import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import * as workspace from "../src/applications/workspace"
@@ -49,6 +50,18 @@ describe("DockablePanel", () => {
     expect(toggle).toHaveFocus()
     expect(panel).toHaveAttribute("data-mode", "floating")
     expect(change.mock.calls).toEqual([["docked"], ["floating"]])
+  })
+
+  it("removes portaled panel content when the host closes the panel", () => {
+    const view = (open: boolean) => (
+      <DockablePanel label="Inspector" primary="Workspace" open={open}>
+        {createPortal(<button>Inspector popover action</button>, document.body)}
+      </DockablePanel>
+    )
+    const { rerender } = render(view(true))
+    expect(screen.getByRole("button", { name: "Inspector popover action" })).toBeVisible()
+    rerender(view(false))
+    expect(screen.queryByRole("button", { name: "Inspector popover action" })).not.toBeInTheDocument()
   })
 
   it("keeps controlled mode until the host applies it and restores it after widening", async () => {

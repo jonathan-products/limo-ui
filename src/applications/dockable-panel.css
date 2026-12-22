@@ -69,6 +69,15 @@
   font: 0.875rem/1.5 var(--limo-font);
 }
 
+.limo-dockable[data-compact] > .limo-dockable-panel {
+  position: relative;
+  inset: auto;
+  inline-size: 100%;
+  max-inline-size: none;
+  max-block-size: 24rem;
+  box-shadow: none;
+}
+
 .limo-dockable-panel[hidden] {
   display: none;
 }
