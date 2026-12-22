@@ -307,12 +307,13 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
     <main className="page playground" style={{ "--demo-width": width + "px" } as CSSProperties}>
       <div className="intro">
         <div>
+          <p className="page-kicker">Workspace</p>
           <h1>Design playground</h1>
           <p className="subtitle">Compare styles, resize components, and try each interaction.</p>
         </div>
         <Wave />
       </div>
-      <div className="filters">
+      <div className="filters" id="playground-controls">
         {!compare ? (
           <PresetSelect selected={selected?.name ?? "Custom"} choose={choose} />
         ) : (
@@ -388,7 +389,7 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
       {compare ? (
         <>
           <Sync.Provider value={sync}>
-            <div className="grid comparison">
+            <div className="grid comparison" id="playground-previews">
               {presets.map((p) => (
                 <Frame key={p.name} demo={sample} preset={p} compare theme={theme} />
               ))}
@@ -403,7 +404,7 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
           </div>
         </>
       ) : (
-        <div className="grid">
+        <div className="grid" id="playground-previews">
           {demos.map((d) => (
             <Frame key={d.id} demo={d} preset={selected ?? presets[0]} compare={false} theme={theme} />
           ))}

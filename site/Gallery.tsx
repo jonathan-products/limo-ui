@@ -14,12 +14,14 @@ import {
   ArrowUpRight,
 } from "lucide-react"
 import { Button, Drawer } from "@limo-ui/react"
-import Wave from "./Wave"
 import { catalog, categories, type Category, type Entry } from "./catalog"
 import { CodeBlock, CopyButton } from "./CodeBlock"
 import { PromptBlock } from "./PromptBlock"
 import { componentPrompt } from "./prompts"
 import { Editor, type ThemeSettings } from "./theme"
+import { Preview } from "./Preview"
+import ScaledPreview from "./ScaledPreview"
+export { Preview } from "./Preview"
 
 function Customize({ theme }: { theme: ThemeSettings }) {
   return (
@@ -44,15 +46,6 @@ function Customize({ theme }: { theme: ThemeSettings }) {
   )
 }
 
-export function Preview({ item }: { item: Entry }) {
-  return (
-    <div data-component={item.id} className="preview" data-ui="">
-      <AdaptiveHeight contentClassName="preview-content">
-        <item.View />
-      </AdaptiveHeight>
-    </div>
-  )
-}
 function CodeLink({ item }: { item: Entry }) {
   return (
     <a
@@ -105,7 +98,19 @@ function ExampleCard({ item, g }: { item: Entry; g: GalleryState }) {
     >
       {!g.list && (
         <div className="stage">
-          <Preview item={item} />
+          <div className="card-tools">
+            <button
+              className="micro"
+              title={saved ? "Remove bookmark" : "Bookmark"}
+              aria-label={"Bookmark " + item.title}
+              aria-pressed={saved}
+              onClick={() => g.bookmark(item.id)}
+            >
+              <Bookmark size={16} fill={saved ? "currentColor" : "none"} />
+            </button>
+            <CodeLink item={item} />
+          </div>
+          <ScaledPreview item={item} defer />
           <a
             href={item.url}
             aria-label={"Expand " + item.title}
@@ -117,18 +122,25 @@ function ExampleCard({ item, g }: { item: Entry; g: GalleryState }) {
         </div>
       )}
       <div className="caption">
-        <a href={item.url}>{item.title}</a>
+        <div className="caption-text">
+          <a href={item.url}>{item.title}</a>
+          {!g.list && <p>{item.description}</p>}
+        </div>
         {g.list && <small>{item.category}</small>}
-        <CodeLink item={item} />
-        <button
-          className="micro"
-          title={saved ? "Remove bookmark" : "Bookmark"}
-          aria-label={"Bookmark " + item.title}
-          aria-pressed={saved}
-          onClick={() => g.bookmark(item.id)}
-        >
-          <Bookmark size={16} fill={saved ? "currentColor" : "none"} />
-        </button>
+        {g.list && (
+          <>
+            <CodeLink item={item} />
+            <button
+              className="micro"
+              title={saved ? "Remove bookmark" : "Bookmark"}
+              aria-label={"Bookmark " + item.title}
+              aria-pressed={saved}
+              onClick={() => g.bookmark(item.id)}
+            >
+              <Bookmark size={16} fill={saved ? "currentColor" : "none"} />
+            </button>
+          </>
+        )}
       </div>
     </motion.article>
   )
@@ -138,10 +150,10 @@ export function Gallery({ theme, g }: { theme: ThemeSettings; g: GalleryState })
     <main className="page gallery">
       <div className="intro">
         <div>
+          <p className="library-eyebrow">Library</p>
           <h1>Components</h1>
           <p className="subtitle">Open-source React components, from everyday controls to AI workflows.</p>
         </div>
-        <Wave />
       </div>
       <div className="filters">
         <nav aria-label="Filter components">
@@ -227,6 +239,7 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
       <a href="#/components" className="back">
         <ArrowLeft size={15} /> Components
       </a>
+      <p className="page-kicker">Component</p>
       <h1>{item.title}</h1>
       <p className="subtitle">{item.description}</p>
       <div className="detail-controls">

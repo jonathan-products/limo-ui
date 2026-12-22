@@ -3,8 +3,7 @@ import { expect, test, type Locator } from "@playwright/test"
 const shadow = (field: Locator) => field.evaluate((node) => getComputedStyle(node).boxShadow)
 
 test("the gallery role picker uses the same Select popup as Language", async ({ page }) => {
-  await page.goto("/#/components")
-  const role = page.getByRole("combobox", { name: "Role for James Wilson" })
+  await page.goto("/#/components/Select")
   const language = page.getByRole("combobox", { name: "Language" })
   // Base UI can retain a hidden list for typeahead after the trigger receives focus.
   const popup = page.locator(".limo-select-popup:visible")
@@ -13,13 +12,15 @@ test("the gallery role picker uses the same Select popup as Language", async ({ 
       const { borderRadius, boxShadow, backgroundColor } = getComputedStyle(node)
       return { borderRadius, boxShadow, backgroundColor }
     })
-  await expect(role).toHaveClass(/\blimo-select\b/)
   await language.click()
   await expect(popup).toBeVisible()
   const expected = await panelStyle()
   await page.keyboard.press("Escape")
   await expect(language).toHaveAttribute("aria-expanded", "false")
   await expect(popup).toHaveCount(0)
+  await page.goto("/#/components/TeamAccess")
+  const role = page.getByRole("combobox", { name: "Role for James Wilson" })
+  await expect(role).toHaveClass(/\blimo-select\b/)
   await role.click()
   await expect(popup).toBeVisible()
   expect(await panelStyle()).toEqual(expected)
@@ -31,7 +32,7 @@ test("the gallery role picker uses the same Select popup as Language", async ({ 
 test("Soft focus fades in and out without moving text or losing its blue rim on hover", async ({
   page,
 }) => {
-  await page.goto("/")
+  await page.goto("/#/playground")
   const input = page.getByLabel("Workspace name")
   const chat = page.getByPlaceholder("Ask anything...")
   for (const [field, surface] of [
@@ -52,7 +53,7 @@ test("Soft focus fades in and out without moving text or losing its blue rim on 
 })
 
 test("the role picker uses a rounded, elevated menu with a checked selection", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#/components/TeamAccess")
   const role = page.getByRole("combobox", { name: "Role for James Wilson" })
   await role.click()
   const popup = page.locator(".limo-select-popup")
@@ -73,7 +74,7 @@ test("the role picker uses a rounded, elevated menu with a checked selection", a
 test("pointer menus follow placement and keyboard or reduced-motion openings are immediate", async ({
   page,
 }) => {
-  await page.goto("/")
+  await page.goto("/#/playground")
   const trigger = page.getByRole("button", { name: "Mentions", exact: true })
   const menu = page.getByRole("menu")
   await trigger.click()

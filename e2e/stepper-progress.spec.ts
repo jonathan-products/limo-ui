@@ -80,7 +80,7 @@ test("fills, retracts and resumes from the interrupted position in MultiStepForm
   await finishFill(step)
   expect((await connector(step)).width).toBe(rest.track)
 
-  await page.getByRole("button", { name: "Back" }).click()
+  await page.getByRole("button", { name: "Back", exact: true }).click()
   await expect(step).toHaveAttribute("aria-current", "step")
   const retracting = await sampleFill(step, 0.25)
   expect(retracting).toBeGreaterThan(0)
@@ -170,7 +170,7 @@ test("keeps invalid progress unchanged and applies connector and marker states i
   await expect(step).toHaveAttribute("data-complete", "true")
   expect((await connector(step)).width).toBe(rest.track)
   expect(await progress.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0)
-  await page.getByRole("button", { name: "Back" }).click()
+  await page.getByRole("button", { name: "Back", exact: true }).click()
   await expect(step).toHaveAttribute("aria-current", "step")
   expect((await connector(step)).width).toBe(0)
   expect(await progress.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0)

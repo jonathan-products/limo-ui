@@ -5,6 +5,7 @@ import "@fontsource-variable/geist"
 import "@fontsource-variable/geist-mono"
 import "@limo-ui/react/styles.css"
 import "./site.css"
+import "./layout.css"
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

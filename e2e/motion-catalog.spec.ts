@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 test("every gallery example follows its content and respects reduced motion", async ({ page }) => {
+  test.setTimeout(120_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto("/#/components")
@@ -10,7 +11,16 @@ test("every gallery example follows its content and respects reduced motion", as
     .getByRole("navigation", { name: "Filter components" })
     .getByRole("button", { name: /^All\s*\d+/ })
     .innerText()
-  await expect(previews).toHaveCount(Number(total.replace(/\D/g, "")))
+  const count = Number(total.replace(/\D/g, ""))
+  // Gallery previews mount near the viewport. Visit each card before checking its contents.
+  const cards = page.locator(".example")
+  await expect(cards).toHaveCount(count)
+  for (let index = 0; index < count; index++) {
+    const card = cards.nth(index)
+    await card.scrollIntoViewIfNeeded()
+    await expect(card.locator(".preview[data-component]")).toHaveCount(1)
+  }
+  await expect(previews).toHaveCount(count)
   await page.emulateMedia({ reducedMotion: "reduce" })
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 800 })
@@ -198,7 +208,7 @@ for (const [name, selector, content] of [
 test("the playground follows the notification spring without a second height transition", async ({
   page,
 }) => {
-  await page.goto("/")
+  await page.goto("/#/playground")
   const control = page.getByRole("switch", { name: "Notifications" })
   const panel = page.locator(".demo-inner > .limo-adaptive").filter({ has: control })
   await expect(control).toBeChecked()
