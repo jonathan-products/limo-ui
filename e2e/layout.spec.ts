@@ -53,6 +53,7 @@ test("mobile component navigation expands without horizontal overflow", async ({
 
 for (const [path, label] of [
   ["/#/docs/installation", "Installation"],
+  ["/#/cases", "Cases"],
   ["/#/tokens", "Design tokens"],
   ["/#/playground", "Playground"],
   ["/#/roadmap", "Roadmap"],

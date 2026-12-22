@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { MotionConfig } from "motion/react"
 import { Search, Sun, Moon, Menu } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
+import { Cases, CaseWorkspace, available } from "./cases"
 import { catalog } from "./catalog"
 import { Gallery, Detail, useGallery } from "./Gallery"
 import { useTheme, TokenStudio } from "./theme"
@@ -56,6 +57,7 @@ function GitHubLink() {
 const installationPath = "docs/installation"
 const pageLabels: Record<string, string> = {
   components: "Components",
+  cases: "Cases",
   docs: "Installation",
   tokens: "Design tokens",
   roadmap: "Roadmap",
@@ -64,6 +66,7 @@ const pageLabels: Record<string, string> = {
 const pages = [
   ["", "Home"],
   ["components", "Components"],
+  ["cases", "Cases"],
   ["playground", "Playground"],
   [installationPath, "Installation"],
   ["tokens", "Tokens"],
@@ -74,7 +77,18 @@ const searchItems = [
     id: "#/" + id,
     label,
     group: "Pages",
-    keywords: id === installationPath ? ["setup prompt", "get started"] : [],
+    keywords:
+      id === installationPath
+        ? ["setup prompt", "get started"]
+        : id === "cases"
+          ? ["examples", "products"]
+          : [],
+  })),
+  ...available.map((entry) => ({
+    id: entry.url,
+    label: entry.name,
+    group: "Cases",
+    keywords: [entry.category, entry.summary],
   })),
   ...catalog.map((c) => ({
     id: c.url,
@@ -91,12 +105,14 @@ export function App() {
   const theme = useTheme()
   const gallery = useGallery()
   const item = catalog.find((c) => c.id === id)
-  const workspace = ["components", "docs", "tokens", "roadmap", "playground"].includes(route)
+  const activeCase = available.find((entry) => entry.url === hash)
+  const workspace = Object.hasOwn(pageLabels, route)
   const pageLabel = pageLabels[route] ?? ""
   useEffect(() => {
     function change() {
       setHash(location.hash)
       setMenu(false)
+      setSearch(false)
       window.scrollTo(0, 0)
     }
     function shortcut(e: KeyboardEvent) {
@@ -106,15 +122,24 @@ export function App() {
       }
     }
     window.addEventListener("hashchange", change)
-    window.addEventListener("keydown", shortcut)
+    if (!activeCase) window.addEventListener("keydown", shortcut)
     return () => {
       window.removeEventListener("hashchange", change)
       window.removeEventListener("keydown", shortcut)
     }
-  }, [])
+  }, [activeCase])
   useEffect(() => {
-    document.title = (document.querySelector("h1")?.textContent ?? "Playground") + " · Limo UI"
-  }, [hash])
+    document.title =
+      (activeCase?.name ?? document.querySelector("h1")?.textContent ?? "Playground") + " · Limo UI"
+  }, [hash, activeCase])
+  if (activeCase) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <style>{theme.css}</style>
+        <CaseWorkspace key={activeCase.id} entry={activeCase} theme={theme} />
+      </MotionConfig>
+    )
+  }
   const nav = (
     <nav aria-label="Main">
       {pages.map(([path, label]) => (
@@ -218,6 +243,8 @@ export function App() {
           ) : (
             <Gallery g={gallery} theme={theme} />
           )
+        ) : route === "cases" ? (
+          <Cases />
         ) : route === "tokens" ? (
           <TokenStudio theme={theme} />
         ) : route === "docs" ? (

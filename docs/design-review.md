@@ -30,6 +30,12 @@ Try Soft with Bouncy under **Customize → Motion feel** to separate the respons
 | Team Access     | Change roles, add a long email and shrink the preview.                                                               | Names yield space to controls. Read-only roles stay fixed. No invitation is sent.                              |
 | Animated Text   | Replay the phrase. Hover over the control and use Tab to return.                                                     | The label changes without moving the button. The accessible text stays stable.                                 |
 
+## Product cases
+
+Open Cases from the main menu or search for “examples”. Check the component links independently from the case title. Unavailable projects show their status without an active launch target. Use the section shortcut and Tab into the first roadmap link on a short screen. The illustrations stay still in both motion modes.
+
+For a registered case, keep a draft open and choose Source. The drawer enters from the right over the mounted workflow. Switch files without moving the underlying workspace. Escape returns focus to Source and preserves the draft. Reverse the transition before it settles. With reduced motion, verify immediate open and close, visible focus and the same code and component links.
+
 ## Acceptance checklist
 
 - [ ] Choose the geometry, density and motion feel independently.

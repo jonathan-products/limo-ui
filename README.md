@@ -18,7 +18,7 @@ Built with TypeScript, Base UI, and plain CSS.
 [![TypeScript](https://img.shields.io/badge/TypeScript-typed-3178c6?logo=typescript&logoColor=white)](src/index.ts)
 [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 
-**[Playground](https://limoui.com/)** &nbsp;·&nbsp; **[Components](https://limoui.com/#/components)** &nbsp;·&nbsp; **[Design tokens](https://limoui.com/#/tokens)** &nbsp;·&nbsp; **[Docs](https://limoui.com/#/docs)** &nbsp;·&nbsp; **[Roadmap](docs/roadmap.md)**
+**[Playground](https://limoui.com/)** &nbsp;·&nbsp; **[Components](https://limoui.com/#/components)** &nbsp;·&nbsp; **[Cases](docs/README.md#product-cases)** &nbsp;·&nbsp; **[Design tokens](https://limoui.com/#/tokens)** &nbsp;·&nbsp; **[Docs](https://limoui.com/#/docs)** &nbsp;·&nbsp; **[Roadmap](docs/roadmap.md)**
 
 <br>
 

@@ -16,6 +16,22 @@ Every push to `main` runs the [Pages workflow](../.github/workflows/pages.yml). 
 
 After installing Playwright Chromium, run `LIMO_TEST_LIVE=1 npm run e2e` to check the public playground, asset loading, [installation guide](https://limoui.com/#/docs) and [Select demo](https://limoui.com/#/components/Select).
 
+## Product cases
+
+Open **Cases** from the home page, the library sidebar or mobile navigation. Search for “examples” with ⌘K or Ctrl+K. The local route is [#/cases](http://127.0.0.1:5188/#/cases). Cards marked **In progress** link only to related component examples. Unknown and unavailable case URLs return to this list. The case roadmap ranks proposals by component reuse and the new task each workflow enables.
+
+| Folder under `site/cases/` | Named export | Route after review |
+| --- | --- | --- |
+| `linear/` | `LinearCase` | `#/cases/linear` |
+| `stack-ai/` | `StackAICase` | `#/cases/stack-ai` |
+| `chatgpt/` | `ChatGPTCase` | `#/cases/chatgpt` |
+
+Each folder exports a React view with no required props through its own index. Keep data, state and scoped CSS in the folder. The shell owns the main landmark, theme, back link and Source drawer. Fill the available parent below the toolbar and allow content to scroll. Keep shortcuts inside the active workflow. Use original artwork, fictional data and local responses. No accounts, paid models or external services are needed.
+
+Import reusable controls from `@limo-ui/react`. Document and test any new control separately in the component gallery. Coordinate shared exports, styles, gallery entries and generated roadmap changes through the integration branch.
+
+After reviewing the workflow, register the named view in [registry.ts](../site/cases/registry.ts) under `implementations`. List its actual component catalog IDs in `components` and include each reviewed source file in `files` with its relative path and Vite `?raw` text, entry first. Use explicit local imports so the source matches the running version offline. Registration enables the card, deep link and search result together. Test a direct reload, the main task, Source, Escape, a component link and browser Back.
+
 ## Try the local package
 
 Run `npm pack` in this project. In a React app, install the resulting tarball with `npm install /path/to/limo-ui-react-0.1.0.tgz`. No registry release is assumed. The peer range targets React 18.2 and 19.
