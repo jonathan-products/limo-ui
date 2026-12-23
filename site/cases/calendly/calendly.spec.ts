@@ -130,6 +130,13 @@ test.describe("touch", () => {
         const zh = locale === "zh-CN"
         await language(page, locale)
         await fits(page)
+        for (const n of [60, 30]) {
+          await page.getByRole("radio", { name: new RegExp("^" + n) }).tap()
+          const heights = await page
+            .locator(".limo-segmented-label")
+            .evaluateAll((nodes) => nodes.map((x) => x.getBoundingClientRect().height))
+          expect(Math.max(...heights)).toBeLessThan(28)
+        }
         if (width <= 390) await page.locator(".mr-jump").tap()
         await page.locator(".mr-slots>button").first().tap()
         await expect(page.getByRole("dialog")).toBeVisible()
@@ -150,6 +157,36 @@ test.describe("touch", () => {
     await btn(page, "Hold for 5 min").tap()
     await btn(page, "Confirm booking").tap()
     await expect(btn(page, /Mira Sun/)).toContainText("Confirmed")
+    await expect(page.locator(".mr-record h2")).toBeFocused()
+    await expect(btn(page, "Reschedule")).toBeInViewport()
+    await btn(page, "Reschedule").tap()
+    await btn(page, "Keep original").tap()
+    await expect(btn(page, "Reschedule")).toBeFocused()
     await fits(page)
   })
+})
+
+test("display zone and new meeting survive translation, compact layout, forced colors and RTL", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" })
+  await page.setViewportSize({ width: 640, height: 450 })
+  await page.locator(".mr-case").evaluate((el) => el.setAttribute("dir", "rtl"))
+  await btn(page, "Show options").click()
+  await page.getByRole("option", { name: "Shanghai" }).click()
+  await language(page, "zh-CN")
+  await expect(page.locator(".mr-dates input[role=combobox]")).toHaveValue("上海")
+  await expect(btn(page, /^00:00 上海.*前一天 16:00 伦敦/)).toBeEnabled()
+  await fits(page)
+  await btn(page, "显示冲突").click()
+  await expect(page.locator(".mr-times .limo-adaptive")).not.toHaveAttribute("data-limo-resizing", "")
+  await btn(page, /^00:00 上海/).click()
+  await btn(page, "保留 5 分钟").click()
+  await expect(page.locator(".mr-record h2")).toBeFocused()
+  await expect(btn(page, "确认预约")).toBeInViewport()
+  await btn(page, "确认预约").press("Enter")
+  await language(page, "en")
+  await expect(page.locator(".mr-index input[role=combobox]")).toHaveValue("Shanghai")
+  await expect(page.locator(".mr-record .mr-when")).toContainText("Mar 9 16:00")
+  await fits(page)
 })

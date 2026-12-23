@@ -111,10 +111,12 @@ export function Picker(props: Props & { change: (zone: Zone) => void }) {
   const options = (d: number) =>
     slots(d, zone, minutes).map((at) => ({
       at,
-      reason: at === moving?.at ? ("current" as const) : block(db, at, minutes, moving?.id),
+      reason: block(db, at, minutes, moving?.id) ?? (at === moving?.at ? ("current" as const) : undefined),
     }))
+  const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: "full" })
   const items = options(day)
   const free = items.filter((i) => !i.reason)
+  const hasConflicts = free.length < items.length
   const next =
     !free.length &&
     Array.from({ length: 20 }, (_, i) => 8 + ((day - 7 + i) % 20)).find((d) =>
@@ -139,6 +141,16 @@ export function Picker(props: Props & { change: (zone: Zone) => void }) {
             { before: calendarDate(8) },
             { after: calendarDate(zone.startsWith("Asia/") ? 27 : 26) },
           ]}
+          labels={{
+            labelDayButton: (d, modifiers) => {
+              const closed = !modifiers.disabled && !options(d.getDate()).some((item) => !item.reason)
+              return (
+                [modifiers.today && t.today, fullDate.format(d), modifiers.selected && t.selected]
+                  .filter(Boolean)
+                  .join(locale === "zh-CN" ? "，" : ", ") + (closed ? " (" + t.none + ")" : "")
+              )
+            },
+          }}
           weekStartsOn={1}
           onValueChange={(d) => pick(d.getDate())}
         />
@@ -156,8 +168,14 @@ export function Picker(props: Props & { change: (zone: Zone) => void }) {
           <span role="status">
             {free.length} {t.open}
           </span>
-          <Button variant="ghost" size="sm" aria-pressed={all} onClick={() => toggle(!all)}>
-            {all ? t.hide : t.all}
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!hasConflicts}
+            aria-pressed={all && hasConflicts}
+            onClick={() => toggle(!all)}
+          >
+            {all && hasConflicts ? t.hide : t.all}
           </Button>
         </div>
         <div className="mr-columns">
@@ -170,7 +188,7 @@ export function Picker(props: Props & { change: (zone: Zone) => void }) {
               <div className="mr-empty">
                 <CalendarOff />
                 <strong>{t.none}</strong>
-                <p>{t.closed}</p>
+                <p>{minutes === 60 && !moving ? t.closed : t.another}</p>
                 {next && (
                   <Button
                     variant="secondary"

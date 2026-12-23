@@ -38,8 +38,14 @@ const starts = Array.from({ length: 19 }, (_, i) => i + 8)
 function fits(at: number, minutes: Duration) {
   return starts.includes(at) && (minutes === 30 || (minutes === 60 && starts.includes(end(at, 30))))
 }
-export function slots(day: number, zone: string, minutes: Duration) {
-  return starts.filter((at) => dayIn(at, zone) === day && fits(at, minutes))
+// Calendar labels and the empty-state search share this immutable season index.
+const localStarts = Object.fromEntries(
+  zones.map((zone) => [zone, starts.map((at) => ({ at, day: dayIn(at, zone) }))]),
+)
+export function slots(day: number, zone: Zone, minutes: Duration) {
+  return localStarts[zone]
+    .filter((slot) => slot.day === day && fits(slot.at, minutes))
+    .map((slot) => slot.at)
 }
 type Status = "held" | "confirmed" | "expired" | "canceled"
 type Event = {
@@ -85,22 +91,26 @@ export function initial(): Desk {
     ],
   }
 }
-export function block(
+export function block(db: Desk, at: number, minutes: Duration, ignore?: number) {
+  return conflict(db, at, minutes, ignore)?.reason
+}
+export function conflict(
   db: Desk,
   at: number,
   minutes: Duration,
   ignore?: number,
-): "studio" | "buffer" | "held" | "busy" | undefined {
+): { reason: "studio" | "buffer" | "held" | "busy"; booking?: Booking } | undefined {
   const until = end(at, minutes)
   const buffer = 15 * minute
   const day = dayIn(at, host)
   const studio = stamp(day, 15)
-  if (at < studio + 30 * minute && until > studio) return "studio"
-  if (at < studio && until + buffer > studio) return "buffer"
+  if (at < studio + 30 * minute && until > studio) return { reason: "studio" }
+  if (at < studio && until + buffer > studio) return { reason: "buffer" }
   const rows = db.rows.filter((row) => row.id !== ignore && active(row))
   const hit = rows.find((row) => at < end(row.at, row.minutes) && row.at < until)
-  if (hit) return hit.status === "held" ? "held" : "busy"
-  if (rows.some((row) => at < end(row.at, row.minutes) + buffer && row.at < until + buffer)) return "buffer"
+  if (hit) return { reason: hit.status === "held" ? "held" : "busy", booking: hit }
+  const near = rows.find((row) => at < end(row.at, row.minutes) + buffer && row.at < until + buffer)
+  if (near) return { reason: "buffer", booking: near }
 }
 type Action =
   | { kind: "tick" }

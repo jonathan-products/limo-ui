@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useRef, useState, useLayoutEffect } from "react"
 import { Button, Dialog } from "@limo-ui/react"
 import { Sunrise, CalendarDays, NotebookTabs } from "lucide-react"
 import { useLocale, type Locale } from "../../i18n"
@@ -34,6 +34,24 @@ export function CalendlyCase({ locale: override }: { locale?: Locale } = {}) {
   const [draft, review] = useState<{ at: number; open: boolean }>()
   const main = useRef<HTMLDivElement>(null)
   const opener = useRef<HTMLElement | null>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const primary = useRef<HTMLButtonElement>(null)
+  const [destination, focus] = useState<"action" | "details" | "banner">()
+  const banner = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    if (!destination) return
+    const target =
+      destination === "action"
+        ? primary.current
+        : destination === "details"
+          ? heading.current
+          : banner.current
+    if (destination === "details") opener.current = target
+    target?.focus({ preventScroll: true })
+    if (destination !== "banner" && window.matchMedia("(max-width:680px)").matches)
+      heading.current?.closest(".mr-record")?.scrollIntoView?.({ block: "start" })
+    focus(undefined)
+  }, [destination])
   const row = db.rows.find((r) => r.id === selected)!
   const moving = editing ? row : undefined
   const minutes = moving?.minutes ?? duration
@@ -54,16 +72,19 @@ export function CalendlyCase({ locale: override }: { locale?: Locale } = {}) {
     if (action.kind === "hold") select(next.rows[0].id)
     opener.current = main.current
     if (draft?.open) review({ ...draft, open: false })
-    navigate(true)
-    main.current?.focus()
+    if (!agenda) navigate(true)
+    focus("details")
   }
-  const cancelMove = () => navigate(true)
+  const cancelMove = () => {
+    navigate(true)
+    if (moving) focus("action")
+  }
   function startMove() {
     pick(dayIn(row.at, zone))
     show(false)
     edit(true)
     main.current?.scrollTo?.(0, 0)
-    main.current?.focus()
+    focus("banner")
   }
   return (
     <div ref={main} className="mr-case" tabIndex={-1} lang={locale}>
@@ -83,7 +104,7 @@ export function CalendlyCase({ locale: override }: { locale?: Locale } = {}) {
           </Button>
         </nav>
         <small>
-          {t.local} · {date(5, locale)} {clock(db.now, host)} UTC
+          {t.local} · {date(dayIn(db.now, host), locale)} {clock(db.now, host)} UTC
         </small>
       </header>
       <div className="mr-body">
@@ -92,13 +113,25 @@ export function CalendlyCase({ locale: override }: { locale?: Locale } = {}) {
             <strong>
               {moving.guest} · {t.original} · {range(moving.at, minutes, zone, locale)} {t.cities[zone]}
             </strong>
-            <Button variant="secondary" onClick={cancelMove}>
+            <Button ref={banner} variant="secondary" onClick={cancelMove}>
               {active(moving) ? t.keep : t.back}
             </Button>
           </div>
         )}
         {agenda ? (
-          <Agenda {...display} db={db} row={row} select={select} move={startMove} commit={commit} />
+          <Agenda
+            {...display}
+            db={db}
+            row={row}
+            heading={heading}
+            primary={primary}
+            select={(id) => {
+              select(id)
+              focus("details")
+            }}
+            move={startMove}
+            commit={commit}
+          />
         ) : (
           <Picker
             {...display}
@@ -115,7 +148,7 @@ export function CalendlyCase({ locale: override }: { locale?: Locale } = {}) {
           />
         )}
         <footer>
-          Calendly-inspired · {t.horizon} · {t.noSend}
+          {t.inspired} · {t.horizon} · {t.noSend}
         </footer>
       </div>
       {draft && (
@@ -132,6 +165,9 @@ export function CalendlyCase({ locale: override }: { locale?: Locale } = {}) {
               {t.topic} · {minutes}
               {t.min} · Lou Park
             </strong>
+            <p>
+              {t.video} · {t.bufferNote}
+            </p>
             {moving ? (
               <p>
                 {moving.guest} · {t.original} · {range(moving.at, minutes, zone, locale)} {t.cities[zone]}

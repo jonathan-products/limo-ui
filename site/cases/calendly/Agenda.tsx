@@ -1,11 +1,11 @@
-import { useState } from "react"
+import { useState, type RefObject } from "react"
 import { ActivityTimeline, AdaptiveHeight, Button } from "@limo-ui/react"
 import { History, TriangleAlert, FastForward } from "lucide-react"
 import { date, range, type Display } from "./copy"
 import {
   active,
   apply,
-  block,
+  conflict as findConflict,
   clock,
   dayIn,
   host,
@@ -31,6 +31,8 @@ export function When({ at, minutes, t, zone, locale }: Display & { at: number; m
 type Props = Display & {
   db: Desk
   row: Booking
+  heading: RefObject<HTMLHeadingElement | null>
+  primary: RefObject<HTMLButtonElement | null>
   select: (id: number) => void
   move: () => void
   change: (zone: Zone) => void
@@ -40,7 +42,7 @@ export function Agenda(props: Props) {
   const { db, row, t, locale, zone, select, move, commit } = props
   const [conflict, warn] = useState(false)
   const held = db.rows.some((r) => r.status === "held")
-  const reason = block(db, row.at, row.minutes, row.id)
+  const { reason, booking } = findConflict(db, row.at, row.minutes, row.id) ?? {}
   const log = row.events.map((event, index) => ({
     id: String(index),
     title: t[event.kind],
@@ -57,17 +59,6 @@ export function Agenda(props: Props) {
           {t.bookings} · {db.rows.length}
         </h2>
         <ZoneField {...props} />
-        <AdaptiveHeight>
-          {held && (
-            <div className="mr-tick">
-              <p>{t.tickNote}</p>
-              <Button variant="secondary" onClick={() => commit({ kind: "tick" })}>
-                <FastForward size={15} />
-                {t.tick}
-              </Button>
-            </div>
-          )}
-        </AdaptiveHeight>
         <div className="mr-entries">
           {db.rows.map((r) => (
             <button
@@ -89,7 +80,7 @@ export function Agenda(props: Props) {
       </section>
       <section className="mr-record">
         <div className="mr-line">
-          <h2>
+          <h2 tabIndex={-1} ref={props.heading}>
             {row.guest} · #{row.id}
           </h2>
           <span role="status" data-state={row.status}>
@@ -105,7 +96,9 @@ export function Agenda(props: Props) {
           {row.status === "held" ? (
             <Button onClick={() => commit({ kind: "confirm", id: row.id })}>{t.confirmBtn}</Button>
           ) : (
-            <Button onClick={move}>{active(row) ? t.moveBtn : t.alternate}</Button>
+            <Button ref={props.primary} onClick={move}>
+              {active(row) ? t.moveBtn : t.alternate}
+            </Button>
           )}
           {active(row) ? (
             <Button variant="secondary" onClick={() => commit({ kind: "cancel", id: row.id })}>
@@ -127,7 +120,31 @@ export function Agenda(props: Props) {
               <div>
                 <strong>{t[reason]}</strong>
                 <p>{t.lost}</p>
+                {booking && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      warn(false)
+                      select(booking.id)
+                    }}
+                  >
+                    {t.view}
+                    {booking.guest} · #{booking.id}
+                  </Button>
+                )}
               </div>
+            </div>
+          )}
+        </AdaptiveHeight>
+        <AdaptiveHeight>
+          {held && (
+            <div className="mr-tick">
+              <p>{t.tickNote}</p>
+              <Button variant="secondary" onClick={() => commit({ kind: "tick" })}>
+                <FastForward size={15} />
+                {t.tick}
+              </Button>
             </div>
           )}
         </AdaptiveHeight>
