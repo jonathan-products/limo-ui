@@ -182,6 +182,6 @@ it("localizes empty-tree status without altering caller label", () => {
       <TreeView label="Raw outline" items={[]} />
     </LimoLocaleProvider>,
   )
-  expect(screen.getByRole("tree", { name: "Raw outline" })).toBeVisible()
+  expect(screen.getByRole("group", { name: "Raw outline" })).toBeVisible()
   expect(screen.getByRole("status")).toHaveTextContent("暂无项目")
 })

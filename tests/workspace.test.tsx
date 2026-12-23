@@ -189,6 +189,6 @@ it("keeps the sidebar link and workspace selection stable under locale changes",
   expect(link).toHaveFocus()
   expect(screen.getByRole("link", { name: "跳至内容" })).toBeInTheDocument()
   await user.click(screen.getByRole("button", { name: "切换工作区：Raw studio" }))
-  await user.click(screen.getByRole("menuitem", { name: "Personal" }))
+  await user.click(await screen.findByRole("menuitem", { name: "Personal" }))
   expect(change).toHaveBeenCalledWith("personal")
 })
