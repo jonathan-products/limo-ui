@@ -1,7 +1,8 @@
 # Maintaining Limo UI
 
 The [project instructions](../AGENTS.md) extend ECC with product-specific
-checks. The [maintenance skill](../skills/limo-maintenance/SKILL.md) describes
+checks. Visual and motion contracts live in [DESIGN.md](../DESIGN.md) and
+[MOTIONS.md](../MOTIONS.md). The [maintenance skill](../skills/limo-maintenance/SKILL.md) describes
 the workers and recovery protocol. The existing PR worker is the only writer
 for authorized integration. GitHub Actions verifies the candidate without
 an agent credential. The local Codex schedule is separate from CI.

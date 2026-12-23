@@ -1,0 +1,100 @@
+# Limo UI design standards
+
+Use this file for visual craft, layout, state coverage and accessibility.
+Motion language lives in [MOTIONS.md](MOTIONS.md). Per-component acceptance
+rows live in [docs/design-review.md](docs/design-review.md). Tokens live in
+[`src/tokens.css`](src/tokens.css). Soft is the visual baseline.
+
+Agents start from [AGENTS.md](AGENTS.md). Preserve neighboring controls when
+changing a surface. Check the actual component, its gallery example in
+`site/examples`, and the catalog entry in `site/catalog.ts`.
+
+## Token-first theming
+
+- Style with Limo CSS custom properties from `src/tokens.css`. Prefer roles
+  such as `--limo-bg`, `--limo-surface`, `--limo-subtle`, `--limo-fg`,
+  `--limo-muted`, `--limo-border`, `--limo-control-border`, `--limo-accent`,
+  `--limo-danger`, `--limo-warning` and `--limo-success`.
+- Space with `--limo-space-1` through `--limo-space-6`. Shape with
+  `--limo-radius-sm` through `--limo-radius-xl` and `--limo-radius-full`.
+  Elevate with `--limo-shadow-sm`, `--limo-shadow-md` and `--limo-shadow-lg`.
+- Load `@limo-ui/react/styles.css` once. Put `data-limo-theme="dark"` on
+  `<html>` so portaled menus and dialogs inherit the dark roles. Override
+  `--limo-*` after the library stylesheet.
+- Verify crisp contrast and surface separation in both light and dark themes.
+  `--limo-bg` and `--limo-surface` must remain distinguishable. Muted text
+  uses `--limo-muted`. Focus uses `--limo-ring`.
+- Keep the Soft defaults unless a review records another preset:
+  `--limo-unit: 4px`, `--limo-rounding: 1.25`, `--limo-speed: 1`. Precise and
+  Fluid remain independent density and motion choices in the Playground.
+
+## Layout, spacing and media
+
+Prevent the recurring polish defects below on every card, pill, gallery and
+connector.
+
+- Keep comfortable inner clearance between text, timestamps, badges and the
+  card or pill border. Use the spacing tokens. Do not crowd or clip labels
+  against the edge.
+- Handle long strings and narrow viewports. Set `min-inline-size: 0` on
+  shrinking flex and grid children. Wrap with `overflow-wrap: anywhere` or
+  truncate with a visible remainder. Prevent unintentional horizontal
+  overflow and overlapping pills. Check 320 px and 390 px as well as the
+  224–364 px Playground preview widths in
+  [docs/design-review.md](docs/design-review.md).
+- Landscape and portrait media must fill their containers with an intentional
+  aspect ratio and no awkward dead whitespace. Reuse `AspectRatio` or the
+  existing `object-fit: cover` frames. `GeneratedImageReveal` and
+  `GeneratedImageGallery` reserve a 4 / 3 frame. `FilePreview` may contain
+  rather than crop when the whole asset must stay visible.
+- Connectors and SVG paths use smooth curves and round joins. `AgentNetwork`
+  draws rounded skip turns in `src/ai/agent-network-layout.ts`.
+  `WorkflowSurface` connects ports with cubic `curve()` paths. Signature
+  strokes use `stroke-linecap: round` and `stroke-linejoin: round`. Avoid
+  abrupt jagged turns.
+
+## Complete states and accessibility
+
+Design and test the states that apply to the control:
+
+| State | What to prove |
+| --- | --- |
+| Idle | The resting control is named, reachable and visually quiet |
+| Loading | Busy state is announced. The previous layout does not collapse. Duplicate actions stay blocked |
+| Streaming / active | Live output remains readable. Follow the tail only when the reader is already there |
+| Paused / cancel | Pause and Stop halt the run. Completed evidence stays. Resume or restart is explicit |
+| Empty | `EmptyState` or an equivalent named empty region offers the next action |
+| Error + retry | `ErrorState` or an inline alert keeps Retry available and does not steal an unrelated draft |
+
+`AIChat` already exposes `loading`, `onStop`, `emptyState`, `error` and
+`onRetry`. `AITask` exposes `paused`, `onPause`, `onResume` and `onRetry`.
+Match that completeness when a new surface can wait, fail or be cancelled.
+
+- Keep native semantic controls. Support pointer, keyboard and touch.
+- Escape closes the overlay and returns focus to the trigger, including on
+  narrow and mobile viewports. Restore the same control after Source,
+  dialogs, drawers and case navigation.
+- Keep focus rings visible and unobstructed. Use `:focus-visible` with
+  `--limo-ring`. Do not clip the outline with `overflow: hidden` on the
+  focused control. Decorative layers must not cover the ring.
+- Distinguish focus from selection. Do not convey state by color alone.
+- Forced colors, RTL, long English, CJK and enlarged text are part of the
+  same review. See the acceptance checklist in
+  [docs/design-review.md](docs/design-review.md).
+
+## Playground and catalog
+
+- Demonstrate every public component with mock or fictional data in
+  `site/examples`. Register it once in `site/catalog.ts`.
+- A consumer must import the public API from `@limo-ui/react`, open the
+  example and complete the task. Site-only helpers stay out of the package.
+- Visitor-facing site copy follows [docs/i18n.md](docs/i18n.md) in English
+  and Simplified Chinese.
+
+## Review
+
+Before handoff, open the Playground, exercise the changed states in a real
+browser, and compare light and dark themes. Capture the screenshots required
+by [AGENTS.md](AGENTS.md). Update the matching row in
+[docs/design-review.md](docs/design-review.md) when interaction or motion
+changes.

@@ -2,7 +2,7 @@
 
 A React component library in design review. Explore the [six design samples](design-review.md) and [phased inventory](roadmap.md). The examples are working prototypes and their APIs may change.
 
-See the [maintenance guide](maintenance.md) for PR checks, Issue triage and daily reviews.
+Contributor harness: [AGENTS.md](../AGENTS.md), [DESIGN.md](../DESIGN.md) and [MOTIONS.md](../MOTIONS.md). See the [maintenance guide](maintenance.md) for PR checks, Issue triage and daily reviews.
 
 ## Run locally
 
