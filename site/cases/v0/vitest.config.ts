@@ -9,6 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    css: { include: [/\.css\?raw(?:&|$)/] },
     setupFiles: ["tests/setup.ts"],
     globals: true,
     include: ["site/cases/v0/*.test.tsx"],

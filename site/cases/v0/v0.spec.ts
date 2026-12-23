@@ -194,3 +194,17 @@ test("source opens component docs in another tab without losing the current desi
   await expect(source).toBeFocused()
   await expect(page.getByLabel("Reporting period")).toHaveValue("7")
 })
+
+test("a failed source chunk leaves the design editable and the current revision intact", async ({
+  page,
+}) => {
+  await page.route(/\/(?:assets\/Dashboard-[^/]+\.js|Dashboard\.tsx\?[^/]*raw)/, (route) => route.abort())
+  await tab(page, "Code").click()
+  const original = await json(page)
+  await page.getByRole("treeitem", { name: "Dashboard.tsx" }).click()
+  await expect(page.getByRole("alert")).toContainText("design.json")
+  await page.getByRole("treeitem", { name: "design.json" }).click()
+  expect(await json(page)).toEqual(original)
+  await button(page, "Edit design").click()
+  await expect(page.getByLabel("Design JSON")).toBeEditable()
+})

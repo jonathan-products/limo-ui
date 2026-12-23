@@ -9,7 +9,7 @@ import {
   type ArtifactRecord,
 } from "@limo-ui/react"
 import { ArrowRight, FileCode2 } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Dashboard } from "./Dashboard"
 import { type Builder } from "./builder"
 import { changes, parseDesign, type Revision } from "./model"
@@ -17,7 +17,6 @@ import { changes, parseDesign, type Revision } from "./model"
 const sources = import.meta.glob<string>(["./Dashboard.tsx", "./dashboard.css", "./model.ts"], {
   query: "?raw",
   import: "default",
-  eager: true,
 })
 
 function EditDesign({ state }: { state: Builder }) {
@@ -80,6 +79,38 @@ function EditDesign({ state }: { state: Builder }) {
   )
 }
 
+// Share the site's lazy raw modules. Discard late results after navigation.
+function useSources(file: string) {
+  const [loaded, setLoaded] = useState<Record<string, string | null>>({})
+  const path = "./" + file
+  const content = loaded[path]
+  useEffect(() => {
+    const read = sources[path]
+    if (!read || content !== undefined) return
+    let active = true
+    function settle(value: string | null) {
+      if (active) setLoaded((previous) => ({ ...previous, [path]: value }))
+    }
+    read().then(settle, () => settle(null))
+    return () => {
+      active = false
+    }
+  }, [path, content])
+  const files = Object.keys(sources).map((key): ArtifactRecord => {
+    const name = key.slice(2)
+    const value = loaded[key]
+    const meta = { id: name, title: name }
+    return typeof value === "string"
+      ? { ...meta, kind: "code", language: name.split(".").pop()?.toUpperCase(), content: value }
+      : {
+          ...meta,
+          kind: "text",
+          content: value === null ? "Could not load " + name : "Loading " + name + "…",
+        }
+  })
+  return { files, failed: content === null }
+}
+
 export function Files({
   state,
   file,
@@ -91,6 +122,7 @@ export function Files({
 }) {
   const { shown, versions } = state
   const base = versions.find((item) => item.id === shown.base)
+  const source = useSources(file)
   const files: ArtifactRecord[] = [
     {
       id: "design.json",
@@ -99,16 +131,7 @@ export function Files({
       language: "JSON",
       content: JSON.stringify(shown.design, null, 2),
     },
-    ...Object.entries(sources).map(([path, content]) => {
-      const name = path.slice(2)
-      return {
-        id: name,
-        title: name,
-        kind: "code" as const,
-        language: name.split(".").pop()?.toUpperCase(),
-        content,
-      }
-    }),
+    ...source.files,
   ]
   return (
     <div className="vb-files">
@@ -131,6 +154,11 @@ export function Files({
             onValueChange={choose}
             artifacts={files.map((item) => ({ ...item, filename: item.title }))}
           />
+          {source.failed && (
+            <p role="alert">
+              File unavailable. Your versions are intact. Select design.json to keep editing.
+            </p>
+          )}
           {file === "design.json" && (
             <>
               <div className="vb-row vb-edit-row">

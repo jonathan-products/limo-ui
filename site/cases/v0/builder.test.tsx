@@ -74,10 +74,17 @@ it("recovers unsupported input and cancels a stopped request without stale work"
   expect(button("Open v3")).toHaveAttribute("aria-pressed", "true")
 })
 
-it("preserves selected code file and scroll-independent preview controls", () => {
+it("preserves selected code file and scroll-independent preview controls", async () => {
   tab("Code")
   const select = screen.getByLabelText("Artifact")
   fireEvent.change(select, { target: { value: "Dashboard.tsx" } })
+  expect(screen.getByText("Loading Dashboard.tsx…")).toBeVisible()
+  fireEvent.change(select, { target: { value: "dashboard.css" } })
+  await act(async () => vi.dynamicImportSettled())
+  expect(screen.queryByLabelText("TSX code")).toBeNull()
+  expect(screen.getByLabelText("CSS code")).toHaveTextContent(".ns-dashboard")
+  fireEvent.change(select, { target: { value: "Dashboard.tsx" } })
+  await act(async () => vi.dynamicImportSettled())
   expect(screen.getByLabelText("TSX code")).toHaveTextContent("function Dashboard")
   tab("Preview")
   click("Mobile preview")
