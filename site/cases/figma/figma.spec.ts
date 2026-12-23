@@ -158,3 +158,89 @@ test.describe("responsive review", () => {
       await fits(page)
     })
 })
+test("keeps frame titles, tabs and drawer dismissal clear of overlays", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page)
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: width === 320 ? 740 : 900 })
+    const compact = width < 960
+    if (compact) await expect(button(page, "Layers")).toBeVisible()
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const nav = document.querySelector(".fg-nav")!.getBoundingClientRect()
+          return [...document.querySelectorAll(".fg-caption")].some((c) => {
+            const r = c.getBoundingClientRect()
+            return (
+              r.width > 0 &&
+              r.top < nav.bottom &&
+              r.bottom > nav.top &&
+              r.left < nav.right &&
+              r.right > nav.left
+            )
+          })
+        }),
+      )
+      .toBe(false)
+    if (compact) await button(page, "Inspector").click()
+    const comments = page.getByRole("radio", { name: "Comments" })
+    await expect(comments).toBeVisible()
+    await expect
+      .poll(() =>
+        comments.evaluate(
+          (e) => e.parentElement!.querySelector(".limo-segmented-label")!.getBoundingClientRect().height,
+        ),
+      )
+      .toBeLessThan(24)
+    if (compact) {
+      await button(page, "Coral").click()
+      await button(page, "Compare versions").click()
+      await page.getByRole("textbox", { name: "Review feedback" }).focus()
+      await expect(button(page, "Close")).toBeInViewport()
+      await button(page, "Close").click()
+      await expect(button(page, "Inspector")).toBeFocused()
+    }
+  }
+})
+
+test("keyboard review, interrupted dock and long feedback under forced colors", async ({ page }) => {
+  await open(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const tree = page.getByRole("tree")
+  await tree.focus()
+  await tree.press("Home")
+  await tree.press("ArrowDown")
+  await tree.press("Enter")
+  await expect(button(page, "Ridge illustration")).toHaveAttribute("aria-pressed", "true")
+  const graphic = button(page, "Ridge illustration")
+  await graphic.press("c")
+  await graphic.press("Enter")
+  await page.getByRole("textbox", { name: "New comment" }).fill("x".repeat(500))
+  await button(page, "Post").click()
+  await fits(page)
+  await button(page, "Float panel").click()
+  await button(page, "Dock panel to side").click()
+  await expect(page.locator(".fg-dock")).toHaveAttribute("data-mode", "docked")
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" })
+  await page.evaluate(() => (document.documentElement.dir = "rtl"))
+  await button(page, "Inspector").click()
+  await button(page, "Lavender").click()
+  await expect(graphic).toHaveCSS("background-color", "rgb(180, 162, 251)")
+  await fits(page)
+})
+if (integrated)
+  test("opens source references separately and preserves another case", async ({ page }) => {
+    await open(page, "zh-CN")
+    await button(page, "源码").click()
+    await expect(page.getByRole("region", { name: "FigmaCase.tsx" })).toBeVisible()
+    const [tab] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.locator('.case-references a[href$="/ColorPicker"]').click(),
+    ])
+    await expect(tab).toHaveURL(/lang=zh-CN#\/components\/ColorPicker/)
+    await tab.close()
+    await page.keyboard.press("Escape")
+    await expect(page.locator(".fg-case")).toBeVisible()
+    await page.goto("/?lang=en#/cases/linear")
+    await expect(page.locator(".relay-list")).toBeVisible()
+  })

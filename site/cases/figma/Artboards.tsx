@@ -17,7 +17,7 @@ import {
   clamp,
   fit,
   frameSet,
-  GAP,
+  gutter,
   H,
   locate,
   project,
@@ -103,12 +103,13 @@ function Surface({
 }
 function camera(width: number, height: number, frames: Frame[], frame: Frame, all: boolean) {
   const count = all ? frames.length : 1
+  const gap = gutter(width)
   const scale = fit(width, height, count)
-  const left = all ? 0 : frames.indexOf(frame) * (W + GAP)
+  const left = all ? 0 : frames.indexOf(frame) * (W + gap)
   return {
     scale,
-    x: (width - (count * (W + GAP) - GAP) * scale) / 2 - left * scale,
-    y: (height - H * scale) / 2 - 16,
+    x: (width - (count * (W + gap) - gap) * scale) / 2 - left * scale,
+    y: (height - H * scale) / 2 - 3,
   }
 }
 export function Artboards({
@@ -132,6 +133,7 @@ export function Artboards({
   const drag = useRef<{ point: Point; view: View; id: number } | undefined>(undefined)
   const [moving, setMoving] = useState(false)
   const { width, height } = size
+  const gap = gutter(width)
   const center = { x: width / 2, y: height / 2 }
   const view = custom ?? camera(width, height, frames, frame, width >= 615)
   useLayoutEffect(() => {
@@ -160,7 +162,7 @@ export function Artboards({
   }, [before])
   function bound(next: View) {
     const { scale } = next,
-      span = (frames.length * (W + GAP) - GAP) * scale
+      span = (frames.length * (W + gap) - gap) * scale
     return {
       ...next,
       x: clamp(next.x, 64 - span, width - 64),
@@ -207,7 +209,7 @@ export function Artboards({
   }
   function draw(target: Frame, index: number) {
     const doc = designs[target]
-    const offset = index * (W + GAP)
+    const offset = index * (W + gap)
     const here = frame === target
     const pins = doc.pins.filter((pin) => !pin.resolved || (here && active?.id === pin.id))
     function reveal() {
@@ -337,7 +339,10 @@ export function Artboards({
       </div>
       <div className="fg-nav">
         {frames.length > 1 && icon("previous", <ChevronLeft />, () => step(-1))}
-        <strong>{w[frame]}</strong>
+        <strong>
+          {width < 615 && frames.length > 1 ? "0" + (frames.indexOf(frame) + 1) + " / " : ""}
+          {w[frame]}
+        </strong>
         {frames.length > 1 && icon("next", <ChevronRight />, () => step(1))}
         <span>{before ? "V1" : "V2"}</span>
       </div>

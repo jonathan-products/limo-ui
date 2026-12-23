@@ -90,8 +90,14 @@ export function locate(layer: Layer, point: Point) {
 export function project(layer: Layer, p: Point) {
   return { x: clamp((p.x - layer.x) / layer.width), y: clamp((p.y - layer.y) / layer.height) }
 }
+// Leave room for the canvas navigation, title and the bottom tool strip.
+export function gutter(width: number) {
+  return width >= 615 ? GAP : Math.max(GAP, width - 350)
+}
 export function fit(width: number, height: number, count: number) {
-  return clamp(Math.min((width - 48) / (count * (W + GAP) - GAP), (height - 154) / H), 0.2, 1.35)
+  const gap = gutter(width)
+  const margin = width >= 615 ? 190 : 166
+  return clamp(Math.min((width - 48) / (count * (W + gap) - gap), (height - margin) / H), 0.2, 1.35)
 }
 export function transform(view: View, point: Point, requested: number) {
   const scale = clamp(requested, 0.2, 2.5)

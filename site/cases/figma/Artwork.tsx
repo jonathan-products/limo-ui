@@ -30,6 +30,22 @@ function Pass() {
         d="M239 258q45-55-46-81t-14-39"
       />
       <path fill="#162922" d="M0 147 42 185l98 19 28 19-132 35H0Zm300 78-83-37-8-18 91-36Z" />
+      <ellipse cx="144" cy="229" rx="65" ry="3.4" fill="#101d19" opacity=".42" />
+      <g stroke="#fff1c6" fill="none" opacity=".65">
+        {[110, 180].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="207" r="23" />
+            {Array.from({ length: 6 }, (_, i) => (
+              <path
+                key={i}
+                transform={"rotate(" + i * 30 + " " + x + " 207)"}
+                d={"M" + x + " 187v40"}
+                strokeWidth=".55"
+              />
+            ))}
+          </g>
+        ))}
+      </g>
       <g stroke="#18252a" strokeWidth="3.3" fill="none">
         <circle cx="110" cy="207" r="21" />
         <circle cx="180" cy="207" r="21" />

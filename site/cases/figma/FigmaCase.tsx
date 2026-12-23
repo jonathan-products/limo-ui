@@ -141,11 +141,17 @@ export function FigmaCase({ locale }: { locale?: Locale } = {}) {
   const [before, version] = useState(false)
   const [focus, pin] = useState<number>()
   const [anchor, mark] = useState<Anchor>()
+  const [pending, remember] = useState<Record<string, Anchor | undefined>>({})
   const [drafts, write] = useState<Record<string, string>>({})
   const doc = designs[frame],
     id = selections[frame]
   const active = tab === "comments" ? doc.pins.find((p) => p.id === focus) : undefined
   const layer = doc.layers.find((l) => l.id === id)!
+  const targetKey = frame + "-" + id
+  function edit(text: string) {
+    if (anchor) remember((old) => ({ ...old, [targetKey]: text ? anchor : undefined }))
+    write((prev) => ({ ...prev, [draftKey]: text }))
+  }
   const draftKey = [
     frame,
     tab,
@@ -182,6 +188,8 @@ export function FigmaCase({ locale }: { locale?: Locale } = {}) {
     version(false)
     if (next === "comments") {
       if (tab === "comments" && (active || anchor)) return panel()
+      const saved = pending[targetKey]
+      if (saved) return comment(frame, saved)
       const note =
         doc.pins.find((p) => p.target === id && !p.resolved) ??
         doc.pins.find((p) => !p.resolved) ??
@@ -219,13 +227,13 @@ export function FigmaCase({ locale }: { locale?: Locale } = {}) {
     <Inspector
       {...{ w, doc, layer, tab, active, anchor, send, before, version, section }}
       text={drafts[draftKey] ?? ""}
-      edit={(text) => write((prev) => ({ ...prev, [draftKey]: text }))}
+      edit={edit}
       begin={(point, note) => {
         if (point) {
           comment(frame, point, note)
           refresh((i) => i + 1)
         } else {
-          write((prev) => ({ ...prev, [draftKey]: "" }))
+          edit("")
           mark(undefined)
           pin(doc.pins.find((p) => p.target === id)?.id)
         }
@@ -336,7 +344,15 @@ export function FigmaCase({ locale }: { locale?: Locale } = {}) {
       </Drawer>
       <Drawer
         open={compact && drawer === "inspector"}
-        title={w.inspector}
+        title={
+          <>
+            {w.inspector}
+            <span className="fg-context">
+              {" "}
+              / {w[id]} · {before ? "V1" : "V2"}
+            </span>
+          </>
+        }
         className="fg-drawer"
         onOpenChange={(next) => {
           if (!next) show(undefined)

@@ -218,7 +218,7 @@ function Review({ doc, w, layer, before, version, send, section, text, edit, cho
   const unresolved = doc.pins.some((pin) => !pin.resolved)
   const base = archived(doc.frame, layer.id)
   function describe(item: Layer) {
-    return [item.fill, item.radius + " px"].join("\n")
+    return [w.fill + " " + item.fill, w.radius + " " + item.radius + " px"].join("\n")
   }
   return (
     <>
@@ -358,15 +358,17 @@ export function Inspector(props: Props) {
           <strong>{w[layer.id]}</strong>
         </div>
       </div>
-      <AdaptiveHeight>
-        {tab === "design" ? (
-          <Properties {...props} />
-        ) : tab === "comments" ? (
-          <Notes {...props} />
-        ) : (
-          <Review key={doc.frame} {...props} />
-        )}
-      </AdaptiveHeight>
+      <div key={tab} className="fg-scroll">
+        <AdaptiveHeight>
+          {tab === "design" ? (
+            <Properties {...props} />
+          ) : tab === "comments" ? (
+            <Notes {...props} />
+          ) : (
+            <Review key={doc.frame} {...props} />
+          )}
+        </AdaptiveHeight>
+      </div>
     </div>
   )
 }

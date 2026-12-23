@@ -376,11 +376,44 @@
   }
 }
 @media (forced-colors: active) {
+  .fg-case .fg-layer:focus-visible {
+    outline: 3px double Highlight;
+  }
   .fg-layer[aria-pressed="true"],
   .fg-tools button[aria-pressed="true"] {
     outline: 2px solid Highlight;
   }
+  .fg-layer,
   .fg-content {
     forced-color-adjust: none;
+  }
+}
+.fg-map-tag {
+  top: 15%;
+  left: 55%;
+}
+.fg-measure {
+  font-variant-numeric: tabular-nums;
+}
+@container fgscene (max-width:614px) {
+  .fg-caption {
+    display: none;
+  }
+  .fg-nav {
+    top: 8px;
+  }
+  .fg-tools {
+    bottom: 9px;
+  }
+}
+@media (pointer: coarse) {
+  .fg-pin {
+    width: 34px;
+    height: 34px;
+  }
+  .fg-pin::after {
+    position: absolute;
+    content: "";
+    inset: -5px;
   }
 }

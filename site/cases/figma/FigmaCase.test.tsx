@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { it, expect } from "vitest"
 import { FigmaCase } from "./FigmaCase"
+import { words } from "./words"
 const button = (name: string) => screen.getByRole("button", { name })
 const click = (name: string) => fireEvent.click(button(name))
 it("keeps candidate colors, selection and geometry separate from the archived version", () => {
@@ -15,7 +16,6 @@ it("keeps candidate colors, selection and geometry separate from the archived ve
   click("Reset layer")
   expect(button("Start ride")).toHaveStyle({ backgroundColor: "#d5fa63" })
 })
-import { words } from "./words"
 const type = (name: string, value: string) =>
   fireEvent.change(screen.getByRole("textbox", { name }), { target: { value } })
 it("isolates notes, cancellation and existing threads across locales", () => {
@@ -91,4 +91,20 @@ it("uses the layer tree, switches pages and preserves independent selections", (
   for (const key of ["h", "ArrowLeft", "v", "+", "-", "0", "c", "Escape", "a"])
     fireEvent.keyDown(canvas, { key })
   expect(button("Select")).toHaveAttribute("aria-pressed", "true")
+})
+it("resumes a pending pin when returning from design and a second page", () => {
+  render(<FigmaCase />)
+  click("Trail map")
+  click("Add comment")
+  type("New comment", "Move the summit marker")
+  click("Inspector")
+  click("On the road")
+  click("Planning")
+  click("Trail map")
+  click("Comments")
+  expect(screen.getByRole("textbox", { name: "New comment" })).toHaveValue("Move the summit marker")
+  click("Cancel")
+  click("Inspector")
+  click("Add comment")
+  expect(screen.getByRole("textbox", { name: "New comment" })).toHaveValue("")
 })

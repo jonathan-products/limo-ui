@@ -202,7 +202,7 @@
   background: var(--fg-panel);
 }
 .fg-dock .limo-dockable-body {
-  padding: 0 14px 20px;
+  padding: 0 14px;
   overscroll-behavior: contain;
 }
 .fg-dock .limo-dockable-header {
@@ -210,6 +210,11 @@
   padding: 4px 8px;
 }
 .fg-inspector {
+  margin-inline: -5px;
+  padding-inline: 5px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   position: relative;
   min-width: 0;
 }
@@ -432,5 +437,124 @@
   .fg-threads button,
   .fg-changed button {
     transition: none;
+  }
+}
+.fg-drawer.limo-drawer {
+  padding: 0 16px 16px;
+  gap: 4px;
+  scroll-padding-top: 72px;
+}
+.fg-drawer .limo-surface-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--fg-panel);
+  min-height: 56px;
+  padding-block: 13px;
+  align-items: center;
+  border-bottom: 1px solid var(--fg-line);
+  flex: none;
+}
+.fg-drawer .limo-overlay-close {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.fg-context {
+  color: var(--fg-muted);
+  font-weight: 450;
+  font-size: 13px;
+}
+.fg-drawer .fg-object {
+  display: none;
+}
+.fg-drawer .fg-property:first-child {
+  border-top: none;
+}
+.fg-inspector .limo-segmented > .limo-check-label {
+  flex: 1 1 auto;
+  padding-inline: 3px;
+}
+.fg-inspector .limo-segmented-label {
+  white-space: nowrap;
+  gap: 2px;
+}
+.fg-inspector .limo-segmented-check {
+  width: 12px;
+}
+.fg-inspector .limo-segmented {
+  flex-wrap: nowrap;
+  position: relative;
+}
+.fg-drawer .fg-inspector .limo-segmented {
+  margin: 6px auto;
+  background: var(--fg-surface);
+}
+.fg-comparison .limo-diff-table td:last-child {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fg-comparison .limo-diff-table code {
+  font-family: var(--limo-font);
+}
+.fg-comparison .fg-switch {
+  justify-content: start;
+  gap: 6px;
+}
+.fg-property .limo-color-input {
+  height: 34px;
+  width: 40px;
+}
+.fg-property .limo-contrast-preview-heading strong {
+  font-size: 15px;
+}
+.fg-property .limo-slider {
+  --limo-slider-bg: #286cd4;
+}
+.fg-property .limo-color-swatches {
+  gap: 3px;
+}
+@media (pointer: coarse) {
+  .fg-property .limo-color-swatch {
+    height: 40px;
+    max-width: 42px;
+  }
+  .fg-inspector .limo-segmented > .limo-check-label {
+    min-height: 40px;
+  }
+}
+.fg-inspector > .limo-segmented,
+.fg-inspector > .fg-object {
+  flex: none;
+}
+.fg-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: 5px;
+  margin-inline: -5px;
+}
+.fg-drawer .limo-surface-header + * {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-inline: 5px;
+  margin-inline: -5px;
+}
+.fg-drawer .fg-scroll {
+  padding-block: 4px;
+}
+.fg-scroll .limo-textarea {
+  min-height: 88px;
+}
+@media (forced-colors: active) {
+  .fg-object > i,
+  .fg-swatches > i,
+  .fg-case > footer i {
+    forced-color-adjust: none;
+  }
+  .fg-inspector .limo-segmented .limo-check-label:has([data-checked]) {
+    outline: 2px solid Highlight;
   }
 }
