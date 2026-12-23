@@ -1,8 +1,23 @@
 import "./illustration.css"
 import {
   ArrowUp,
+  FileSearch,
+  Globe,
+  LockKeyhole,
+  Search,
+  Table2,
+  Waypoints,
   Users,
   GitBranch,
+  GitFork,
+  CodeXml,
+  Pin,
+  Braces,
+  Signpost,
+  ShieldCheck,
+  Truck,
+  Zap,
+  X,
   Activity,
   BookOpen,
   FileDiff,
@@ -368,7 +383,293 @@ function Traces() {
   )
 }
 
+function Sessions() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />
+      <GitFork x={32} y={34} width={15} height={15} />
+      <text x="54" y="45" fontWeight="600">
+        src/rank.ts
+      </text>
+      <path d="M18 57H302" stroke="var(--limo-border)" />
+      <path d="M40 78V138Q40 143 45 143H59M40 90H59" stroke="currentColor" strokeWidth="2" fill="none" />
+      <circle cx="40" cy="78" r="4" fill="currentColor" />
+      {(
+        [
+          ["Swift", "b.score - a.score", X, "var(--limo-danger)"],
+          ["Atlas", "a.sku.localeCompare(b.sku)", Check, "var(--limo-success)"],
+        ] as const
+      ).map(([model, code, Icon, color], i) => (
+        <g key={model} transform={`translate(59 ${69 + 53 * i})`}>
+          <rect
+            width="228"
+            height="42"
+            rx="6"
+            fill="currentColor"
+            fillOpacity={i ? 0.12 : 0.025}
+            stroke={i ? "currentColor" : "var(--limo-border)"}
+          />
+          <circle cy="21" r="3" fill="currentColor" />
+          <text x="12" y="16" fontWeight="600">
+            {model}
+          </text>
+          <text x="12" y="32" fontFamily="Geist Mono Variable, monospace">
+            {code}
+          </text>
+          <circle cx="208" cy="21" r="10" fill={color} opacity=".13" />
+          <Icon x={201} y={14} width={14} height={14} color={color} strokeWidth={2.5} />
+        </g>
+      ))}
+    </>
+  )
+}
+
+function InlineEdit() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />
+      <CodeXml x={32} y={34} width={15} height={15} />
+      <text x="54" y="45" fontWeight="600">
+        estimate.ts
+      </text>
+      <path d="M18 57H302M53 57V176" stroke="var(--limo-border)" />
+      <rect x="54" y="90" width="247" height="46" fill="currentColor" opacity=".12" />
+      <rect x="51" y="90" width="3" height="46" rx="1" fill="currentColor" />
+      {[
+        "const days = transit[service]",
+        "",
+        "for (let n = 0; n < days; n++) {",
+        "  date = nextDay(date)",
+        "}",
+      ].map((line, i) => (
+        <g key={line} transform={`translate(32 ${69 + 15 * i})`}>
+          <text y="1" className="secondary">
+            {17 + i}
+          </text>
+          <text x="33" y="1" fontFamily="Geist Mono Variable, monospace" style={{ whiteSpace: "pre" }}>
+            {line}
+          </text>
+        </g>
+      ))}
+      <rect
+        x="64"
+        y="141"
+        width="222"
+        height="25"
+        rx="6"
+        stroke="currentColor"
+        fill="var(--limo-surface)"
+      />
+      <Pin x={74} y={147} width={13} height={13} />
+      <text x="92" y="157" fontWeight="550">
+        calendar.ts
+      </text>
+      <path d="M162 148V159" stroke="currentColor" strokeWidth="1.5" />
+      <Sparkles x={262} y={146} width={15} height={15} />
+    </>
+  )
+}
+
+const routeSteps = [
+  [51, 116, Braces],
+  [113, 116, ShieldCheck],
+  [175, 116, Signpost],
+  [248, 90, Truck, 9],
+  [248, 142, Zap, 3],
+] as const
+
+function Routing() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />
+      <Signpost x={32} y={34} width={15} height={15} />
+      <text x="54" y="45" fontWeight="600">
+        shipping.zip
+      </text>
+      <text x="284" y="45" textAnchor="end" className="secondary">
+        v4
+      </text>
+      <path d="M18 57H302" stroke="var(--limo-border)" />
+      <path
+        d="M51 116H186C210 116 208 90 230 90M186 116C210 116 208 142 230 142"
+        stroke="currentColor"
+        strokeWidth="2"
+        fill="none"
+      />
+      {routeSteps.map(([x, y, Icon, orders]) => (
+        <g key={y + "-" + x} transform={`translate(${x} ${y})`}>
+          <rect
+            x="-18"
+            y="-18"
+            width="36"
+            height="36"
+            rx="8"
+            fill={Icon === Signpost ? "currentColor" : "var(--limo-surface)"}
+            stroke="currentColor"
+          />
+          <Icon
+            width={20}
+            height={20}
+            x={-10}
+            y={-10}
+            color={Icon === Signpost ? "var(--limo-bg)" : "currentColor"}
+          />
+          {orders === undefined ? (
+            <circle cx="18" r="3" fill="currentColor" />
+          ) : (
+            <text x="28" y="4" fontWeight="600" fontSize="12">
+              {orders}
+            </text>
+          )}
+        </g>
+      ))}
+    </>
+  )
+}
+
+function Retrieval() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />
+      <Search x={32} y={34} width={15} height={15} />
+      <text x="54" y="45" fontWeight="600">
+        return · gift · without · receipt
+      </text>
+      <path d="M18 57H302" stroke="var(--limo-border)" />
+      <path
+        d="M42 71H92L110 89V154H42Z"
+        stroke="currentColor"
+        fill="currentColor"
+        fillOpacity=".06"
+        strokeLinejoin="round"
+      />
+      <path d="M92 71V89H110" fill="none" stroke="currentColor" />
+      <path
+        d="M52 86h28M52 94h38M52 123h48M52 131h39M52 139h28"
+        stroke="currentColor"
+        strokeOpacity=".45"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <rect x="50" y="101" width="50" height="15" rx="3" fill="currentColor" opacity=".17" />
+      <text x="56" y="112" fontWeight="550">
+        present
+      </text>
+      {[50, 65].map((score, i) => (
+        <g key={score} transform={`translate(132 ${78 + i * 42})`}>
+          <FileText width={13} height={13} />
+          <text x="19" y="11" className="secondary">
+            #{i + 1} · orders
+          </text>
+          <text x="150" y="11" textAnchor="end" fontWeight="600" fontSize="12">
+            {score}%
+          </text>
+          <rect y="19" width="150" height="8" rx="4" fill="currentColor" opacity=".1" />
+          <rect y="19" width={score * 1.5} height="8" rx="4" fill="currentColor" opacity={i ? 1 : 0.45} />
+        </g>
+      ))}
+    </>
+  )
+}
+
+function Fallback() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />
+      <Waypoints x={32} y={34} width={15} height={15} />
+      <text x="54" y="45" fontWeight="600">
+        Boreal
+      </text>
+      <path d="M18 57H302" stroke="var(--limo-border)" />
+      <path
+        d="M51 79H44Q36 79 36 87V108Q36 116 44 116H53M48 111L53 116L48 121"
+        stroke="currentColor"
+        strokeWidth="2"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {["Slate 3.1", "Swift Mini", "Prism XL"].map((model, i) => (
+        <g key={model} transform={`translate(60 ${65 + i * 37})`} opacity={i === 2 ? 0.65 : 1}>
+          <rect
+            width="228"
+            height="29"
+            rx="6"
+            fill="currentColor"
+            fillOpacity={i === 1 ? 0.1 : 0}
+            stroke={i === 1 ? "currentColor" : "var(--limo-border)"}
+          />
+          <text x="13" y="18" className="secondary">
+            {i + 1}
+          </text>
+          <circle cx="36" cy="14.5" r="5.5" fill={["#7855d8", "#0d9179", "#387fe9"][i]} />
+          <text x="50" y="18" fontWeight="550">
+            {model}
+          </text>
+          <text x="192" y="18" textAnchor="end" fontWeight="600">
+            {["429", "$0.003", "—"][i]}
+          </text>
+          {i === 0 && <X x={200} y={7} width={15} height={15} color="var(--limo-danger)" />}
+          {i === 1 && <Check x={200} y={7} width={15} height={15} color="var(--limo-success)" />}
+        </g>
+      ))}
+    </>
+  )
+}
+
+function Policies() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />
+      <Table2 x={32} y={34} width={15} height={15} />
+      <text x="54" y="45" fontWeight="600">
+        public.issues
+      </text>
+      <ShieldCheck x={249} y={33} width={16} height={16} />
+      <text x="269" y="45" fontWeight="600">
+        RLS
+      </text>
+      <rect x="19" y="57" width="282" height="24" fill="currentColor" opacity=".07" />
+      <rect x="19" y="81" width="282" height="31" fill="currentColor" opacity=".1" />
+      <path
+        d="M18 57H302M18 81H302M18 112H302M18 143H302M93 57V176M185 57V176"
+        stroke="var(--limo-border)"
+      />
+      <rect x="19" y="81" width="3" height="31" fill="currentColor" />
+      <text x="35" y="73" className="secondary">
+        id
+      </text>
+      <text x="109" y="73" className="secondary">
+        owner
+      </text>
+      <text x="200" y="73" className="secondary">
+        scope
+      </text>
+      {(
+        [
+          ["mira", "private", LockKeyhole],
+          ["sol", "team", Users],
+          ["rui", "public", Globe],
+        ] as const
+      ).map(([name, scope, Icon], i) => (
+        <g key={name} transform={`translate(35 ${100 + i * 31})`}>
+          <text fontFamily="Geist Mono Variable, monospace">{1042 - i}</text>
+          <text x="74">{name}</text>
+          <Icon x={165} y={-10} width={13} height={13} />
+          <text x="184">{scope}</text>
+        </g>
+      ))}
+    </>
+  )
+}
+
 const art = {
+  dify: Retrieval,
+  openrouter: Fallback,
+  supabase: Policies,
+  opencode: Sessions,
+  cursor: InlineEdit,
+  n8n: Routing,
   multica: Dispatch,
   orca: Worktrees,
   langfuse: Traces,
@@ -380,6 +681,12 @@ const art = {
   codex: Patch,
 }
 const compact = {
+  dify: FileSearch,
+  openrouter: Waypoints,
+  supabase: Table2,
+  opencode: GitFork,
+  cursor: CodeXml,
+  n8n: Signpost,
   multica: Users,
   orca: GitBranch,
   langfuse: Activity,

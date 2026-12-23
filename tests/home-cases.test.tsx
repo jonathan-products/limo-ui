@@ -6,8 +6,8 @@ import { projects } from "../site/cases/projects"
 it("features registered cases with a product, workflow and direct launch destination", async () => {
   render(<Home />)
   const featured = within(await screen.findByRole("region", { name: "Featured cases" }))
-  expect(featured.getAllByRole("link")).toHaveLength(Math.min(projects.length, 9) + 1)
-  for (const item of projects.slice(0, 9)) {
+  expect(featured.getAllByRole("link")).toHaveLength(Math.min(projects.length, 15) + 1)
+  for (const item of projects.slice(0, 15)) {
     const card = featured.getByRole("link", { name: item.name })
     expect(card).toHaveAttribute("href", "#/cases/" + item.id)
     expect(card).toHaveAttribute("id", "home-launch-" + item.id)

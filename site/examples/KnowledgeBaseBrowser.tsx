@@ -97,6 +97,7 @@ export default function KnowledgeBaseBrowserExample() {
   return (
     <>
       <KnowledgeBaseBrowser
+        includeMetadataInName
         label={text.label}
         documents={localized}
         onSelect={(doc) => setSelectedId(doc.id)}

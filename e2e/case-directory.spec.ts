@@ -45,12 +45,22 @@ test("planning data loads with the directory and never creates a case route", as
   })
   const proposals = async () =>
     (await Promise.all(assets)).some(
-      (text) => text.includes("OpenCode") && text.includes("Granola") && text.includes("Calendly"),
+      (text) => text.includes("Sentry") && text.includes("Granola") && text.includes("Calendly"),
     )
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   expect(await proposals()).toBe(false)
-  for (const entry of ["MulticaCase.tsx", "OrcaCase.tsx", "LangfuseCase.tsx"]) {
+  for (const entry of [
+    "MulticaCase.tsx",
+    "OrcaCase.tsx",
+    "LangfuseCase.tsx",
+    "OpenCodeCase.tsx",
+    "CursorCase.tsx",
+    "N8nCase.tsx",
+    "DifyCase.tsx",
+    "OpenRouterCase.tsx",
+    "SupabaseCase.tsx",
+  ]) {
     expect(
       (await Promise.all(assets)).some((text) => text.includes(entry)),
       entry,
@@ -61,7 +71,7 @@ test("planning data loads with the directory and never creates a case route", as
   await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
   await expect(launch(page, "Linear")).toBeVisible()
   expect(await proposals()).toBe(true)
-  for (const path of ["opencode", "granola", "calendly"]) {
+  for (const path of ["sentry", "granola", "calendly"]) {
     await page.goto("/#/cases/" + path)
     await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
     await expect(page.locator('main a[href="#/cases/' + path + '"]')).toHaveCount(0)
@@ -94,13 +104,13 @@ test.describe("touch search", () => {
     await expect(launch(page, "Meeting Scheduler")).toBeVisible()
     await search(page).press("Escape")
     await expect(search(page)).toBeFocused()
-    await expect(page.locator(".case-card")).toHaveCount(9)
+    await expect(page.locator(".case-card")).toHaveCount(15)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   })
 
   test("returns from a roadmap component to the exact documentation link", async ({ page }) => {
     await page.goto("/#/cases")
-    await page.getByRole("button", { name: "17 upcoming" }).tap()
+    await page.getByRole("button", { name: "11 upcoming" }).tap()
     const reference = page.locator("#case-roadmap a").last()
     const href = await reference.getAttribute("href")
     await reference.tap()
