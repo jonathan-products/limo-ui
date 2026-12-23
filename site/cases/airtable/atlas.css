@@ -195,6 +195,7 @@
 }
 .at-view {
   margin-inline-end: auto;
+  flex: 1;
 }
 .at-view h2 {
   font: 650 17px var(--limo-font);
@@ -234,7 +235,7 @@
   padding: 0 20px 11px;
   gap: 6px;
 }
-.at-tools .limo-search {
+.at-tools .limo-adorned-input {
   width: min(225px, 34%);
   margin-inline-start: auto;
 }
@@ -475,11 +476,11 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
   }
-  .at-tools .limo-search {
-    grid-row: 1;
+  .at-tools .limo-adorned-input {
+    grid-row: 2;
     grid-column: 1/-1;
     width: 100%;
-    margin-bottom: 4px;
+    margin-top: 4px;
   }
   .at-tools label {
     padding: 6px 3px;
@@ -512,7 +513,7 @@
   }
   .at-popup select,
   .at-popup input,
-  .at-case .limo-search input {
+  .at-case .limo-adorned-input input {
     font-size: 16px;
   }
 }
@@ -552,5 +553,71 @@
   .at-tools [data-active="true"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+}
+
+.at-tools .limo-button > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.at-new-view {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 14px;
+}
+.at-new-view .limo-input {
+  flex: 1;
+  min-width: 0;
+}
+.at-popup > .limo-surface-size .limo-data-actions {
+  flex-wrap: wrap;
+}
+.at-popup :is(input, select):focus-visible {
+  outline-offset: 0;
+}
+.at-case .at-titlebar .at-view select {
+  width: 100%;
+}
+.at-view .limo-button {
+  flex: none;
+}
+.at-main .at-foot span[role] {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 670px) {
+  .at-view {
+    width: 100%;
+  }
+  .at-tools .limo-adorned-input .limo-input {
+    font-size: 16px;
+    width: 100%;
+  }
+  .at-tools .limo-button {
+    gap: 5px;
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .at-titlebar .at-main-action,
+  .at-layout button:not(.limo-button) {
+    min-height: 32px;
+  }
+  .at-filters > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .at-filters > div .limo-button {
+    justify-self: start;
+  }
+  .at-filters .limo-filter-rule {
+    display: grid;
+    grid-template-columns: 1fr 1fr 32px;
+  }
+  .at-filters .limo-filter-rule select:nth-child(2) {
+    grid-column: 2/-1;
+  }
+  .at-filters .limo-filter-rule .limo-input {
+    grid-column: 1/3;
   }
 }

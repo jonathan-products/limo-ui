@@ -1,6 +1,6 @@
 import { DataGrid, InlineEdit, KanbanBoard, type TableColumn } from "@limo-ui/react"
 import { CalendarDays, Expand, ArrowUpRight } from "lucide-react"
-import { useLayoutEffect, useRef, useState } from "react"
+import { type CSSProperties, useLayoutEffect, useRef, useState } from "react"
 import type { Locale } from "../../i18n"
 import type { Copy } from "./copy"
 import { headline, groupRows, rank, check, options, type View, type Story, type Stack } from "./model"
@@ -23,7 +23,22 @@ export function Cover({ id }: { id: string }) {
       />
       <path d="M0 34H80V48H0Z" fill="var(--at-sky)" />
       <path d="M0 39H30M16 44H37M58 37H72" stroke="var(--at-sun)" strokeWidth="1.5" />
-      {n % 3 === 0 ? (
+      {n % 7 === 6 ? (
+        <path
+          d="M0 42L15 30L32 44L42 37L68 43L80 40V48H0ZM33 33H46L44 36H36ZM39 32V18L33 32ZM41 32V20L46 32Z"
+          fill="var(--at-land)"
+        />
+      ) : n % 7 === 5 ? (
+        <path
+          d="M0 48V41H9V26L15 19L21 26V35H30V17L32 13L34 17V35H56V29L64 22L72 29V41H80V48Z"
+          fill="var(--at-land)"
+        />
+      ) : n % 7 === 4 ? (
+        <path
+          d="M0 48V39L12 36L13 19H15L16 35L31 42L54 39L58 14H60L61 38L80 31V48ZM9 29L14 13L20 29ZM50 28L59 6L69 28Z"
+          fill="var(--at-land)"
+        />
+      ) : n % 3 === 0 ? (
         <path d="M80 48H15L46 32H53L55 13H53L59 7L65 13H63L65 33L80 30Z" fill="var(--at-land)" />
       ) : n % 3 === 1 ? (
         <path
@@ -144,39 +159,63 @@ function Board(props: Props) {
   const { rows, view, t, locale, change, edit } = props
   const stack = view.group === "none" ? "stage" : view.group
   const groups = groupRows(rows, stack)
+  const board = useRef<HTMLDivElement>(null)
+  const counts = Object.fromEntries(
+    groups.map((g, i) => ["--at-total-" + i, JSON.stringify(String(g.rows.length))]),
+  )
   return (
-    <KanbanBoard
-      className="at-board"
-      columns={groups.map((g) => ({ id: g.id, title: label(g.id, t) + " · " + g.rows.length }))}
-      cards={rows.map((row) => ({
-        id: row.id,
-        columnId: row[stack],
-        title: headline(row, locale),
-        description: (
-          <>
-            <button
-              type="button"
-              className="at-picture"
-              onClick={(e) => edit(row, e.currentTarget)}
-              aria-label={t.open + " " + headline(row, locale)}
-            >
-              <Cover id={row.id} />
-              <ArrowUpRight size={16} />
-            </button>
-            <span className="at-card-meta">
-              <span data-tone={row.stage}>{t[row.stage]}</span>
-              {t[row.channel]}
-            </span>
-            <span className="at-card-meta">
-              <strong>{row.owner}</strong>
-              {dateLabel(row, locale)}
-            </span>
-          </>
-        ),
-      }))}
-      onMove={(id, value) => change(id, { [stack]: value })}
-      moveLabel={(card) => t.move + " " + card.title}
-    />
+    <div ref={board} style={counts as CSSProperties}>
+      <div className="at-jump" role="navigation" aria-label={t.jump}>
+        {groups.map((g, i) => (
+          <button
+            type="button"
+            key={g.id}
+            onClick={() => {
+              const section = board.current!.querySelectorAll<HTMLElement>(".limo-kanban-column")[i]
+              section.tabIndex = -1
+              section.focus({ preventScroll: true })
+              section.scrollIntoView?.({ block: "start" })
+            }}
+          >
+            {label(g.id, t)} <b>{g.rows.length}</b>
+          </button>
+        ))}
+      </div>
+      <KanbanBoard
+        className="at-board"
+        columns={groups.map((g) => ({ id: g.id, title: label(g.id, t) }))}
+        cards={rows.map((row) => ({
+          id: row.id,
+          columnId: row[stack],
+          title: headline(row, locale),
+          description: (
+            <>
+              <button
+                type="button"
+                className="at-picture"
+                onClick={(e) => edit(row, e.currentTarget)}
+                aria-label={t.open + " " + headline(row, locale)}
+              >
+                <Cover id={row.id} />
+                <ArrowUpRight size={16} />
+              </button>
+              <span className="at-card-meta">
+                <span data-tone={stack === "stage" ? row.channel : row.stage}>
+                  {t[stack === "stage" ? row.channel : row.stage]}
+                </span>
+                {stack === "stage" ? row.owner : t[row.channel]}
+              </span>
+              <span className="at-card-meta">
+                {stack !== "stage" && <strong>{row.owner}</strong>}
+                {dateLabel(row, locale)}
+              </span>
+            </>
+          ),
+        }))}
+        onMove={(id, value) => change(id, { [stack]: value })}
+        moveLabel={(card) => t.move + " " + card.title}
+      />
+    </div>
   )
 }
 export function Stories(props: Props) {

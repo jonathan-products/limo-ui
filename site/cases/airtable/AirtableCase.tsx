@@ -25,7 +25,7 @@ export function AirtableCase({ locale: override }: { locale?: Locale } = {}) {
   const [filters, toggle] = useState(false)
   const [panel, show] = useState<Panel>()
   const [notice, notify] = useState<Notice>()
-  const [hidden, warn] = useState(false)
+  const [hidden, warn] = useState(0)
   const [revision, refresh] = useState(0)
   const search = useRef<HTMLInputElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -45,14 +45,16 @@ export function AirtableCase({ locale: override }: { locale?: Locale } = {}) {
   const marked = rows.filter((r) => selected.includes(r.id))
   function showView(next: View) {
     display(next)
-    select([])
+    const kept = visible(db.rows, next, locale)
+    select(next.layout === "board" ? [] : selected.filter((id) => kept.some((r) => r.id === id)))
     notify(undefined)
-    warn(false)
+    warn(0)
   }
   function pick(id: string) {
     const target = saved.find((item) => item.id === id)!
     choose(id)
     showView(target.settings)
+    select([])
     toggle(false)
   }
   function reset() {
@@ -75,7 +77,9 @@ export function AirtableCase({ locale: override }: { locale?: Locale } = {}) {
     const next = update(db, ids, patch)
     if (next === db) return
     const after = visible(next.rows, view, locale)
-    const missing = (ids.length ? ids : [next.rows[0].id]).some((id) => !after.some((row) => row.id === id))
+    const missing = (ids.length ? ids : [next.rows[0].id]).filter(
+      (id) => !after.some((row) => row.id === id),
+    ).length
     const regroup = view.layout === "grid" && view.group !== "none" && view.group in patch
     if (missing) {
       refresh(revision + 1)
@@ -92,7 +96,7 @@ export function AirtableCase({ locale: override }: { locale?: Locale } = {}) {
     write(next)
     select([])
     notify(dir === "undo" ? "undone" : "redone")
-    warn(false)
+    warn(0)
     heading.current?.focus()
   }
   const controls = {
@@ -211,7 +215,13 @@ export function AirtableCase({ locale: override }: { locale?: Locale } = {}) {
           <div className="at-empty">
             <SearchX size={28} />
             <strong>{t.noData}</strong>
-            <p>{t.hint}</p>
+            <p>{hidden ? t.filtered(hidden) : t.hint}</p>
+            {!!hidden && db.past.length > 0 && (
+              <Button size="sm" className="at-main-action" onClick={() => travel("undo")}>
+                <Undo2 size={15} />
+                {t.restore}
+              </Button>
+            )}
             <Button size="sm" variant="secondary" onClick={reset}>
               {t.reset}
             </Button>
@@ -256,7 +266,7 @@ export function AirtableCase({ locale: override }: { locale?: Locale } = {}) {
             const id = "custom" + ++counter.current
             store([...custom, { id, name, settings: view }])
             choose(id)
-            warn(false)
+            warn(0)
             notify("saved")
             close()
           }}

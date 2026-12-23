@@ -22,7 +22,8 @@ type SaveProps = Surface & {
 }
 export function ViewPanel({ t, open, close, origin, saved, current, pick, save, remove }: SaveProps) {
   const [error, report] = useState<"long" | "duplicate">()
-  const input = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const [name, write] = useState("")
   function submit(name: string) {
     const names = [
       ...saved.map((v) => v.name),
@@ -33,7 +34,7 @@ export function ViewPanel({ t, open, close, origin, saved, current, pick, save, 
     ]
     if (name.length > 32 || names.some((n) => n.toLowerCase() === name.toLowerCase())) {
       report(name.length > 32 ? "long" : "duplicate")
-      input.current?.querySelector("input")?.focus()
+      input.current?.focus()
       return
     }
     save(name)
@@ -42,6 +43,7 @@ export function ViewPanel({ t, open, close, origin, saved, current, pick, save, 
     <Dialog
       className="at-popup"
       title={t.manage}
+      initialFocus={input}
       description={t.viewHint}
       open={open}
       onOpenChange={(next) => {
@@ -49,15 +51,36 @@ export function ViewPanel({ t, open, close, origin, saved, current, pick, save, 
       }}
       finalFocus={origin}
     >
-      <div ref={input} onInput={() => report(undefined)}>
+      <div>
         <SavedViews
           label={t.views}
           views={saved.map((item) => ({ id: item.id, label: item.name, protected: item.id in presets }))}
           value={current.id}
           onValueChange={pick}
           onRemove={remove}
-          onSave={submit}
         />
+        <form
+          className="at-new-view"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (name.trim()) submit(name.trim())
+          }}
+        >
+          <Input
+            ref={input}
+            value={name}
+            aria-label={t.viewName}
+            placeholder={t.viewName}
+            aria-invalid={!!error}
+            onValueChange={(v) => {
+              report(undefined)
+              write(v)
+            }}
+          />
+          <Button size="sm" type="submit" className="at-main-action" disabled={!name.trim()}>
+            {t.save}
+          </Button>
+        </form>
         {error && (
           <p className="at-error" role="alert">
             {t[error]}
@@ -75,16 +98,18 @@ export function EditPanel({ t, locale, open, close, origin, records, save }: Edi
   const [patch, set] = useState<Partial<Story>>({})
   const [attempted, attempt] = useState(false)
   const title = useRef<HTMLInputElement>(null)
-  const draft = { ...row, ...patch }
+  const { title: edited, ...fields } = patch
+  const normalized = edited?.trim() === headline(row, locale) ? fields : patch
+  const draft = { ...row, ...normalized }
   const error = check(draft)
   const changes = records.filter((r) =>
-    Object.entries(patch).some(([key, value]) => r[key as keyof Story] !== String(value).trim()),
+    Object.entries(normalized).some(([key, value]) => r[key as keyof Story] !== String(value).trim()),
   )
   const disabled = !creating && !changes.length
   function commit() {
     attempt(true)
     if (disabled || error) return
-    save(creating ? draft : patch)
+    save(creating ? draft : normalized)
   }
   const pick = (key: Stack) => (
     <label>

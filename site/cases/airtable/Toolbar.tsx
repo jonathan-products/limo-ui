@@ -29,8 +29,7 @@ export function Sidebar({ t, saved, current, pick, save, rows, view, set }: Cont
               onClick={() => pick(item.id)}
             >
               <Icon size={16} />
-              <span>{item.name}</span>
-              <small>{visible(rows, item.settings).length}</small>
+              <span>{item.name}</span> <small>{visible(rows, item.settings).length}</small>
             </button>
           )
         })}
@@ -49,8 +48,7 @@ export function Sidebar({ t, saved, current, pick, save, rows, view, set }: Cont
             onClick={() => set({ stage: view.stage === key ? "" : key })}
           >
             <i data-tone={key} />
-            {t[key]}
-            <small>{rows.filter((r) => r.stage === key).length}</small>
+            {t[key]} <small>{rows.filter((r) => r.stage === key).length}</small>
           </button>
         ))}
       </div>
@@ -68,7 +66,8 @@ type Props = Controls & {
 const sortFields = ["date", "title", "stage", "owner", "channel"] as const
 export function Toolbar(props: Props) {
   const { t, saved, pick, current, view, set, save, filters, toggle, active, search, add, reset } = props
-  const dirty = view !== current.settings
+  const dirty = JSON.stringify(view) !== JSON.stringify(current.settings)
+  const restored = useRef<HTMLButtonElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const board = view.layout === "board"
   const group = board && view.group === "none" ? "stage" : view.group
@@ -91,7 +90,10 @@ export function Toolbar(props: Props) {
               size="sm"
               title={t.resetView}
               aria-label={t.resetView}
-              onClick={() => pick(current.id)}
+              onClick={() => {
+                restored.current?.focus()
+                pick(current.id)
+              }}
             >
               <RotateCcw size={14} />
             </Button>
@@ -104,6 +106,7 @@ export function Toolbar(props: Props) {
               <button
                 key={id}
                 type="button"
+                ref={current.settings.layout === id ? restored : undefined}
                 aria-pressed={view.layout === id}
                 onClick={() => set({ layout: id })}
               >
@@ -130,10 +133,17 @@ export function Toolbar(props: Props) {
           aria-expanded={filters}
           data-active={!!active || filters}
           onClick={() => toggle(!filters)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") toggle(false)
+          }}
         >
           <Filter size={14} />
-          {t.filter}
-          {active > 0 && <b>{active}</b>}
+          <span>
+            {!filters && active === 1 && (view.stage || view.channel)
+              ? t[view.stage || (view.channel as Story["channel"])]
+              : t.filter}
+          </span>
+          {(filters || active > 1 || view.rules.length > 0) && active > 0 && <b>{active}</b>}
         </Button>
         <label data-active={group !== "none"}>
           <Layers3 size={15} />
