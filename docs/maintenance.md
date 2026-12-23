@@ -72,6 +72,14 @@ Inspect the individual job logs for the candidate revision and failing suite.
 | Case workflows (2/3) | opencode, cursor, n8n, dify, openrouter, supabase, sentry, posthog |
 | Case workflows (3/3) | airtable, notion, slack, calendly, figma, gamma, elevenlabs, granola, raycast |
 
+Each case shard checks its configured Playwright ports against that runner's
+Linux ephemeral range and probes loopback availability before running suites.
+Keep the port preflight and `node --test tests/ci-ports.test.mjs` in CI. The
+probe closes its sockets; another process can still bind before a server starts,
+so a later EADDRINUSE remains a real failure. Do not kill an unknown process or
+claim a port's owner without evidence. Configurations that use a port variable
+to attach to an existing server must keep that behavior: CI uses their default.
+
 When adding a case, include it in exactly one `CASE_DIRS` list and register
 its coverage command. Run `ruby tests/ci.rb` from the repository root with
 Ruby's standard library, Bash, Git and Node. This checks the workflow against
@@ -113,7 +121,7 @@ Once the checks land, removing a gate is a change requiring explicit review.
    `ATLAS_PORT`, `RELAYTIME_PORT`, `SONORA_PORT` or `GLINT_PORT` only to
    attach to an existing server. Otherwise Codex, Langfuse, n8n, Supabase,
    Airtable, Calendly, ElevenLabs and Raycast start their own servers on
-   57572, 57672, 57881, 57961, 57967, 57973, 57979 and 57989 respectively.
+   24572, 24672, 24881, 24961, 24967, 24973, 24979 and 24989 respectively.
    For dev entry changes also start a
    private Vite server and run `npm run check:dev` with the matching `LIMO_PORT`.
 4. Run `npm run check:package`. Confirm any new public symbols, declarations

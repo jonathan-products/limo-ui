@@ -103,3 +103,24 @@ write outcome uncertain and the browser download encountered a policy 403.
 Follow the read-back and bounded-retry procedure in
 [maintenance](maintenance.md#ambiguous-writes-and-network-policy); a denied
 download is not a passed Playwright run. Record the browser and version used.
+
+## Separate port conflicts from missed animation observations
+
+[Pages run 51392934030](https://github.com/jonathan-products/limo-ui/actions/runs/51392934030)
+reported a case-server bind failure on port 54924, and independently a
+PixelReveal intermediate-frame assertion timed out. The process occupying the
+port and the reason for the missed sample were not identified. In the local
+Linux diagnostic environment 54924 is inside its 32768–60999 ephemeral range;
+this is a possible collision mechanism, not proof of the CI occupant.
+[The case-port preflight](../scripts/check-ci-ports.mjs) checks actual runner
+range and attempts a non-destructive bind; [its tests](../tests/ci-ports.test.mjs)
+exercise invalid, duplicate, ephemeral and occupied ports. Its probes are not
+reservations and cannot eliminate later bind races.
+
+[PixelReveal's browser regression](../e2e/pixel-reveal.spec.ts) records real
+canvas pixels after a callback paints a frame, rather than requiring a later
+cross-process poll to land within that frame. Both images must still contain
+between 1 and 24 matching sampled pixels during their respective transitions;
+the final image, accessibility and stable geometry remain checked. A missed
+short-lived frame is a plausible explanation for the timeout, not a confirmed
+root cause. Verify with the Playwright-pinned browser and retain evidence.

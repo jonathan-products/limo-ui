@@ -67,6 +67,13 @@ ci = workflow("pr-ci")
 jobs = ci.fetch("jobs")
 inventory([jobs.fetch("project")], "vitest")
 shards = %w[cases_1 cases_2 cases_3].map { |id| jobs.fetch(id) }
+raise "Missing port guard tests" unless jobs.fetch("project").fetch("steps").any? { |step| step["run"] == "node --test tests/ci-ports.test.mjs" }
+shards.each do |job|
+  steps = job.fetch("steps")
+  preflight = steps.index { |step| step["run"] == "node scripts/check-ci-ports.mjs" }
+  suites = steps.index { |step| step["run"]&.include?("playwright.config.ts") }
+  raise "Missing or late case port preflight" unless preflight && suites && preflight < suites
+end
 inventory(shards, "playwright")
 # Re-run the real shard commands with an omitted case and a cross-shard duplicate.
 names = shards.first.fetch("env").fetch("CASE_DIRS").split

@@ -41,6 +41,7 @@ jobs:
           git show -s --format='sha=%H%ntree=%T' >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
       - run: ruby tests/ci.rb
+      - run: node --test tests/ci-ports.test.mjs
       - run: npm run test:maintenance
       - run: npm run coverage -- --maxWorkers=2
       - name: Enforce coverage for the twenty-three case-local Vitest suites
@@ -70,20 +71,22 @@ jobs:
     outputs: *candidate-outputs
     env:
       CASE_DIRS: linear stack-ai chatgpt perplexity v0 codex multica orca langfuse
-      LINEAR_CASE_PORT: "54921"
-      STACK_AI_PORT: "54923"
-      FOLIO_PORT: "54922"
-      QUARRY_PORT: "54924"
-      V0_PORT: "54925"
+      LINEAR_CASE_PORT: "24921"
+      STACK_AI_PORT: "24923"
+      FOLIO_PORT: "24922"
+      QUARRY_PORT: "24924"
+      V0_PORT: "24925"
       MULTICA_INTEGRATED: "1"
-      MULTICA_PORT: "54926"
-      ORCA_PORT: "54927"
+      MULTICA_PORT: "24926"
+      ORCA_PORT: "24927"
     steps: &case-steps
       - *checkout
       - *setup-node
       - *candidate
       - run: npm ci --ignore-scripts
       - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Check configured case ports
+        run: node scripts/check-ci-ports.mjs
       - name: Exercise each complete browser suite
         run: |
           for case_dir in $CASE_DIRS; do
@@ -98,14 +101,14 @@ jobs:
     env:
       CASE_DIRS: opencode cursor n8n dify openrouter supabase sentry posthog
       OPENCODE_INTEGRATED: "1"
-      OPENCODE_PORT: "54928"
-      PARCEL_PORT: "54929"
+      OPENCODE_PORT: "24928"
+      PARCEL_PORT: "24929"
       DIFY_INTEGRATED: "1"
-      DIFY_PORT: "54930"
-      BOREAL_PORT: "54931"
+      DIFY_PORT: "24930"
+      BOREAL_PORT: "24931"
       SENTRY_INTEGRATED: "1"
-      SENTRY_PORT: "54932"
-      INLET_PORT: "54933"
+      SENTRY_PORT: "24932"
+      INLET_PORT: "24933"
     steps: *case-steps
 
   cases_3:
@@ -116,13 +119,13 @@ jobs:
     env:
       CASE_DIRS: airtable notion slack calendly figma gamma elevenlabs granola raycast
       NOTION_INTEGRATED: "1"
-      NOTION_PORT: "54934"
-      CANOPY_PORT: "54935"
+      NOTION_PORT: "24934"
+      CANOPY_PORT: "24935"
       FIGMA_INTEGRATED: "1"
-      FIGMA_PORT: "54936"
-      PRISM_PORT: "54937"
+      FIGMA_PORT: "24936"
+      PRISM_PORT: "24937"
       GRANOLA_INTEGRATED: "1"
-      GRANOLA_PORT: "54938"
+      GRANOLA_PORT: "24938"
     steps: *case-steps
 
   # Keep the existing required check. A skipped dependency must never pass it.
