@@ -38,18 +38,23 @@ test("search intersects the group and keeps the filtered launch in view when ret
   await expect(group(page)).toHaveValue("")
 })
 
-test("planning data loads with the directory and never creates a case route", async ({ page }) => {
+test("the directory loads implementation references on demand and unknown cases stay unregistered", async ({
+  page,
+}) => {
   const assets: Promise<string>[] = []
   page.on("response", (response) => {
     if (["script", "stylesheet"].includes(response.request().resourceType())) assets.push(response.text())
   })
-  const proposals = async () =>
+  const registryLoaded = async () =>
     (await Promise.all(assets)).some(
-      (text) => text.includes("Figma") && text.includes("Granola") && text.includes("ElevenLabs"),
+      (text) =>
+        text.includes("FigmaCase.tsx") &&
+        text.includes("GranolaCase.tsx") &&
+        text.includes("ElevenLabsCase.tsx"),
     )
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-  expect(await proposals()).toBe(false)
+  expect(await registryLoaded()).toBe(false)
   for (const entry of [
     "MulticaCase.tsx",
     "OrcaCase.tsx",
@@ -66,6 +71,11 @@ test("planning data loads with the directory and never creates a case route", as
     "NotionCase.tsx",
     "SlackCase.tsx",
     "CalendlyCase.tsx",
+    "FigmaCase.tsx",
+    "GammaCase.tsx",
+    "ElevenLabsCase.tsx",
+    "GranolaCase.tsx",
+    "RaycastCase.tsx",
   ]) {
     expect(
       (await Promise.all(assets)).some((text) => text.includes(entry)),
@@ -76,8 +86,8 @@ test("planning data loads with the directory and never creates a case route", as
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Cases" }).click()
   await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
   await expect(launch(page, "Linear")).toBeVisible()
-  expect(await proposals()).toBe(true)
-  for (const path of ["figma", "granola", "elevenlabs"]) {
+  expect(await registryLoaded()).toBe(true)
+  for (const path of ["unlisted", "constructor", "not-registered"]) {
     await page.goto("/#/cases/" + path)
     await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
     await expect(page.locator('main a[href="#/cases/' + path + '"]')).toHaveCount(0)
@@ -90,9 +100,7 @@ test.describe("touch search", () => {
     viewport: { width: 320, height: 740 },
     contextOptions: { reducedMotion: "reduce" },
   })
-  test("clears a missing result, keeps native input focus and finds a planned workflow", async ({
-    page,
-  }) => {
+  test("clears a missing result, keeps native input focus and finds a working studio", async ({ page }) => {
     await page.goto("/")
     await page.getByRole("button", { name: "Open navigation" }).tap()
     await page.getByRole("dialog").getByRole("link", { name: "Cases" }).tap()
@@ -105,23 +113,23 @@ test.describe("touch search", () => {
     await expect(search(page)).toBeFocused()
     await expect(group(page)).toHaveValue("")
     await search(page).fill("ElevenLabs")
-    await expect(page.locator("#case-roadmap h3")).toHaveText(["ElevenLabs"])
-    await expect(page.locator(".case-card")).toHaveCount(0)
+    await expect(page.locator(".case-card h3")).toHaveText(["ElevenLabs"])
+    await expect(launch(page, "ElevenLabs")).toHaveAttribute("href", "#/cases/elevenlabs")
     await expect(launch(page, "Waveform Player")).toBeVisible()
     await search(page).press("Escape")
     await expect(search(page)).toBeFocused()
-    await expect(page.locator(".case-card")).toHaveCount(21)
+    await expect(page.locator(".case-card")).toHaveCount(26)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   })
 
-  test("returns from a roadmap component to the exact documentation link", async ({ page }) => {
+  test("returns from a creative workflow component to the exact documentation link", async ({ page }) => {
     await page.goto("/#/cases")
-    await page.getByRole("button", { name: "5 upcoming" }).tap()
-    const reference = page.locator("#case-roadmap a").last()
+    await group(page).selectOption("creation")
+    const reference = page.locator("#case-creation .case-links a").last()
     const href = await reference.getAttribute("href")
     await reference.tap()
     await expect(page).toHaveURL("/" + href)
-    await expect(page.locator("#case-roadmap")).toHaveCount(0)
+    await expect(page.locator("#case-creation")).toHaveCount(0)
     await page.goBack()
     await expect(reference).toBeFocused({ timeout: 1300 })
     await expect(reference).toBeInViewport({ ratio: 1 })

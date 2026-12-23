@@ -69,8 +69,8 @@ Inspect the individual job logs for the candidate revision and failing suite.
 | Browser job | Suites in execution order |
 | --- | --- |
 | Case workflows (1/3) | linear, stack-ai, chatgpt, perplexity, v0, codex, multica, orca, langfuse |
-| Case workflows (2/3) | opencode, cursor, n8n, dify, openrouter, supabase |
-| Case workflows (3/3) | sentry, posthog, airtable, notion, slack, calendly |
+| Case workflows (2/3) | opencode, cursor, n8n, dify, openrouter, supabase, sentry, posthog |
+| Case workflows (3/3) | airtable, notion, slack, calendly, figma, gamma, elevenlabs, granola, raycast |
 
 When adding a case, include it in exactly one `CASE_DIRS` list and register
 its coverage command. Run `ruby tests/ci.rb` from the repository root with
@@ -89,7 +89,7 @@ Once the checks land, removing a gate is a change requiring explicit review.
    and lines each require 80%. The maintenance suite enforces 80% for lines,
    branches and functions separately from the library.
    Run `npm run coverage -- --config site/cases/<folder>/vitest.config.ts --maxWorkers=2`
-   for each of the 18 cases from `perplexity` through `calendly` in the table.
+   for each of the 23 cases from `perplexity` through `raycast` in the table.
    Each suite enforces the same four 80% thresholds independently. The root
    suite runs `tests/linear-case.test.tsx` and imports the Stack AI and ChatGPT
    locale tests through `tests/case-locale.test.ts`.
@@ -105,15 +105,15 @@ Once the checks land, removing a gate is a change requiring explicit review.
    `npm run e2e -- --config site/cases/<folder>/playwright.config.ts --workers=1`
    for every row's cases, one suite at a time per checkout to avoid Vite locks.
    Copy each job's environment from the workflow. Set `MULTICA_INTEGRATED=1`,
-   `OPENCODE_INTEGRATED=1`, `DIFY_INTEGRATED=1`, `SENTRY_INTEGRATED=1` and
-   `NOTION_INTEGRATED=1`
+   `OPENCODE_INTEGRATED=1`, `DIFY_INTEGRATED=1`, `SENTRY_INTEGRATED=1`,
+   `NOTION_INTEGRATED=1`, `FIGMA_INTEGRATED=1` and `GRANOLA_INTEGRATED=1`
    for gallery entry. Leave `PATCHWORK_ISOLATED`, `LUMEN_ISOLATED`,
    `ORCA_LOCALE_ISOLATED`, `*_PREVIEW` and `*_LOCAL_HOST` flags unset.
    Set `PATCHWORK_PORT`, `LUMEN_PORT`, `SWITCHYARD_PORT`, `GROVE_PORT`,
-   `ATLAS_PORT` or `RELAYTIME_PORT` only to
+   `ATLAS_PORT`, `RELAYTIME_PORT`, `SONORA_PORT` or `GLINT_PORT` only to
    attach to an existing server. Otherwise Codex, Langfuse, n8n, Supabase,
-   Airtable and Calendly start their own servers on
-   57572, 57672, 57881, 57961, 57967 and 57973 respectively.
+   Airtable, Calendly, ElevenLabs and Raycast start their own servers on
+   57572, 57672, 57881, 57961, 57967, 57973, 57979 and 57989 respectively.
    For dev entry changes also start a
    private Vite server and run `npm run check:dev` with the matching `LIMO_PORT`.
 4. Run `npm run check:package`. Confirm any new public symbols, declarations

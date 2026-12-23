@@ -57,7 +57,7 @@ test.describe("touch case previews", () => {
             )
           }),
         )
-        expect(links).toHaveLength(Math.min(projects.length, 21) + 1)
+        expect(links).toHaveLength(projects.length + 1)
         expect(links.every(Boolean), theme + " " + width).toBe(true)
       }
     }
@@ -105,4 +105,99 @@ test.describe("narrow case directory", () => {
     )
     expect(clipped).toEqual([])
   })
+})
+
+test.describe("constrained featured gallery", () => {
+  test.use({
+    hasTouch: true,
+    viewport: { width: 320, height: 740 },
+    contextOptions: { reducedMotion: "reduce" },
+  })
+  test("preserves readable cards and keyboard access with a narrower content area", async ({ page }) => {
+    test.setTimeout(90_000)
+    for (const locale of ["en", "zh-CN"]) {
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((mode) => localStorage.setItem("limo:theme", mode), theme)
+        await page.goto(`/?lang=${locale}`)
+        await page.evaluate(() => document.fonts.ready)
+        const gallery = page.locator(".home-case-list")
+        // Reserve another 15px to cover a classic scrollbar or a narrower containing block.
+        await gallery.evaluate((el) => {
+          el.style.width = "calc(100% - 15px)"
+        })
+        const tall = await gallery
+          .locator("article")
+          .evaluateAll((cards) =>
+            cards
+              .filter((card) => card.getBoundingClientRect().height > 130)
+              .map((card) => card.querySelector("h3")?.textContent),
+          )
+        expect(tall, `${locale}, ${theme}`).toEqual([])
+        const clipped = await gallery
+          .locator("article p")
+          .evaluateAll(
+            (nodes) =>
+              nodes.filter(
+                (node) =>
+                  node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1,
+              ).length,
+          )
+        expect(clipped, `${locale}, ${theme}`).toBe(0)
+        const last = gallery.locator("a").last()
+        await gallery.focus()
+        await page.keyboard.press("End")
+        await last.focus()
+        await expect(last).toBeInViewport({ ratio: 1 })
+        await expect(gallery).toHaveCSS("mask-image", "none")
+      }
+    }
+  })
+})
+
+test("the featured collection keeps component browsing near and returns to the last launch", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const list = page.getByRole("region", { name: "Browse case gallery" })
+  await expect(list).toBeVisible()
+  expect(
+    await list.evaluate((el) => el.scrollHeight > el.clientHeight && el.clientHeight < innerHeight),
+  ).toBe(true)
+  await list.focus()
+  await page.keyboard.press("End")
+  const card = list.getByRole("link", { name: "Raycast", exact: true })
+  await card.press("Enter")
+  await expect(page.locator(".gl-top input")).toBeFocused()
+  await page.goBack()
+  await expect(card).toBeFocused()
+  await expect(card).toBeInViewport({ ratio: 1 })
+  await expect(list).toBeInViewport()
+})
+
+test("gallery edges signal additional rows without fading keyboard focus or the last row", async ({
+  page,
+}) => {
+  const list = page.getByRole("region", { name: "Browse case gallery" })
+  const first = list.locator("a").first()
+  const last = list.locator("a").last()
+  await expect(first).toBeVisible()
+  await expect(list).toHaveAttribute("data-scroll", "start")
+  await expect(list).not.toHaveCSS("mask-image", "none")
+  await list.evaluate((el) => {
+    el.scrollTop = el.scrollHeight / 2
+  })
+  await expect(list).toHaveAttribute("data-scroll", "middle")
+  await list.evaluate((el) => {
+    el.scrollTop = el.scrollHeight
+  })
+  await expect(list).toHaveAttribute("data-scroll", "end")
+  await last.focus()
+  await expect(last).toBeInViewport({ ratio: 1 })
+  await expect(list).toHaveCSS("mask-image", "none")
+  await first.focus()
+  await expect(first).toBeInViewport({ ratio: 1 })
+  await expect(list).toHaveAttribute("data-scroll", "start")
+  await page.emulateMedia({ forcedColors: "active" })
+  await first.blur()
+  await expect(list).toHaveCSS("mask-image", "none")
 })

@@ -1,6 +1,11 @@
 import "./illustration.css"
 import {
   ArrowUp,
+  AudioWaveform,
+  Command,
+  NotebookTabs,
+  PenTool,
+  Presentation,
   CalendarClock,
   MessagesSquare,
   NotebookPen,
@@ -39,6 +44,7 @@ import {
   Sparkles,
   TextCursorInput,
 } from "lucide-react"
+import { Ride, Deck, Soundtrack, Minutes, Launcher } from "./CreativeArt"
 import { Appointment, Brief, CoverThread } from "./TeamArt"
 import { Incident, Conversion, Editorial } from "./WorkspaceArt"
 import type { Project } from "./registry"
@@ -672,6 +678,11 @@ function Policies() {
 }
 
 const art = {
+  figma: Ride,
+  gamma: Deck,
+  elevenlabs: Soundtrack,
+  granola: Minutes,
+  raycast: Launcher,
   notion: Brief,
   slack: CoverThread,
   calendly: Appointment,
@@ -695,6 +706,11 @@ const art = {
   codex: Patch,
 }
 const compact = {
+  figma: PenTool,
+  gamma: Presentation,
+  elevenlabs: AudioWaveform,
+  granola: NotebookTabs,
+  raycast: Command,
   notion: NotebookPen,
   slack: MessagesSquare,
   calendly: CalendarClock,

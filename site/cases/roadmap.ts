@@ -17,43 +17,7 @@ export type Proposal = {
   building?: boolean
 }
 
-export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = [
-  {
-    group: "creation",
-    items: [
-      {
-        name: "Figma",
-        summary: "Inspect a layer and compare changes to its color.",
-        summaryZh: "检查图层，对比颜色变化。",
-        related: ["TreeView", "ColorPicker"],
-      },
-      {
-        name: "Gamma",
-        summary: "Turn an outline into slides and compare deck versions.",
-        summaryZh: "将提纲生成幻灯片，比较不同版本。",
-        related: ["ArtifactPanel", "ArtifactVersionHistory"],
-      },
-      {
-        name: "ElevenLabs",
-        summary: "Compare voice takes and trim a clip for export.",
-        summaryZh: "试听不同录音，裁剪并导出片段。",
-        related: ["WaveformPlayer", "AudioTrim"],
-      },
-      {
-        name: "Granola",
-        summary: "Review a meeting transcript and edit the action notes.",
-        summaryZh: "核对会议转录，编辑待办事项。",
-        related: ["LiveTranscript", "RichTextEditor"],
-      },
-      {
-        name: "Raycast",
-        summary: "Find an action and assign a shortcut for the next run.",
-        summaryZh: "查找操作，为下次使用设置快捷键。",
-        related: ["CommandPalette", "KeyboardShortcut"],
-      },
-    ],
-  },
-]
+export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = []
 
 const en = {
   live: " live",

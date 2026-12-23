@@ -30,6 +30,11 @@ test("returning to Cases restores keyboard position on the launch card", async (
     "Notion",
     "Slack",
     "Calendly",
+    "Figma",
+    "Gamma",
+    "ElevenLabs",
+    "Granola",
+    "Raycast",
   ]) {
     const card = page.getByRole("link", { name, exact: true })
     await card.press("Enter")
@@ -45,6 +50,8 @@ test("returning to Cases restores keyboard position on the launch card", async (
 test("Source starts on the file, keeps long lines readable and handles rapid changes", async ({ page }) => {
   await page.goto("/#/cases/linear")
   const source = page.getByRole("button", { name: "Source", exact: true })
+  // A deep link renders the disabled toolbar before the lazy case registry arrives.
+  await expect(source).toBeEnabled()
   await source.press("Enter")
   const drawer = page.getByRole("dialog", { name: "Source code" })
   const files = drawer.getByLabel("Source file")
@@ -94,6 +101,11 @@ test.describe("compact shell", () => {
     "Notion",
     "Slack",
     "Calendly",
+    "Figma",
+    "Gamma",
+    "ElevenLabs",
+    "Granola",
+    "Raycast",
   ]
   test("keeps fifteen rows above the fold and every launch and reference reachable by touch", async ({
     page,

@@ -20,9 +20,9 @@ After installing Playwright Chromium, run `LIMO_TEST_LIVE=1 npm run e2e` to chec
 
 Open **Cases** from the home page, library sidebar or mobile navigation. Search for “examples” with ⌘K or Ctrl+K. Choose a workspace, then open **Source** to inspect its React, data and CSS files or open a component reference in a new tab while keeping the workspace open. The file picker gets focus first. Toggle **Wrap lines** or use **Copy code** for the full file. On narrow screens, **Expand** gives the component links more space. Escape returns to Source. Reopening the drawer restores the selected file, wrapping choice and scroll position for each file. Leaving or reloading the workspace page resets the simulation. The desktop and mobile views use the same fictional data. They need no accounts, network services or model keys.
 
-Launch an example directly from **Featured cases** or choose **View all cases** for the directory. Filter by group, then search by product, task or component. For example, choose **Agents & engineering** and enter “Run Trace” to find Codex, Multica and Orca with direct links to Run Trace. Escape clears the query. **Reset filters** clears an empty result and puts focus back in the search field. Return from a case or component with Browser Back to resume at the same link.
+Scroll **Featured cases** to launch any of the 26 examples. Use Tab or focus the gallery and press Page Down to reach later projects. Choose **View all cases** for the directory. Filter by group, then search by product, task or component. For example, choose **Agents & engineering** and enter “Run Trace” to find Codex, Multica and Orca with direct links to Run Trace. Escape clears the query. **Reset filters** clears an empty result and puts focus back in the search field. Return from a case or component with Browser Back to resume at the same link.
 
-The four groups cover **Creation & productivity** (ChatGPT, v0 and Calendly), **Data & collaboration** (Linear, PostHog, Airtable, Notion and Slack), **AI workflows** (Stack AI, Perplexity, Langfuse, n8n, Dify and OpenRouter) and **Agents & engineering** (Codex, Multica, Orca, OpenCode, Cursor, Supabase and Sentry). These are original, product-inspired examples with local simulations. Research uses a fixed set of records. Dashboard edits change validated settings. Code review updates an in-memory file tree and simulates checks.
+The four groups cover **Creation & productivity** (ChatGPT, v0, Calendly, Figma, Gamma, ElevenLabs, Granola and Raycast), **Data & collaboration** (Linear, PostHog, Airtable, Notion and Slack), **AI workflows** (Stack AI, Perplexity, Langfuse, n8n, Dify and OpenRouter) and **Agents & engineering** (Codex, Multica, Orca, OpenCode, Cursor, Supabase and Sentry). These are original, product-inspired examples with local simulations. Research uses a fixed set of records. Dashboard edits change validated settings. Code review updates an in-memory file tree and simulates checks.
 
 | Example and guide | Named export | Local route | Try this |
 | --- | --- | --- | --- |
@@ -47,10 +47,15 @@ The four groups cover **Creation & productivity** (ChatGPT, v0 and Calendly), **
 | [Notion · Fieldnotes](../site/cases/notion/README.md) | `NotionCase` | [#/cases/notion](http://127.0.0.1:5188/#/cases/notion) | Edit a brief, review suggested wording and resolve a discussion on the original block. |
 | [Slack · Canopy](../site/cases/slack/README.md) | `SlackCase` | [#/cases/slack](http://127.0.0.1:5188/#/cases/slack) | Review a cover, retry a reply and follow a summary item to its source. |
 | [Calendly · Meridian](../site/cases/calendly/README.md) | `CalendlyCase` | [#/cases/calendly](http://127.0.0.1:5188/#/cases/calendly) | Check times across zones, hold a slot and resolve a conflict when restoring a booking. |
+| [Figma · Switchline](../site/cases/figma/README.md) | `FigmaCase` | [#/cases/figma](http://127.0.0.1:5188/#/cases/figma) | Inspect a layer, pin feedback and compare the revised design. |
+| [Gamma · Prism](../site/cases/gamma/README.md) | `GammaCase` | [#/cases/gamma](http://127.0.0.1:5188/#/cases/gamma) | Generate slides from an outline, revise a card and restore an earlier version. |
+| [ElevenLabs · Sonora](../site/cases/elevenlabs/README.md) | `ElevenLabsCase` | [#/cases/elevenlabs](http://127.0.0.1:5188/#/cases/elevenlabs) | Compare locally synthesized takes, trim a clip and export a WAV. |
+| [Granola · Daymark](../site/cases/granola/README.md) | `GranolaCase` | [#/cases/granola](http://127.0.0.1:5188/#/cases/granola) | Follow a decision to the transcript, correct its source and assign a task. |
+| [Raycast · Glint](../site/cases/raycast/README.md) | `RaycastCase` | [#/cases/raycast](http://127.0.0.1:5188/#/cases/raycast) | Find a command, resolve a shortcut conflict and preview task edits. |
 
 Atlas uses [Inline Edit](../site/examples/InlineEdit.tsx) with a controlled title. Before the first keystroke, the input follows updates to `value`, including a changed translation. Once edited, the draft stays intact even when empty. Confirming an unchanged title leaves the undo history alone.
 
-On the site, ⌘K or Ctrl+K finds workspaces. Inside Relay it opens issue commands and inside Folio it searches conversations. In Switchback it opens session commands. In the Parcel editor it starts an inline edit. The shortcut leaves the workflow editor and Source drawer alone. Escape closes a dialog and returns focus to the trigger. The Cases link returns to the launch card.
+On the site, ⌘K or Ctrl+K finds workspaces. Inside Relay it opens issue commands and inside Folio it searches conversations. In Switchback it opens session commands. In the Parcel editor it starts an inline edit. In Glint search it opens actions for the selected command. The shortcut leaves the workflow editor and Source drawer alone. Escape closes a dialog and returns focus to the trigger. The Cases link returns to the launch card.
 
 The Source drawer links each example to the controls it uses. Try [Command Palette](https://limoui.com/#/components/CommandPalette) and [Checkbox](https://limoui.com/#/components/Checkbox) for Relay, [Workflow Surface](https://limoui.com/#/components/WorkflowSurface) and [Run Trace](https://limoui.com/#/components/RunTrace) for Feedback digest, and [Tool Call Inspector](https://limoui.com/#/components/ToolCallInspector) and [Code Block](https://limoui.com/#/components/CodeBlock) for Folio. These workspaces use existing public APIs. The simulation and fictional data stay in the site.
 
@@ -62,7 +67,7 @@ Quarry connects [Inline Citation](https://limoui.com/#/components/InlineCitation
 
 ### Registering a workspace
 
-The [site language control](i18n.md) updates Home, the directory, all twenty-one workspaces and the Source drawer in place. Try [Lumen in Chinese](http://127.0.0.1:5188/?lang=zh-CN#/cases/langfuse). The shell passes the same locale to the view and the library provider. Use both in standalone bilingual previews. Omit both for English. Keep `categoryZh` and `summaryZh` next to each English project description. Directory search indexes both languages so a language change keeps the same results. Keep product names, component IDs, code and user input intact. See the [label overrides](../site/cases/langfuse/README.md#reusable-label-overrides) for RunTrace, TraceFlameGraph, FilterBuilder, CodeBlock and charts. Use optional `TraceSpan.keywords` for stable search aliases across locales.
+The [site language control](i18n.md) updates Home, the directory, all 26 workspaces and the Source drawer in place. Try [Lumen in Chinese](http://127.0.0.1:5188/?lang=zh-CN#/cases/langfuse). The shell passes the same locale to the view and the library provider. Use both in standalone bilingual previews. Omit both for English. Keep `categoryZh` and `summaryZh` next to each English project description. Directory search indexes both languages so a language change keeps the same results. Keep product names, component IDs, code and user input intact. See the [label overrides](../site/cases/langfuse/README.md#reusable-label-overrides) for RunTrace, TraceFlameGraph, FilterBuilder, CodeBlock and charts. Use optional `TraceSpan.keywords` for stable search aliases across locales.
 
 Each case has a named view with no required props. The shell owns the main landmark, theme, back link and Source drawer. Use the available height under the toolbar and keep keyboard shortcuts inside the active view. Cancel timers and pending work on unmount.
 
@@ -82,13 +87,9 @@ Open [Workflow Surface](../site/examples/WorkflowSurface.tsx) in Components or s
 
 ### Case roadmap
 
-The [case roadmap](../site/cases/roadmap.ts) lists 5 planned workflows. Their links open candidate component references. Only working examples have launch links.
+All 20 planned additions are available alongside the original six cases. The [case roadmap](../site/cases/roadmap.ts) is empty. Future proposals only appear in the directory when they match the active filters. They can link to components but cannot launch a workspace.
 
-| Workflow | Upcoming examples |
-| --- | --- |
-| Creation & productivity | Figma, Gamma, ElevenLabs, Granola, Raycast |
-
-See the [verification commands](maintenance.md#verification) for the production preview, single-file build and all twenty-one case browser suites.
+See the [verification commands](maintenance.md#verification) for the production preview, single-file build and all 26 case browser suites.
 
 ## Try the local package
 
