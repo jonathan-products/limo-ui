@@ -1,0 +1,201 @@
+.pw-review {
+  grid-area: files;
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.pw-review-head {
+  padding: 16px 22px;
+  flex-wrap: wrap;
+}
+.pw-counts {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 8px;
+  font: 550 12px var(--pw-mono);
+  color: var(--pw-green);
+}
+.pw-counts span + span {
+  color: light-dark(#b53943, #ff959c);
+}
+.pw-scroll {
+  overflow: auto;
+  padding: 0 22px 25px;
+  scroll-padding-block: 8px;
+}
+.pw-file {
+  border: 1px solid var(--limo-border);
+  border-radius: 10px;
+  overflow: clip;
+  margin-bottom: 16px;
+}
+.pw-file button.pw-file-title {
+  width: 100%;
+  background: var(--pw-fill);
+  padding: 11px 14px;
+  font: 520 13px var(--pw-mono);
+  overflow-wrap: anywhere;
+}
+.pw-file-title[aria-expanded="false"] svg:first-child {
+  transform: rotate(-90deg);
+}
+.pw-file-title svg:nth-child(2) {
+  color: var(--pw-accent);
+}
+.pw-file pre,
+.pw-quote pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.65 var(--pw-mono);
+  margin: 0;
+  padding: 14px;
+}
+.pw-diff .limo-diff-wrapper {
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--pw-line);
+}
+.pw-diff table {
+  width: 100%;
+  table-layout: auto;
+}
+.pw-diff thead {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.pw-diff tr {
+  cursor: pointer;
+}
+.pw-diff .limo-diff-table td {
+  padding: 3px 6px;
+  font: 12px/1.44 var(--pw-mono);
+  vertical-align: top;
+}
+.pw-diff .limo-diff-table td:not(:last-child) {
+  text-align: end;
+  width: 40px;
+}
+.pw-diff .limo-diff-table td:last-child {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-inline: 24px 9px;
+  text-indent: -17px;
+}
+.pw-diff .limo-diff-marker {
+  width: 17px;
+  text-indent: 0;
+}
+.pw-diff code {
+  font: 13px/1.44 var(--pw-mono);
+  color: var(--limo-fg);
+}
+.pw-diff tr[data-change="added"] .limo-diff-marker {
+  color: var(--pw-green);
+}
+.pw-diff tr[data-change="removed"] .limo-diff-marker {
+  color: var(--limo-danger);
+}
+.pw-diff tr[data-change="added"] {
+  background: light-dark(#e1f6e9, #153527);
+}
+.pw-diff tr[data-change="removed"] {
+  background: light-dark(#ffebea, #42252a);
+}
+.pw-diff tr[data-change="added"] td:not(:last-child) {
+  background: light-dark(#c6efd6, #1d4734);
+}
+.pw-diff tr[data-change="removed"] td:not(:last-child) {
+  background: light-dark(#ffd6d4, #592d34);
+}
+.pw-diff tr:hover {
+  box-shadow: inset 3px 0 var(--pw-accent);
+}
+.pw-diff td:first-child {
+  position: relative;
+}
+.pw-diff tr:hover td:first-child::before {
+  content: "+";
+  position: absolute;
+  left: 1px;
+  top: 2px;
+  background: var(--limo-ring);
+  color: var(--limo-bg);
+  font-size: 14px;
+  text-align: center;
+  width: 18px;
+  border-radius: 5px;
+}
+.pw-diff-foot {
+  padding: 3px 10px 3px 16px;
+  border-top: 1px solid var(--pw-line);
+  color: var(--limo-muted);
+  font-size: 12px;
+}
+.pw-note p {
+  margin-block: 10px;
+  white-space: pre-wrap;
+}
+.pw-quote {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--pw-fill);
+}
+.pw-quote pre {
+  padding: 4px 0 0;
+}
+.pw-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 54px 20px;
+  color: var(--limo-muted);
+}
+@media (max-width: 800px) {
+  .pw-review-head {
+    padding: 10px 12px;
+  }
+  .pw-scroll {
+    padding: 0 10px 20px;
+  }
+  .pw-file button.pw-file-title {
+    min-height: 44px;
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .pw-diff .limo-diff-table td:not(:last-child) {
+    width: 25px;
+    font-size: 11px;
+    padding-inline: 3px;
+  }
+  .pw-diff code {
+    font-size: 12px;
+  }
+  .pw-keys {
+    display: none;
+  }
+  .pw-diff .limo-diff-table td {
+    padding-block: 6px;
+  }
+  .pw-diff tr:hover td:first-child::before {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .pw-diff tr[data-change="added"] {
+    border-left: 3px solid Highlight;
+  }
+  .pw-tabs button[aria-pressed="true"] {
+    text-decoration: underline;
+  }
+}
+.pw-review .limo-segmented > .limo-check-label {
+  flex: 0 1 auto;
+  min-block-size: 30px;
+  font-size: 13px;
+  white-space: nowrap;
+}
