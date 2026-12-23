@@ -221,3 +221,40 @@
     transition: none;
   }
 }
+.pc-review .pc-review-jump {
+  color: var(--pc-blue);
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+@container parcel-review (width<600px) {
+  .pc-review .limo-review-card {
+    padding: 7px 10px;
+    gap: 4px;
+  }
+  .pc-review .limo-review-card .limo-diff-wrapper {
+    max-height: clamp(76px, 12dvh, 130px);
+  }
+  .pc-review .limo-review-card .limo-artifact-toolbar:last-child {
+    margin: 0;
+    gap: 6px;
+  }
+  .pc-review .limo-review-card .limo-artifact-toolbar:last-child button {
+    min-height: 34px;
+  }
+  .pc-review .limo-review-card .limo-artifact-toolbar:first-child strong {
+    font-size: 12px;
+  }
+  .pc-review .limo-diff-table code {
+    font-size: 11.5px;
+  }
+  .pc-review .limo-diff-table :is(td, th) {
+    padding: 1px 3px;
+  }
+  .pc-review-head button {
+    padding-inline: 4px;
+    gap: 4px;
+  }
+  .pc-review-head {
+    padding-inline: 5px;
+  }
+}

@@ -82,3 +82,33 @@ it("tracks the evidence behind each reply without rewriting older snapshots", ()
   expect(ask(c)).toBe("verified")
   expect(finish(c, plan(c, "tests")).notice).toBe("scope")
 })
+it("requires actual code for an explanation and does not confuse @tests with a test instruction", async () => {
+  const { interpret } = await import("./session")
+  expect(interpret("@tests skip weekends")).toBe("weekend")
+  const s = boot()
+  const tiny = {
+    ...s,
+    refs: [
+      reference(
+        initial,
+        "estimate",
+        initial.estimate.indexOf("estimate"),
+        initial.estimate.indexOf("estimate") + 8,
+      ),
+      reference(initial, "calendar", 0, 1),
+    ],
+  }
+  expect(finish(tiny, plan(tiny, "ask")).notice).toBe("missing")
+})
+it("rejects ambiguous anchors and stale secondary references without broadening edits", async () => {
+  const { relocate } = await import("./session")
+  const s = boot()
+  const loop = checks(initial)[0].ref
+  expect(relocate({ ...initial, estimate: initial.estimate + loop.text }, loop)).toBeNull()
+  expect(relocate({ ...initial, estimate: "// changed" }, loop)).toBeNull()
+  expect(relocate({ ...initial, estimate: "// changed" }, target(initial))).toBeNull()
+  const edited = manual(s, "calendar", "// changed")
+  const request = plan(edited, "weekend", target(initial), "skip weekends", "chat")
+  expect(request.refs).toEqual(s.refs)
+  expect(finish(edited, request).notice).toBe("stale")
+})

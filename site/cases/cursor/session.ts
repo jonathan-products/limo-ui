@@ -21,12 +21,19 @@ export type Notice =
   | "unknown"
   | "stopped"
   | "unsupported"
-  | "duplicate"
+  | "reselect"
   | "pick"
   | "over"
   | "restored"
   | "pending"
-export type Request = { intent: Intent; docs: Docs; refs: Ref[]; selection?: Ref; prompt?: string }
+export type Request = {
+  origin: "chat" | "inline" | "quick"
+  intent: Intent
+  docs: Docs
+  refs: Ref[]
+  selection?: Ref
+  prompt?: string
+}
 export type Turn = Request & {
   answer: "why" | "fixed" | "boundary" | "ready" | "verified" | "unrecognized"
   count: number
@@ -37,14 +44,20 @@ export const limit = 2400
 export const used = (refs: Ref[]) => refs.reduce((n, r) => n + r.text.length, 0)
 export function boot(): Session {
   const refs = [target(initial), reference(initial, "calendar")]
-  const question: Turn = { intent: "ask", refs, docs: initial, answer: "why", count: 0 }
+  const question: Turn = { origin: "chat", intent: "ask", refs, docs: initial, answer: "why", count: 0 }
   return { docs: initial, refs, history: [question], notice: null }
 }
 
 export function attach(refs: Ref[], ref: Ref) {
   return [...refs.filter((x) => x.file !== ref.file), ref]
 }
-export function plan(s: Session, intent: Intent, selection?: Ref, prompt?: string): Request {
+export function plan(
+  s: Session,
+  intent: Intent,
+  selection?: Ref,
+  prompt?: string,
+  origin: Request["origin"] = "quick",
+): Request {
   const scope =
     selection ??
     (intent === "ask"
@@ -52,7 +65,14 @@ export function plan(s: Session, intent: Intent, selection?: Ref, prompt?: strin
       : intent === "weekend"
         ? target(s.docs)
         : reference(s.docs, intent === "month" ? "calendar" : "tests"))
-  return { docs: s.docs, intent, refs: scope ? [scope] : s.refs, selection: scope, prompt }
+  return {
+    origin,
+    docs: s.docs,
+    intent,
+    refs: origin === "chat" || !scope ? s.refs : [scope],
+    selection: scope,
+    prompt,
+  }
 }
 function diagnosis(docs: Docs): Turn["answer"] {
   const rows = checks(docs)
@@ -66,15 +86,17 @@ export function finish(s: Session, r: Request): Session {
   if (used(r.refs) > limit) return { ...s, notice: "over" }
   if (r.intent === "ask") {
     if (
-      !r.refs.some((x) => x.file === "estimate" && x.text.includes("estimate")) ||
-      !r.refs.some((x) => x.file === "calendar" && x.text.trim())
+      !r.refs.some(
+        (x) => x.file === "estimate" && target(s.docs).text && x.text.includes(target(s.docs).text),
+      ) ||
+      !r.refs.some((x) => x.file === "calendar" && x.text.trim() && x.text === s.docs.calendar)
     )
       return { ...s, notice: "missing" }
     const turn: Turn = { ...r, answer: diagnosis(s.docs), count: 0 }
     return { ...s, history: [...s.history, turn], notice: null }
   }
   const patches = suggest(s.docs, r.intent, r.selection)
-  if (!patches.length) return { ...s, notice: r.selection ? "scope" : "duplicate" }
+  if (!patches.length) return { ...s, notice: "scope" }
   const turn: Turn = { ...r, answer: "ready", count: patches.length }
   return {
     ...s,
@@ -110,7 +132,22 @@ export function decide(s: Session, id: string, decision: Decision): Session {
     .reduce(apply, review.base)
   return { ...s, docs, review: { ...review, decisions }, notice: null }
 }
-export function interpret(text: string): Intent | null {
+// A partial reference can move with its unchanged text, but must never expand.
+export function relocate(docs: Docs, r: Ref): Ref | null {
+  const source = docs[r.file]
+  if (source === r.source) return r
+  if (r.start === 0 && r.end === r.source.length) return reference(docs, r.file)
+  if (r.file === "estimate" && r.text === target({ ...docs, estimate: r.source }).text) {
+    const next = target(docs)
+    return next.text ? next : null
+  }
+  const pos = source.indexOf(r.text)
+  if (!r.text || pos < 0 || source.lastIndexOf(r.text) !== pos) return null
+  return reference(docs, r.file, pos, pos + r.text.length)
+}
+export function interpret(prompt: string): Intent | null {
+  const text = prompt.replace(/@(tests|calendar|estimate)\b/g, "")
+
   if (/test|boundary|coverage|用例|测试|边界/i.test(text)) return "tests"
   if (/month|跨月|月份/i.test(text)) return "month"
   if (/weekend|business|working|delivery|friday|周末|双休|工作日|周五|配送/i.test(text)) return "weekend"

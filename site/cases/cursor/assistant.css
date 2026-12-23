@@ -1,4 +1,4 @@
-.pc-assistant {
+.pc-ide .pc-assistant {
   container-name: pc-agent;
   background: var(--pc-bg);
 }
@@ -244,5 +244,83 @@
   }
   .pc-ide .pc-crumb {
     display: none;
+  }
+}
+.pc-compose .pc-toggle-refs {
+  display: none;
+}
+@media (max-width: 899px) {
+  @container pc-agent (width<410px) {
+    .pc-compose {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      gap: 3px;
+      padding: 8px 9px;
+      margin: 4px 10px 10px;
+    }
+    .pc-compose .pc-toggle-refs {
+      display: flex;
+      align-self: flex-start;
+      padding: 3px 5px;
+      font-size: 12px;
+      min-height: 30px;
+      color: var(--pc-blue);
+    }
+    .pc-toggle-refs[aria-expanded="true"] svg:last-child {
+      transform: rotate(90deg);
+    }
+    .pc-compose[data-expanded="false"] .pc-refs[data-empty="false"] {
+      display: none;
+    }
+    .pc-compose .pc-refs {
+      max-height: 84px;
+      overflow: auto;
+    }
+    .pc-compose .limo-mentions .limo-textarea {
+      height: 39px;
+      min-height: 39px;
+    }
+    .pc-compose:focus-within .limo-mentions .limo-textarea:not(:placeholder-shown) {
+      height: 62px;
+    }
+    .pc-log {
+      padding: 12px;
+    }
+    .pc-prompt {
+      padding: 9px 10px;
+    }
+    .pc-identity {
+      margin-top: 13px;
+    }
+    .pc-message p {
+      margin: 6px 0 10px;
+      line-height: 1.58;
+      font-size: 13px;
+    }
+    .pc-prompt .pc-ref button {
+      font-size: 10.5px;
+      padding: 2px 4px;
+      gap: 3px;
+      min-height: 30px;
+    }
+    .pc-calendar {
+      padding: 9px 0;
+      margin-bottom: 8px;
+    }
+    .pc-plain.pc-fast {
+      margin-top: 4px;
+    }
+    .pc-prompt .pc-ref svg:first-child {
+      display: none;
+    }
+  }
+  @container pc-agent (width<340px) {
+    .pc-compose .limo-mentions textarea.limo-textarea {
+      padding: 4px 0;
+    }
+    .pc-identity button {
+      font-size: 11px;
+    }
   }
 }

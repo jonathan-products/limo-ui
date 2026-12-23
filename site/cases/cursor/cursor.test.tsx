@@ -112,7 +112,7 @@ it("revokes decisions on manual editing, including during a running request", ()
     click("Refresh context")
     click("Skip weekends")
     tick()
-    click("Review suggestions")
+    click("Review changes · 2")
     click("Accept Skip weekends")
     click("Reject Clarify UTC naming")
     click("Add edge tests")
@@ -171,5 +171,47 @@ it("filters and opens project files, preserves independent content, and inspects
     expect(button(/Remove estimate.test/)).toBeVisible()
   } finally {
     window.innerWidth = old
+  }
+})
+it("keeps a follow-up draft during generation and treats inline cancellation separately", () => {
+  vi.useFakeTimers()
+  try {
+    const { container } = render(<CursorCase />)
+    const draft = screen.getByLabelText("Message")
+    fireEvent.change(draft, { target: { value: "Why?" } })
+    click("Send message")
+    fireEvent.change(draft, { target: { value: "My next question" } })
+    tick()
+    expect(draft).toHaveValue("My next question")
+    click("Select function")
+    click("Inline edit")
+    click("Suggest edit")
+    fireEvent.keyDown(screen.getByLabelText("Edit instructions"), { key: "Escape" })
+    tick()
+    expect(draft).toHaveValue("My next question")
+    expect(container.querySelectorAll(".pc-message")).toHaveLength(2)
+    expect(screen.queryByRole("button", { name: "Accept Skip weekends" })).toBeNull()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+it("does not expand a pinned loop when refreshing edited source", () => {
+  vi.useFakeTimers()
+  try {
+    render(<CursorCase />)
+    click(/Friday order/)
+    click("Add selection")
+    const area = screen.getByLabelText("src/estimate.ts")
+    fireEvent.change(area, { target: { value: "// keep\n" + initial.estimate } })
+    click("Refresh context")
+    expect(button(/Remove estimate.ts:20–22/)).toBeVisible()
+    click("Agent")
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "skip weekends" } })
+    click("Send message")
+    tick()
+    expect(button("Accept Skip weekends")).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Accept Clarify UTC naming" })).toBeNull()
+  } finally {
+    vi.useRealTimers()
   }
 })

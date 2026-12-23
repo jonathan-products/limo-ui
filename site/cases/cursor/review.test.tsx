@@ -119,3 +119,13 @@ it("returns to pending suggestions and starts each fresh set at the first change
   rerender(<Review {...p} panel="review" s={replacement} />)
   expect(viewport().scrollTop).toBe(0)
 })
+it("cycles directly to the other edit and keeps focus on its source", () => {
+  const p = props()
+  const s = finish(p.s, plan(p.s, "weekend"))
+  const { container } = render(<Review {...p} panel="review" s={s} />)
+  click("Next change 1/2")
+  expect(screen.getByRole("button", { name: /estimate.ts:15/ })).toHaveFocus()
+  click("Next change 2/2")
+  expect(screen.getByRole("button", { name: /estimate.ts:19/ })).toHaveFocus()
+  fireEvent.scroll(container.querySelector(".pc-review-scroll")!)
+})

@@ -28,6 +28,7 @@ import { useLocale, type Locale } from "../../i18n"
 import {
   boot,
   attach,
+  relocate,
   ids,
   decide,
   finish,
@@ -65,11 +66,13 @@ function useParcel(locale: Locale) {
   const positions = useRef<
     Partial<Record<FileId, { start: number; end: number; top: number; left: number }>>
   >({})
-  const [jumpTo, seek] = useState<Ref | null>(null)
+  const [jumpTo, seek] = useState<(Ref & { restore: boolean }) | null>(null)
+  const focusComposer = useRef(false)
   const input = useRef<HTMLTextAreaElement>(null)
   const [expanded, tree] = useState<readonly string[]>(["src", "spec"])
   const notify = (notice: Notice | null) => set((a) => ({ ...a, notice }))
-  function open(id: FileId, range?: Ref) {
+  function open(id: FileId, range?: Ref, generated = false) {
+    if (!generated && job?.origin === "inline") cancel()
     talk(false)
     expand(false)
     select(id)
@@ -77,13 +80,13 @@ function useParcel(locale: Locale) {
     const pos = positions.current[id]
     const next = range ?? reference(s.docs, id, pos?.start ?? 0, pos?.end ?? 0)
     move(next)
-    seek({ ...next })
+    seek({ ...next, restore: !range })
   }
   function jump(ref: Ref) {
     if (ref.source !== s.docs[ref.file]) inspect(ref)
     else open(ref.file, ref)
   }
-  function request(intent: Intent, selection?: Ref, prompt?: string) {
+  function request(intent: Intent, selection?: Ref, prompt?: string, origin: Request["origin"] = "quick") {
     if (job) return
     if (intent !== "ask" && pending(s)) {
       notify("pending")
@@ -91,7 +94,7 @@ function useParcel(locale: Locale) {
       talk(false)
       return
     }
-    start(plan(s, intent, selection, prompt))
+    start(plan(s, intent, selection, prompt, origin))
     notify(null)
   }
   function quick(intent: Intent) {
@@ -116,8 +119,8 @@ function useParcel(locale: Locale) {
   function refresh() {
     set((a) => ({
       ...a,
-      refs: a.refs.map((r) => (r.source === a.docs[r.file] ? r : reference(a.docs, r.file))),
-      notice: null,
+      refs: a.refs.map((r) => relocate(a.docs, r) ?? r),
+      notice: a.refs.some((r) => !relocate(a.docs, r)) ? "reselect" : null,
     }))
   }
   function restore() {
@@ -146,6 +149,7 @@ function useParcel(locale: Locale) {
   function setCode(text: string) {
     set((a) => manual(a, file, text))
     if (panel === "review") show("checks")
+    if (inline) edit(null)
   }
   function onDecide(id: string, d: "accepted" | "rejected" | "pending") {
     set((a) => decide(a, id, d))
@@ -154,10 +158,10 @@ function useParcel(locale: Locale) {
     const next = finish(s, r)
     set(next)
     if (!next.notice) {
-      if (r.prompt && !inline) write("")
+      if (r.origin === "chat" && r.prompt === draft) write("")
       if (r.intent !== "ask" && next.review) {
         const p = next.review.patches[0]
-        open(p.file, reference(next.docs, p.file, p.start, p.start + p.before.length))
+        open(p.file, reference(next.docs, p.file, p.start, p.start + p.before.length), true)
         show("review")
       }
     }
@@ -211,6 +215,7 @@ function useParcel(locale: Locale) {
     seek,
     jump,
     input,
+    focusComposer,
     expanded,
     tree,
     bind,
@@ -365,7 +370,7 @@ function NoticeBar({ p }: { p: Parcel }) {
               onClick={() =>
                 p.set((a) => ({
                   ...a,
-                  refs: [target(a.docs), reference(a.docs, "calendar")],
+                  refs: attach(attach(a.refs, target(a.docs)), reference(a.docs, "calendar")),
                   notice: null,
                 }))
               }

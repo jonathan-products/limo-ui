@@ -151,9 +151,22 @@ export function Review({ s, c, runs, panel, show, onDecide, jump, quick }: Props
   const run = runs[index] ?? s.docs
   const rows = useMemo(() => checks(run), [run])
   const viewport = useRef<HTMLDivElement>(null)
+  const [position, go] = useState(0)
+  function next() {
+    const items = viewport.current?.children
+    if (!items?.length) return
+    const i = (position + 1) % items.length
+    go(i)
+    const card = items[i]
+    card.scrollIntoView({ block: "start" })
+    card.querySelector<HTMLButtonElement>(".pc-review-link")?.focus({ preventScroll: true })
+  }
   useLayoutEffect(() => {
-    if (panel === "review" && viewport.current) viewport.current.scrollTop = 0
-  }, [s.review?.patches, panel])
+    if (panel === "review" && viewport.current) {
+      viewport.current.scrollTop = 0
+      go(0)
+    }
+  }, [s.review?.patches, panel, full])
   const passed = rows.filter((row) => row.expected === row.actual).length
   const stale = ids.some((id) => s.docs[id] !== run[id])
   const expanded = panel !== "closed"
@@ -179,6 +192,16 @@ export function Review({ s, c, runs, panel, show, onDecide, jump, quick }: Props
           {pending(s) > 0 && <span aria-hidden>{pending(s)}</span>}
         </button>
         <div className="pc-review-tools">
+          {panel === "review" && !full && s.review && s.review.patches.length > 1 && (
+            <button
+              className="pc-review-jump"
+              aria-label={c.next + " " + (position + 1) + "/" + s.review.patches.length}
+              onClick={next}
+            >
+              {position + 1}/{s.review.patches.length}
+              <ChevronDown size={12} />
+            </button>
+          )}
           {panel === "checks" && runs.length > 1 && (
             <select
               aria-label={c.history}
@@ -209,6 +232,13 @@ export function Review({ s, c, runs, panel, show, onDecide, jump, quick }: Props
       {expanded && (
         <div
           ref={viewport}
+          onScroll={(e) => {
+            if (panel !== "review" || full) return
+            const el = e.currentTarget
+            const start = el.getBoundingClientRect().top
+            const first = [...el.children].findIndex((x) => x.getBoundingClientRect().bottom > start + 35)
+            if (first >= 0) go(first)
+          }}
           className="pc-review-scroll"
           key={panel === "checks" ? "run-" + index : full ? "full" : "hunks"}
         >

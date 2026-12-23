@@ -85,10 +85,10 @@ function Message({ p, t }: { p: Parcel; t: Turn }) {
       </div>
       <p>
         {c[t.answer]}
-        {t.count > 0 && " · " + t.count + " " + c.count}
+        {t.count > 0 && " · " + t.count + " " + (t.count === 1 ? c.one : c.count)}
       </p>
       {t.answer === "why" && <Timeline c={c} />}
-      {t.count > 0 && s.review?.base === t.docs && (
+      {t.count > 0 && !pending(s) && s.review?.base === t.docs && (
         <button
           className="pc-plain pc-link"
           onClick={() => {
@@ -146,6 +146,13 @@ function Context({ p }: { p: Parcel }) {
 }
 function Composer({ p }: { p: Parcel }) {
   const { s, c, mode, draft } = p
+  const [expanded, expand] = useState(false)
+  useEffect(() => {
+    if (p.focusComposer.current) {
+      p.input.current?.focus()
+      p.focusComposer.current = false
+    }
+  }, [p.focusComposer, p.input])
   function remove(ref: Ref) {
     p.write(draft.replace(new RegExp("@" + ref.file + "\\b", "g"), ""))
     p.set((a) => ({ ...a, refs: a.refs.filter((r) => r.file !== ref.file), notice: null }))
@@ -158,7 +165,7 @@ function Composer({ p }: { p: Parcel }) {
       return
     }
     if (intent === "ask") {
-      p.request(intent, undefined, draft)
+      p.request(intent, undefined, draft, "chat")
       return
     }
     const file = intent === "weekend" ? "estimate" : intent === "tests" ? "tests" : "calendar"
@@ -167,18 +174,29 @@ function Composer({ p }: { p: Parcel }) {
       p.notify("scope")
       return
     }
-    p.request(intent, scope, draft)
+    p.request(intent, scope, draft, "chat")
   }
   const old = s.refs.some((r) => r.source !== s.docs[r.file])
   return (
-    <div className="pc-compose">
+    <div className="pc-compose" data-expanded={expanded}>
+      {s.refs.length > 0 && (
+        <button
+          aria-expanded={expanded}
+          className="pc-plain pc-toggle-refs"
+          onClick={() => expand(!expanded)}
+        >
+          <FileCode2 size={13} />
+          {c.ref} · {s.refs.length}
+          <ChevronRight size={13} />
+        </button>
+      )}
       {old && s.notice !== "stale" && (
         <button className="pc-plain pc-link" onClick={p.refresh}>
           <RefreshCw size={13} />
           {c.refresh}
         </button>
       )}
-      <div className="pc-refs">
+      <div className="pc-refs" data-empty={!s.refs.length}>
         {s.refs.map((r) => (
           <Reference key={r.file} p={p} r={r} remove={() => remove(r)} />
         ))}
@@ -238,8 +256,9 @@ export function Assistant({ p }: { p: Parcel }) {
     if (log.current && s.history.length > 1) log.current.scrollTop = log.current.scrollHeight
   }, [s.history])
   const samples = checks(s.docs)
-  const action =
-    samples[0].actual !== samples[0].expected
+  const action = samples.some((row) => row.actual === "—")
+    ? null
+    : samples[0].actual !== samples[0].expected
       ? "weekend"
       : samples.length === 1
         ? "tests"

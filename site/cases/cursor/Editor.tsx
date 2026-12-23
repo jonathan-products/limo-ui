@@ -10,7 +10,7 @@ import {
   SquarePen,
   X,
 } from "lucide-react"
-import { files, initial, location, reference, target } from "./model"
+import { checks, files, initial, location, reference, target } from "./model"
 import { ids, interpret } from "./session"
 import type { Parcel } from "./CursorCase"
 import { Review } from "./Review"
@@ -50,7 +50,7 @@ function Inline({ p, close }: { p: Parcel; close: () => void }) {
           p.notify("unsupported")
           return
         }
-        p.request(intent, inline, p.instruction)
+        p.request(intent, inline, p.instruction, "inline")
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
@@ -114,8 +114,8 @@ function useBuffer(p: Parcel) {
     el.setSelectionRange(dest?.start ?? pos?.start ?? 0, dest?.end ?? pos?.end ?? 0)
     const line = el.value.slice(0, el.selectionStart).split("\n").length
     const row = parseFloat(getComputedStyle(el).lineHeight) || 22
-    el.scrollTop = dest ? Math.max(0, (line - 3) * row) : (pos?.top ?? 0)
-    el.scrollLeft = dest ? 0 : (pos?.left ?? 0)
+    el.scrollTop = dest && !dest.restore ? Math.max(0, (line - 3) * row) : (pos?.top ?? 0)
+    el.scrollLeft = dest && !dest.restore ? 0 : (pos?.left ?? 0)
     record(el)
     if (dest) p.seek(null)
   }, [file, jumpTo])
@@ -152,16 +152,24 @@ function Buffer({ p }: { p: Parcel }) {
       return
     }
     p.bind(selected)
+    p.focusComposer.current = !p.input.current
     p.talk(true)
     p.input.current?.focus()
   }
   function close() {
     const sel = p.inline
     p.edit(null)
+    if (p.job?.origin === "inline") p.cancel()
     if (sel && sel.source === text) p.jump(sel)
     else input()?.focus()
   }
   const picked = pos.end > pos.start
+  const latest = p.runs.at(-1)!
+  const error =
+    ids.every((id) => s.docs[id] === latest[id]) &&
+    checks(latest).find((row) => row.ref.file === file && row.actual !== "—" && row.actual !== row.expected)
+  const issue = error && text.slice(0, error.ref.start).split("\n").length
+
   return (
     <>
       <form
@@ -194,6 +202,12 @@ function Buffer({ p }: { p: Parcel }) {
               hidden={focused && picked}
               style={{ top: line - 1 + "lh", height: span + "lh" }}
             />
+            {issue && error && (
+              <i
+                className="pc-failing"
+                style={{ top: issue - 1 + "lh", height: error.ref.text.split("\n").length + "lh" }}
+              />
+            )}
             <Paint code={text} />
           </pre>
         </div>
@@ -208,7 +222,7 @@ function Buffer({ p }: { p: Parcel }) {
             onClick={() => p.jump(file === "estimate" ? target(s.docs) : reference(s.docs, file))}
           >
             <MousePointer2 size={13} />
-            {file === "estimate" ? c.focus : c.add}
+            {file === "estimate" ? c.focus : c.selectFile}
           </button>
           <button className="pc-plain" onClick={add} disabled={!picked}>
             <Plus size={14} />
@@ -245,9 +259,14 @@ function Buffer({ p }: { p: Parcel }) {
 }
 export function Editor({ p }: { p: Parcel }) {
   const { c, s, file } = p
+  const tabs = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const tab = tabs.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+    tab?.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }, [file])
   return (
     <section className="pc-editor" aria-label={c.editor}>
-      <div className="pc-row pc-tabs">
+      <div className="pc-row pc-tabs" ref={tabs}>
         {ids.map((id) => (
           <button key={id} className="pc-plain" aria-pressed={file === id} onClick={() => p.open(id)}>
             <b aria-hidden>TS</b>

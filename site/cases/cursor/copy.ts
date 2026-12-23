@@ -1,5 +1,6 @@
 import type { Locale } from "../../i18n"
 const en = {
+  next: "Next change",
   fullDiff: "Full diff",
   hunks: "By change",
   rollover: "Month boundary",
@@ -100,7 +101,9 @@ const en = {
   stale: "The source changed. Refresh the references and request a new edit.",
   stopped: "Stopped. No changes were applied.",
   unsupported: "This local agent supports skipping weekends, adding tests and fixing month rollover.",
-  duplicate: "No matching edits. Check the current file or restore a checkpoint.",
+  reselect: "The original selection changed or appears more than once. Select the intended lines again.",
+  one: "change",
+  selectFile: "Select file",
   pick: "Select a code range first.",
   over: "Context is full. Remove a file or select fewer lines.",
   restored: "Files restored. Run checks to verify.",
@@ -116,6 +119,7 @@ const en = {
   source: "Jump to code",
 }
 const zh: typeof en = {
+  next: "下一处修改",
   fullDiff: "完整差异",
   hunks: "逐块查看",
   rollover: "跨月送达",
@@ -211,7 +215,9 @@ const zh: typeof en = {
   stale: "源码已更改。请刷新引用并重新生成建议。",
   stopped: "已停止，没有应用任何修改。",
   unsupported: "本地智能体支持跳过周末、补充测试和修复跨月计算。",
-  duplicate: "没有可用修改。请检查当前文件或恢复检查点。",
+  reselect: "原选区已更改或有多个匹配项，请重新选择代码。",
+  one: "处修改",
+  selectFile: "选择文件",
   pick: "请先选择一段代码。",
   over: "上下文已满。请移除文件或缩小选区。",
   restored: "已恢复文件，请重新检查。",

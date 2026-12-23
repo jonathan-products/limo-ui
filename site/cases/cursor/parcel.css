@@ -522,3 +522,24 @@
 .pc-tools kbd::after {
   content: attr(data-shortcut);
 }
+.pc-failing {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 100%;
+  z-index: -1;
+  border-inline-start: 2px solid var(--pc-red);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--pc-red) 7%, transparent), transparent);
+}
+@container pc-editor (width<500px) {
+  .pc-buffer {
+    --pad: 36px;
+    font-size: 12px;
+  }
+  .pc-tabs button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .pc-tabs b {
+    font-size: 10px;
+  }
+}
