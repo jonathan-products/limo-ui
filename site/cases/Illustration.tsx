@@ -12,13 +12,19 @@ import {
   TextCursorInput,
 } from "lucide-react"
 import type { Project } from "./registry"
+import { initialIssues, owner } from "./linear/issues"
 
-const rows = [
-  ["RLY-128", "Refine the offline sync flow", "MP", "#d99622"],
-  ["RLY-127", "Fix flicker in the command menu", "LP", "#d99622"],
-  ["RLY-126", "Add cursor pagination", "AS", "#7363d2"],
-  ["RLY-125", "Update workspace settings", "SC", "#279989"],
-] as const
+const rows = initialIssues()
+  .slice(0, 4)
+  .map(
+    (issue) =>
+      [
+        issue.id,
+        issue.title,
+        owner(issue.assignee)?.initials,
+        issue.status === "In progress" ? "#d99622" : "#7363d2",
+      ] as const,
+  )
 
 function Issues() {
   return (

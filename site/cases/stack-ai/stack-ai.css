@@ -15,7 +15,7 @@
   background: var(--limo-surface);
   height: 100dvh;
 }
-.case-workspace .stack-ai-case.stack-ai-case {
+.case-workspace .stack-ai-case {
   height: 100%;
   min-height: 0;
 }
@@ -604,6 +604,17 @@
   .sa-chip button:first-child:hover { color: var(--limo-accent); }
   .sa-chip button:last-child:enabled:hover,
   .sa-node-heading .limo-button:enabled:hover { color: var(--limo-danger); }
+}
+.sa-inspector-tabs .sa-jump {
+  font-size: 12px;
+  min-height: 40px;
+  padding-inline: 9px;
+  gap: 5px;
+}
+.sa-inspector-tabs .sa-jump:dir(rtl) svg { transform: scaleX(-1); }
+@container sa-inspector (max-width:355px) {
+  .sa-inspector-tabs { padding-inline: 9px; }
+  .sa-inspector-tabs .sa-jump svg { display: none; }
 }
 @container sa-inspector (max-width:310px) {
   .sa-inspector-tabs {

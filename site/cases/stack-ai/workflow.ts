@@ -124,6 +124,20 @@ export function begin(graph: Graph, target?: string): Run {
   return { graph, target, order, outputs: {}, index: 0 }
 }
 
+function checklistRows(input: string) {
+  const lines = input
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const hasBullets = lines.some((line) => /^•\s/.test(line))
+  return lines.map((line, index) => {
+    // Keep a model's introduction separate from its findings. Direct inputs can be plain text.
+    if (/^•\s/.test(line)) return line.replace(/^•\s+/, "☐ ")
+    if (hasBullets || (index < lines.length - 1 && /[:：]$/.test(line))) return line
+    return "☐ " + line
+  })
+}
+
 function evaluate(node: Step, inputs: string[]) {
   const text = node.text.trim()
   if (!node.label.trim() || !text) return { error: "Enter a name and content for this node." }
@@ -131,14 +145,17 @@ function evaluate(node: Step, inputs: string[]) {
   if (!inputs.length) return { error: "Connect an input before running this node." }
   if (node.fail) return { timedOut: true, error: "The local simulation timed out. Retry to resume here." }
   if (node.kind === "output") {
-    const rows = inputs.flatMap((input) => input.split("\n")).filter(Boolean)
-    const checklist = rows.map((row) => "☐ " + row.replace(/^• /, ""))
-    return { value: text + "\n" + (node.format === "checklist" ? checklist : inputs).join("\n") }
+    const lines = node.format === "checklist" ? inputs.flatMap(checklistRows) : inputs
+    return { value: text + "\n" + lines.join("\n") }
   }
   const summary = inputs.map((input) => "• " + input.split(/(?<=[.!?。])\s+|\n/)[0]).join("\n")
-  return {
-    value: text.includes("{{input}}") ? text.replace("{{input}}", () => summary) : text + "\n" + summary,
-  }
+  const marker = "{{input}}"
+  const offset = text.indexOf(marker)
+  if (offset < 0) return { value: text + "\n" + summary }
+  // Keep every generated bullet on its own line, even in a one-line template.
+  const before = text.slice(0, offset).trimEnd()
+  const after = text.slice(offset + marker.length).trimStart()
+  return { value: [before, summary, after].filter(Boolean).join("\n") }
 }
 
 export function advance(run: Run): Run {

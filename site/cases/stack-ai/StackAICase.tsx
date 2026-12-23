@@ -206,9 +206,10 @@ export function StackAICase() {
   const root = useRef<HTMLElement>(null)
   const [inspect, setInspect] = useState(false)
   function switchView(open: boolean) {
+    const host = root.current
+    if (!host) return
     setInspect(open)
     // Expose the destination before focusing it, including keyboard-only compact views.
-    const host = root.current!
     host.dataset.inspect = String(open)
     const target = host.querySelector<HTMLElement>(open ? ".sa-inspector" : '.sa-card[aria-pressed="true"]')
     target?.focus({ preventScroll: true })

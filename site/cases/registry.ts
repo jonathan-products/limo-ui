@@ -58,7 +58,7 @@ const sources = import.meta.glob<string>(
   [
     "./linear/{LinearCase,IssueList,IssueDetail,IssueFields}.tsx",
     "./linear/issues.ts",
-    "./linear/linear.css",
+    "./linear/{linear,relay-actions}.css",
     "./stack-ai/{StackAICase,Canvas,Inspector}.tsx",
     "./stack-ai/workflow.ts",
     "./stack-ai/stack-ai.css",
@@ -89,6 +89,8 @@ const implementations: Partial<Record<Project["id"], Implementation>> = {
       "AppShell",
       "AssigneePicker",
       "ActivityTimeline",
+      "CommandPalette",
+      "Checkbox",
       "SearchField",
       "Select",
       "Popover",

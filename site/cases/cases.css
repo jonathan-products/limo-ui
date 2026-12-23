@@ -348,19 +348,3 @@
     outline-color: Highlight;
   }
 }
-.case-workspace .stack-ai-case {
-  border: 0;
-  border-radius: 0;
-}
-@container workspace (min-width: 941px) {
-  .case-workspace .stack-ai-case {
-    display: grid;
-    height: 100%;
-    min-height: 540px;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-  }
-  .case-workspace .sa-layout {
-    height: auto;
-    min-height: 0;
-  }
-}

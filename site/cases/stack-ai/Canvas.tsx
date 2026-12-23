@@ -178,8 +178,10 @@ function useSelection(props: Props, view: ReturnType<typeof useView>) {
   const rect = useRef<HTMLDivElement>(null)
   const group = props.graph.nodes.filter((n) => ids.includes(n.id))
   useEffect(() => {
-    if (ids.length && !ids.includes(props.selected.id)) select([])
-  }, [ids, props.selected.id])
+    if (!ids.length) return
+    if (!ids.includes(props.selected.id)) select([])
+    else if (group.length !== ids.length) select(group.map((node) => node.id))
+  }, [ids, props.selected.id, group])
   function start(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0 || !e.isPrimary || drag.current) return
     if (tool === "select" && (e.target as Element).closest(".limo-workflow-frame")) return
@@ -281,7 +283,7 @@ function useSelection(props: Props, view: ReturnType<typeof useView>) {
     e.preventDefault()
     const index = [...e.currentTarget.querySelectorAll(".sa-card")].indexOf(e.target as Element)
     const id = view.nodes[index].id
-    const current = ids.length ? ids : [props.selected.id]
+    const current = group.length ? group.map((node) => node.id) : [props.selected.id]
     const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
     if (next.length && !next.includes(props.selected.id)) props.choose(next[0])
     select(next)

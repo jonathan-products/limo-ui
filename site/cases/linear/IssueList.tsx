@@ -196,6 +196,7 @@ export function Toolbar({
         >
           <Command size={14} />
           <span>K</span>
+          <span className="relay-command-label">Commands</span>
         </Button>
         <Button
           variant="accent"

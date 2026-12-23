@@ -226,6 +226,8 @@ it("changes output format, inspects a direct input and copies the exact result",
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
   await user.click(button("Copy Weekly brief"))
   expect(write).toHaveBeenCalledWith(expect.stringContaining("☐ 42%"))
+  expect(write).toHaveBeenCalledWith(expect.stringContaining("\nKey findings from this week:\n☐ Teams"))
+  expect(write.mock.calls[0][0].match(/☐ /g)).toHaveLength(3)
   click("Show on canvas")
   await vi.waitFor(() => expect(button("Customer notes")).toHaveFocus())
 })
@@ -302,4 +304,54 @@ it("extends a group with Shift+Enter and keeps a primary selection when it shrin
   expect(screen.queryByText("2 selected")).toBeNull()
   toggle("Customer notes")
   expect(button("Customer notes")).toHaveAttribute("aria-pressed", "true")
+})
+
+it("keeps the model heading as context and copies the same two tasks in step and full runs", async () => {
+  const { advance, begin, initial } = await import("../site/cases/stack-ai/workflow")
+  for (const target of ["actions", undefined]) {
+    let run = begin(initial, target)
+    for (const _step of run.order) run = advance(run)
+    expect(run.outputs.actions).toBe(
+      [
+        "For the next team review",
+        "Key findings from this week:",
+        "☐ Teams want a shared inbox.",
+        "☐ 42% of teams export their feedback each week.",
+      ].join("\n"),
+    )
+    expect(run.order).toHaveLength(target ? 4 : 5)
+  }
+})
+
+it("never reselects a deleted primary node when a keyboard group shrinks", () => {
+  render(<StackAICase />)
+  const extend = () => fireEvent.keyDown(button("Customer notes"), { key: "Enter", shiftKey: true })
+  extend()
+  expect(screen.getByText("2 selected")).toBeVisible()
+  click("Delete node")
+  expect(field("Node name")).toHaveValue("Customer notes")
+  extend()
+  expect(button("Customer notes")).toHaveAttribute("aria-pressed", "true")
+  expect(screen.queryByText("2 selected")).toBeNull()
+})
+
+it("leaving the case immediately after Locate cancels pending canvas focus", async () => {
+  const view = render(<StackAICase />)
+  vi.useFakeTimers()
+  fireEvent.click(screen.getByRole("switch", { name: "Fail next attempt" }))
+  click("Test step")
+  await finish()
+  click("Locate")
+  view.unmount()
+  vi.advanceTimersByTime(40)
+})
+
+it("keeps every checklist finding when a prompt puts the input after a heading on the same line", async () => {
+  const { advance, begin, initial } = await import("../site/cases/stack-ai/workflow")
+  const nodes = initial.nodes.map((node) =>
+    node.kind === "model" ? { ...node, text: "Findings: {{input}}" } : node,
+  )
+  let run = begin({ ...initial, nodes })
+  for (const _step of run.order) run = advance(run)
+  expect(run.outputs.actions).toContain("Findings:\n☐ Teams want a shared inbox.\n☐ 42%")
 })

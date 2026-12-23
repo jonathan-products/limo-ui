@@ -330,6 +330,7 @@ export function ChatGPTCase() {
   const [state, dispatch] = useReducer(reduceWorkspace, undefined, initialWorkspace)
   const [pending, setPending] = useState(false)
   const [query, setQuery] = useState("")
+  const section = useChatViewport()
   const [searching, setSearching] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   useEffect(() => {
@@ -338,7 +339,10 @@ export function ChatGPTCase() {
         !(e.metaKey || e.ctrlKey) ||
         e.key.toLowerCase() !== "k" ||
         e.isComposing ||
-        document.querySelector('[role="dialog"]')
+        e.defaultPrevented ||
+        !(e.target instanceof HTMLElement) ||
+        (e.target !== document.body && !section.current?.contains(e.target)) ||
+        document.querySelector('[role="dialog"]:not([data-ending-style])')
       )
         return
       e.preventDefault()
@@ -358,7 +362,6 @@ export function ChatGPTCase() {
     restoreToggle.current = false
   }, [collapsed])
   const [drawer, setDrawer] = useState(false)
-  const section = useChatViewport()
   const thread = state.threads.find((t) => t.id === state.current)!
   const last = thread.turns.at(-1)
   const running = last?.state === "writing" ? last.id : undefined

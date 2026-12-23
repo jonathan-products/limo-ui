@@ -23,6 +23,7 @@
   color: var(--limo-muted);
   padding: 0 10px;
 }
+.relay-command-label { display: none; }
 .relay-top .relay-trigger {
   margin-inline-start: auto;
   gap: 3px;
@@ -260,6 +261,10 @@
   .relay-fields .limo-select {
     height: 36px;
   }
+}
+@container relay (min-width:375px) and (max-width:790px) {
+  .relay-top .relay-trigger svg { display: none; }
+  .relay-top .relay-trigger .relay-command-label { display: inline; }
 }
 @container relay-list (max-width:510px) {
   .relay-batch .limo-button span {

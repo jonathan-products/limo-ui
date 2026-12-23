@@ -231,3 +231,14 @@ it("discards a checked set when filters change and can remove a single chip", as
   expect(screen.getByRole("searchbox")).toHaveFocus()
   expect(button(/RLY-128/)).toBeVisible()
 })
+
+it("moves focus from a dismissed batch bar back to Select issues", async () => {
+  const user = userEvent.setup()
+  render(<LinearCase />)
+  const trigger = screen.getByRole("button", { name: "Select issues" })
+  await user.click(trigger)
+  const all = screen.getByRole("button", { name: "Select all" })
+  all.focus()
+  await user.keyboard("{Escape}")
+  expect(trigger).toHaveFocus()
+})

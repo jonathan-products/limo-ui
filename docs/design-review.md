@@ -43,7 +43,14 @@ Start on Home → Cases on a production build. Capture the collection, each init
 | Consult a component | On mobile, expand the references and reach the last item. Reverse halfway through expansion. The boundary must follow the new target without shifting the toolbar. Documentation opens in a separate tab. Escape restores focus to Source and leaves the draft intact. Check both successful and denied clipboard writes. |
 | Check motion and access | Sample the opening, intermediate and settled positions of the right drawer and reverse before it settles. With reduced motion the same states and focus are available immediately. Check keyboard scrolling, narrow RTL, forced colors and a short viewport. |
 
-In Relay, reverse the issue selection and retain each comment draft. In Feedback digest, stop after completed steps, check the trace and restart. On a narrow screen, visit the inspector and return to the selected node. In Folio, interrupt generation and check that a subsequent reply keeps the composer and scroll position usable. Repeat with reduced motion.
+Repeat these sequences with reduced motion. The selection and focus must move immediately even if a drawer or marker is still in transit.
+
+| Workspace | Trigger and observable result |
+| --- | --- |
+| Relay | Match the preview titles and initials to the rows. Reverse row selection and check each comment draft. Open commands from a row, choose Create and cancel. Focus returns to that row. Escape from the bulk action bar restores the selection toggle. Check that the compact Commands label leaves room for New issue. |
+| Feedback digest | Remove the first node of a multiselection and extend the selection again. Test a step with a timeout, retry it and run the whole graph. Stop with completed spans, wait past the last tick and restart. Only findings receive checklist boxes. On narrow screens Canvas returns to the selected card. Locate followed by immediate navigation must leave no pending focus change. |
+| Folio | Open and dismiss search twice from the composer. Check the toolbar and Source keep their own focus. Inspect tool input and output at 390 px. Notes wrap and code scrolls horizontally on focus. Stop a response, change threads and return to the draft. Verify the preview and code agree without moving the composer offscreen. |
+
 
 ## Acceptance checklist
 

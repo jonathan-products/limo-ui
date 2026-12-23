@@ -30,7 +30,9 @@ The site controls the theme. All edits and results live in memory.
    focuses the corresponding card. Copy a brief or checklist with its copy button.
    The local simulator evaluates nodes in dependency order at 400 ms per step.
    It inserts first sentences at the first `{{input}}` marker or appends them when
-   absent. Output nodes collect upstream text. Times and sample data are fictional.
+   absent. Output nodes collect upstream text. The checklist preserves the introduction
+   and adds a box to each finding. The preview and copied text match. Times and
+   sample data are fictional.
 
 ## Design review and checks
 

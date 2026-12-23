@@ -7,7 +7,7 @@ import {
   Database,
   FileText,
   Focus,
-  PanelTopOpen,
+  ArrowLeft,
   Play,
   Trash2,
   X,
@@ -381,12 +381,11 @@ export function Inspector(props: Props & { returnToCanvas: () => void }) {
         <Button
           className="sa-jump"
           variant="secondary"
-          iconOnly
           title="Back to canvas"
           aria-label="Back to canvas"
           onClick={props.returnToCanvas}
         >
-          <PanelTopOpen size={17} />
+          <ArrowLeft size={15} /> Canvas
         </Button>
       </div>
       <div className="sa-scroll" ref={scroll}>

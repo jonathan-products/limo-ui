@@ -115,10 +115,17 @@ export function LinearCase() {
     select(issue.id)
     if (current === issue) heading.current?.focus()
   }
+  function createOrigin() {
+    const target = document.activeElement
+    // Entering Create removes the temporary batch bar.
+    if (target?.closest(".relay-batch"))
+      return root.current?.querySelector<HTMLButtonElement>(".relay-multi") ?? null
+    return target instanceof HTMLElement ? target : null
+  }
   function start(status?: Issue["status"]) {
     setBatch(null)
     setInitial(defaults(view, filters, status))
-    returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    if (!commands) returnTo.current = createOrigin()
     setCreating(true)
   }
   function create(draft: Draft) {
@@ -155,6 +162,8 @@ export function LinearCase() {
     update({ assignee, priority, status: status === "Done" ? (resume ?? "Todo") : "Done" }, target)
   }
   function showCommands(id?: string) {
+    // A command can hand focus straight to Create before its own dialog unmounts.
+    returnTo.current = createOrigin()
     setCommandId(id ?? (heading.current?.getClientRects().length ? current?.id : undefined))
     setCommands(true)
   }
@@ -207,8 +216,11 @@ export function LinearCase() {
       target.closest('input,textarea,[contenteditable],[role="combobox"],[aria-expanded="true"]')
     )
       return
-    if (event.key === "Escape" && batch) setBatch(null)
-    else if (event.key === "x" && target.dataset.issue && !event.repeat) toggle(target.dataset.issue)
+    if (event.key === "Escape" && batch) {
+      if (target.closest(".relay-batch"))
+        root.current?.querySelector<HTMLButtonElement>(".relay-multi")?.focus()
+      setBatch(null)
+    } else if (event.key === "x" && target.dataset.issue && !event.repeat) toggle(target.dataset.issue)
     else if (event.key === "Escape" && current) close()
     else if (event.key === "/") {
       if (!search.current?.getClientRects().length) {

@@ -22,9 +22,13 @@ Open **Cases** from the home page, library sidebar or mobile navigation. Search 
 
 | Example and guide | Named export | Local route | Try this |
 | --- | --- | --- | --- |
-| [Linear · Relay](../site/cases/linear/README.md) | `LinearCase` | [#/cases/linear](http://127.0.0.1:5188/#/cases/linear) | Create and assign an issue, filter the list and add a comment. |
-| [Stack AI · Feedback digest](../site/cases/stack-ai/README.md) | `StackAICase` | [#/cases/stack-ai](http://127.0.0.1:5188/#/cases/stack-ai) | Connect a new input, simulate a failure, retry and inspect the trace. |
-| [ChatGPT · Folio](../site/cases/chatgpt/README.md) | `ChatGPTCase` | [#/cases/chatgpt](http://127.0.0.1:5188/#/cases/chatgpt) | Request a palette, stop and regenerate, then copy the output as CSS or JSON. |
+| [Linear · Relay](../site/cases/linear/README.md) | `LinearCase` | [#/cases/linear](http://127.0.0.1:5188/#/cases/linear) | Filter and sort issues, run a command on a row, then select, assign and undo a batch. |
+| [Stack AI · Feedback digest](../site/cases/stack-ai/README.md) | `StackAICase` | [#/cases/stack-ai](http://127.0.0.1:5188/#/cases/stack-ai) | Wire a node, test a single step, retry a timeout, then stop and restart a full run. |
+| [ChatGPT · Folio](../site/cases/chatgpt/README.md) | `ChatGPTCase` | [#/cases/chatgpt](http://127.0.0.1:5188/#/cases/chatgpt) | Import local swatches, inspect the tool notes and compare the preview with CSS or JSON. |
+
+On the site, ⌘K or Ctrl+K finds workspaces. Inside Relay it opens issue commands and inside Folio it searches conversations. The shortcut leaves the workflow editor and Source drawer alone. Escape closes a dialog and returns focus to the trigger. The Cases link returns to the launch card.
+
+The Source drawer links each example to the controls it uses. Try [Command Palette](https://limoui.com/#/components/CommandPalette) and [Checkbox](https://limoui.com/#/components/Checkbox) for Relay, [Workflow Surface](https://limoui.com/#/components/WorkflowSurface) and [Run Trace](https://limoui.com/#/components/RunTrace) for Feedback digest, and [Tool Call Inspector](https://limoui.com/#/components/ToolCallInspector) and [Code Block](https://limoui.com/#/components/CodeBlock) for Folio. These workspaces use existing public APIs. The simulation and fictional data stay in the site.
 
 Each folder exports a view with no required props. The shell owns the main landmark, theme, back link and Source drawer. Register a reviewed module in [registry.ts](../site/cases/registry.ts) with its catalog IDs and an explicit allowlist of source paths. Vite loads the selected file as text on demand and bundles the same files into the offline HTML. Keep test fixtures, previews and credentials out of that list. Unknown case IDs return to the collection.
 
