@@ -58,12 +58,25 @@ runs on PRs and before [Pages](../.github/workflows/pages.yml) builds the
 deployment. Only the deployment job receives Pages write permissions. A
 repository administrator controls required checks separately.
 
-The library, site and package checks run in parallel with the case browser
-checks on separate runners. Each runner checks out the event SHA and records
-the commit, tree and parents before installing dependencies. **PR quality checks**
-requires two successful results and matching tree IDs. Inspect both job logs
-for the tested revision and individual failures. Each runner has a 25-minute
-limit. The case runner starts one Vite server at a time to avoid lock conflicts.
+The project job and three case jobs run in parallel on separate runners.
+Each has 25 minutes and records the event commit, tree and parents before
+installing dependencies. **PR quality checks** runs even after a failure.
+It requires all four jobs to succeed, all four commit IDs to match
+`GITHUB_SHA` and all four tree IDs to match. A missing output fails the check.
+Inspect the individual job logs for the candidate revision and failing suite.
+
+| Browser job | Suites in execution order |
+| --- | --- |
+| Case workflows (1/3) | linear, stack-ai, chatgpt, perplexity, v0, codex, multica, orca, langfuse |
+| Case workflows (2/3) | opencode, cursor, n8n, dify, openrouter, supabase |
+| Case workflows (3/3) | sentry, posthog, airtable, notion, slack, calendly |
+
+When adding a case, include it in exactly one `CASE_DIRS` list and register
+its coverage command. Run `ruby tests/ci.rb` from the repository root with
+Ruby's standard library, Bash, Git and Node. This checks the workflow against
+the case configs, simulates failed suites and exercises the actual gate with
+missing, skipped, cancelled and mismatched results. It records the npm
+commands without starting browsers. Run the suites below for product coverage.
 
 Until this harness lands, run its helper tests in the pinned trusted snapshot
 and use the target project's existing checks on the target tree. Do not copy
@@ -74,11 +87,11 @@ Once the checks land, removing a gate is a change requiring explicit review.
    `npm run coverage -- --maxWorkers=2`. Library statements, branches, functions
    and lines each require 80%. The maintenance suite enforces 80% for lines,
    branches and functions separately from the library.
-   For each of `perplexity`, `v0`, `codex`, `multica`, `orca`, `langfuse`,
-   `opencode`, `cursor`, `n8n`, `dify`, `openrouter`, `supabase`, `sentry`, `posthog`, `airtable`, `notion`, `slack` and `calendly`, run
-   `npm run coverage -- --config site/cases/<folder>/vitest.config.ts --maxWorkers=2`.
+   Run `npm run coverage -- --config site/cases/<folder>/vitest.config.ts --maxWorkers=2`
+   for each of the 18 cases from `perplexity` through `calendly` in the table.
    Each suite enforces the same four 80% thresholds independently. The root
-   suite includes the Stack AI and ChatGPT locale tests via `tests/case-locale.test.ts`.
+   suite runs `tests/linear-case.test.tsx` and imports the Stack AI and ChatGPT
+   locale tests through `tests/case-locale.test.ts`.
 2. Run `npm run roadmap` and inspect `git diff --exit-code HEAD -- docs/roadmap.md`
    in a clean candidate. If a change is needed, review and commit the corrected
    file before repeating the check.
@@ -86,24 +99,20 @@ Once the checks land, removing a gate is a change requiring explicit review.
    Use `LIMO_TEST_LIVE=0 LIMO_TEST_PORT=<free-port> npm run e2e -- --workers=2`.
    Playwright starts a production preview after typechecking and building
    the library, site and offline page. The offline tests open isolated HTML copies
-   with networking disabled. In addition, run
+   with networking disabled. Run `node --test tests/seo.test.mjs` after the
+   build to verify the bilingual guide pages. Then run
    `npm run e2e -- --config site/cases/<folder>/playwright.config.ts --workers=1`
-   for each of `linear`, `stack-ai`, `chatgpt`, `perplexity`, `v0`, `codex`,
-   `multica`, `orca`, `langfuse`, `opencode`, `cursor`, `n8n`, `dify`,
-   `openrouter`, `supabase`, `sentry`, `posthog`, `airtable`, `notion`, `slack` and `calendly`. Set `MULTICA_INTEGRATED=1`,
-   `OPENCODE_INTEGRATED=1`, `DIFY_INTEGRATED=1`, `SENTRY_INTEGRATED=1` and `NOTION_INTEGRATED=1` for gallery entry.
-   Cursor, n8n, OpenRouter, Supabase, PostHog, Airtable, Slack and Calendly already open the site.
-   Leave `PATCHWORK_ISOLATED`, `LUMEN_ISOLATED` and `ORCA_LOCALE_ISOLATED`
-   unset for integrated locale checks.
-   Leave `PATCHWORK_PORT`, `LUMEN_PORT`, `SWITCHYARD_PORT`, `GROVE_PORT`, `ATLAS_PORT` and `RELAYTIME_PORT`
-   unset so Codex, Langfuse, n8n, Supabase, Airtable and Calendly start their own servers on
-   57572, 57672, 57881, 57961, 57967 and 57973 respectively. Set those ports only when
-   targeting existing servers. CI assigns `OPENCODE_PORT=54928`,
-   `PARCEL_PORT=54929`, `DIFY_PORT=54930`, `BOREAL_PORT=54931`, `SENTRY_PORT=54932`, `INLET_PORT=54933`,
-   `NOTION_PORT=54934` and `CANOPY_PORT=54935`.
-   Leave `OPENCODE_PREVIEW`, `PARCEL_LOCAL_HOST`, `DIFY_PREVIEW`,
-   `BOREAL_LOCAL_HOST`, `SENTRY_PREVIEW`, `INLET_LOCAL_HOST`, `NOTION_PREVIEW` and
-   `CANOPY_LOCAL_HOST` unset so these suites start fresh servers.
+   for every row's cases, one suite at a time per checkout to avoid Vite locks.
+   Copy each job's environment from the workflow. Set `MULTICA_INTEGRATED=1`,
+   `OPENCODE_INTEGRATED=1`, `DIFY_INTEGRATED=1`, `SENTRY_INTEGRATED=1` and
+   `NOTION_INTEGRATED=1`
+   for gallery entry. Leave `PATCHWORK_ISOLATED`, `LUMEN_ISOLATED`,
+   `ORCA_LOCALE_ISOLATED`, `*_PREVIEW` and `*_LOCAL_HOST` flags unset.
+   Set `PATCHWORK_PORT`, `LUMEN_PORT`, `SWITCHYARD_PORT`, `GROVE_PORT`,
+   `ATLAS_PORT` or `RELAYTIME_PORT` only to
+   attach to an existing server. Otherwise Codex, Langfuse, n8n, Supabase,
+   Airtable and Calendly start their own servers on
+   57572, 57672, 57881, 57961, 57967 and 57973 respectively.
    For dev entry changes also start a
    private Vite server and run `npm run check:dev` with the matching `LIMO_PORT`.
 4. Run `npm run check:package`. Confirm any new public symbols, declarations
