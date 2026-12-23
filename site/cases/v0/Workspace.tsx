@@ -183,9 +183,9 @@ function Differences({ base, shown }: { base: Revision; shown: Revision }) {
           differences.map(({ label, before, after }) => (
             <div key={label}>
               <strong>{label}</strong>
-              <span>{before}</span>
+              <span data-accent={label === "Accent" ? base.design.accent : undefined}>{before}</span>
               <ArrowRight size={14} aria-label="to" />
-              <b>{after}</b>
+              <b data-accent={label === "Accent" ? shown.design.accent : undefined}>{after}</b>
             </div>
           ))
         ) : (

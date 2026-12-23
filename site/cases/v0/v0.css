@@ -139,9 +139,8 @@
   border: var(--vb-edge);
   border-radius: 13px;
   box-shadow: var(--limo-shadow-sm);
-  transition:
-    background-color var(--limo-fast),
-    border-color var(--limo-fast);
+  /* Text and its background must change theme in the same frame. */
+  transition: border-color var(--limo-fast);
 }
 .vb-snapshot[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--limo-accent) 44%, var(--limo-border));
@@ -175,20 +174,11 @@
   display: grid;
   place-items: center;
   background: color-mix(in srgb, currentColor 10%, var(--limo-bg));
-  color: var(--limo-accent);
+  color: var(--ns-color);
   border-radius: 8px;
 }
 .vb-thumb svg {
   width: 74%;
-}
-.vb-thumb[data-accent="violet"] {
-  color: light-dark(#7145d6, #b899ff);
-}
-.vb-thumb[data-accent="orange"] {
-  color: light-dark(#bd4d06, #ffaf75);
-}
-.vb-thumb[data-accent="teal"] {
-  color: light-dark(#007976, #57dfcf);
 }
 .vb-compose {
   padding: 12px 16px;
@@ -218,7 +208,7 @@
   border: var(--vb-edge);
   border-radius: 30px;
   font: 480 12px/1.45 var(--limo-font);
-  transition: background-color var(--limo-fast);
+  transition: border-color var(--limo-fast);
 }
 .vb-chips svg {
   color: var(--limo-muted);
@@ -431,8 +421,14 @@
   padding: 9px 0;
   font-size: 13px;
 }
-.vb-diff > div b {
-  color: var(--limo-accent);
+.vb-diff [data-accent]::before {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-end: 0.45em;
+  border-radius: 50%;
+  background: var(--ns-color);
 }
 .vb-pair {
   display: grid;

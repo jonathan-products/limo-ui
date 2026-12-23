@@ -1,22 +1,25 @@
+:is(.ns-dashboard, .vb-thumb, .vb-diff [data-accent]) {
+  --ns-color: light-dark(#225ee1, #86aeff);
+}
 .ns-dashboard {
   container: northstar / inline-size;
   color: var(--limo-fg);
   background: var(--limo-surface);
   font: 13px/1.45 var(--limo-font);
   font-variant-numeric: tabular-nums;
-  --ns-color: light-dark(#225ee1, #86aeff);
+
   --ns-muted: light-dark(#5b6679, #afb8cb);
   --ns-highlight: color-mix(in srgb, var(--ns-color) 5%, var(--limo-surface));
   --ns-border: color-mix(in srgb, var(--ns-muted) 20%, var(--limo-surface));
   --ns-radius: 14px;
 }
-.ns-dashboard[data-accent="violet"] {
+:is(.ns-dashboard, .vb-thumb, .vb-diff [data-accent])[data-accent="violet"] {
   --ns-color: light-dark(#7145d6, #b899ff);
 }
-.ns-dashboard[data-accent="teal"] {
+:is(.ns-dashboard, .vb-thumb, .vb-diff [data-accent])[data-accent="teal"] {
   --ns-color: light-dark(#007976, #57dfcf);
 }
-.ns-dashboard[data-accent="orange"] {
+:is(.ns-dashboard, .vb-thumb, .vb-diff [data-accent])[data-accent="orange"] {
   --ns-color: light-dark(#bd4d06, #ffaf75);
 }
 .ns-content {

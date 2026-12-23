@@ -42,6 +42,14 @@ it("keeps the captured base on pause, browse and resume, and protects the inspec
   })
 })
 
+it("identifies both accent samples in the same order as the compared dashboards", () => {
+  send("Violet bars")
+  finish()
+  tab("History")
+  expect(screen.getByText("Blue")).toHaveAttribute("data-accent", "blue")
+  expect(screen.getByText("Violet")).toHaveAttribute("data-accent", "violet")
+})
+
 it("compares snapshots and creates a fresh revision on restore and follow-up", () => {
   tab("History")
   click("v1")
