@@ -1,0 +1,328 @@
+.relay-pins button {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  color: inherit;
+  width: 100%;
+  font: inherit;
+  padding: 7px 10px;
+}
+.relay-pins button span,
+.relay-commands .limo-action-item > span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.relay-pins svg {
+  color: var(--relay-progress);
+  fill: currentColor;
+  flex: none;
+}
+.relay-pins small {
+  color: var(--limo-muted);
+  padding: 0 10px;
+}
+.relay-top .relay-trigger {
+  margin-inline-start: auto;
+  gap: 3px;
+  color: var(--limo-muted);
+  padding: 0 8px;
+  border: 1px solid var(--limo-border);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.relay-commands .limo-action-item > svg {
+  width: 16px;
+  color: var(--limo-muted);
+}
+.relay-commands.limo-command {
+  transition: none;
+}
+.relay-filters:not(:empty) {
+  display: flex;
+  gap: 5px;
+  padding: 7px 14px;
+  flex-wrap: wrap;
+}
+.relay-filters .limo-button {
+  font-size: 12px;
+  height: 26px;
+  background: var(--relay-wash);
+  color: var(--relay-ink);
+}
+.relay-rows h3 .limo-button {
+  margin-inline-start: auto;
+  color: var(--limo-muted);
+}
+.relay-row-meta,
+.relay-context,
+.relay-detail header > span,
+.relay-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.relay-row-meta {
+  gap: 12px;
+}
+.relay-row-meta .relay-project {
+  width: 99px;
+}
+.relay-step-count,
+.relay-scroll h3 span {
+  font-size: 11px;
+  color: var(--limo-muted);
+  font-weight: 450;
+}
+.relay-label {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 7px;
+  gap: 5px;
+  border: 1px solid var(--limo-border);
+  border-radius: 16px;
+}
+.relay-label::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--limo-accent);
+  border-radius: 50%;
+}
+.relay-label[data-label="Bug"]::before {
+  background: var(--limo-danger);
+}
+.relay-label[data-label="Feature"]::before {
+  background: var(--limo-success);
+}
+:is(.relay-case, .relay-commands) [data-status] {
+  display: inline-grid;
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.relay-checklist {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--relay-line);
+}
+.relay-checklist h3 {
+  margin: 0;
+}
+.relay-checklist .limo-check-label {
+  font-size: 13px;
+}
+.relay-checklist [data-done="true"] {
+  color: var(--limo-muted);
+  text-decoration: line-through;
+}
+.relay-error {
+  color: var(--limo-danger);
+  font: 13px var(--limo-font);
+}
+@container relay-list (min-width:421px) and (max-width:740px) {
+  .relay-row-meta .relay-label,
+  .relay-step-count {
+    display: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .relay-pins button:hover {
+    background: var(--limo-hover);
+  }
+}
+
+.relay-row .relay-box {
+  display: flex;
+  color: var(--limo-muted);
+}
+.relay-row[aria-pressed="true"] .relay-box,
+.relay-tools .relay-multi[aria-pressed="true"] {
+  color: var(--relay-ink);
+}
+.relay-tools .relay-multi[aria-pressed="true"] {
+  background: var(--relay-wash);
+}
+.relay-batch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  background: var(--relay-wash);
+  font-weight: 500;
+  font-size: 12px;
+}
+.relay-batch > [role="status"] {
+  margin-inline-end: auto;
+  color: var(--relay-ink);
+}
+.relay-batch .limo-button {
+  padding-inline: 7px;
+  font-size: 12px;
+}
+.relay-commands .limo-command-input:focus-visible {
+  outline: none;
+}
+.relay-commands .limo-command-search:focus-within {
+  box-shadow: inset 0 -1px var(--relay-ink);
+}
+.relay-commands .limo-command-list .limo-action-item {
+  min-height: 36px;
+  gap: 10px;
+  font-size: 13px;
+}
+.relay-commands .limo-command-label {
+  padding-block: 6px;
+  font-size: 12px;
+}
+.relay-commands .limo-action-item[data-highlighted] {
+  background: var(--relay-wash);
+}
+.relay-commands .limo-action-item [data-status] svg {
+  color: inherit;
+}
+.relay-commands .limo-action-item [data-status] {
+  flex-shrink: 0;
+}
+.relay-context {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.relay-context > .limo-button {
+  margin-inline-start: auto;
+  gap: 5px;
+  padding-inline: 8px;
+  height: 28px;
+  font-size: 12px;
+}
+.relay-fields .relay-priority {
+  width: 15px;
+}
+.relay-fields .limo-avatar[data-person] {
+  width: 18px;
+  height: 18px;
+  font-size: 8px;
+}
+.relay-dialog .relay-fields [data-status] {
+  display: flex;
+}
+.relay-detail h2:focus-visible {
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.relay-comment .limo-textarea {
+  min-height: 60px;
+}
+.relay-scroll .limo-activity-timeline li > p:last-child {
+  background: var(--limo-subtle);
+  padding: 6px 9px;
+  border-radius: 6px;
+  margin-top: 4px;
+}
+.relay-pins button:focus-visible {
+  outline: 2px solid var(--relay-ink);
+  outline-offset: -2px;
+}
+.relay-list > .limo-adaptive {
+  flex: none;
+}
+.relay-properties .limo-select {
+  padding-inline: 8px;
+  gap: 4px;
+}
+@container relay (max-width:790px) {
+  .relay-workspace[data-open="false"] .relay-rows[data-batch="false"]::before {
+    display: none;
+  }
+  .relay-workspace[data-open="false"] .relay-rows[data-batch="false"] .relay-row[aria-pressed="true"] {
+    background: none;
+    border-inline-start: 0;
+  }
+  .relay-workspace[data-open="false"] .relay-rows[data-batch="false"] .relay-id {
+    font-weight: 450;
+    color: var(--limo-muted);
+  }
+  .relay-top .relay-trigger span {
+    display: none;
+  }
+  .relay-detail header {
+    padding-inline: 14px 9px;
+  }
+  .relay-detail header .limo-button {
+    width: 34px;
+    height: 34px;
+  }
+  .relay-fields .limo-select {
+    height: 36px;
+  }
+}
+@container relay-list (max-width:510px) {
+  .relay-batch .limo-button span {
+    display: none;
+  }
+  .relay-row .relay-summary {
+    padding-inline-end: 4px;
+  }
+  .relay-tools {
+    padding: 7px 10px;
+    gap: 5px;
+  }
+  .relay-tools .limo-adorned-input {
+    min-width: 88px;
+  }
+  .relay-tools .limo-button,
+  .relay-tools .limo-select {
+    height: 34px;
+  }
+  .relay-tools .limo-input {
+    height: 34px;
+  }
+  .relay-sort > svg {
+    display: none;
+  }
+  .relay-sort .limo-select {
+    padding-inline: 7px;
+  }
+}
+@container relay-list (max-width:350px) {
+  .relay-tools .limo-adorned-input {
+    min-width: 100%;
+    max-width: none;
+  }
+  .relay-tools .limo-button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .relay-top .relay-trigger {
+    padding: 0;
+  }
+}
+@container relay (max-width:300px) {
+  .relay-detail header {
+    padding-inline: 6px;
+    gap: 0;
+  }
+  .relay-detail header .limo-button {
+    width: 26px;
+  }
+  .relay-context > .limo-button {
+    margin-inline-start: 0;
+  }
+  .relay-detail header > span {
+    gap: 2px;
+    font-size: 11px;
+  }
+}
+@media (forced-colors: active) {
+  .relay-commands .limo-command-input:focus-visible {
+    outline: 2px solid Highlight;
+  }
+  .relay-commands .limo-action-item[data-highlighted] {
+    outline: 1px solid Highlight;
+  }
+}

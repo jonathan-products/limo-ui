@@ -33,6 +33,10 @@ interface Entry {
 }
 export interface Issue extends Draft {
   id: string
+  favorite?: boolean
+  resume?: Status
+  label?: "Bug" | "Feature" | "Improvement"
+  steps?: readonly { text: string; done: boolean }[]
   history: readonly Entry[]
 }
 export const emptyFilters = { status: "", priority: "", assignee: "" }
@@ -69,14 +73,27 @@ export function results(issues: Issue[], view: View, query: string, filters: Fil
   })
 }
 
-export function record(issue: Issue, change: Properties | string, date: number): Issue {
+export type Change = Properties | string | Pick<Draft, "title" | "description"> | { step: number }
+export function record(issue: Issue, change: Change, date: number): Issue {
   const event = { date, title: "You commented" }
   if (typeof change === "string")
     return { ...issue, history: [{ ...event, details: change }, ...issue.history] }
+  if ("title" in change) {
+    if (change.title === issue.title && change.description === issue.description) return issue
+    return { ...issue, ...change, history: [{ date, title: "You edited the issue" }, ...issue.history] }
+  }
+  if ("step" in change) {
+    const step = issue.steps?.[change.step]
+    if (!step) return issue
+    const steps = issue.steps?.map((item) => (item === step ? { ...item, done: !item.done } : item))
+    const title = step.done ? "You reopened a checklist item" : "You completed a checklist item"
+    return { ...issue, steps, history: [{ date, title, details: step.text }, ...issue.history] }
+  }
   if (change.status !== issue.status)
     return {
       ...issue,
       ...change,
+      resume: change.status === "Done" ? issue.status : undefined,
       history: [
         { date, title: `You moved this from ${issue.status} to ${change.status}` },
         ...issue.history,
@@ -109,12 +126,27 @@ export function initialIssues(): Issue[] {
     assignee: string | null,
     title: string,
     description: string,
+    label?: Issue["label"],
+    steps?: Issue["steps"],
+    favorite = false,
   ): Issue {
     const date = now - (129 - number) * 3600000
     const name = owner(assignee)?.name ?? "Sam Cruz"
     const created = { date: date - 86400000, title: "Ada Stone created the issue" }
     const history = [{ date, title: `${name} moved this to ${status}` }, created]
-    return { id: `RLY-${number}`, project, status, priority, assignee, title, description, history }
+    return {
+      id: `RLY-${number}`,
+      label,
+      steps,
+      favorite,
+      project,
+      status,
+      priority,
+      assignee,
+      title,
+      description,
+      history,
+    }
   }
   return [
     seed(
@@ -125,6 +157,12 @@ export function initialIssues(): Issue[] {
       "mira",
       "Refine the offline sync flow",
       "Keep a local copy of edits while the device is offline. When the connection returns, sync pending changes in order and surface any conflicts.",
+      "Improvement",
+      [
+        { text: "Queue edits on the device", done: true },
+        { text: "Replay changes after reconnecting", done: true },
+        { text: "Let users resolve conflicting edits", done: false },
+      ],
     ),
     seed(
       127,
@@ -134,6 +172,12 @@ export function initialIssues(): Issue[] {
       "leo",
       "Fix flicker in the command menu",
       "Preserve the menu position when recent searches finish loading.",
+      "Bug",
+      [
+        { text: "Reproduce on a slow connection", done: true },
+        { text: "Reserve space for recent searches", done: false },
+      ],
+      true,
     ),
     seed(
       126,
@@ -143,6 +187,7 @@ export function initialIssues(): Issue[] {
       "ada",
       "Add cursor pagination to events",
       "Return a next cursor with each page, including pages with filtered events.",
+      "Feature",
     ),
     seed(
       125,
@@ -161,6 +206,7 @@ export function initialIssues(): Issue[] {
       "mira",
       "Update workspace invitations",
       "Show the workspace name and the invite expiry before joining.",
+      "Improvement",
     ),
     seed(
       123,
@@ -170,6 +216,7 @@ export function initialIssues(): Issue[] {
       "leo",
       "Retry failed webhook deliveries",
       "Stop after five attempts and expose delivery history in the console.",
+      "Bug",
     ),
     seed(
       122,
@@ -179,6 +226,7 @@ export function initialIssues(): Issue[] {
       null,
       "Support deep links in notifications",
       "Open the relevant notebook when a mention is tapped.",
+      "Feature",
     ),
     seed(
       121,
@@ -215,6 +263,9 @@ export function initialIssues(): Issue[] {
       "mira",
       "Add custom keyboard shortcuts",
       "Flag duplicates before saving a new binding.",
+      "Feature",
+      undefined,
+      true,
     ),
     seed(
       117,
@@ -233,6 +284,7 @@ export function initialIssues(): Issue[] {
       "leo",
       "Restore scroll position on return",
       "Return to the last open section after editing a note.",
+      "Bug",
     ),
     seed(
       115,
@@ -253,4 +305,34 @@ export function initialIssues(): Issue[] {
       "Explain how to add a first page.",
     ),
   ]
+}
+
+export function defaults(view: View, filters: Filters, status?: Issue["status"]): Properties {
+  const person = owner(filters.assignee)
+  return {
+    status: status ?? statuses.find((value) => value === filters.status) ?? "Todo",
+    priority: priorities.find((value) => value === filters.priority) ?? "Medium",
+    assignee: person?.id ?? (view === "My issues" && !filters.assignee ? me.id : null),
+  }
+}
+
+export type BatchAction = "assign" | "complete"
+export function applyBatch(issues: Issue[], selected: Issue[], action: BatchAction, date: number) {
+  return issues.map((issue) => {
+    if (!selected.includes(issue)) return issue
+    const { assignee, status, priority } = issue
+    return record(
+      issue,
+      {
+        priority,
+        assignee: action === "assign" ? me.id : assignee,
+        status: action === "complete" ? "Done" : status,
+      },
+      date,
+    )
+  })
+}
+
+export function canApply(checked: readonly Issue[], action: BatchAction) {
+  return checked.some((issue) => (action === "assign" ? issue.assignee !== me.id : issue.status !== "Done"))
 }

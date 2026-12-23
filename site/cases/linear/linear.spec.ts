@@ -41,7 +41,7 @@ test("filters combine, reset and sort independently; a draft stays with its issu
     await page.getByRole("combobox", { name, exact: true }).click()
     await page.getByRole("option", { name: value, exact: true }).click()
   }
-  const rows = page.getByRole("group", { name: "Issues" }).getByRole("button")
+  const rows = page.getByRole("group", { name: "Issues" }).getByRole("button", { name: /RLY-/ })
   const comment = page.getByRole("textbox", { name: "Comment" })
   await comment.fill("Draft one")
   await pick("Sort by", "Priority")
@@ -148,13 +148,13 @@ test.describe("compact", () => {
 
 test("the selection marker can reverse mid-flight without moving the row", async ({ page }) => {
   const list = page.getByRole("group", { name: "Issues" })
-  const rows = list.getByRole("button")
+  const rows = list.getByRole("button", { name: /RLY-/ })
   const top = () =>
     list.evaluate((element) => new DOMMatrix(getComputedStyle(element, "::before").transform).m42)
   const first = await top()
   const destination = await rows.nth(2).evaluate((element) => (element as HTMLElement).offsetTop)
   const middle = await list.evaluate(async (element) => {
-    const buttons = element.querySelectorAll("button")
+    const buttons = element.querySelectorAll<HTMLButtonElement>(".relay-row")
     buttons[2].click()
     await Promise.resolve()
     const slide = element
@@ -177,4 +177,89 @@ test("the selection marker can reverse mid-flight without moving the row", async
   await rows.nth(2).click()
   expect(await top()).toBe(destination)
   expect(await rows.nth(2).evaluate((element) => (element as HTMLElement).offsetTop)).toBe(destination)
+})
+
+test("production route supports commands, editing, keyboard traversal and a batch", async ({
+  page,
+}, info) => {
+  await page.goto("/#/cases/linear")
+  const row = (id: string) => page.getByRole("button", { name: new RegExp(id) })
+  await row("RLY-128").focus()
+  await page.keyboard.press("Control+k")
+  const input = page.getByRole("combobox", { name: /Find an issue/ })
+  await input.fill("127")
+  await input.press("Enter")
+  const title = page.getByRole("heading", { name: "Fix flicker in the command menu" })
+  await expect(title).toBeFocused()
+  await page.keyboard.press("j")
+  await expect(page.getByRole("heading", { name: "Add cursor pagination to events" })).toBeFocused()
+  await page.keyboard.press("k")
+  await page.keyboard.press("e")
+  const field = page.getByRole("textbox", { name: "Issue title" })
+  await field.fill("")
+  await expect(page.getByRole("alert")).toBeVisible()
+  await field.fill("Handle slow search results")
+  await page.getByRole("button", { name: "Save changes" }).click()
+  await expect(row("RLY-127")).toContainText("Handle slow search results")
+  await row("RLY-127").focus()
+  await page.keyboard.press("x")
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("x")
+  await expect(page.getByText("2 selected")).toBeVisible()
+  await page.screenshot({ path: info.outputPath("batch.png") })
+  await page.getByRole("button", { name: "Complete selected" }).click()
+  await expect(row("RLY-126")).toHaveAccessibleName(/Done/)
+  await expect(row("RLY-127")).toHaveAccessibleName(/Done/)
+  await expect(row("RLY-128")).toHaveAccessibleName(/In progress/)
+})
+
+test("commands open the exact ID, including the previewed issue; overlays do not steal hotkeys", async ({
+  page,
+}) => {
+  await page.goto("/#/cases/linear")
+  await page.getByRole("button", { name: "Commands", exact: true }).click()
+  const input = page.getByRole("combobox", { name: /Find an issue/ })
+  await input.fill("RLY-128")
+  await input.press("Enter")
+  await expect(page.getByRole("heading", { name: "Refine the offline sync flow" })).toBeFocused()
+  await page.getByRole("button", { name: "Source", exact: true }).click()
+  const source = page.getByRole("dialog", { name: "Source code" })
+  await expect(source).toBeVisible()
+  await page.keyboard.press("Control+k")
+  await expect(input).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("button", { name: "Source", exact: true })).toBeFocused()
+})
+
+test("filtered touch batch, undo and selected row visibility in a short viewport", async ({ page }) => {
+  await page.goto("/#/cases/linear")
+  await page.setViewportSize({ width: 390, height: 750 })
+  const search = page.getByRole("searchbox")
+  await search.fill("RLY-127")
+  await page.getByRole("button", { name: "Select issues" }).click()
+  await page.getByRole("button", { name: "Select all" }).click()
+  await page.getByRole("button", { name: "Complete selected" }).click()
+  const row = page.getByRole("button", { name: /RLY-127/ })
+  await expect(row).toHaveAccessibleName(/Done/)
+  await page.getByRole("button", { name: "Undo" }).click()
+  await expect(row).toHaveAccessibleName(/In progress/)
+  await search.clear()
+  await page.setViewportSize({ width: 1260, height: 550 })
+  await page.getByRole("button", { name: "Mark done" }).click()
+  await expect(page.getByRole("button", { name: /RLY-128/ })).toBeInViewport({ ratio: 1 })
+})
+
+test("compact commands never target a hidden preview and cancel back to the initiating row", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole("button", { name: "Commands", exact: true }).click()
+  await expect(page.getByRole("option", { name: /Mark done/ })).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  const row = page.getByRole("button", { name: /RLY-127/ })
+  await row.focus()
+  await row.press("Control+k")
+  await expect(page.getByRole("option", { name: /Mark done/ })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(row).toBeFocused()
 })

@@ -1,7 +1,8 @@
-import { AppShell } from "@limo-ui/react"
+import { AppShell, CommandPalette } from "@limo-ui/react"
+import { CheckCircle, Pencil, Plus, Star, UserCheck, ListFilter } from "lucide-react"
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
-import { CreateIssue } from "./IssueFields"
-import { IssueList, Navigation, Toolbar } from "./IssueList"
+import { CreateIssue, EditIssue, StatusMark } from "./IssueFields"
+import { IssueList, Navigation, Toolbar, BatchBar } from "./IssueList"
 import { IssueDetail } from "./IssueDetail"
 import {
   belongs,
@@ -12,10 +13,17 @@ import {
   results,
   type Draft,
   type Issue,
-  type Properties,
+  defaults,
+  me,
+  views,
+  type Change,
+  applyBatch,
+  canApply,
+  type BatchAction,
   type View,
 } from "./issues"
 import "./linear.css"
+import "./relay-actions.css"
 
 export function LinearCase() {
   const [issues, setIssues] = useState(initialIssues)
@@ -26,23 +34,33 @@ export function LinearCase() {
   // undefined previews the first match on wide layouts; null explicitly closes the panel.
   const [selection, select] = useState<string | null>()
   const [creating, setCreating] = useState(false)
+  const [initial, setInitial] = useState(() => defaults(view, filters))
+  const [batch, setBatch] = useState<string[] | null>(null)
+  const [undo, setUndo] = useState<{ previous: Issue[]; message: string } | null>(null)
+  const [commandId, setCommandId] = useState<string>()
+  const commandIssue = issues.find((issue) => issue.id === commandId)
+  const filtered = Boolean(query.trim() || Object.values(filters).some(Boolean))
+  const [commands, setCommands] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [comments, setComments] = useState<Record<string, string>>({})
   const rows = useMemo(
     () => results(issues, view, query, filters, order),
     [issues, view, query, filters, order],
   )
+  const checked = rows.filter((row) => batch?.includes(row.id))
   const current = selection === undefined ? rows[0] : issues.find((issue) => issue.id === selection)
   const search = useRef<HTMLInputElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const returnTo = useRef<HTMLElement | null>(null)
   const previous = useRef<HTMLButtonElement | null>(null)
-  const focus = useRef<"details" | "row" | null>(null)
+  const focus = useRef<"details" | "row" | "reveal" | null>(null)
 
   useLayoutEffect(() => {
     if (!focus.current) return
-    const row = root.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
-    if (focus.current === "details") {
+    const row = root.current?.querySelector<HTMLButtonElement>('.relay-row[aria-pressed="true"]')
+    if (focus.current === "reveal") row?.scrollIntoView({ block: "nearest" })
+    else if (focus.current === "details") {
       heading.current?.focus({ preventScroll: true })
       row?.scrollIntoView({ block: "nearest" })
     } else {
@@ -52,6 +70,19 @@ export function LinearCase() {
     focus.current = null
   })
 
+  function toggle(id: string) {
+    setBatch((ids) => (ids?.includes(id) ? ids.filter((item) => item !== id) : [...(ids ?? []), id]))
+  }
+  function runBatch(action: BatchAction) {
+    if (!canApply(checked, action)) return
+    const next = applyBatch(issues, checked, action, Date.now())
+    const count = next.filter((item, i) => item !== issues[i]).length
+    const verb = action === "assign" ? "assigned to you" : "completed"
+    setUndo({ previous: issues, message: count + " issue" + (count === 1 ? "" : "s") + " " + verb })
+    setIssues(next)
+    setBatch(null)
+    search.current?.focus()
+  }
   function open(issue: Issue) {
     if (selection === issue.id) {
       heading.current?.focus()
@@ -61,21 +92,38 @@ export function LinearCase() {
     select(issue.id)
   }
   function close() {
-    previous.current = root.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ?? null
+    previous.current =
+      root.current?.querySelector<HTMLButtonElement>('.relay-row[aria-pressed="true"]') ?? null
     focus.current = "row"
     select(null)
   }
   function change(next: View) {
+    setBatch(null)
     setView(next)
     setFilters(emptyFilters)
     setQuery("")
     select(undefined)
   }
-  function start() {
+  function jump(issue: Issue) {
+    setBatch(null)
+    if (current === issue && selection === issue.id) {
+      heading.current?.focus()
+      return
+    }
+    if (!rows.includes(issue)) change("All issues")
+    focus.current = "details"
+    select(issue.id)
+    if (current === issue) heading.current?.focus()
+  }
+  function start(status?: Issue["status"]) {
+    setBatch(null)
+    setInitial(defaults(view, filters, status))
     returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setCreating(true)
   }
   function create(draft: Draft) {
+    setUndo(null)
+    setBatch(null)
     const issue = {
       ...draft,
       id: `RLY-${Number(issues[0].id.slice(4)) + 1}`,
@@ -87,17 +135,68 @@ export function LinearCase() {
     setCreating(false)
     open(issue)
   }
-  function update(change: Properties | string) {
-    if (!current) return
-    const updated = record(current, change, Date.now())
-    select(current.id)
-    setIssues(issues.map((issue) => (issue === current ? updated : issue)))
+  function update(change: Change, target = current) {
+    if (!target) return
+    setUndo(null)
+    setBatch(null)
+    focus.current = target === current ? "reveal" : "details"
+    const updated = record(target, change, Date.now())
+    select(target.id)
+    setIssues(issues.map((issue) => (issue === target ? updated : issue)))
   }
+  function favorite(target = current) {
+    setUndo(null)
+    setBatch(null)
+    setIssues(issues.map((issue) => (issue === target ? { ...issue, favorite: !issue.favorite } : issue)))
+  }
+  function finish(target = current) {
+    if (!target) return
+    const { assignee, priority, status, resume } = target
+    update({ assignee, priority, status: status === "Done" ? (resume ?? "Todo") : "Done" }, target)
+  }
+  function showCommands(id?: string) {
+    setCommandId(id ?? (heading.current?.getClientRects().length ? current?.id : undefined))
+    setCommands(true)
+  }
+  function move(direction: number) {
+    const index = rows.findIndex((row) => row === current)
+    const next = rows[index + direction]
+    if (index >= 0 && next) open(next)
+  }
+  // The host reserves this shortcut for the active case. Ignore sibling overlays and editors.
+  useLayoutEffect(() => {
+    function commandKey(event: globalThis.KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.key.toLowerCase() !== "k" ||
+        !(event.metaKey || event.ctrlKey)
+      )
+        return
+      const el = event.target
+      if (
+        !(el instanceof HTMLElement) ||
+        creating ||
+        editing ||
+        commands ||
+        el.closest("textarea,input,[contenteditable],[aria-expanded=true]")
+      )
+        return
+      if (el !== document.body && !root.current?.contains(el)) return
+      event.preventDefault()
+      const target = el.closest<HTMLElement>(".relay-row")?.dataset.issue
+      showCommands(target)
+    }
+    document.addEventListener("keydown", commandKey)
+    return () => document.removeEventListener("keydown", commandKey)
+  }, [creating, editing, commands, current])
 
   function shortcuts(event: KeyboardEvent<HTMLDivElement>) {
     const target = event.target
     if (
       creating ||
+      editing ||
+      commands ||
       event.defaultPrevented ||
       event.nativeEvent.isComposing ||
       event.altKey ||
@@ -108,7 +207,9 @@ export function LinearCase() {
       target.closest('input,textarea,[contenteditable],[role="combobox"],[aria-expanded="true"]')
     )
       return
-    if (event.key === "Escape" && current) close()
+    if (event.key === "Escape" && batch) setBatch(null)
+    else if (event.key === "x" && target.dataset.issue && !event.repeat) toggle(target.dataset.issue)
+    else if (event.key === "Escape" && current) close()
     else if (event.key === "/") {
       if (!search.current?.getClientRects().length) {
         previous.current = null
@@ -116,32 +217,106 @@ export function LinearCase() {
         select(null)
       } else search.current?.focus()
     } else if (event.key === "c" && !event.repeat) start()
-    else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && target.matches(".relay-row")) {
+    else if (event.key === "e" && current && target.closest(".relay-detail")) setEditing(true)
+    else if (["j", "k", "ArrowDown", "ArrowUp"].includes(event.key) && target.closest(".relay-detail"))
+      move(["j", "ArrowDown"].includes(event.key) ? 1 : -1)
+    else if (
+      (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "j" || event.key === "k") &&
+      target.matches(".relay-row")
+    ) {
       const buttons = Array.from(root.current?.querySelectorAll<HTMLButtonElement>(".relay-row") ?? [])
       buttons[
-        buttons.findIndex((button) => button === target) + (event.key === "ArrowDown" ? 1 : -1)
+        buttons.findIndex((button) => button === target) + (["ArrowDown", "j"].includes(event.key) ? 1 : -1)
       ]?.focus()
     } else return
     event.preventDefault()
   }
 
+  const actions = [
+    { id: "create", label: "Create issue", shortcut: "C", icon: <Plus />, onSelect: () => start() },
+    { id: "clear", label: "Clear search and filters", icon: <ListFilter />, onSelect: () => change(view) },
+  ]
+  const contextual = batch
+    ? [
+        {
+          id: "bulk-assign",
+          label: "Assign selected to me",
+          icon: <UserCheck />,
+          disabled: !canApply(checked, "assign"),
+          onSelect: () => runBatch("assign"),
+        },
+        {
+          id: "bulk-done",
+          label: "Complete selected",
+          icon: <CheckCircle />,
+          disabled: !canApply(checked, "complete"),
+          onSelect: () => runBatch("complete"),
+        },
+      ]
+    : commandIssue
+      ? [
+          {
+            id: "edit",
+            label: "Edit issue",
+            icon: <Pencil />,
+            onSelect: () => {
+              select(commandIssue.id)
+              setEditing(true)
+            },
+          },
+          {
+            id: "finish",
+            label: commandIssue.status === "Done" ? "Reopen issue" : "Mark done",
+            icon: <CheckCircle />,
+            onSelect: () => finish(commandIssue),
+          },
+          {
+            id: "favorite",
+            label: commandIssue.favorite ? "Remove from favorites" : "Add to favorites",
+            icon: <Star />,
+            onSelect: () => favorite(commandIssue),
+          },
+          ...(commandIssue.assignee === me.id
+            ? []
+            : [
+                {
+                  id: "assign",
+                  label: "Assign to me",
+                  icon: <UserCheck />,
+                  onSelect: () =>
+                    update(
+                      { status: commandIssue.status, priority: commandIssue.priority, assignee: me.id },
+                      commandIssue,
+                    ),
+                },
+              ]),
+        ]
+      : []
   return (
     <div className="relay-case" ref={root} onKeyDown={shortcuts}>
-      <AppShell contentAs="section" navigation={<Navigation view={view} change={change} issues={issues} />}>
+      <AppShell
+        contentAs="section"
+        navigation={<Navigation jump={jump} view={view} change={change} issues={issues} />}
+      >
         <div className="relay-workspace" data-open={Boolean(selection)} data-details={Boolean(current)}>
           <section className="relay-list" aria-label="Issue browser">
             <Toolbar
+              multi={batch !== null}
+              selectMany={() => setBatch(batch ? null : [])}
+              commands={() => showCommands()}
               view={view}
               change={change}
               count={rows.length}
               search={search}
               query={query}
               setQuery={(next) => {
+                setBatch(null)
                 setQuery(next)
                 select(undefined)
               }}
               filters={filters}
               filter={(next) => {
+                setBatch(null)
                 setFilters(next)
                 select(undefined)
               }}
@@ -149,14 +324,35 @@ export function LinearCase() {
               sort={sort}
               start={start}
             />
+            <BatchBar
+              checked={checked}
+              rows={rows}
+              batch={batch}
+              setBatch={setBatch}
+              run={runBatch}
+              message={undo?.message}
+              restore={() => {
+                if (undo) setIssues(undo.previous)
+                setUndo(null)
+                search.current?.focus()
+              }}
+              dismiss={() => {
+                setUndo(null)
+                search.current?.focus()
+              }}
+            />
             <div className="relay-results">
               <IssueList
+                filtered={filtered}
+                batch={batch}
+                toggle={toggle}
+                start={start}
                 rows={rows}
                 selected={current?.id}
                 order={order}
                 open={open}
                 reset={() => {
-                  change(view)
+                  change(filtered ? view : "All issues")
                   search.current?.focus()
                 }}
               />
@@ -164,6 +360,17 @@ export function LinearCase() {
           </section>
           {current && (
             <IssueDetail
+              favorite={() => favorite()}
+              finish={() => finish()}
+              edit={() => setEditing(true)}
+              pin={() => {
+                if (
+                  selection === undefined &&
+                  search.current?.getClientRects().length === 0 &&
+                  root.current?.getClientRects().length
+                )
+                  select(current.id)
+              }}
               issue={current}
               message={comments[current.id] ?? ""}
               setMessage={(message) => setComments({ ...comments, [current.id]: message })}
@@ -176,7 +383,58 @@ export function LinearCase() {
           )}
         </div>
       </AppShell>
+      <CommandPalette
+        open={commands}
+        onOpenChange={setCommands}
+        className="relay-commands"
+        title="Commands"
+        placeholder="Find an issue or run a command…"
+        items={
+          commands
+            ? [
+                ...contextual.map((item) => ({
+                  ...item,
+                  group: batch ? checked.length + " selected" : "Issue actions",
+                  shortcut: batch ? undefined : commandId,
+                })),
+                ...actions.map((item) => ({ ...item, group: "Workspace" })),
+                ...issues
+                  .filter((issue) => issue.favorite)
+                  .concat(issues.filter((issue) => !issue.favorite))
+                  .map((issue) => ({
+                    id: issue.id,
+                    group: issue.favorite ? "Favorites" : "Issues",
+                    icon: <StatusMark status={issue.status} />,
+                    label: issue.id + " · " + issue.title,
+                    keywords: [issue.project],
+                    onSelect: () => jump(issue),
+                  })),
+                ...views.map((name) => ({
+                  id: name,
+                  group: "Go to",
+                  label: name,
+                  onSelect: () => change(name),
+                })),
+              ]
+            : []
+        }
+      />
+      {editing && current && (
+        <EditIssue
+          issue={current}
+          close={() => {
+            focus.current = "details"
+            setEditing(false)
+          }}
+          save={(next) => {
+            update(next)
+            focus.current = "details"
+            setEditing(false)
+          }}
+        />
+      )}
       <CreateIssue
+        initial={initial}
         open={creating}
         view={view}
         close={() => setCreating(false)}
