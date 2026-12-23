@@ -43,7 +43,16 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
       .filter((link) => link.hash.startsWith("#/components/"))
     expect(links).toHaveLength(52)
     for (const [group, names] of Object.entries({
-      "Creation & productivity": ["ChatGPT", "v0", "Calendly"],
+      "Creation & productivity": [
+        "ChatGPT",
+        "v0",
+        "Calendly",
+        "Figma",
+        "Gamma",
+        "ElevenLabs",
+        "Granola",
+        "Raycast",
+      ],
       "Data & collaboration": ["Linear", "PostHog", "Airtable", "Notion", "Slack"],
       "AI workflows": ["Stack AI", "Perplexity", "Langfuse", "n8n", "Dify", "OpenRouter"],
       "Agents & engineering": ["Codex", "Multica", "Orca", "OpenCode", "Cursor", "Supabase", "Sentry"],
@@ -66,20 +75,13 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
   },
 )
 
-it("keeps the remaining planned scenarios separate from real case links", async () => {
-  history.replaceState(null, "", "/#/cases/figma")
+it("falls back to the full directory without dead roadmap controls for unknown routes", async () => {
+  history.replaceState(null, "", "/#/cases/unregistered")
   render(<App />)
-  const roadmap = await screen.findByRole("region", { name: "Case roadmap" })
-  const rows = within(roadmap).getAllByRole("listitem")
-  expect(rows.map((row) => within(row).getByRole("heading", { level: 3 }).textContent).sort()).toEqual(
-    ["Raycast", "Figma", "Gamma", "ElevenLabs", "Granola"].sort(),
-  )
-  expect(
-    rows
-      .filter((row) => row.textContent?.includes("In development"))
-      .map((row) => within(row).getByRole("heading").textContent),
-  ).toEqual([])
-  expect(roadmap.querySelector('a[href^="#/cases/"]')).toBeNull()
-  for (const row of rows) expect(within(row).getAllByRole("link").length).toBeGreaterThanOrEqual(2)
-  expect(screen.getByRole("main").querySelectorAll('a[href^="#/cases/"]')).toHaveLength(21)
+  await screen.findByRole("link", { name: "Raycast" })
+  const main = screen.getByRole("main")
+  expect(main.querySelectorAll('a[href^="#/cases/"]')).toHaveLength(26)
+  expect(within(main).queryByRole("region", { name: "Case roadmap" })).toBeNull()
+  expect(within(main).queryByText(/upcoming/)).toBeNull()
+  expect(within(main).getByText("26 live")).toBeVisible()
 })

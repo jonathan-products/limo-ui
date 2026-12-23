@@ -194,10 +194,12 @@ export default function Directory({ filters, returnTo, onSections, locale = "en"
               {liveCount}
               {labels.live}
             </span>
-            <button disabled={!planCount} onClick={() => reveal("case-roadmap")}>
-              {planCount}
-              {labels.upcoming} <ArrowDown size={13} aria-hidden />
-            </button>
+            {!!planCount && (
+              <button onClick={() => reveal("case-roadmap")}>
+                {planCount}
+                {labels.upcoming} <ArrowDown size={13} aria-hidden />
+              </button>
+            )}
           </div>
         </div>
         <div className="case-filters" role="search" aria-label={labels.directory}>

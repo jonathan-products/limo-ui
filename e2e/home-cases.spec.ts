@@ -57,7 +57,7 @@ test.describe("touch case previews", () => {
             )
           }),
         )
-        expect(links).toHaveLength(Math.min(projects.length, 21) + 1)
+        expect(links).toHaveLength(projects.length + 1)
         expect(links.every(Boolean), theme + " " + width).toBe(true)
       }
     }
@@ -105,4 +105,52 @@ test.describe("narrow case directory", () => {
     )
     expect(clipped).toEqual([])
   })
+})
+
+test("the featured collection keeps component browsing near and returns to the last launch", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const list = page.getByRole("region", { name: "Browse case gallery" })
+  await expect(list).toBeVisible()
+  expect(
+    await list.evaluate((el) => el.scrollHeight > el.clientHeight && el.clientHeight < innerHeight),
+  ).toBe(true)
+  await list.focus()
+  await page.keyboard.press("End")
+  const card = list.getByRole("link", { name: "Raycast", exact: true })
+  await card.press("Enter")
+  await expect(page.locator(".gl-top input")).toBeFocused()
+  await page.goBack()
+  await expect(card).toBeFocused()
+  await expect(card).toBeInViewport({ ratio: 1 })
+  await expect(list).toBeInViewport()
+})
+
+test("gallery edges signal additional rows without fading keyboard focus or the last row", async ({
+  page,
+}) => {
+  const list = page.getByRole("region", { name: "Browse case gallery" })
+  const first = list.locator("a").first()
+  const last = list.locator("a").last()
+  await expect(first).toBeVisible()
+  await expect(list).toHaveAttribute("data-scroll", "start")
+  await expect(list).not.toHaveCSS("mask-image", "none")
+  await list.evaluate((el) => {
+    el.scrollTop = el.scrollHeight / 2
+  })
+  await expect(list).toHaveAttribute("data-scroll", "middle")
+  await list.evaluate((el) => {
+    el.scrollTop = el.scrollHeight
+  })
+  await expect(list).toHaveAttribute("data-scroll", "end")
+  await last.focus()
+  await expect(last).toBeInViewport({ ratio: 1 })
+  await expect(list).toHaveCSS("mask-image", "none")
+  await first.focus()
+  await expect(first).toBeInViewport({ ratio: 1 })
+  await expect(list).toHaveAttribute("data-scroll", "start")
+  await page.emulateMedia({ forcedColors: "active" })
+  await first.blur()
+  await expect(list).toHaveCSS("mask-image", "none")
 })

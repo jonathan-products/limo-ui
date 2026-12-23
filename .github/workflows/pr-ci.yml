@@ -43,9 +43,9 @@ jobs:
       - run: ruby tests/ci.rb
       - run: npm run test:maintenance
       - run: npm run coverage -- --maxWorkers=2
-      - name: Enforce coverage for the eighteen case-local Vitest suites
+      - name: Enforce coverage for the twenty-three case-local Vitest suites
         run: |
-          for case_dir in perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable notion slack calendly; do
+          for case_dir in perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable notion slack calendly figma gamma elevenlabs granola raycast; do
             npm run coverage -- --config "site/cases/$case_dir/vitest.config.ts" --maxWorkers=2 || exit 1
           done
       - name: Verify the generated roadmap
@@ -96,13 +96,16 @@ jobs:
     timeout-minutes: 25
     outputs: *candidate-outputs
     env:
-      CASE_DIRS: opencode cursor n8n dify openrouter supabase
+      CASE_DIRS: opencode cursor n8n dify openrouter supabase sentry posthog
       OPENCODE_INTEGRATED: "1"
       OPENCODE_PORT: "54928"
       PARCEL_PORT: "54929"
       DIFY_INTEGRATED: "1"
       DIFY_PORT: "54930"
       BOREAL_PORT: "54931"
+      SENTRY_INTEGRATED: "1"
+      SENTRY_PORT: "54932"
+      INLET_PORT: "54933"
     steps: *case-steps
 
   cases_3:
@@ -111,13 +114,15 @@ jobs:
     timeout-minutes: 25
     outputs: *candidate-outputs
     env:
-      CASE_DIRS: sentry posthog airtable notion slack calendly
-      SENTRY_INTEGRATED: "1"
-      SENTRY_PORT: "54932"
-      INLET_PORT: "54933"
+      CASE_DIRS: airtable notion slack calendly figma gamma elevenlabs granola raycast
       NOTION_INTEGRATED: "1"
       NOTION_PORT: "54934"
       CANOPY_PORT: "54935"
+      FIGMA_INTEGRATED: "1"
+      FIGMA_PORT: "54936"
+      PRISM_PORT: "54937"
+      GRANOLA_INTEGRATED: "1"
+      GRANOLA_PORT: "54938"
     steps: *case-steps
 
   # Keep the existing required check. A skipped dependency must never pass it.

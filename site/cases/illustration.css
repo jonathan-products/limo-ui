@@ -97,3 +97,18 @@
 .case-art[data-project="calendly"] {
   color: light-dark(#3953bf, #aabaff);
 }
+.case-art[data-project="figma"] {
+  color: light-dark(#155bcc, #87b7ff);
+}
+.case-art[data-project="gamma"] {
+  color: light-dark(#5542be, #b7acff);
+}
+.case-art[data-project="elevenlabs"] {
+  color: light-dark(#126a5a, #86d8c1);
+}
+.case-art[data-project="granola"] {
+  color: light-dark(#206339, #99d6aa);
+}
+.case-art[data-project="raycast"] {
+  color: light-dark(#89407b, #edace7);
+}

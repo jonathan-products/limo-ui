@@ -6,7 +6,7 @@ Review a fictional cycling app before handoff. The map, elevation profile, ridge
 
 `FigmaCase.tsx` imports `figma.css` and `canvas.css`. Mount the named export `FigmaCase` in a sized case workspace under the site LocaleProvider. The optional `locale` prop overrides `useLocale()` for isolated consumers. Changing between en and zh-CN keeps edits, selections and draft text. The light and dark tool surfaces surround the same artwork.
 
-For the shared integration, replace the planned Figma entry with a case and a dedicated directory illustration. Add the following project, source globs and registry entry in their respective lists.
+Open `#/cases/figma` in Creation & productivity. The [project](../projects.ts) supplies the card text and the [registry](../registry.ts) connects the workspace, source files and component links.
 
 ```ts
 const project = {

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { catalog, type Category } from "./catalog"
 import { useLocale } from "./i18n"
@@ -16,6 +16,24 @@ const highlights = [
 
 function FeaturedCases({ locale }: { locale: CaseLocale }) {
   const copy = featuredCopy[locale]
+  const gallery = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const list = gallery.current!
+    function updateEdges() {
+      const range = list.scrollHeight - list.clientHeight
+      const top = list.scrollTop
+      const edge = range < 1 ? "none" : top <= 1 ? "start" : top >= range - 1 ? "end" : "middle"
+      if (list.dataset.scroll !== edge) list.dataset.scroll = edge
+    }
+    updateEdges()
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateEdges)
+    resize?.observe(list)
+    list.addEventListener("scroll", updateEdges, { passive: true })
+    return () => {
+      resize?.disconnect()
+      list.removeEventListener("scroll", updateEdges)
+    }
+  }, [locale])
   return (
     <section className="home-cases" aria-labelledby="home-cases-heading">
       <div className="home-cases-header">
@@ -25,8 +43,8 @@ function FeaturedCases({ locale }: { locale: CaseLocale }) {
         </a>
       </div>
       <p>{copy.caption}</p>
-      <div className="home-case-list">
-        {projects.slice(0, 21).map(({ id, name, category, summary, categoryZh, summaryZh }) => (
+      <div ref={gallery} className="home-case-list" role="region" aria-label={copy.browse} tabIndex={0}>
+        {projects.map(({ id, name, category, summary, categoryZh, summaryZh }) => (
           <article key={id}>
             <Illustration id={id} />
             <div>

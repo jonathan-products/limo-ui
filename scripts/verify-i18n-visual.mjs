@@ -39,6 +39,11 @@ const siteRoutes = [
   ["notion", "#/cases/notion"],
   ["slack", "#/cases/slack"],
   ["calendly", "#/cases/calendly"],
+  ["figma", "#/cases/figma"],
+  ["gamma", "#/cases/gamma"],
+  ["elevenlabs", "#/cases/elevenlabs"],
+  ["granola", "#/cases/granola"],
+  ["raycast", "#/cases/raycast"],
 ]
 const rows = []
 const browser = await chromium.launch({ headless: true })

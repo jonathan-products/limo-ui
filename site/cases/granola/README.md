@@ -8,7 +8,7 @@ The workflow draws on Granola's public [transcription guide](https://docs.granol
 
 `GranolaCase.tsx` imports `granola.css` and `paper.css`. Use the named `GranolaCase` export in a sized case workspace. It reads the shared `useLocale()` value and supports an optional `locale` override for isolated mounts. LimoLocaleProvider keeps built-in editor and overlay labels synchronized. Do not key the case by locale. Keep the user's drafts, rich text, corrections and assignments verbatim.
 
-Replace the planned Granola entry with this project, an original directory tile and the following source and component entries in the shared case integration.
+Open `#/cases/granola` in Creation & productivity. The [project](../projects.ts) supplies the card text and the [registry](../registry.ts) connects the workspace, source files and component links.
 
 ```ts
 const project = {

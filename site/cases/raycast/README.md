@@ -2,14 +2,14 @@
 
 Manage the opening night of a fictional gallery. Start in the search box. Preview the tasks in the opening brief, confirm them, check a task, then undo. Edit the note, insert a snippet and tidy the text. Deny and retry a sample pass. Use Actions to favorite an item, remove it from recent commands or assign a shortcut.
 
-## Integration handoff
+## Integration
 
-Proposed route `#/cases/raycast` in the existing creation group. The integration owner adds the gallery illustration and registers the following entry centrally, then retires the corresponding roadmap row.
+Open `#/cases/raycast` in Creation & productivity. The [project](../projects.ts) supplies the card text and the [registry](../registry.ts) connects the workspace, source files and component links.
 
 ```ts
 {
   id: "raycast", group: "creation", name: "Raycast",
-  category: "Command launcher", categoryZh: "命令启动器",
+  category: "Launcher", categoryZh: "命令启动器",
   summary: "Search commands, bind shortcuts and turn a brief into tasks.",
   summaryZh: "搜索命令、设置快捷键，将笔记转为任务。",
 }
@@ -46,4 +46,4 @@ npm run typecheck
 npm run e2e -- --config site/cases/raycast/playwright.config.ts
 ```
 
-Both scoped suites use one worker. The browser suite follows the real Cases card and checks the source viewer. Before registration, set `GLINT_PORT` to the loopback Vite preview port with this registration injected in memory. A standalone preview also mounts RaycastCase inside LocaleProvider.
+Both scoped suites use one worker. The browser suite follows the real Cases card and checks the source viewer. To reuse a local Vite preview, set `GLINT_PORT` to its port. Leave it unset to start a dedicated server.

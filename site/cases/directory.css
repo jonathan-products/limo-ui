@@ -116,7 +116,7 @@
   padding: 0 4px;
   border-radius: 6px;
 }
-.case-totals span::after {
+.case-totals span:not(:only-child)::after {
   content: "·";
   margin-inline-start: 12px;
 }
@@ -468,7 +468,7 @@
   .case-totals {
     gap: 4px;
   }
-  .case-totals span::after {
+  .case-totals span:not(:only-child)::after {
     margin-inline-start: 8px;
   }
 }

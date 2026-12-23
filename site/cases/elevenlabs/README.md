@@ -2,14 +2,14 @@
 
 A fictional ferry ride becomes a short instrumental sound postcard. Edit a scene, select an instrument, change tempo or brightness, then render a take. Compare versions, trim a selection, and export the active clip or all current takes in timeline order. No speech generation, voice cloning, recordings, real identities, API keys, paid services or network services are involved.
 
-## Registration for integration
+## Integration
 
-The proposed entry is `#/cases/elevenlabs` in Creation & productivity. The integration owner can register the following metadata, gallery illustration and source files centrally and remove the now implemented roadmap proposal.
+Open `#/cases/elevenlabs` in Creation & productivity. The [project](../projects.ts) supplies the card text and the [registry](../registry.ts) connects the workspace, source files and component links.
 
 ```ts
 {
   id: "elevenlabs", group: "creation", name: "ElevenLabs",
-  category: "Audio production", categoryZh: "音频制作",
+  category: "Audio studio", categoryZh: "音频制作",
   summary: "Score a script, compare takes, trim audio and export a WAV.",
   summaryZh: "为脚本配乐，试听不同版本，裁剪并导出 WAV。"
 }
@@ -39,7 +39,7 @@ Mount the existing locale provider and pass its `locale` without remounting the 
 
 ## Acceptance
 
-Run from the repository root after registration, one worker per suite.
+Run from the repository root, one worker per suite.
 
 ```sh
 npm run coverage -- --config site/cases/elevenlabs/vitest.config.ts
@@ -47,6 +47,6 @@ npm run typecheck
 npm run e2e -- --config site/cases/elevenlabs/playwright.config.ts
 ```
 
-For the temporary preview, point `SONORA_PORT` to a loopback Vite server with the proposed registration. The Playwright suite opens the real Cases page, follows the case card, checks source selection, plays and seeks actual media and inspects downloaded RIFF bytes. Test mobile layouts with touch emulation. Escape returns from trimming. Switching clips stops old audio. Check a running job, a forced interruption, retry and a language switch without clearing the draft. Progress remains meaningful with reduced motion.
+To reuse a running local preview, set `SONORA_PORT` to its port. The Playwright suite opens the real Cases page, follows the case card, checks source selection, plays and seeks actual media and inspects downloaded RIFF bytes. Test mobile layouts with touch emulation. Escape returns from trimming. Switching clips stops old audio. Check a running job, a forced interruption, retry and a language switch without clearing the draft. Progress remains meaningful with reduced motion.
 
 Public workflow references include [Studio timeline](https://elevenlabs.io/docs/help-center/product/studio/studio/what-is-the-timeline-in-studio), [generation history](https://elevenlabs.io/docs/help-center/product/studio/studio/what-is-generation-history-in-studio) and [per-paragraph settings](https://elevenlabs.io/docs/help-center/product/studio/studio/how-can-i-change-the-voice-and-settings-across-multiple-paragraphs-in-studio). The sonic interpretation, score, illustration and fixtures are original.

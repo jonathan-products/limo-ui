@@ -4,16 +4,16 @@ A fictional public observatory is preparing an illustrated guide to five open ni
 
 The interaction references were Gamma’s public guides to [creating a presentation](https://help.gamma.app/en/articles/7838093-how-do-i-create-a-new-presentation-document-or-webpage-in-gamma), [editing cards](https://help.gamma.app/en/articles/11016385-where-do-i-start-when-adding-content-in-gamma), [rewriting content](https://help.gamma.app/en/articles/8033284-how-do-i-edit-my-content-with-ai) and [presenting](https://help.gamma.app/en/articles/8032935-what-s-the-best-way-to-present-my-gamma).
 
-## Integration handoff
+## Integration
 
-Register in Creation & productivity, provide directory artwork and move Gamma out of the roadmap. The case exports `GammaCase({ locale? })` with the shared site locale as its default. Keep the site’s existing language and theme controls. No public API, dependency or shared style change is required.
+Open `#/cases/gamma` in Creation & productivity. The case exports `GammaCase({ locale? })` with the shared site locale as its default. Keep the site’s existing language and theme controls. No public API, dependency or shared style change is required.
 
 ```ts
 const project = {
   id: "gamma",
   group: "creation",
   name: "Gamma",
-  category: "Presentation editor",
+  category: "Slide editor",
   categoryZh: "演示文稿编辑",
   summary: "Turn an outline into illustrated cards, refine the story and present it.",
   summaryZh: "将提纲生成插画卡片，调整叙事并全屏演示。",
@@ -77,7 +77,7 @@ Follow the ridge to see Saturn.
 
 The stage anchors the artwork as cards change. The thumbnail rail becomes a horizontal scroller on phones. SortableList handles order changes, Dialog handles opening and dismissal, and Segmented tracks the chosen rewrite style. Reduced motion removes slide fades and button transitions. Keyboard focus remains visible independently of the selected item.
 
-Run from the repository root. Browser tests enter through the Cases directory after registration. For isolated verification a temporary Vite plugin supplies the directory entry, placeholder directory illustration and source registration in memory. Set `PRISM_LOCAL_HOST=1` for an already registered local server. `PRISM_PORT` defaults to 57723.
+Run from the repository root. Browser tests enter through the Cases directory. To reuse an existing local preview, set `PRISM_LOCAL_HOST=1` and supply its port as `PRISM_PORT`. `PRISM_PORT` defaults to 57723.
 
 ```sh
 npm run typecheck
