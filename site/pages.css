@@ -74,7 +74,8 @@
   --demo-width: 382px;
 }
 
-.detail-stage > .preview[data-component="DockablePanel"] {
+.detail-stage > .preview[data-component="DockablePanel"],
+.detail-stage > .preview[data-component="SourceMap"] {
   --demo-width: 44rem;
 }
 .api code,

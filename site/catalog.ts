@@ -425,6 +425,13 @@ export const originalCatalog = [
     "Suggest handles at the caret and insert a mention without changing nearby text.",
     "options, value, defaultValue, onValueChange, onMentionSelect, suggestionsLabel, name, maxLength",
   ),
+  entry(
+    "SourceMap",
+    "Source Map",
+    "AI",
+    "Review extracted fields beside the source document, highlight linked spans, and verify or correct each value.",
+    "sourceText, fields, selectedFieldId, defaultSelectedFieldId, onSelectedFieldChange, onSelectField, onVerify, onFlag, onCorrectField, onRevertField, streaming, onCancel, loading, error, onRetry",
+  ),
 ]
 type CatalogDefinition = Parameters<typeof entry>
 const roadmapCatalog = import.meta.glob<CatalogDefinition[]>("./roadmap-catalog/*.json", {

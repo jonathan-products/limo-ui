@@ -1,0 +1,340 @@
+import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { expect, it, vi } from "vitest"
+import {
+  SourceMap,
+  flattenSourceText,
+  normalizeSpans,
+  sliceSource,
+  type SourceMapField,
+} from "../src/ai/SourceMap"
+
+const source =
+  "Vendor Northwind Traders. Invoice INV-2048. Total due $5,994.00. Terms Net 30. Remit to Northwind Traders."
+
+const fields: SourceMapField[] = [
+  {
+    id: "vendor",
+    label: "Vendor",
+    value: "Northwind Traders",
+    spans: [
+      { start: source.indexOf("Northwind Traders"), end: source.indexOf("Northwind Traders") + 17 },
+      {
+        start: source.lastIndexOf("Northwind Traders"),
+        end: source.lastIndexOf("Northwind Traders") + 17,
+      },
+    ],
+    confidence: 0.98,
+  },
+  {
+    id: "invoice",
+    label: "Invoice #",
+    value: "INV-2048",
+    spans: [{ start: source.indexOf("INV-2048"), end: source.indexOf("INV-2048") + 8 }],
+    confidence: 91,
+  },
+  {
+    id: "total",
+    label: "Total due",
+    value: "$5,994.00",
+    spans: [
+      { start: source.indexOf("Total due"), end: source.indexOf("Total due") + 9 },
+      { start: source.indexOf("$5,994.00"), end: source.indexOf("$5,994.00") + 9 },
+    ],
+  },
+  {
+    id: "po",
+    label: "Purchase order",
+    value: "PO-7781",
+    provenance: "not_in_input",
+  },
+  {
+    id: "owner",
+    label: "Account owner",
+    value: "Priya Shah",
+    provenance: "lookup",
+    lookupSource: "Looked up in CRM",
+  },
+]
+
+function fieldOption(name: string | RegExp) {
+  return screen.getByRole("button", { name })
+}
+
+it("flattens structured source segments and slices overlapping spans", () => {
+  expect(flattenSourceText(["Hello ", { text: "world" }])).toBe("Hello world")
+  const spans = normalizeSpans(
+    [
+      { id: "a", label: "A", value: "Hello", spans: [{ start: 0, end: 5 }] },
+      { id: "b", label: "B", value: "lo wo", spans: [{ start: 3, end: 8 }] },
+      {
+        id: "bad",
+        label: "Bad",
+        value: "x",
+        spans: [
+          { start: 9, end: 2 },
+          { start: -4, end: 1 },
+        ],
+      },
+    ],
+    11,
+  )
+  expect(spans.map(({ fieldId, start, end }) => [fieldId, start, end])).toEqual([
+    ["a", 0, 5],
+    ["b", 3, 8],
+    ["bad", 0, 1],
+  ])
+  const slices = sliceSource("Hello world", spans)
+  expect(slices.some((slice) => slice.fieldIds.includes("a") && slice.fieldIds.includes("b"))).toBe(true)
+})
+
+it("selects a field and highlights every linked source span", async () => {
+  const user = userEvent.setup()
+  const onSelectField = vi.fn()
+  const onSelectedFieldChange = vi.fn()
+  render(
+    <SourceMap
+      sourceText={source}
+      fields={fields}
+      onSelectField={onSelectField}
+      onSelectedFieldChange={onSelectedFieldChange}
+    />,
+  )
+
+  await user.click(fieldOption(/^Vendor/))
+  expect(onSelectField).toHaveBeenCalledWith("vendor")
+  expect(onSelectedFieldChange).toHaveBeenCalledWith("vendor")
+  expect(fieldOption(/^Vendor/)).toHaveAttribute("aria-pressed", "true")
+  expect(fieldOption(/^Vendor/)).toHaveAttribute("aria-current", "true")
+
+  const vendorSpans = screen.getAllByRole("button", { name: /Source span for Vendor/ })
+  expect(vendorSpans).toHaveLength(2)
+  for (const span of vendorSpans) expect(span).toHaveAttribute("data-selected", "true")
+  expect(screen.getByText("0 of 5 verified")).toBeVisible()
+})
+
+it("selects the matching field when a highlighted source span is activated", async () => {
+  const user = userEvent.setup()
+  render(<SourceMap sourceText={source} fields={fields} defaultSelectedFieldId="vendor" />)
+
+  const invoiceSpan = screen.getByRole("button", { name: /Source span for Invoice #/ })
+  await user.click(invoiceSpan)
+  expect(fieldOption(/^Invoice #/)).toHaveAttribute("aria-pressed", "true")
+  expect(invoiceSpan).toHaveAttribute("aria-pressed", "true")
+
+  invoiceSpan.focus()
+  await user.keyboard("{Enter}")
+  expect(fieldOption(/^Invoice #/)).toHaveAttribute("aria-current", "true")
+})
+
+it("marks unmapped fields and lookup provenance", async () => {
+  const user = userEvent.setup()
+  render(<SourceMap sourceText={source} fields={fields} />)
+
+  expect(screen.getByText("Not in input")).toBeVisible()
+  expect(screen.getByText("No source span found")).toBeVisible()
+  expect(screen.getByText("Looked up in CRM")).toBeVisible()
+  expect(screen.getByText("98%")).toBeVisible()
+  expect(screen.getByText("91%")).toBeVisible()
+
+  await user.click(fieldOption(/^Purchase order/))
+  expect(screen.getByText(/Purchase order has no source span/)).toBeVisible()
+})
+
+it("verifies and flags a field through host callbacks", async () => {
+  const user = userEvent.setup()
+  const onVerify = vi.fn()
+  const onFlag = vi.fn()
+  const { rerender } = render(
+    <SourceMap sourceText={source} fields={fields} onVerify={onVerify} onFlag={onFlag} />,
+  )
+
+  const vendor = fieldOption(/^Vendor/).closest(".limo-source-map-field") as HTMLElement
+  await user.click(within(vendor).getByRole("button", { name: "Verify" }))
+  expect(onVerify).toHaveBeenCalledWith("vendor")
+
+  rerender(
+    <SourceMap
+      sourceText={source}
+      fields={fields.map((field) =>
+        field.id === "vendor" ? { ...field, reviewStatus: "verified" } : field,
+      )}
+      onVerify={onVerify}
+      onFlag={onFlag}
+    />,
+  )
+  expect(screen.getByText("1 of 5 verified")).toBeVisible()
+  expect(within(vendor).getByText("Verified")).toBeVisible()
+
+  const invoice = fieldOption(/^Invoice #/).closest(".limo-source-map-field") as HTMLElement
+  await user.click(within(invoice).getByRole("button", { name: "Flag" }))
+  expect(onFlag).toHaveBeenCalledWith("invoice")
+})
+
+it("records a correction, restores it on revert, and cancels an edit with Escape", async () => {
+  const user = userEvent.setup()
+  const onCorrectField = vi.fn()
+  const onRevertField = vi.fn()
+  const { rerender } = render(
+    <SourceMap
+      sourceText={source}
+      fields={fields}
+      onCorrectField={onCorrectField}
+      onRevertField={onRevertField}
+    />,
+  )
+
+  const total = fieldOption(/^Total due/).closest(".limo-source-map-field") as HTMLElement
+  await user.click(within(total).getByRole("button", { name: "Edit" }))
+  const input = screen.getByRole("textbox", { name: "Correct Total due" })
+  await user.clear(input)
+  await user.type(input, "$5,990.00")
+  await user.keyboard("{Enter}")
+  expect(onCorrectField).toHaveBeenCalledWith("total", "$5,990.00")
+
+  rerender(
+    <SourceMap
+      sourceText={source}
+      fields={fields.map((field) =>
+        field.id === "total" ? { ...field, correctedValue: "$5,990.00" } : field,
+      )}
+      onCorrectField={onCorrectField}
+      onRevertField={onRevertField}
+    />,
+  )
+  expect(within(total).getByText("$5,994.00")).toBeVisible()
+  expect(within(total).getByText("$5,990.00")).toBeVisible()
+  await user.click(within(total).getByRole("button", { name: "Revert" }))
+  expect(onRevertField).toHaveBeenCalledWith("total")
+
+  await user.click(within(total).getByRole("button", { name: "Edit" }))
+  await user.keyboard("{Escape}")
+  expect(screen.queryByRole("textbox", { name: "Correct Total due" })).toBeNull()
+  expect(fieldOption(/^Total due/)).toHaveFocus()
+})
+
+it("moves between fields with the keyboard", async () => {
+  const user = userEvent.setup()
+  render(<SourceMap sourceText={source} fields={fields} />)
+  const vendor = fieldOption(/^Vendor/)
+  vendor.focus()
+  await user.keyboard("{ArrowDown}")
+  expect(fieldOption(/^Invoice #/)).toHaveFocus()
+  expect(fieldOption(/^Invoice #/)).toHaveAttribute("aria-pressed", "true")
+  await user.keyboard("{End}")
+  expect(fieldOption(/^Account owner/)).toHaveFocus()
+  await user.keyboard("{Home}")
+  expect(fieldOption(/^Vendor/)).toHaveFocus()
+  await user.keyboard("{ArrowUp}")
+  expect(fieldOption(/^Vendor/)).toHaveFocus()
+})
+
+it("shows loading, empty, error and retry states", async () => {
+  const user = userEvent.setup()
+  const onRetry = vi.fn()
+  const { rerender } = render(<SourceMap sourceText={source} fields={fields} loading />)
+  expect(screen.getByText("Loading source map…")).toBeVisible()
+  expect(screen.queryByRole("group", { name: "Extracted fields" })).toBeNull()
+
+  rerender(<SourceMap sourceText="" fields={[]} />)
+  expect(screen.getByText("Nothing to review")).toBeVisible()
+  expect(screen.getByText("No extracted fields yet.")).toBeVisible()
+
+  rerender(
+    <SourceMap sourceText={source} fields={fields} error="The extractor timed out." onRetry={onRetry} />,
+  )
+  expect(screen.getByRole("alert")).toHaveTextContent("The extractor timed out.")
+  await user.click(screen.getByRole("button", { name: "Retry" }))
+  expect(onRetry).toHaveBeenCalledOnce()
+})
+
+it("reveals streamed fields and supports cancel", async () => {
+  const user = userEvent.setup()
+  const onCancel = vi.fn()
+  render(<SourceMap sourceText={source} fields={fields} streaming onCancel={onCancel} />)
+  expect(screen.getByText("Extracting fields…")).toBeVisible()
+  expect(screen.queryByRole("button", { name: /^Account owner/ })).toBeNull()
+  expect(await screen.findByRole("button", { name: /^Vendor/ })).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "Cancel" }))
+  expect(onCancel).toHaveBeenCalledOnce()
+})
+
+it("shows every streamed field immediately when reduced motion is preferred", () => {
+  const original = window.matchMedia
+  window.matchMedia = ((query: string) => ({
+    media: query,
+    matches: query.includes("prefers-reduced-motion"),
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => true,
+  })) as typeof window.matchMedia
+
+  render(<SourceMap sourceText={source} fields={fields} streaming />)
+  expect(screen.getByRole("button", { name: /^Account owner/ })).toBeVisible()
+  window.matchMedia = original
+})
+
+it("uses instant scrolling when reduced motion is preferred", async () => {
+  const user = userEvent.setup()
+  const original = window.matchMedia
+  const scrollTo = vi.fn()
+  HTMLElement.prototype.scrollTo = scrollTo
+  window.matchMedia = ((query: string) => ({
+    media: query,
+    matches: query.includes("prefers-reduced-motion"),
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => true,
+  })) as typeof window.matchMedia
+
+  render(<SourceMap sourceText={source} fields={fields} />)
+  await user.click(fieldOption(/^Invoice #/))
+  expect(scrollTo).toHaveBeenCalled()
+  expect(scrollTo.mock.calls.some((call) => call[0]?.behavior === "auto")).toBe(true)
+  window.matchMedia = original
+})
+
+it("accepts structured source segments and cycles overlapping spans", async () => {
+  const user = userEvent.setup()
+  render(
+    <SourceMap
+      sourceText={[{ text: "Pay " }, "Northwind", { text: " today" }]}
+      fields={[
+        {
+          id: "vendor",
+          label: "Vendor",
+          value: "Northwind",
+          spans: [{ start: 4, end: 13 }],
+        },
+        {
+          id: "payee",
+          label: "Payee",
+          value: "Northwind",
+          spans: [{ start: 4, end: 13 }],
+        },
+      ]}
+    />,
+  )
+
+  const overlap = screen.getByRole("button", { name: /Source span for Vendor, Payee/ })
+  await user.click(overlap)
+  expect(fieldOption(/^Vendor/)).toHaveAttribute("aria-pressed", "true")
+  await user.click(overlap)
+  expect(fieldOption(/^Payee/)).toHaveAttribute("aria-pressed", "true")
+})
+
+it("highlights a field on hover without requiring a click", async () => {
+  const user = userEvent.setup()
+  render(<SourceMap sourceText={source} fields={fields} />)
+  await user.hover(fieldOption(/^Invoice #/))
+  expect(screen.getByRole("button", { name: /Source span for Invoice #/ })).toHaveAttribute(
+    "data-active",
+    "true",
+  )
+})
