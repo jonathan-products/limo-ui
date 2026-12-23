@@ -19,6 +19,38 @@ import { Button, type ControlSize } from "../controls/actions.js"
 import { Field, Input, type InputProps } from "../controls/fields.js"
 import { useFormReset } from "./form-reset.js"
 
+const inputMessages = {
+  en: {
+    clear: "Clear search",
+    decrease: "Decrease value",
+    increase: "Increase value",
+    add: "Add tag",
+    remove: (tag: string) => "Remove " + tag,
+    min: "Minimum value",
+    max: "Maximum value",
+  },
+  "zh-CN": {
+    clear: "清除搜索",
+    decrease: "减小数值",
+    increase: "增大数值",
+    add: "添加标签",
+    remove: (tag: string) => "移除 " + tag,
+    min: "最小值",
+    max: "最大值",
+  },
+} satisfies Record<
+  LimoLocale,
+  {
+    clear: string
+    decrease: string
+    increase: string
+    add: string
+    remove: (tag: string) => string
+    min: string
+    max: string
+  }
+>
+
 export interface SearchFieldProps extends Omit<InputProps, "type" | "value" | "defaultValue"> {
   value?: string
   defaultValue?: string
@@ -27,7 +59,7 @@ export interface SearchFieldProps extends Omit<InputProps, "type" | "value" | "d
 
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
   {
-    clearLabel = "Clear search",
+    clearLabel,
     value,
     defaultValue = "",
     onValueChange,
@@ -41,6 +73,8 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   },
   ref,
 ) {
+  const { locale } = useLimoLocale()
+  const copy = inputMessages[locale]
   const [local, setLocal] = useState(defaultValue)
   const query = value ?? local
   const inputRef = useRef<HTMLInputElement>(null)
@@ -94,7 +128,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           iconOnly
           variant="ghost"
           size="sm"
-          aria-label={clearLabel}
+          aria-label={clearLabel ?? copy.clear}
           className="limo-input-action"
           onClick={() => {
             if (inputRef.current?.disabled) return
@@ -180,8 +214,8 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
     inputProps,
     size = "md",
     showSteppers = true,
-    decrementLabel = "Decrease value",
-    incrementLabel = "Increase value",
+    decrementLabel,
+    incrementLabel,
     "aria-label": label,
     "aria-labelledby": labelledBy,
     "aria-describedby": describedBy,
@@ -190,6 +224,8 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
   },
   ref,
 ) {
+  const { locale } = useLimoLocale()
+  const copy = inputMessages[locale]
   return (
     <BaseNumberField.Root {...props} className={clsx("limo-number-field", className)}>
       <BaseNumberField.Group className="limo-number-group">
@@ -199,7 +235,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
             data-variant="secondary"
             data-size={size}
             data-icon-only=""
-            aria-label={decrementLabel}
+            aria-label={decrementLabel ?? copy.decrease}
           >
             <Minus size={15} aria-hidden="true" />
           </BaseNumberField.Decrement>
@@ -221,7 +257,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
             data-variant="secondary"
             data-size={size}
             data-icon-only=""
-            aria-label={incrementLabel}
+            aria-label={incrementLabel ?? copy.increase}
           >
             <Plus size={15} aria-hidden="true" />
           </BaseNumberField.Increment>
@@ -275,8 +311,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     defaultValue = noTags,
     onValueChange,
     maxTags = Infinity,
-    addLabel = "Add tag",
-    removeLabel = (tag) => "Remove " + tag,
+    addLabel,
+    removeLabel,
     disabled,
     readOnly,
     onKeyDown,
@@ -286,6 +322,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   },
   ref,
 ) {
+  const { locale } = useLimoLocale()
+  const copy = inputMessages[locale]
   const [local, setLocal] = useState(defaultValue)
   const [draft, setDraft] = useState("")
   const tags = value ?? local
@@ -333,7 +371,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
                   iconOnly
                   size="sm"
                   variant="ghost"
-                  aria-label={removeLabel(tag)}
+                  aria-label={(removeLabel ?? copy.remove)(tag)}
                   onClick={() => remove(index)}
                 >
                   <X size={14} aria-hidden="true" />
@@ -365,7 +403,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           }}
         />
         <Button variant="secondary" size={size} disabled={!canAdd} onClick={add}>
-          {addLabel}
+          {addLabel ?? copy.add}
         </Button>
       </div>
     </Field>
@@ -388,8 +426,8 @@ export interface RangeSliderProps extends Omit<
 export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(function RangeSlider(
   {
     label,
-    lowerLabel = "Minimum value",
-    upperLabel = "Maximum value",
+    lowerLabel,
+    upperLabel,
     showValue = true,
     className,
     min = 0,
@@ -400,6 +438,8 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(function
   },
   ref,
 ) {
+  const { locale } = useLimoLocale()
+  const copy = inputMessages[locale]
   const initialRange = useRef<RangeSliderValue>([min, max])
   return (
     <BaseSlider.Root<RangeSliderValue>
@@ -422,8 +462,8 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(function
       <BaseSlider.Control className="limo-slider-control">
         <BaseSlider.Track className="limo-slider-track">
           <BaseSlider.Indicator className="limo-slider-indicator" />
-          <BaseSlider.Thumb index={0} aria-label={lowerLabel} className="limo-slider-thumb" />
-          <BaseSlider.Thumb index={1} aria-label={upperLabel} className="limo-slider-thumb" />
+          <BaseSlider.Thumb index={0} aria-label={lowerLabel ?? copy.min} className="limo-slider-thumb" />
+          <BaseSlider.Thumb index={1} aria-label={upperLabel ?? copy.max} className="limo-slider-thumb" />
         </BaseSlider.Track>
       </BaseSlider.Control>
     </BaseSlider.Root>

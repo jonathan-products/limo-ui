@@ -67,3 +67,15 @@ it("accounts for every site example and requires evidence for new localized exam
     )
   }
 })
+
+it("rejects hard-coded English accessible names in reusable component JSX", () => {
+  const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((path) =>
+    path.endsWith(".tsx"),
+  )
+  for (const file of files) {
+    const source = readFileSync("src/" + file, "utf8")
+    // Use a typed locale resource even for non-visible accessible names. Caller
+    // names/IDs remain expressions; this gate intentionally targets literals.
+    expect(source, file).not.toMatch(/aria-label\s*=\s*(?:"[A-Za-z][^"]*"|\{\s*"[A-Za-z][^"]*"\s*\})/)
+  }
+})

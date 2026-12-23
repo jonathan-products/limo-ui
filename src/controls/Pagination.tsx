@@ -1,11 +1,29 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { clsx } from "clsx"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { forwardRef, useRef, useState, type ComponentPropsWithoutRef } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useRowSelection } from "../useRowSelection.js"
 import { Button, type ControlSize } from "./actions.js"
+
+const en = {
+  navigation: "Pagination",
+  previous: "Previous page",
+  next: "Next page",
+  page: (number: number) => `Page ${number}`,
+}
+const copy = {
+  en,
+  "zh-CN": {
+    navigation: "分页",
+    previous: "上一页",
+    next: "下一页",
+    page: (number: number) => `第 ${number} 页`,
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 export interface PaginationProps extends Omit<ComponentPropsWithoutRef<"nav">, "children"> {
   /** Total number of pages. Zero hides the pagination. */
@@ -41,14 +59,16 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     onPageChange,
     disabled = false,
     size = "md",
-    previousLabel = "Previous page",
-    nextLabel = "Next page",
-    getPageLabel = (number) => `Page ${number}`,
+    previousLabel,
+    nextLabel,
+    getPageLabel,
     className,
     ...props
   },
   ref,
 ) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const [localPage, setLocalPage] = useState(defaultPage)
   const count = Number.isSafeInteger(pageCount) && pageCount > 0 ? pageCount : 0
   const requestedPage = page ?? localPage
@@ -73,11 +93,11 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   }
 
   return (
-    <nav aria-label="Pagination" {...props} ref={ref} className={clsx("limo-pagination", className)}>
+    <nav aria-label={m.navigation} {...props} ref={ref} className={clsx("limo-pagination", className)}>
       <AdaptiveHeight>
         <div ref={items} className="limo-pagination-items">
           <Button
-            aria-label={previousLabel}
+            aria-label={previousLabel ?? m.previous}
             aria-disabled={atStart || undefined}
             tabIndex={atStart ? -1 : undefined}
             variant="ghost"
@@ -96,7 +116,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
                 size={size}
                 variant={item === currentPage ? "secondary" : "ghost"}
                 aria-current={item === currentPage ? "page" : undefined}
-                aria-label={getPageLabel(item)}
+                aria-label={(getPageLabel ?? m.page)(item)}
                 disabled={disabled}
                 onClick={() => changePage(item)}
               >
@@ -109,7 +129,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
             ),
           )}
           <Button
-            aria-label={nextLabel}
+            aria-label={nextLabel ?? m.next}
             aria-disabled={atEnd || undefined}
             tabIndex={atEnd ? -1 : undefined}
             variant="ghost"

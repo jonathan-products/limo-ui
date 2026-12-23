@@ -14,6 +14,23 @@ import {
   type ReactNode,
 } from "react"
 import { Button } from "../controls/actions.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
+const en = {
+  dock: "Dock panel to side",
+  float: "Float panel",
+  close: "Close panel",
+  dockUnavailable: "Docking needs more workspace width",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    dock: "将面板停靠至侧边",
+    float: "浮动面板",
+    close: "关闭面板",
+    dockUnavailable: "工作区宽度不足，无法停靠",
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 export type DockablePanelMode = "floating" | "docked"
 
@@ -115,6 +132,8 @@ export function DockablePanel({
   style,
   ...props
 }: DockablePanelProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const root = useRef<HTMLDivElement>(null)
   const primaryContent = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
@@ -289,9 +308,9 @@ export function DockablePanel({
     requestOpen(false)
   }
 
-  const dockLabel = labels?.dock ?? "Dock panel to side"
-  const floatLabel = labels?.float ?? "Float panel"
-  const closeLabel = labels?.close ?? "Close panel"
+  const dockLabel = labels?.dock ?? copy.dock
+  const floatLabel = labels?.float ?? copy.float
+  const closeLabel = labels?.close ?? copy.close
   const DockIcon = side === "right" ? PanelRight : PanelLeft
   const toggleLabel = docked ? floatLabel : dockLabel
   const panelStyle = {
@@ -356,9 +375,7 @@ export function DockablePanel({
             variant="ghost"
             aria-label={toggleLabel}
             aria-disabled={!canDock || undefined}
-            title={
-              canDock ? toggleLabel : (labels?.dockUnavailable ?? "Docking needs more workspace width")
-            }
+            title={canDock ? toggleLabel : (labels?.dockUnavailable ?? copy.dockUnavailable)}
             onClick={() => requestMode(docked ? "floating" : "docked")}
           >
             <DockIcon size={16} aria-hidden="true" />

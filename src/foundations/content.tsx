@@ -214,6 +214,11 @@ export function LiveRegion({ priority = "polite", visuallyHidden, className, ...
 
 export { NumericTicker, type NumericTickerProps } from "./NumericTicker.js"
 
+const qrCopy = {
+  en: { label: "QR code", unavailable: "QR code unavailable" },
+  "zh-CN": { label: "二维码", unavailable: "二维码不可用" },
+} satisfies Record<LimoLocale, { label: string; unavailable: string }>
+
 export interface QRCodeProps extends ComponentPropsWithoutRef<"figure"> {
   value: string
   label?: string
@@ -244,20 +249,22 @@ function encode(value: string, correction: NonNullable<QRCodeProps["correction"]
 
 export function QRCode({
   value,
-  label = "QR code",
+  label,
   size = 144,
   correction = "M",
-  unavailableLabel = "QR code unavailable",
+  unavailableLabel,
   className,
   ...props
 }: QRCodeProps) {
+  const { locale } = useLimoLocale()
+  const copy = qrCopy[locale]
   const code = useMemo(() => encode(value, correction), [value, correction])
   return (
     <figure {...props} className={clsx("limo-qr-code", className)}>
       {code ? (
         <svg
           role="img"
-          aria-label={label}
+          aria-label={label ?? copy.label}
           width={size}
           height={size}
           viewBox={`-4 -4 ${code.extent} ${code.extent}`}
@@ -266,7 +273,7 @@ export function QRCode({
           <path d={code.path} />
         </svg>
       ) : (
-        <span>{unavailableLabel}</span>
+        <span>{unavailableLabel ?? copy.unavailable}</span>
       )}
       {value && <figcaption>{value}</figcaption>}
     </figure>

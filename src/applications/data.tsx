@@ -11,6 +11,7 @@ export * from "./data-views.js"
 
 type DataLabels = {
   noRows: string
+  noItems: string
   select: string
   selectRow: (name: string | number) => string
   widthFor: (name: string) => string
@@ -18,12 +19,14 @@ type DataLabels = {
 const dataLabels = {
   en: {
     noRows: "No rows",
+    noItems: "No items",
     select: "Select",
     selectRow: (name) => "Select " + name,
     widthFor: (name) => "Width for " + name,
   },
   "zh-CN": {
     noRows: "暂无数据",
+    noItems: "暂无项目",
     select: "选择",
     selectRow: (name) => "选择 " + name,
     widthFor: (name) => name + " 列宽",
@@ -385,9 +388,11 @@ export function VirtualList<Item>({
   itemHeight,
   height,
   overscan = 3,
-  emptyMessage = "No items",
+  emptyMessage,
   className,
 }: VirtualListProps<Item>) {
+  const { locale } = useLimoLocale()
+  const copy = dataLabels[locale]
   const [scroll, setScroll] = useState(0)
   const rowSize = positiveSize(itemHeight, 32)
   const viewport = positiveSize(height, 240)
@@ -427,7 +432,7 @@ export function VirtualList<Item>({
           })}
         </div>
       ) : (
-        <div role="listitem">{emptyMessage}</div>
+        <div role="listitem">{emptyMessage === undefined ? copy.noItems : emptyMessage}</div>
       )}
     </div>
   )

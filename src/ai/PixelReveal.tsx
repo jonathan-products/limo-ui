@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { clsx } from "clsx"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { imageSource } from "./artifact-image-source.js"
@@ -20,6 +22,11 @@ export interface PixelRevealProps {
   onError?: () => void
   className?: string
 }
+
+const messages = {
+  en: { generating: "Generating image", error: "Image unavailable" },
+  "zh-CN": { generating: "正在生成图片", error: "图片不可用" },
+} satisfies Record<LimoLocale, { generating: string; error: string }>
 
 interface ImageResult {
   source?: string
@@ -56,6 +63,8 @@ export function PixelReveal({
   onError,
   className,
 }: PixelRevealProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const source = status === "ready" ? imageSource(src) : undefined
   const [result, setResult] = useState<ImageResult>({ source })
   if (result.source !== source) {
@@ -142,9 +151,9 @@ export function PixelReveal({
       <div className="limo-pixel-reveal-feedback">
         <span role="status">
           {failed
-            ? (labels?.error ?? "Image unavailable")
+            ? (labels?.error ?? copy.error)
             : pending
-              ? (labels?.generating ?? "Generating image")
+              ? (labels?.generating ?? copy.generating)
               : null}
         </span>
         {failed && retry && <div className="limo-pixel-reveal-retry">{retry}</div>}
