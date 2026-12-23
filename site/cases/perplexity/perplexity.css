@@ -245,6 +245,7 @@
   font-weight: 620;
 }
 .quarry .limo-inline-citation {
+  scroll-margin-block: 12px;
   background: var(--quarry-pale);
   border: 0;
   border-radius: 5px;

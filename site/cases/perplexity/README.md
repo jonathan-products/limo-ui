@@ -22,7 +22,7 @@ The case reuses ResearchProgress, InlineCitation, SourceList, Segmented, Drawer,
 | --- | --- | --- |
 | Select a history item | History button and reading position | A single marker follows the selected thread and redirects on reversal. Reduced motion settles immediately. |
 | Pause or resume | Research steps and keyboard focus | Completed work stays visible. Completion returns focus from the retiring control to the summary without stealing it from the composer. |
-| Inspect an older claim | Question, source number and original button | The rail names the matching question. The excerpt and row identify the same record. Returning reveals the relevant citation even on short screens. |
+| Inspect an older claim | Question, source number and original button | Preview Nori from the comparison table, change threads, then return. Back to claim reveals and focuses that table citation even if the lead or another answer cites Nori too. |
 | Change scope or ask a suggestion | Current draft | Existing answers retain their own evidence. Suggestions and retries preserve unsent text. |
 | Resize and zoom | Reading column and bottom input | Navigation and sources move into drawers. The article scrolls independently. Fields and long questions wrap. |
 

@@ -8,6 +8,7 @@ async function ask(page: Page, text: string) {
   await field(page).press("Enter")
 }
 test.beforeEach(async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.fulfill({ json: { stargazers_count: 0 } }))
   await page.goto("/#/cases")
   await page.getByRole("link", { name: "Perplexity", exact: true }).click()
   await expect(page.getByRole("table")).toBeVisible()
@@ -23,6 +24,24 @@ test("restores a cited passage across history, with a stable original target", a
   await button(page, "AI tools for design").click()
   await button(page, "Back to claim").click()
   await expect(moss).toBeFocused()
+})
+test("returns to the original table citation after another turn and a history switch", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await ask(page, "Nori price")
+  const tables = page.getByRole("table", { name: "Tool comparison" })
+  await expect(tables).toHaveCount(2)
+  const nori = tables.first().getByRole("button", { name: /Citation 1: Nori/ })
+  await nori.press("Enter")
+  await page.getByText("Preview source", { exact: true }).click()
+  await expect(page.getByRole("region", { name: "Source details" })).toContainText("Which AI tool")
+  await tables.last().scrollIntoViewIfNeeded()
+  await expect(nori).not.toBeInViewport()
+  await button(page, "Data handling rules").click()
+  await button(page, "AI tools for design").click()
+  await button(page, "Back to claim").press("Enter")
+  await expect(nori).toBeFocused()
+  await expect(nori).toBeInViewport({ ratio: 1 })
+  expect(await nori.evaluate((el) => el.matches(":focus-visible"))).toBe(true)
 })
 test("pauses between steps, retains drafts, and hands focus back on completion", async ({ page }) => {
   await ask(page, "Moss vs Kite, which saves the most time?")

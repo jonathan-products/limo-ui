@@ -76,10 +76,35 @@ it("keeps an unsent draft while exploring a suggested question", () => {
 it("restores the original claim after preview and history changes", () => {
   render(<PerplexityCase />)
   click("Preview Moss pilot results")
+  const passage = screen.getByRole("region", { name: "Selected passage" })
+  expect(passage).toHaveTextContent("Pilot logs")
+  expect(passage).toHaveTextContent("tested Moss for meeting notes")
   click("Data handling rules")
   click("AI tools for design")
   click("Back to claim")
   expect(button(/Citation 2: Moss/)).toHaveFocus()
+})
+it("restores the exact table or lead citation across turns and history remounts", () => {
+  vi.useFakeTimers()
+  render(<PerplexityCase />)
+  submit("Nori price")
+  advance()
+  const citation = (turn: number, occurrence: number) =>
+    within(screen.getAllByRole("article")[turn]).getAllByRole("button", {
+      name: /Citation 1: Nori/,
+    })[occurrence]
+  for (const [turn, occurrence] of [
+    [0, 1],
+    [1, 1],
+    [0, 0],
+  ]) {
+    fireEvent.click(citation(turn, occurrence))
+    fireEvent.click(screen.getByText("Preview source"))
+    click("Data handling rules")
+    click("AI tools for design")
+    click("Back to claim")
+    expect(citation(turn, occurrence)).toHaveFocus()
+  }
 })
 it("ranks the requested tools by time and retains the per-seat basis on return", () => {
   vi.useFakeTimers()

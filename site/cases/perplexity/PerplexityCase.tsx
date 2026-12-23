@@ -220,21 +220,26 @@ export function PerplexityCase() {
     focus.current = "answer"
     update(keepDraft ? { ...next, draft: thread.draft } : next)
   }
-  function claimFor(index: number, source: string | null) {
+  function claimsFor(index: number, source: string | null) {
+    if (!source) return []
     const article = scroll.current?.querySelectorAll("article")[index]
-    if (!source) return null
-    return (
-      Array.from(article?.querySelectorAll<HTMLElement>("[data-record]") ?? [])
-        .find((el) => el.dataset.record === source)
-        ?.querySelector("button") ?? article?.querySelector("h2")
-    )
+    const claims = Array.from(article?.querySelectorAll<HTMLElement>("[data-record]") ?? [])
+      .filter((el) => el.dataset.record === source)
+      .map((el) => el.querySelector<HTMLElement>("button"))
+    return claims.length ? claims : [article?.querySelector<HTMLElement>("h2")]
+  }
+  function selectSource(index: number, source: string | null, trigger: HTMLButtonElement) {
+    const claims = claimsFor(index, source)
+    // Switching threads remounts the answer. The same record can occur in the lead and the table.
+    const clicked = claims.indexOf(trigger)
+    const previous = thread.selected === index && thread.source === source ? thread.occurrence : 0
+    const occurrence = clicked < 0 ? previous : clicked
+    destination.current =
+      claims[occurrence] ?? (scroll.current?.contains(trigger) ? trigger : showSources.current)
+    update({ ...thread, selected: index, source, occurrence })
   }
   function inspect(index: number, source: string | null, trigger: HTMLButtonElement) {
-    const claim = claimFor(index, source)
-    destination.current = trigger.closest("[data-record]")
-      ? trigger
-      : (claim ?? (scroll.current?.contains(trigger) ? trigger : showSources.current))
-    update({ ...thread, selected: index, source })
+    selectSource(index, source, trigger)
     if (window.matchMedia("(max-width: 1099px)").matches) setOverlay("sources")
     else {
       setPanel(true)
@@ -242,26 +247,19 @@ export function PerplexityCase() {
     }
   }
   function back() {
-    const target = destination.current
-    const claim =
-      target?.isConnected &&
-      target.closest("article") === scroll.current?.querySelectorAll("article")[thread.selected] &&
-      target.closest("[data-record]")?.getAttribute("data-record") === thread.source
-        ? target
-        : claimFor(thread.selected, thread.source)
+    const claim = claimsFor(thread.selected, thread.source)[thread.occurrence]
     destination.current = claim ?? showSources.current
+    claim?.scrollIntoView({ block: overlay ? "center" : "nearest" })
     if (overlay) {
-      claim?.scrollIntoView({ block: "center" })
       setOverlay(null)
     } else {
-      update({ ...thread, source: null })
-      destination.current?.focus()
+      update({ ...thread, source: null, occurrence: 0 })
+      destination.current?.focus({ preventScroll: Boolean(claim) })
     }
   }
   function connectSource(index: number, source: string, trigger: HTMLButtonElement) {
     if (!panel || window.matchMedia("(max-width: 1099px)").matches) return
-    destination.current = trigger
-    update({ ...thread, selected: index, source })
+    selectSource(index, source, trigger)
     if (sidebar.current) sidebar.current.scrollTop = 0
   }
   const history = <History threads={threads} id={id} choose={choose} create={create} />

@@ -61,7 +61,7 @@ export function Sources({
           >
             <div className="quarry-line">
               <FileText size={15} />
-              Source {documents.indexOf(item) + 1} · {item.location}
+              Source {documents.indexOf(item) + 1} · {item.collection} · {item.location}
             </div>
             <h4>{item.title}</h4>
             <blockquote>{item.excerpt}</blockquote>

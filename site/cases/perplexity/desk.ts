@@ -25,7 +25,7 @@ function log(tool: Tool, index: number): Document {
     collection: "Pilot logs",
     location: "Week 4 · Sheet " + (index + 1),
     tool,
-    excerpt: `${name} · ${use}. At $${fee} per seat per month, our eight designers saved a median of ${minutes} minutes each week. ${votes} of 8 chose it as their first pick.`,
+    excerpt: `We tested ${name} for ${use.toLowerCase()}. At $${fee} per seat per month, our eight designers saved a median of ${minutes} minutes each week. ${votes} of 8 chose it as their first pick.`,
   }
 }
 const budget: Document = {
@@ -103,6 +103,7 @@ export interface Thread {
   turns: Turn[]
   selected: number
   source: string | null
+  occurrence: number
 }
 export function blank(id: number): Thread {
   return {
@@ -113,6 +114,7 @@ export function blank(id: number): Thread {
     turns: [],
     selected: 0,
     source: null,
+    occurrence: 0,
   }
 }
 export function submit(
@@ -132,6 +134,7 @@ export function submit(
     turns: [...thread.turns, turn],
     selected: thread.turns.length,
     source: null,
+    occurrence: 0,
   }
 }
 export function pending(turn?: Turn) {
