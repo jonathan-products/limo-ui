@@ -2,31 +2,32 @@ import { initialSample, type Sample } from "./Inspection"
 import type { TraceSpan } from "@limo-ui/react"
 import type { TerminalLine } from "./CommandTerminal"
 
-export const tickets = {
-  fare: {
-    title: "Bike fares",
-    prompt: "Add the bike fee to the total. Keep passenger fares unchanged and test both.",
-    finding: "The receipt lists a bike, but the total skips its fee.",
-    solution: "Added $4 once per booking. A rider with a bike now pays $22 instead of $18.",
-    sample: "$18 + $4 → $22",
-  },
-  route: {
-    title: "Port search",
-    prompt:
-      "Filter departures as I type a destination. Match ports regardless of case and cover it with a test.",
-    finding: "The port list ignores the destination query.",
-    solution: "Filtered departures by port name. Searching for “pine” now finds Pine Cove.",
-    sample: "pine → Pine Cove",
-  },
-  boarding: {
-    title: "Boarding time",
-    prompt:
-      "Show hours and minutes for boarding times over an hour. Check that short waits are still readable.",
-    finding: "Long waits appear as a single count of minutes.",
-    solution: "Split the remaining time into hours and minutes. A 65 minute wait now reads 1h 05m.",
-    sample: "65 min → 1h 05m",
-  },
+import { runtimeCopy, type Locale, type RuntimeCopy } from "./runtimeCopy"
+
+export { runtimeCopy, type Locale }
+const en = runtimeCopy()
+const zh = runtimeCopy("zh-CN")
+export const { tickets, stages, failure } = en
+
+// Capture both labels when the event occurs. A later retry or locale change
+// must never recalculate an earlier check using the current task state.
+type Line = TerminalLine & { zh: string }
+type Turn = { question: string; answer: string; zh: string }
+type Span = TraceSpan & { zh: { name: string; details: string } }
+function line(format: (copy: RuntimeCopy) => string, tone?: TerminalLine["tone"]): Line {
+  return { text: format(en), zh: format(zh), tone }
 }
+
+export function linesFor(t: Task, locale: Locale = "en"): TerminalLine[] {
+  return t.lines.map(({ text, zh, tone }) => ({ text: locale === "en" ? text : zh, tone }))
+}
+export function turnsFor(t: Task, locale: Locale = "en") {
+  return t.turns.map(({ question, answer, zh }) => ({ question, answer: locale === "en" ? answer : zh }))
+}
+export function spansFor(t: Task, locale: Locale = "en"): TraceSpan[] {
+  return t.spans.map(({ zh, ...span }) => (locale === "en" ? span : { ...span, ...zh }))
+}
+
 export type Kind = keyof typeof tickets
 export type Launch = { kind: Kind; remote: boolean; model: "Swift" | "Atlas"; fail: boolean }
 type Context = {
@@ -47,9 +48,9 @@ export type Task = Launch &
     branch: string
     seconds: number
     phase: "Running" | "Paused" | "Complete" | "Failed"
-    lines: TerminalLine[]
-    turns: { question: string; answer: string }[]
-    spans: TraceSpan[]
+    lines: Line[]
+    turns: Turn[]
+    spans: Span[]
   }
 export type State = { tasks: Task[]; selected: number; online: boolean }
 export type Action =
@@ -59,32 +60,37 @@ export type Action =
   | { type: "patch"; id: number; change: Partial<Context> }
   | { type: "chat" | "terminal"; id: number; text: string }
 
-export const stages = ["Read source", "Locate issue", "Write patch", "Run checks"]
 export const commands = ["status", "files", "check", "help"]
-export const host = (t: Task) => (t.remote ? "Cloud 01" : "Local Mac")
+const runtimeName = (t: Task, copy: RuntimeCopy) => (t.remote ? "Cloud 01" : copy.local)
+export const host = (t: Task, locale: Locale = "en") => runtimeName(t, runtimeCopy(locale))
 export const status = (t: Task, online: boolean) => (t.remote && !online ? "Offline" : t.phase)
 export const cpu = (t: Task, online: boolean) =>
   status(t, online) === "Running" ? (t.model === "Atlas" ? 22 : 10) + ((t.seconds * 7 + t.id * 3) % 17) : 0
 export const elapsed = (t: Task) => t.spans.length * 3 + (t.seconds % 3)
 export const applied = (t: Task) => t.seconds >= 9
 export const paths = (t: Task) => ["src/" + t.kind + ".ts", "tests/" + t.kind + ".test.ts"]
-export const failure = "Test runner timed out. Retry checks with a fresh runner."
-const result = (t: Task) =>
+const result = (t: Task, copy: RuntimeCopy) =>
   t.phase === "Failed"
-    ? failure
+    ? copy.failure
     : t.phase === "Complete"
-      ? "Checks passed · " + tickets[t.kind].sample
-      : "Checks pending · " + stages[Math.floor(t.seconds / 3)]
-const transcript = (t: Task, ...lines: TerminalLine[]) => [...t.lines, ...lines].slice(-180)
-function step(t: Task, index: number): TraceSpan {
-  const name = stages[index]
+      ? copy.passed + " · " + copy.tickets[t.kind].sample
+      : copy.pending + " · " + copy.stages[Math.floor(t.seconds / 3)]
+const transcript = (t: Task, ...lines: Line[]) => [...t.lines, ...lines].slice(-180)
+function step(t: Task, index: number): Span {
+  function describe(copy: RuntimeCopy) {
+    const ticket = copy.tickets[t.kind]
+    return {
+      name: copy.stages[index],
+      details: [paths(t)[0], ticket.finding, ticket.solution, result(t, copy)][index],
+    }
+  }
   return {
     id: String(t.spans.length),
-    name,
+    ...describe(en),
+    zh: describe(zh),
     startMs: t.spans.length * 3000,
     durationMs: 3000,
     status: index === 3 && t.fail ? "error" : "complete",
-    details: [paths(t)[0], tickets[t.kind].finding, tickets[t.kind].solution, result(t)][index],
   }
 }
 
@@ -95,7 +101,8 @@ function advance(t: Task): Task {
   const phase = seconds === 12 ? (t.fail ? "Failed" : "Complete") : "Running"
   const next: Task = { ...t, seconds, phase }
   const span = step(next, index)
-  const line: TerminalLine = {
+  const line: Line = {
+    zh: span.zh.name + " · " + span.zh.details,
     text: span.name + " · " + span.details,
     tone: phase === "Failed" ? "error" : "success",
   }
@@ -126,8 +133,8 @@ function launch({ kind, remote, model, fail }: Launch, id: number): Task {
     turns: [],
     spans: [],
     lines: [
-      { text: "Created worktree · " + branch, tone: "muted" },
-      { text: model + " started · " + tickets[kind].prompt },
+      line((copy) => copy.created + " · " + branch, "muted"),
+      line((copy) => model + copy.started + " · " + copy.tickets[kind].prompt),
     ],
   }
 }
@@ -151,7 +158,10 @@ function control(t: Task): Task {
       peer: t.peer,
       paired: t.paired,
       turns: t.turns,
-      lines: transcript(t, { text: "New run · " + t.branch, tone: "muted" }),
+      lines: transcript(
+        t,
+        line((copy) => copy.newRun + " · " + t.branch, "muted"),
+      ),
       draft: t.draft,
       command: t.command,
       pane: t.pane,
@@ -167,42 +177,55 @@ function control(t: Task): Task {
     phase,
     seconds: retry ? 9 : t.seconds,
     fail: retry ? false : t.fail,
-    lines: transcript(t, {
-      text: retry ? "Retrying checks" : phase + " · " + elapsed(t) + "s",
-      tone: "muted",
-    }),
+    lines: transcript(
+      t,
+      line(
+        (copy) => (retry ? copy.retrying : copy.phase[phase] + " · " + elapsed(t) + copy.seconds),
+        "muted",
+      ),
+    ),
   }
 }
 
-function report(t: Task, command: string): TerminalLine {
+function report(t: Task, command: string): Line {
   switch (command) {
     case "status":
-      return { text: [t.branch, host(t), t.model, t.phase, elapsed(t) + "s"].join(" · ") }
+      return line((copy) =>
+        [t.branch, runtimeName(t, copy), t.model, copy.phase[t.phase], elapsed(t) + copy.seconds].join(
+          " · ",
+        ),
+      )
     case "files":
-      return { text: applied(t) ? paths(t).join(" · ") : "No changes yet · " + paths(t)[0] }
+      return line((copy) => (applied(t) ? paths(t).join(" · ") : copy.empty + " · " + paths(t)[0]))
     case "check":
-      return { text: result(t), tone: t.phase === "Failed" ? "error" : "muted" }
+      return line((copy) => result(t, copy), t.phase === "Failed" ? "error" : "muted")
     case "help":
-      return { text: "Local reports only · " + commands.join(", ") }
+      return line((copy) => copy.help + " · " + commands.join(", "))
     default:
-      return { text: "Unsupported command. Try help. Nothing was executed.", tone: "error" }
+      return line((copy) => copy.unsupported, "error")
   }
 }
-function reply(t: Task, text: string) {
-  if (text.length > 500) return "Keep your question under 500 characters."
-  if (/file|change|patch|diff|改动|文件/i.test(text))
-    return report(t, "files").text + (applied(t) ? " · " + tickets[t.kind].solution : "")
-  if (/test|check|测试/i.test(text)) return result(t)
-  if (/status|progress|进度/i.test(text)) return report(t, "status").text
-  return "I can report on this worktree. Ask about changes, checks or progress."
+function reply(t: Task, text: string): Line {
+  if (text.length > 500) return line((copy) => copy.tooLong)
+  if (/file|change|patch|diff|改动|文件|修改|变化|补丁|差异/i.test(text)) {
+    if (!applied(t)) return report(t, "files")
+    return line((copy) => paths(t).join(" · ") + " · " + copy.tickets[t.kind].solution)
+  }
+  if (/test|check|测试|检查/i.test(text)) return report(t, "check")
+  if (/status|progress|进度|状态/i.test(text)) return report(t, "status")
+  return line((copy) => copy.guidance)
 }
 function respond(t: Task, text: string): Task {
   const question = text.slice(0, 500)
   const answer = reply(t, text)
   return {
     ...t,
-    turns: [...t.turns, { question, answer }].slice(-40),
-    lines: transcript(t, { text: "You · " + question }, { text: t.model + " · " + answer }),
+    turns: [...t.turns, { question, answer: answer.text, zh: answer.zh }].slice(-40),
+    lines: transcript(
+      t,
+      line((copy) => copy.user + " · " + question),
+      { text: t.model + " · " + answer.text, zh: t.model + " · " + answer.zh },
+    ),
   }
 }
 function update(t: Task, action: Action, online: boolean): Task {
@@ -218,7 +241,11 @@ function update(t: Task, action: Action, online: boolean): Task {
     case "terminal":
       return {
         ...t,
-        lines: transcript(t, { text: action.text.slice(0, 200), tone: "command" }, report(t, action.text)),
+        lines: transcript(
+          t,
+          line(() => action.text.slice(0, 200), "command"),
+          report(t, action.text),
+        ),
       }
     default:
       return t
@@ -239,4 +266,4 @@ export function reduce(s: State, action: Action): State {
     ),
   }
 }
-export type Controller = { task: Task; online: boolean; send: (action: Action) => void }
+export type Controller = { task: Task; online: boolean; locale: Locale; send: (action: Action) => void }

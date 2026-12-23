@@ -3,12 +3,34 @@ import { CornerDownLeft } from "lucide-react"
 import { useLayoutEffect, useRef, type KeyboardEvent } from "react"
 import "./terminal.css"
 
+const en = {
+  outputSuffix: " output",
+  empty: "No output yet",
+  shortcuts: "Available commands",
+  offline: "Offline",
+  placeholder: "Type a command",
+  submit: "Run command",
+}
+
+export const terminalCopy = {
+  en,
+  "zh-CN": {
+    outputSuffix: "输出",
+    empty: "暂无输出",
+    shortcuts: "可用命令",
+    offline: "已离线",
+    placeholder: "输入命令",
+    submit: "运行命令",
+  },
+} satisfies Record<"en" | "zh-CN", typeof en>
+
 export type TerminalLine = {
   text: string
   tone?: "command" | "success" | "error" | "muted"
 }
 
 export interface CommandTerminalProps {
+  locale?: keyof typeof terminalCopy
   label: string
   prompt: string
   lines: readonly TerminalLine[]
@@ -83,19 +105,20 @@ function useCommandInput({ value, lines, onValueChange, onSubmit, disabled }: Co
 }
 
 export function CommandTerminal(props: CommandTerminalProps) {
-  const { label, lines, prompt, commands, value, disabled } = props
+  const { label, lines, prompt, commands, value, disabled, locale = "en" } = props
+  const copy = terminalCopy[locale]
   const { log, track, editor, edit, send, navigate } = useCommandInput(props)
   return (
-    <div className="oc-terminal-root">
+    <div className="oc-terminal-root" lang={locale}>
       <div
         ref={log}
         onScroll={track}
         className="oc-terminal-log"
         role="log"
-        aria-label={label + " output"}
+        aria-label={label + copy.outputSuffix}
         tabIndex={0}
       >
-        {!lines.length && <div data-tone="muted">No output yet</div>}
+        {!lines.length && <div data-tone="muted">{copy.empty}</div>}
         {lines.map(({ text, tone }, index) => (
           <div key={index} data-tone={tone}>
             {tone === "command" && <span aria-hidden>❯ </span>}
@@ -104,7 +127,7 @@ export function CommandTerminal(props: CommandTerminalProps) {
         ))}
       </div>
       {commands.length > 0 && (
-        <div className="oc-terminal-shortcuts" role="group" aria-label="Available commands">
+        <div className="oc-terminal-shortcuts" role="group" aria-label={copy.shortcuts}>
           {commands.map((command) => (
             <Button
               key={command}
@@ -125,7 +148,7 @@ export function CommandTerminal(props: CommandTerminalProps) {
         <Input
           ref={editor}
           aria-label={label}
-          placeholder={disabled ? "Offline" : "Type a command"}
+          placeholder={disabled ? copy.offline : copy.placeholder}
           value={value}
           onValueChange={edit}
           onKeyDown={navigate}
@@ -141,7 +164,7 @@ export function CommandTerminal(props: CommandTerminalProps) {
           size="sm"
           variant="ghost"
           iconOnly
-          aria-label="Run command"
+          aria-label={copy.submit}
           onClick={() => send(value)}
           disabled={disabled || !value.trim()}
         >

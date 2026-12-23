@@ -1,6 +1,7 @@
 import { AdaptiveHeight, Button, DiffViewer, FileTree, Input, Segmented, Switch } from "@limo-ui/react"
 import { ArrowRight, Bike, FileDiff, Globe, Minus, Plus, Waves } from "lucide-react"
 import { useState } from "react"
+import { ticketCopy, type TicketCopy } from "./ticketCopy"
 import "./inspection.css"
 
 type Kind = "fare" | "route" | "boarding"
@@ -12,8 +13,14 @@ export const initialSample: Sample = {
   minutes: 65,
   query: "pine",
 }
-type SampleProps = { updated: boolean; sample: Sample; edit: (changes: Partial<Sample>) => void }
+type SampleProps = {
+  copy: TicketCopy
+  updated: boolean
+  sample: Sample
+  edit: (changes: Partial<Sample>) => void
+}
 type InspectionProps = {
+  locale?: keyof typeof ticketCopy
   sample?: Sample
   onSample?: (sample: Sample) => void
   kind: Kind
@@ -67,13 +74,14 @@ export const patches = {
   ),
 }
 
-function Changes({ kind, file, onFile, applied }: InspectionProps) {
+type PanelProps = InspectionProps & { copy: TicketCopy }
+function Changes({ kind, file, onFile, applied, copy }: PanelProps) {
   if (!applied) {
     return (
       <div className="oc-no-changes" role="status">
         <FileDiff size={24} />
-        <strong>No changes yet</strong>
-        <span>Files appear when the agent writes a patch.</span>
+        <strong>{copy.noChanges}</strong>
+        <span>{copy.patchHint}</span>
       </div>
     )
   }
@@ -81,15 +89,21 @@ function Changes({ kind, file, onFile, applied }: InspectionProps) {
   const current = files[file] ?? files[0]
   return (
     <div className="oc-patch">
-      <strong>{files.length} files changed</strong>
+      <strong>{copy.changedCount(files.length)}</strong>
       <FileTree
-        label="Changed files"
+        label={copy.changedFiles}
+        typeLabels={{ file: copy.file }}
         entries={files.map(({ path }) => ({ id: path, name: path, kind: "file" }))}
         selectedId={current.path}
         onSelectedChange={(id) => onFile(files.findIndex((item) => item.path === id))}
       />
       <div dir="ltr">
-        <DiffViewer label={"Changes in " + current.path} before={current.before} after={current.after} />
+        <DiffViewer
+          label={copy.changesIn(current.path)}
+          emptyMessage={copy.noLines}
+          before={current.before}
+          after={current.after}
+        />
       </div>
     </div>
   )
@@ -128,14 +142,14 @@ function Coast() {
   )
 }
 
-function Sailing() {
+function Sailing({ copy }: { copy: TicketCopy }) {
   return (
     <div className="oc-sailing">
       <span>
         Stone Pier<strong>09:10</strong>
       </span>
       <span>
-        45 min
+        {copy.sailing}
         <ArrowRight size={19} />
       </span>
       <span>
@@ -145,32 +159,33 @@ function Sailing() {
   )
 }
 
-function Fare({ updated, sample, edit }: SampleProps) {
+function Fare({ updated, sample, edit, copy }: SampleProps) {
   const { passengers: people, bike } = sample
   const total = 18 * people + (bike && updated ? 4 : 0)
   return (
     <>
-      <Sailing />
+      <Sailing copy={copy} />
       <div className="oc-ticket-row">
         <span>
-          Passengers<small>$18 per person</small>
+          {copy.passengers}
+          <small>{copy.price}</small>
         </span>
         <div className="oc-stepper">
           <Button
             variant="secondary"
             iconOnly
             disabled={people === 1}
-            aria-label="Remove passenger"
+            aria-label={copy.fewer}
             onClick={() => edit({ passengers: people - 1 })}
           >
             <Minus size={15} />
           </Button>
-          <output aria-label="Passengers">{people}</output>
+          <output aria-label={copy.passengers}>{people}</output>
           <Button
             variant="secondary"
             iconOnly
             disabled={people === 6}
-            aria-label="Add passenger"
+            aria-label={copy.more}
             onClick={() => edit({ passengers: people + 1 })}
           >
             <Plus size={15} />
@@ -179,13 +194,13 @@ function Fare({ updated, sample, edit }: SampleProps) {
       </div>
       <div className="oc-ticket-row">
         <span>
-          <Bike size={17} /> Bring a bike <small>+$4</small>
+          <Bike size={17} /> {copy.bike} <small>+$4</small>
         </span>
-        <Switch aria-label="Bring a bike" checked={bike} onCheckedChange={(bike) => edit({ bike })} />
+        <Switch aria-label={copy.bike} checked={bike} onCheckedChange={(bike) => edit({ bike })} />
       </div>
       <div className="oc-ticket-row oc-ticket-total">
-        Total fare
-        <output aria-label="Total fare">${total}.00</output>
+        {copy.total}
+        <output aria-label={copy.total}>${total}.00</output>
       </div>
     </>
   )
@@ -193,7 +208,7 @@ function Fare({ updated, sample, edit }: SampleProps) {
 
 const ports = ["Pine Cove", "Alder Point", "West Quay"]
 
-function Route({ updated, sample, edit }: SampleProps) {
+function Route({ updated, sample, edit, copy }: SampleProps) {
   const { query } = sample
   const results = ports.filter(
     (port) => !updated || port.toLowerCase().includes(query.trim().toLowerCase()),
@@ -201,7 +216,7 @@ function Route({ updated, sample, edit }: SampleProps) {
   return (
     <>
       <label className="oc-port-search">
-        Search ports
+        {copy.search}
         <Input
           type="search"
           value={query}
@@ -217,29 +232,30 @@ function Route({ updated, sample, edit }: SampleProps) {
             </li>
           ))}
         </ul>
-        {!results.length && <p role="status">No ports found</p>}
+        {!results.length && <p role="status">{copy.noPorts}</p>}
       </AdaptiveHeight>
     </>
   )
 }
 
-function Boarding({ updated, sample, edit }: SampleProps) {
+function Boarding({ updated, sample, edit, copy }: SampleProps) {
   const { minutes } = sample
   const formatted =
     updated && minutes >= 60
-      ? Math.floor(minutes / 60) + "h " + String(minutes % 60).padStart(2, "0") + "m"
-      : minutes + "m"
+      ? Math.floor(minutes / 60) + copy.hours + String(minutes % 60).padStart(2, "0") + copy.minutes
+      : minutes + copy.minutes
   return (
     <>
-      <Sailing />
+      <Sailing copy={copy} />
       <div className="oc-ticket-row oc-ticket-total">
-        Boards in
-        <output aria-label="Boards in">{formatted}</output>
+        {copy.boardsIn}
+        <output aria-label={copy.boardsIn}>{formatted}</output>
       </div>
       <label className="oc-boarding">
-        Minutes to boarding
+        {copy.minutesToBoard}
         <input
           type="range"
+          aria-valuetext={copy.remaining(minutes)}
           min={1}
           max={180}
           value={minutes}
@@ -251,12 +267,11 @@ function Boarding({ updated, sample, edit }: SampleProps) {
 }
 
 const samples = { fare: Fare, route: Route, boarding: Boarding }
-const versions = [
-  { value: "base", label: "Base" },
-  { value: "patch", label: "Patch" },
-]
-
-function Ticket({ kind, applied, sample: controlled, onSample }: InspectionProps) {
+function Ticket({ kind, applied, sample: controlled, onSample, copy }: PanelProps) {
+  const versions = [
+    { value: "base", label: copy.base },
+    { value: "patch", label: copy.patch },
+  ]
   const [local, setLocal] = useState(initialSample)
   const sample = controlled ?? local
   const Example = samples[kind]
@@ -273,37 +288,48 @@ function Ticket({ kind, applied, sample: controlled, onSample }: InspectionProps
         </span>
         {applied ? (
           <Segmented
-            aria-label="Preview revision"
+            aria-label={copy.previewVersion}
             value={sample.version}
             options={versions}
             onValueChange={(version) => edit({ version })}
           />
         ) : (
-          <span>Base only</span>
+          <span>{copy.baseOnly}</span>
         )}
       </div>
       <div className="oc-ticket">
         <div className="oc-ticket-brand">
           <Waves size={22} />
           <strong>Harbor</strong>
-          <span>Sat, Jul 18</span>
+          <span>{copy.date}</span>
         </div>
         <Coast />
         <div className="oc-ticket-body">
-          <Example updated={applied && sample.version === "patch"} sample={sample} edit={edit} />
+          <Example
+            copy={copy}
+            updated={applied && sample.version === "patch"}
+            sample={sample}
+            edit={edit}
+          />
         </div>
       </div>
     </>
   )
 }
 
-export function Inspection(props: InspectionProps) {
+export function Inspection({ locale = "en", ...props }: InspectionProps) {
+  const copy = ticketCopy[locale]
   return (
     <section
       className="oc-inspection"
-      aria-label={props.view === "diff" ? "File changes" : "Harbor preview"}
+      lang={locale}
+      aria-label={props.view === "diff" ? copy.changes : copy.preview}
     >
-      {props.view === "preview" ? <Ticket key={props.kind} {...props} /> : <Changes {...props} />}
+      {props.view === "preview" ? (
+        <Ticket key={props.kind} copy={copy} {...props} />
+      ) : (
+        <Changes copy={copy} {...props} />
+      )}
     </section>
   )
 }

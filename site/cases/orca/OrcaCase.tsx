@@ -1,3 +1,4 @@
+import { copy } from "./copy"
 import { Button, DockablePanel, Drawer, ResizablePanels, Select } from "@limo-ui/react"
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type KeyboardEvent } from "react"
 import {
@@ -26,13 +27,14 @@ import {
   host,
   reduce,
   status,
-  tickets,
+  runtimeCopy,
+  type Locale,
   type Controller,
   type Action,
 } from "./runtime"
 import "./orca.css"
 
-function useRuntime() {
+function useRuntime(locale: Locale) {
   const [state, send] = useReducer(reduce, undefined, boot)
   const task = state.tasks[state.selected - 1]
   const running = state.tasks.filter((t) => status(t, state.online) === "Running").length
@@ -42,18 +44,12 @@ function useRuntime() {
     const timer = window.setInterval(() => send({ type: "tick" }), 1000)
     return () => window.clearInterval(timer)
   }, [active])
-  return { state, task, online: state.online, send, running }
+  return { locale, state, task, online: state.online, send, running }
 }
 type Runtime = ReturnType<typeof useRuntime>
-function RunButton({ task, send, online }: Controller) {
+function RunButton({ task, send, online, locale }: Controller) {
   const phase = status(task, online)
-  const labels = {
-    Offline: "Reconnect",
-    Running: "Pause",
-    Complete: "Run again",
-    Failed: "Retry checks",
-    Paused: "Resume",
-  }
+  const labels = copy[locale]
   const Icon = phase === "Running" ? Pause : phase === "Offline" || phase === "Failed" ? RefreshCw : Play
   return (
     <Button
@@ -67,7 +63,8 @@ function RunButton({ task, send, online }: Controller) {
   )
 }
 
-function MobileRail({ state, send }: Fleet) {
+function MobileRail({ state, send, locale }: Fleet) {
+  const c = copy[locale]
   const [open, show] = useState(false)
   function act(action: Action) {
     send(action)
@@ -75,18 +72,19 @@ function MobileRail({ state, send }: Fleet) {
   }
   return (
     <Drawer
-      title="Worktrees"
+      title={c.worktrees}
+      closeLabel={c.close}
       side="left"
       className="oc-drawer"
       open={open}
       onOpenChange={show}
       trigger={
-        <Button size="sm" iconOnly variant="ghost" aria-label="Open worktrees">
+        <Button size="sm" iconOnly variant="ghost" aria-label={c.open}>
           <Menu size={18} />
         </Button>
       }
     >
-      <Worktrees state={state} send={act} />
+      <Worktrees locale={locale} state={state} send={act} />
     </Drawer>
   )
 }
@@ -94,11 +92,12 @@ function MobileRail({ state, send }: Fleet) {
 type Open = (event: { currentTarget: EventTarget | null }) => void
 function Header({ runtime: r, openPanel, narrow }: { runtime: Runtime; openPanel: Open; narrow: boolean }) {
   const t = r.task
+  const c = copy[r.locale]
   return (
     <header className="oc-row oc-top">
       {narrow && <MobileRail {...r} />}
       <div className="oc-heading">
-        <strong>{tickets[t.kind].title}</strong>
+        <strong>{runtimeCopy(r.locale).tickets[t.kind].title}</strong>
         <span className="oc-row">
           <GitBranch size={13} />
           {t.branch}
@@ -112,12 +111,15 @@ function Header({ runtime: r, openPanel, narrow }: { runtime: Runtime; openPanel
           className="oc-monitor"
           size="sm"
           variant="ghost"
-          title="Agent monitor"
-          aria-label={"Agent monitor · " + r.state.tasks.length + " agents"}
+          title={c.monitor}
+          aria-label={c.monitor + " · " + r.state.tasks.length + c.agents}
           onClick={openPanel}
         >
           <Network size={17} />
-          <span className="oc-wide">{r.state.tasks.length} agents</span>
+          <span className="oc-wide">
+            {r.state.tasks.length}
+            {c.agents}
+          </span>
         </Button>
         <RunButton {...r} />
       </div>
@@ -125,17 +127,18 @@ function Header({ runtime: r, openPanel, narrow }: { runtime: Runtime; openPanel
   )
 }
 
-function Parallel({ task: t, state, online, send }: Runtime) {
+function Parallel({ task: t, state, online, send, locale }: Runtime) {
+  const c = copy[locale]
   const peer = state.tasks[t.peer - 1]
   const options = state.tasks
     .filter((item) => item.id !== t.id)
     .map((item) => ({ value: String(item.id), label: item.branch }))
-  const props = { task: peer, online, send }
+  const props = { task: peer, online, send, locale }
   return (
-    <section className="oc-parallel" aria-label="Parallel worktree">
+    <section className="oc-parallel" aria-label={c.paired}>
       <div className="oc-row">
         <Select
-          aria-label="Parallel branch"
+          aria-label={c.parallelBranch}
           size="sm"
           options={options}
           value={String(t.peer)}
@@ -144,8 +147,8 @@ function Parallel({ task: t, state, online, send }: Runtime) {
         <RunButton {...props} />
       </div>
       <div className="oc-row">
-        <strong>{tickets[peer.kind].title}</strong> {peer.model} · {cpu(peer, online)}% CPU{" "}
-        <Stage {...props} />
+        <strong>{runtimeCopy(locale).tickets[peer.kind].title}</strong> {peer.model} · {cpu(peer, online)}%
+        CPU <Stage {...props} />
       </div>
       <Terminal key={peer.id} {...props} />
     </section>
@@ -153,18 +156,19 @@ function Parallel({ task: t, state, online, send }: Runtime) {
 }
 function Inspector(props: { compact: boolean } & Runtime) {
   const { task: t, compact, send } = props
+  const c = copy[props.locale]
   const paired = t.paired && !compact
   const choose = (view: "diff" | "preview") =>
     send({ type: "patch", id: t.id, change: { view, inspect: true, paired: false } })
   return (
-    <section className="oc-review" aria-label="Review workspace">
+    <section className="oc-review" aria-label={c.workspace}>
       <div className="oc-row oc-tabs">
         {compact && (
           <Button
             size="sm"
             iconOnly
             variant="ghost"
-            aria-label="Back to session"
+            aria-label={c.back}
             data-destination="back"
             onClick={() => send({ type: "patch", id: t.id, change: { inspect: false } })}
           >
@@ -177,7 +181,7 @@ function Inspector(props: { compact: boolean } & Runtime) {
           onClick={() => choose("preview")}
         >
           <Eye size={15} />
-          Preview
+          {c.preview}
         </button>
         <button
           className="oc-row"
@@ -185,7 +189,7 @@ function Inspector(props: { compact: boolean } & Runtime) {
           onClick={() => choose("diff")}
         >
           <FileDiff size={15} />
-          Diff
+          {c.diff}
         </button>
         {!compact && (
           <button
@@ -194,15 +198,16 @@ function Inspector(props: { compact: boolean } & Runtime) {
             onClick={() => send({ type: "patch", id: t.id, change: { paired: true } })}
           >
             <Columns2 size={15} />
-            Parallel
+            {c.parallel}
           </button>
         )}
-        {compact && <span className="oc-end">{applied(t) ? "2 files" : "No edits"}</span>}
+        {compact && <span className="oc-end">{applied(t) ? c.files : c.noEdits}</span>}
       </div>
       {paired ? (
         <Parallel {...props} />
       ) : (
         <Inspection
+          locale={props.locale}
           kind={t.kind}
           view={t.view}
           file={t.file}
@@ -217,6 +222,7 @@ function Inspector(props: { compact: boolean } & Runtime) {
 }
 
 function Workspace(r: Runtime) {
+  const c = copy[r.locale]
   const box = useRef<HTMLDivElement>(null)
   const [compact, change] = useState(false)
   const [size, resize] = useState(54)
@@ -247,7 +253,7 @@ function Workspace(r: Runtime) {
               onClick={() => send({ type: "patch", id: t.id, change: { inspect: false } })}
             >
               <CodeXml size={16} />
-              Session
+              {c.session}
             </button>
             <button
               className="oc-row"
@@ -255,14 +261,14 @@ function Workspace(r: Runtime) {
               onClick={() => send({ type: "patch", id: t.id, change: { inspect: true } })}
             >
               <Columns2 size={15} />
-              Review
+              {c.review}
             </button>
           </div>
           {t.inspect ? review : session}
         </>
       ) : (
         <ResizablePanels
-          label="Resize review"
+          label={c.resize}
           size={size}
           min={limits}
           max={100 - limits}
@@ -274,12 +280,13 @@ function Workspace(r: Runtime) {
     </div>
   )
 }
-function Footer({ task: t, online, running }: Runtime) {
+function Footer({ task: t, online, running, locale }: Runtime) {
+  const c = copy[locale]
   return (
     <footer className="oc-row oc-foot">
       <span className="oc-row">
         <Server size={13} />
-        {host(t)}
+        {host(t, locale)}
       </span>
       <span className="oc-row">
         <Cpu size={13} />
@@ -287,11 +294,15 @@ function Footer({ task: t, online, running }: Runtime) {
       </span>
       <span className="oc-wide">{t.model}</span>
       <span role="status" className="oc-small">
-        <Stage task={t} online={online} />
+        <Stage locale={locale} task={t} online={online} />
       </span>
-      <span className="oc-wide">{running} running</span>
+      <span className="oc-wide">
+        {running}
+        {c.running}
+      </span>
       <span className="oc-end">
-        <span className="oc-wide">Orca-inspired · </span>Local simulation
+        <span className="oc-wide">{c.inspired} · </span>
+        {c.simulation}
       </span>
     </footer>
   )
@@ -352,8 +363,10 @@ function Body({ runtime: r, openPanel }: { runtime: Runtime; openPanel: Open }) 
       <div className="oc-main">
         {status(t, r.online) === "Offline" && (
           <div role="status" className="oc-frozen">
-            Cloud 01 offline · {t.phase === "Running" ? "Suspended" : t.phase} at {elapsed(t)}s. Reconnect
-            to restore this session.
+            {copy[r.locale].checkpoint(
+              t.phase === "Running" ? copy[r.locale].suspended : runtimeCopy(r.locale).phase[t.phase],
+              elapsed(t),
+            )}
           </div>
         )}
         <Workspace {...r} />
@@ -363,11 +376,14 @@ function Body({ runtime: r, openPanel }: { runtime: Runtime; openPanel: Open }) 
   )
 }
 
-export function OrcaCase() {
-  const runtime = useRuntime()
+export function OrcaCase({ locale = "en" }: { locale?: Locale } = {}) {
+  const runtime = useRuntime(locale)
+  const c = copy[locale]
   return (
     <DockablePanel
-      label="Agent monitor"
+      lang={locale}
+      label={c.monitor}
+      labels={{ dock: c.dock, float: c.float, close: c.closePanel, dockUnavailable: c.unavailable }}
       className="oc-ide"
       defaultOpen={false}
       closeOnEscape

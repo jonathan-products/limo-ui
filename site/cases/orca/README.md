@@ -40,11 +40,33 @@ From the repository root, once the host has registered `#/cases/orca`, run
 
 ```sh
 npm run typecheck
-npm run coverage -- --config site/cases/orca/vitest.config.ts --maxWorkers=2
+npm run coverage -- --config site/cases/orca/vitest.config.ts --maxWorkers=1
 npm run e2e -- --config=site/cases/orca/playwright.config.ts
 ```
 
-The site loads the nine local source files from its explicit registry. Set
+The site loads the twelve local source files from its explicit registry. Set
 `ORCA_PORT` to override the local port. Set `ORCA_LOCAL_HOST=1` only when a
 local integrated site is already running there. Browser tests enter through
 Home → Cases and include simulated touch at 320, 390 and 768 pixels.
+
+## Language
+
+Pass `<OrcaCase locale="zh-CN" />` or use the English default. Change the prop
+in place without using it as a React key. Switching language preserves running
+work, selected branches, drafts, files, samples, the paired terminal and prior
+event timing. Reports store both localized messages at the moment of the event.
+Commands, branch IDs, file text and user input stay literal. Search accepts
+both languages so an existing query remains usable.
+
+The case does not own the site's language preference. The test-only
+`locale.html` uses the same component in a single React root and exercises the
+prop independently of the site. Vite serves this fixture locally. Keep it
+outside the site registry and production entry points. The source drawer needs
+`copy.ts`, `runtimeCopy.ts` and `ticketCopy.ts` in addition to the runtime,
+views and styles.
+
+The host library currently owns the unconfigurable English table headings of
+DiffViewer, the built-in status, filter and detail labels of RunTrace and
+AgentNetwork, and internal AIChat speaker and submit labels. Their translation
+requires a shared library API. This case supplies localized text through the
+available props.

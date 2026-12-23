@@ -14,7 +14,9 @@ export default defineConfig({
     globals: true,
     include: ["site/cases/orca/*.test.tsx"],
     coverage: {
-      include: ["site/cases/orca/{OrcaCase,Session,Worktrees,CommandTerminal,Inspection,runtime}.{tsx,ts}"],
+      include: [
+        "site/cases/orca/{OrcaCase,Session,Worktrees,CommandTerminal,Inspection,runtime,copy,runtimeCopy,ticketCopy}.{tsx,ts}",
+      ],
       reportsDirectory: "test-results/orca-coverage",
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
     },

@@ -7,25 +7,31 @@ the allowlist and must reject unknown submissions, including pasted text.
 ```tsx
 import { CommandTerminal } from "./CommandTerminal"
 
-;<CommandTerminal
-  key={session.id}
-  label="Simulated command"
-  prompt={session.branch}
-  lines={session.lines}
-  commands={["help", "status", "files", "check"]}
-  value={session.command}
-  onValueChange={editDraft}
-  onSubmit={dispatchLocalCommand}
-  disabled={offline}
-/>
+const panel = (
+  <CommandTerminal
+    key={session.id}
+    locale={locale}
+    label={locale === "zh-CN" ? "模拟命令" : "Simulated command"}
+    prompt={session.branch}
+    lines={session.lines}
+    commands={["help", "status", "files", "check"]}
+    value={session.command}
+    onValueChange={editDraft}
+    onSubmit={dispatchLocalCommand}
+    disabled={offline}
+  />
+)
 ```
 
 Provide a bounded-height parent. Set a stable key per session so history
 navigation and scroll tracking reset when the source changes.
+Keep that key stable when changing languages to retain the draft and command
+history cursor. Prompts, commands, drafts and transcript lines stay as supplied.
 
 | Prop                     | Contract                                                                                                                      |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `label`                  | Accessible input name. The log name appends “output”.                                                                         |
+| `locale`                 | Optional. Use `en` (default) or `zh-CN` for controls, empty state and accessibility labels.                                   |
+| `label`                  | Localized input name from the host. The log name appends “output” or “输出”.                                                  |
 | `prompt`                 | Short visible scope or branch. The full value is retained when truncated.                                                     |
 | `lines`                  | Immutable array of `{ text: string, tone?: "command" \| "success" \| "error" \| "muted" }`. Use bare command text for recall. |
 | `commands`               | Read-only list of unique command shortcuts. The host still validates typed text.                                              |

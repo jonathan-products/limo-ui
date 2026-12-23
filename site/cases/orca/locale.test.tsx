@@ -1,0 +1,44 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { it, expect, afterEach } from "vitest"
+import { OrcaCase } from "./OrcaCase"
+import { copy } from "./copy"
+
+afterEach(cleanup)
+const button = (name: string | RegExp) => screen.getByRole("button", { name })
+const click = (name: string | RegExp) => fireEvent.click(button(name))
+it("keeps the same keys in both workspace dictionaries", () => {
+  expect(Object.keys(copy.en).sort()).toEqual(Object.keys(copy["zh-CN"]).sort())
+  expect(Object.values(copy["zh-CN"]).every(Boolean)).toBe(true)
+})
+it("switches the same workspace in place, including unsent chat, chosen file and preview", () => {
+  const { rerender } = render(<OrcaCase />)
+  fireEvent.change(screen.getByLabelText("Ask agent"), { target: { value: "Offline · original input" } })
+  fireEvent.click(screen.getByLabelText("Add passenger"))
+  fireEvent.click(screen.getByText("tests/fare.test.ts"))
+  rerender(<OrcaCase locale="zh-CN" />)
+  expect(screen.getByLabelText("询问智能体")).toHaveValue("Offline · original input")
+  expect(button("差异")).toHaveAttribute("aria-pressed", "true")
+  expect(screen.getByRole("treeitem", { name: "tests/fare.test.ts" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  )
+  click("预览")
+  expect(screen.getByLabelText("总票价")).toHaveTextContent("$40.00")
+})
+it("preserves the actual task and previous draft when switching language from another worktree", () => {
+  const { rerender } = render(<OrcaCase locale="zh-CN" />)
+  fireEvent.change(screen.getByLabelText("询问智能体"), { target: { value: "Offline · original input" } })
+  click(/港口搜索/)
+  rerender(<OrcaCase locale="en" />)
+  expect(button("Resume")).toBeEnabled()
+  click(/Bike fares/)
+  expect(screen.getByLabelText("Ask agent")).toHaveValue("Offline · original input")
+})
+it("keeps search and paused worktree visible across a language switch", () => {
+  const { rerender } = render(<OrcaCase locale="zh-CN" />)
+  fireEvent.change(screen.getByLabelText("搜索工作树"), { target: { value: "港口搜索" } })
+  click(/港口搜索/)
+  rerender(<OrcaCase />)
+  expect(screen.getByLabelText("Search worktrees")).toHaveValue("港口搜索")
+  expect(button(/Port search/)).toHaveAttribute("aria-current", "true")
+})

@@ -1,3 +1,4 @@
+import { copy } from "./copy"
 import { AIChat, Button, ResizablePanels, RunTrace, type ChatMessage } from "@limo-ui/react"
 import {
   Activity,
@@ -16,22 +17,25 @@ import {
   applied,
   commands,
   elapsed,
-  failure,
+  runtimeCopy,
+  linesFor,
+  spansFor,
+  turnsFor,
+  type Locale,
   paths,
-  stages,
   status,
-  tickets,
   type Controller,
   type Task,
 } from "./runtime"
 
-export function activity(t: Task, online: boolean) {
+function activity(t: Task, online: boolean, locale: Locale) {
+  const { failure, stages, passed, phase, retrying } = runtimeCopy(locale)
   if (status(t, online) === "Offline")
-    return "Offline · Saved at " + stages[Math.min(3, Math.floor(t.seconds / 3))]
+    return copy[locale].saved + stages[Math.min(3, Math.floor(t.seconds / 3))]
   if (t.phase === "Failed") return failure
-  if (t.phase === "Complete") return "Checks passed"
+  if (t.phase === "Complete") return passed
   return (
-    (t.phase === "Paused" ? "Paused · " : t.spans.length > 3 ? "Retrying checks · " : "") +
+    (t.phase === "Paused" ? phase.Paused + " · " : t.spans.length > 3 ? retrying + " · " : "") +
     stages[Math.floor(t.seconds / 3)]
   )
 }
@@ -51,19 +55,20 @@ function FileDelta({ task, file }: { task: Task; file: number }) {
     </span>
   )
 }
-function Transcript({ task: t, send, online }: Controller) {
+function Transcript({ task: t, send, online, locale }: Controller) {
+  const { tickets, seconds } = runtimeCopy(locale)
   const ticket = tickets[t.kind]
   return (
     <div className="oc-reply">
       <strong className="oc-row">
         <Sparkles size={16} />
-        {t.model} <span>Agent {String(t.id).padStart(2, "0")}</span>
+        {t.model}{" "}
+        <span>
+          {copy[locale].agent}
+          {String(t.id).padStart(2, "0")}
+        </span>
       </strong>
-      <p>
-        {t.seconds >= 6
-          ? ticket.finding
-          : "I’ll inspect " + paths(t)[0] + " and its tests in " + t.branch + "."}
-      </p>
+      <p>{t.seconds >= 6 ? ticket.finding : copy[locale].inspect(paths(t)[0], t.branch)}</p>
       {applied(t) && (
         <>
           <p>{ticket.solution}</p>
@@ -104,30 +109,35 @@ function Transcript({ task: t, send, online }: Controller) {
         ) : (
           <Activity size={15} />
         )}
-        {activity(t, online)} · {elapsed(t)}s<ChevronRight size={14} />
+        {activity(t, online, locale)} · {elapsed(t)}
+        {seconds}
+        <ChevronRight size={14} />
       </button>
     </div>
   )
 }
 function Chat(props: Controller) {
-  const { task: t, send, online } = props
+  const { task: t, send, online, locale } = props
+  const c = copy[locale],
+    { tickets } = runtimeCopy(locale)
   const messages: ChatMessage[] = [
     { id: "request", role: "user", content: tickets[t.kind].prompt },
     { id: "reply", role: "assistant", content: <Transcript {...props} /> },
   ]
-  const history = t.turns.flatMap(({ question, answer }, i): ChatMessage[] => [
+  const history = turnsFor(t, locale).flatMap(({ question, answer }, i): ChatMessage[] => [
     { id: "q" + i, role: "user", content: question },
     { id: "a" + i, role: "assistant", content: answer },
   ])
   return (
     <AIChat
       messages={[...messages, ...history]}
-      label="Ask agent"
+      label={c.ask}
+      conversationLabel={c.conversation}
+      scrollToBottomLabel={c.jump}
+      newOutputLabel={c.newOutput}
       value={t.draft}
       disabled={status(t, online) === "Offline"}
-      placeholder={
-        status(t, online) === "Offline" ? "Offline · Reconnect to send" : "Ask about changes or checks…"
-      }
+      placeholder={status(t, online) === "Offline" ? c.offlinePrompt : c.askHint}
       onValueChange={(draft) => send({ type: "patch", id: t.id, change: { draft: draft.slice(0, 500) } })}
       onSend={(text) => send({ type: "chat", id: t.id, text })}
       actions={
@@ -136,18 +146,19 @@ function Chat(props: Controller) {
             {t.model[0]}
           </span>
           {t.model} ·{" "}
-          {t.draft.length >= 425 ? <span role="status">{t.draft.length}/500</span> : "Local simulation"}
+          {t.draft.length >= 425 ? <span role="status">{t.draft.length}/500</span> : c.simulation}
         </span>
       }
     />
   )
 }
-export function Terminal({ task: t, send, online }: Controller) {
+export function Terminal({ task: t, send, online, locale }: Controller) {
   return (
     <CommandTerminal
-      label="Local command"
+      locale={locale}
+      label={copy[locale].command}
       prompt={t.branch + " ›"}
-      lines={t.lines}
+      lines={linesFor(t, locale)}
       commands={commands}
       value={t.command}
       onValueChange={(command) =>
@@ -160,14 +171,15 @@ export function Terminal({ task: t, send, online }: Controller) {
 }
 
 const tabs = [
-  ["chat", "Chat", MessageSquare],
-  ["terminal", "Terminal", SquareTerminal],
-  ["trace", "Trace", Activity],
+  ["chat", MessageSquare],
+  ["terminal", SquareTerminal],
+  ["trace", Activity],
 ] as const
-function SessionHeader({ task: t, send }: Controller) {
+function SessionHeader({ task: t, send, locale }: Controller) {
+  const c = copy[locale]
   return (
     <div className="oc-row oc-tabs">
-      {tabs.map(([pane, label, Icon]) => (
+      {tabs.map(([pane, Icon]) => (
         <button
           className="oc-row"
           key={pane}
@@ -175,7 +187,7 @@ function SessionHeader({ task: t, send }: Controller) {
           onClick={() => send({ type: "patch", id: t.id, change: { pane, inspect: false } })}
         >
           <Icon size={15} />
-          {label}
+          {c[pane]}
         </button>
       ))}
       <Button
@@ -183,8 +195,8 @@ function SessionHeader({ task: t, send }: Controller) {
         size="sm"
         variant="ghost"
         className="oc-end oc-split-btn"
-        aria-label={t.split ? "Close split" : "Split terminal"}
-        title={t.split ? "Close split" : "Split terminal"}
+        aria-label={t.split ? c.closeSplit : c.split}
+        title={t.split ? c.closeSplit : c.split}
         aria-pressed={t.split}
         onClick={() =>
           send({
@@ -199,16 +211,17 @@ function SessionHeader({ task: t, send }: Controller) {
     </div>
   )
 }
-function Trace({ task: t, online }: Controller) {
+function Trace({ task: t, online, locale }: Controller) {
   return (
     <div className="oc-trace">
-      <p>{activity(t, online)}</p>
-      <RunTrace title={"Run · " + t.branch} spans={t.spans} />
+      <p>{activity(t, online, locale)}</p>
+      <RunTrace title={copy[locale].run + " · " + t.branch} spans={spansFor(t, locale)} />
     </div>
   )
 }
 export function Session(props: Controller & { compact: boolean }) {
   const { task: t } = props
+  const c = copy[props.locale]
   const content =
     t.pane === "chat" ? (
       <Chat {...props} />
@@ -218,7 +231,7 @@ export function Session(props: Controller & { compact: boolean }) {
       <Trace {...props} />
     )
   return (
-    <section className="oc-session" aria-label="Agent session" data-split={t.split && !props.compact}>
+    <section className="oc-session" aria-label={c.agentSession} data-split={t.split && !props.compact}>
       <SessionHeader {...props} />
       {t.split && !props.compact ? (
         <ResizablePanels
@@ -226,12 +239,12 @@ export function Session(props: Controller & { compact: boolean }) {
           min={40}
           max={70}
           defaultSize={62}
-          label="Resize terminal"
+          label={c.resizeTerminal}
           primary={content}
           secondary={
             <div className="oc-lower">
               <span className="oc-row">
-                <SquareTerminal size={15} /> {t.pane === "terminal" ? "Chat" : "Terminal"} · {t.branch}
+                <SquareTerminal size={15} /> {t.pane === "terminal" ? c.chat : c.terminal} · {t.branch}
               </span>
               {t.pane === "terminal" ? <Chat {...props} /> : <Terminal {...props} />}
             </div>

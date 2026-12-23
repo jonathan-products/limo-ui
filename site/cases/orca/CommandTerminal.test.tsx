@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react"
 import { beforeEach, expect, it, vi } from "vitest"
-import { CommandTerminal, type TerminalLine } from "./CommandTerminal"
+import { CommandTerminal, terminalCopy, type TerminalLine } from "./CommandTerminal"
 
 const lines: readonly TerminalLine[] = [
   { text: "state", tone: "command" },
@@ -21,9 +21,11 @@ beforeEach(() => {
   props.onSubmit.mockClear()
 })
 
-function TestPanel({ disabled = false }: { disabled?: boolean }) {
+function TestPanel({ disabled = false, locale }: { disabled?: boolean; locale?: "en" | "zh-CN" }) {
   const [value, set] = useState("")
-  return <CommandTerminal {...props} value={value} onValueChange={set} disabled={disabled} />
+  return (
+    <CommandTerminal {...props} locale={locale} value={value} onValueChange={set} disabled={disabled} />
+  )
 }
 
 function field() {
@@ -37,6 +39,45 @@ function type(text: string) {
 function key(key: string, more = {}) {
   fireEvent.keyDown(field(), { key, ...more })
 }
+
+it("keeps complete English and Chinese terminal dictionaries and localizes offline controls", () => {
+  expect(Object.keys(terminalCopy["zh-CN"]).sort()).toEqual(Object.keys(terminalCopy.en).sort())
+  render(
+    <CommandTerminal
+      {...props}
+      locale="zh-CN"
+      label="模拟命令"
+      lines={[]}
+      disabled
+      value=""
+      onValueChange={vi.fn()}
+    />,
+  )
+  expect(screen.getByRole("log", { name: "模拟命令输出" })).toHaveTextContent("暂无输出")
+  expect(screen.getByRole("textbox", { name: "模拟命令" })).toHaveAttribute("placeholder", "已离线")
+  expect(screen.getByRole("button", { name: "运行命令" })).toBeDisabled()
+  expect(screen.getByRole("group", { name: "可用命令" })).toBeVisible()
+})
+
+it("changes locale in place while browsing history and restores the unchanged draft", () => {
+  const { rerender } = render(<TestPanel />)
+  const input = field()
+  input.focus()
+  type("verify 输入命令")
+  key("ArrowUp")
+  rerender(<TestPanel locale="zh-CN" />)
+  expect(input).toHaveFocus()
+  expect(input).toHaveAttribute("placeholder", "输入命令")
+  expect(input).toHaveValue("verify")
+  expect(screen.getByRole("button", { name: "state" })).toBeVisible()
+  expect(screen.getByRole("log")).toHaveTextContent("No fixture")
+  key("ArrowDown")
+  expect(input).toHaveValue("verify 输入命令")
+  rerender(<TestPanel locale="en" />)
+  expect(input).toHaveAttribute("placeholder", "Type a command")
+  expect(input).toHaveValue("verify 输入命令")
+  expect(props.onSubmit).not.toHaveBeenCalled()
+})
 
 it("emits plain text once for Enter, a button or a suggestion without interpreting markup", () => {
   render(<TestPanel />)
