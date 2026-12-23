@@ -1,0 +1,556 @@
+.at-case,
+.at-popup {
+  --at-base: light-dark(#fff, #19191f);
+  --at-soft: light-dark(#f8f8fb, #212128);
+  --at-rule: light-dark(#e3e3eb, #373740);
+  --at-text: light-dark(#242431, #f3f2fa);
+  --at-label: light-dark(#626274, #b6b6c7);
+  --at-brand: light-dark(#6544b5, #c6b0ff);
+  --at-fill: light-dark(#eee9fc, #352c4c);
+  --at-bar: light-dark(#f4effe, #272136);
+  --at-active: light-dark(#5d3ba9, #bb9efa);
+  --limo-radius-md: 7px;
+  --limo-radius-lg: 10px;
+  --limo-accent: var(--at-brand);
+  --limo-ring: var(--at-brand);
+  color: var(--at-text);
+  font: 400 13px/1.45 var(--limo-font);
+  font-variant-numeric: tabular-nums;
+}
+:is(.at-case, .at-popup) * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+:is(.at-case, .at-popup) svg {
+  flex: none;
+}
+.at-case :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.at-case small,
+.at-popup small {
+  color: var(--at-label);
+  font-size: 12px;
+}
+.at-case button:not(.limo-button) {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+:is(.at-case, .at-popup) .limo-button {
+  font-size: 13px;
+  white-space: nowrap;
+}
+:is(.at-case, .at-popup) .at-main-action.limo-button {
+  color: var(--at-base);
+  background: var(--at-active);
+  border: 1px solid transparent;
+  font-weight: 550;
+}
+:is(.at-case, .at-popup) .at-main-action.limo-button:hover:enabled {
+  background: color-mix(in srgb, var(--at-active), var(--at-text) 14%);
+}
+:is(.at-case, .at-popup) :is(button, select, input):focus-visible {
+  outline: 2px solid var(--at-brand);
+  outline-offset: 1px;
+}
+.at-case select,
+.at-popup select {
+  cursor: pointer;
+}
+.at-case select option,
+.at-popup select option {
+  color: var(--at-text);
+  background: var(--at-base);
+}
+.at-case {
+  height: 100%;
+  display: grid;
+  grid-template-columns: clamp(196px, 16vw, 244px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  background: var(--at-base);
+  overflow: auto;
+}
+.at-header,
+.at-header div,
+.at-header h1,
+.at-sidebar button,
+.at-titlebar,
+.at-layout,
+.at-layout button,
+.at-view,
+.at-tools,
+.at-tools label,
+.at-foot,
+.at-filters > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.at-header {
+  grid-column: 1/-1;
+  background: var(--at-bar);
+  padding: 10px 18px;
+  gap: 12px;
+  border-bottom: 1px solid var(--at-rule);
+}
+.at-emblem {
+  background: var(--at-active);
+  color: var(--at-base);
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 9px;
+}
+.at-header h1 {
+  font: 700 19px var(--limo-font);
+  letter-spacing: -0.6px;
+  gap: 15px;
+}
+.at-header h1 span {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.25px;
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--at-brand) 27%, transparent);
+}
+.at-header small {
+  margin-inline-start: auto;
+}
+.at-header div {
+  gap: 2px;
+  border-inline-start: 1px solid var(--at-rule);
+  padding-inline-start: 10px;
+}
+.at-header .limo-button:disabled {
+  opacity: 0.4;
+}
+.at-sidebar {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--at-soft);
+  padding: 18px 12px;
+  border-inline-end: 1px solid var(--at-rule);
+}
+.at-sidebar h2 {
+  color: var(--at-label);
+  font: 600 12px var(--limo-font);
+  padding: 6px 10px 12px;
+}
+.at-sidebar nav {
+  display: grid;
+  gap: 3px;
+}
+.at-sidebar button:not(.limo-button) {
+  padding: 10px;
+  gap: 9px;
+  text-align: start;
+  width: 100%;
+  border-radius: 7px;
+  font-weight: 450;
+}
+.at-sidebar button span {
+  overflow-wrap: anywhere;
+}
+.at-sidebar nav svg {
+  color: var(--at-brand);
+}
+.at-sidebar button small {
+  margin-inline-start: auto;
+  font-weight: 450;
+}
+.at-sidebar button:is([aria-current], [aria-pressed="true"]) {
+  color: var(--at-brand);
+  background: var(--at-fill);
+  font-weight: 600;
+}
+.at-sidebar > button:not(.limo-button) {
+  margin: 7px 0 20px;
+  color: var(--at-label);
+}
+.at-progress {
+  margin-block-start: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--at-rule);
+}
+.at-progress button:not(.limo-button) {
+  padding-block: 7px;
+}
+.at-main {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.at-titlebar {
+  padding: 12px 20px 10px;
+  gap: 10px;
+  flex: none;
+}
+.at-view {
+  margin-inline-end: auto;
+}
+.at-view h2 {
+  font: 650 17px var(--limo-font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: -0.32px;
+}
+.at-view select {
+  display: none;
+}
+.at-layout {
+  padding: 3px;
+  background: var(--at-soft);
+  border: 1px solid var(--at-rule);
+  border-radius: 8px;
+  gap: 2px;
+  flex: none;
+}
+.at-layout button:not(.limo-button) {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  gap: 6px;
+  border-radius: 5px;
+  color: var(--at-label);
+}
+.at-layout button[aria-pressed="true"] {
+  color: var(--at-brand);
+  background: var(--at-base);
+  box-shadow: 0 1px 4px #16113024;
+  font-weight: 600;
+}
+.at-tools {
+  flex: none;
+  border-bottom: 1px solid var(--at-rule);
+  padding: 0 20px 11px;
+  gap: 6px;
+}
+.at-tools .limo-search {
+  width: min(225px, 34%);
+  margin-inline-start: auto;
+}
+.at-tools .limo-input {
+  font-size: 13px;
+}
+.at-tools label {
+  position: relative;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+  gap: 6px;
+}
+.at-tools label span {
+  white-space: nowrap;
+}
+.at-tools label select,
+.at-cell select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.at-tools label:has(:focus-visible),
+.at-cell:has(:focus-visible) {
+  outline: 2px solid var(--at-brand);
+  outline-offset: 2px;
+}
+.at-tools [data-active="true"] {
+  color: var(--at-brand);
+  background: var(--at-fill);
+}
+.at-tools b {
+  font-size: 11px;
+}
+.at-main > .limo-adaptive {
+  flex: none;
+}
+.at-filters {
+  background: var(--at-soft);
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--at-rule);
+  max-height: 36dvh;
+  overflow: auto;
+}
+.at-filters > div {
+  flex-wrap: wrap;
+}
+.at-filters select,
+.at-popup select,
+.at-view select {
+  font: 400 13px var(--limo-font);
+  padding: 6px 8px;
+  min-height: 33px;
+  color: var(--at-text);
+  background: var(--at-base);
+  border: 1px solid var(--limo-control-border);
+  border-radius: 6px;
+}
+.at-filters fieldset {
+  margin-top: 10px;
+}
+.at-filters .limo-filter-rule {
+  gap: 6px;
+}
+.at-main .limo-bulk-actions {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--at-rule);
+  box-shadow: none;
+  background: var(--at-fill);
+  padding: 6px 14px;
+}
+.at-foot {
+  flex: none;
+  padding: 6px 18px;
+  min-height: 44px;
+  border-top: 1px solid var(--at-rule);
+  color: var(--at-label);
+  font-size: 12px;
+}
+.at-foot .limo-button {
+  font-size: 12px;
+}
+.at-foot span[role] {
+  margin-inline-start: auto;
+  text-align: end;
+}
+.at-empty {
+  flex: 1;
+  min-height: 195px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--at-label);
+  text-align: center;
+  padding: 16px;
+}
+.at-empty strong {
+  color: var(--at-text);
+  font-size: 16px;
+}
+.at-popup .limo-data-actions {
+  width: 100%;
+}
+.at-popup .limo-data-actions select {
+  flex: 1;
+}
+.at-popup .limo-input {
+  max-width: 100%;
+}
+.at-error {
+  color: var(--limo-danger);
+  margin-bottom: 0;
+}
+.at-form {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.at-form > label {
+  display: grid;
+  gap: 6px;
+  font: 500 14px var(--limo-font);
+}
+.at-form select {
+  min-height: 38px;
+  font-size: 14px;
+}
+.at-batch-list {
+  display: grid;
+  gap: 8px;
+  max-height: 24dvh;
+  overflow: auto;
+}
+.at-batch-list div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.at-batch-list span {
+  overflow-wrap: anywhere;
+}
+.at-batch-list small {
+  margin-inline-start: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .at-sidebar button:not(.limo-button):hover,
+  .at-tools label:hover,
+  .at-layout button:hover {
+    background: var(--at-fill);
+    color: var(--at-brand);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .at-tools label,
+  .at-sidebar button,
+  .at-layout button {
+    transition:
+      color var(--limo-fast) var(--limo-ease),
+      background-color var(--limo-fast) var(--limo-ease);
+  }
+}
+@media (max-width: 960px) {
+  .at-case {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .at-sidebar,
+  .at-view h2 {
+    display: none;
+  }
+  .at-view select {
+    display: block;
+    max-width: 230px;
+    font-weight: 600;
+  }
+  .at-titlebar,
+  .at-tools {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 670px) {
+  .at-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    padding: 8px 12px;
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+  .at-header h1 {
+    font-size: 16px;
+    gap: 8px;
+  }
+  .at-header h1 span {
+    font-size: 13px;
+    padding-inline-start: 8px;
+  }
+  .at-header small {
+    grid-row: 2;
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: 11px;
+  }
+  .at-header div {
+    padding: 0;
+    border: 0;
+  }
+  .at-emblem {
+    width: 27px;
+    height: 27px;
+  }
+  .at-emblem svg {
+    width: 17px;
+  }
+  .at-titlebar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px;
+  }
+  .at-view select {
+    flex: 1;
+    max-width: 100%;
+    height: 35px;
+  }
+  .at-layout button:not(.limo-button) {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .at-titlebar .at-save {
+    justify-self: start;
+  }
+  .at-tools {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .at-tools .limo-search {
+    grid-row: 1;
+    grid-column: 1/-1;
+    width: 100%;
+    margin-bottom: 4px;
+  }
+  .at-tools label {
+    padding: 6px 3px;
+  }
+  .at-tools label span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+  .at-filters {
+    padding: 10px 12px;
+  }
+  .at-filters .limo-filter-rule .limo-input {
+    flex-basis: 70%;
+  }
+  .at-case .limo-bulk-actions {
+    gap: 2px;
+    padding: 5px;
+  }
+  .at-main .limo-bulk-actions :is(span, .limo-button) {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .at-foot {
+    padding: 5px 10px;
+    gap: 4px;
+  }
+  .at-foot span:first-child {
+    white-space: nowrap;
+  }
+  .at-popup select,
+  .at-popup input,
+  .at-case .limo-search input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .at-header h1 span {
+    font-size: 12px;
+  }
+  .at-header {
+    padding-inline: 9px;
+  }
+  .at-titlebar,
+  .at-tools {
+    padding-inline: 8px;
+  }
+  .at-layout svg {
+    display: none;
+  }
+  .at-titlebar {
+    gap: 6px;
+  }
+  .at-view {
+    gap: 3px;
+  }
+  .at-view select {
+    padding-inline: 3px;
+  }
+  .at-foot {
+    font-size: 11px;
+  }
+  .at-foot .limo-button {
+    padding-inline: 5px;
+  }
+}
+@media (forced-colors: active) {
+  .at-layout button[aria-pressed="true"],
+  .at-sidebar button[aria-current],
+  .at-tools [data-active="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
