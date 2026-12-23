@@ -1,0 +1,365 @@
+.limo-confidence-gate {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--limo-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--limo-fg);
+  font: 400 0.875rem / 1.45 var(--limo-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.limo-confidence-gate[data-disabled] {
+  opacity: 0.62;
+}
+
+.limo-confidence-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--limo-space-2);
+}
+
+.limo-confidence-heading h2 {
+  margin: 0;
+  min-inline-size: 0;
+  font: 650 1rem / 1.3 var(--limo-font);
+  overflow-wrap: anywhere;
+}
+
+.limo-confidence-readout {
+  display: flex;
+  align-items: baseline;
+  gap: var(--limo-space-2);
+  margin: 0;
+  color: var(--limo-muted);
+  font-size: 0.8125rem;
+}
+
+.limo-confidence-readout strong {
+  color: var(--limo-fg);
+  font-size: 1.125rem;
+  letter-spacing: -0.03em;
+}
+
+.limo-confidence-presets,
+.limo-confidence-numeric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-2);
+}
+
+.limo-confidence-numeric-field {
+  flex: 1 1 5.5rem;
+  min-inline-size: 4.5rem;
+  max-inline-size: 7rem;
+}
+
+.limo-confidence-numeric .limo-input {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.limo-confidence-zones {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--limo-space-2);
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+}
+
+.limo-confidence-plot {
+  position: relative;
+  isolation: isolate;
+  min-block-size: calc(5.75rem + var(--limo-confidence-lanes, 1) * 0.7rem);
+  padding: var(--limo-space-3) var(--limo-space-2) 1.4rem;
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-lg);
+  background: var(--limo-subtle);
+  overflow: hidden;
+}
+
+.limo-confidence-plot:focus-within {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+
+.limo-confidence-bands {
+  position: absolute;
+  inset: 0 0 1.4rem;
+  display: flex;
+  pointer-events: none;
+}
+
+.limo-confidence-bands > span {
+  min-inline-size: 0;
+  transition: flex-grow var(--limo-duration) var(--limo-ease);
+}
+
+.limo-confidence-bands [data-zone="review"] {
+  background: color-mix(in srgb, var(--limo-warning) 12%, transparent);
+}
+
+.limo-confidence-bands [data-zone="auto"] {
+  background: color-mix(in srgb, var(--limo-success) 12%, transparent);
+}
+
+.limo-confidence-bands [data-zone="rejected"] {
+  background: color-mix(in srgb, var(--limo-danger) 12%, transparent);
+}
+
+.limo-confidence-histogram {
+  position: absolute;
+  inset-inline: var(--limo-space-2);
+  inset-block: var(--limo-space-3) 1.7rem;
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.limo-confidence-histogram > span {
+  flex: 1;
+  min-inline-size: 0;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--limo-fg) 12%, transparent);
+}
+
+.limo-confidence-markers {
+  position: relative;
+  z-index: 2;
+  min-block-size: calc(2.4rem + var(--limo-confidence-lanes, 1) * 0.85rem);
+  pointer-events: none;
+}
+
+.limo-confidence-marker {
+  position: absolute;
+  inset-block-end: calc(var(--limo-confidence-lane, 0) * 0.85rem);
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--limo-fg) 18%, transparent);
+  border-radius: 3px;
+  background: var(--limo-accent);
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    transform var(--limo-fast) var(--limo-ease),
+    box-shadow var(--limo-fast) var(--limo-ease);
+}
+
+.limo-confidence-marker[data-outcome="correct"] {
+  background: var(--limo-success);
+}
+
+.limo-confidence-marker[data-outcome="incorrect"] {
+  background: var(--limo-danger);
+}
+
+.limo-confidence-marker[data-zone="review"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--limo-warning) 55%, transparent);
+}
+
+.limo-confidence-marker[aria-pressed="true"],
+.limo-confidence-marker:focus-visible {
+  z-index: 3;
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+
+.limo-confidence-handle {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0 1.4rem;
+  inset-inline-start: calc(var(--limo-confidence-threshold, 0.75) * 100%);
+  inline-size: 2px;
+  background: var(--limo-fg);
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: inset-inline-start var(--limo-fast) var(--limo-ease);
+}
+
+.limo-confidence-handle::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.35rem;
+  inset-inline-start: 50%;
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border: 2px solid var(--limo-surface);
+  border-radius: 50%;
+  background: var(--limo-fg);
+  box-shadow: var(--limo-shadow-sm);
+  transform: translateX(-50%);
+}
+
+.limo-confidence-range {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 1.4rem;
+  inline-size: 100%;
+  block-size: calc(100% - 1.4rem);
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.limo-confidence-range:disabled {
+  cursor: not-allowed;
+}
+
+.limo-confidence-gate[data-readonly] .limo-confidence-range {
+  cursor: default;
+}
+
+.limo-confidence-scale {
+  position: absolute;
+  inset-inline: var(--limo-space-2);
+  inset-block-end: 0.3rem;
+  display: flex;
+  justify-content: space-between;
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+.limo-confidence-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--limo-space-2);
+  margin: 0;
+}
+
+.limo-confidence-metrics > div {
+  min-inline-size: 0;
+  padding: var(--limo-space-2);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-subtle);
+}
+
+.limo-confidence-metrics dt {
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+}
+
+.limo-confidence-metrics dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.limo-confidence-metrics small {
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.limo-confidence-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2) var(--limo-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+}
+
+.limo-confidence-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.limo-confidence-legend li::before {
+  content: "";
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 2px;
+  background: var(--limo-accent);
+}
+
+.limo-confidence-legend [data-outcome="correct"]::before {
+  background: var(--limo-success);
+}
+
+.limo-confidence-legend [data-outcome="incorrect"]::before {
+  background: var(--limo-danger);
+}
+
+.limo-confidence-detail,
+.limo-confidence-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-2);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.limo-confidence-detail p,
+.limo-confidence-hint {
+  color: var(--limo-muted);
+}
+
+.limo-confidence-detail p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.limo-confidence-gate .limo-alert {
+  display: grid;
+  gap: var(--limo-space-2);
+}
+
+.limo-confidence-gate .limo-empty-state {
+  padding-block: var(--limo-space-3);
+}
+
+[dir="rtl"] .limo-confidence-marker,
+[dir="rtl"] .limo-confidence-handle,
+[dir="rtl"] .limo-confidence-handle::after {
+  transform: translateX(50%);
+}
+
+@media (pointer: coarse) {
+  .limo-confidence-marker {
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .limo-confidence-plot,
+  .limo-confidence-marker,
+  .limo-confidence-handle {
+    border: 1px solid CanvasText;
+  }
+
+  .limo-confidence-marker[aria-pressed="true"],
+  .limo-confidence-plot:focus-within {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limo-confidence-bands > span,
+  .limo-confidence-marker,
+  .limo-confidence-handle {
+    transition: none;
+  }
+}
+
+@container (max-width: 28rem) {
+  .limo-confidence-heading {
+    flex-wrap: wrap;
+  }
+
+  .limo-confidence-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

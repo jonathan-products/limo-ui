@@ -1,0 +1,215 @@
+import { fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it, vi } from "vitest"
+import { ConfidenceGate, type ConfidenceDecision } from "@limo-ui/react"
+import {
+  clampUnit,
+  histogramBins,
+  prepareDecisions,
+  snapThreshold,
+  summarizeDecisions,
+} from "../src/ai/confidence-gate.js"
+
+const decisions: readonly ConfidenceDecision[] = [
+  { id: "a", label: "Password reset", score: 0.94, correct: true },
+  { id: "b", label: "Billing question", score: 0.81, correct: true },
+  { id: "c", label: "Refund request", score: 0.62, correct: false, meta: "Needs a receipt" },
+  { id: "d", label: "Unknown intent", score: 0.33 },
+  { id: "e", label: "Broken score", score: Number.NaN },
+  { id: "", label: "Missing id", score: 0.5 },
+]
+
+const slider = () => screen.getByRole("slider", { name: "Confidence threshold" })
+
+describe("ConfidenceGate helpers", () => {
+  it("clamps, snaps and splits decisions into review and auto-run zones", () => {
+    expect(clampUnit(1.4)).toBe(1)
+    expect(clampUnit(Number.NaN, 0.75)).toBe(0.75)
+    expect(snapThreshold(0.756, 0.01)).toBe(0.76)
+    const prepared = prepareDecisions(decisions, 0.75)
+    expect(prepared).toHaveLength(4)
+    expect(prepared.find((item) => item.id === "a")?.zone).toBe("auto")
+    expect(prepared.find((item) => item.id === "c")?.zone).toBe("review")
+    const summary = summarizeDecisions(prepared)
+    expect(summary.autoCount).toBe(2)
+    expect(summary.reviewCount).toBe(2)
+    expect(summary.autoAccuracy).toBe(1)
+    expect(summary.mistakesCaught).toBe(1)
+    expect(histogramBins(prepared).some((value) => value > 0)).toBe(true)
+  })
+
+  it("routes scores below rejectAt into the rejected band", () => {
+    const prepared = prepareDecisions(decisions, 0.75, 0.4)
+    expect(prepared.find((item) => item.id === "d")?.zone).toBe("rejected")
+    expect(summarizeDecisions(prepared).rejectedCount).toBe(1)
+  })
+})
+
+describe("ConfidenceGate", () => {
+  it("exposes a native threshold slider and live split metrics", () => {
+    render(<ConfidenceGate decisions={decisions} defaultThreshold={0.75} />)
+    const control = slider()
+    expect(control).toHaveAttribute("min", "0")
+    expect(control).toHaveAttribute("max", "1")
+    expect(control).toHaveAttribute("step", "0.01")
+    expect(control).toHaveAttribute("aria-valuenow", "0.75")
+    expect(control.getAttribute("aria-valuetext")).toMatch(/2 of 4 auto-run/)
+    expect(screen.getByText("Auto accuracy")).toBeVisible()
+    expect(screen.getByText("100%")).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: /Refund request.*0.62.*Incorrect.*Human review/ }),
+    ).toBeVisible()
+  })
+
+  it("updates the split while dragging or typing a threshold and commits on release", () => {
+    const onThresholdChange = vi.fn()
+    const onThresholdCommit = vi.fn()
+    render(
+      <ConfidenceGate
+        decisions={decisions}
+        defaultThreshold={0.75}
+        onThresholdChange={onThresholdChange}
+        onThresholdCommit={onThresholdCommit}
+      />,
+    )
+    fireEvent.change(slider(), { target: { value: "0.9" } })
+    expect(slider()).toHaveAttribute("aria-valuenow", "0.9")
+    expect(onThresholdChange).toHaveBeenCalledWith(0.9)
+    fireEvent.pointerUp(slider())
+    expect(onThresholdCommit).toHaveBeenCalledWith(0.9)
+    expect(screen.getByText("Auto-run", { selector: "dt" }).closest("div")).toHaveTextContent("1")
+  })
+
+  it("adjusts the threshold with arrows, Shift, Page keys, Home and End", async () => {
+    const user = userEvent.setup()
+    const onThresholdCommit = vi.fn()
+    render(
+      <ConfidenceGate
+        decisions={decisions}
+        defaultThreshold={0.75}
+        onThresholdCommit={onThresholdCommit}
+      />,
+    )
+    slider().focus()
+    await user.keyboard("{ArrowRight}")
+    expect(slider()).toHaveAttribute("aria-valuenow", "0.76")
+    await user.keyboard("{Shift>}{ArrowLeft}{/Shift}")
+    expect(slider()).toHaveAttribute("aria-valuenow", "0.71")
+    await user.keyboard("{PageUp}")
+    expect(slider()).toHaveAttribute("aria-valuenow", "0.81")
+    await user.keyboard("{Home}")
+    expect(slider()).toHaveAttribute("aria-valuenow", "0")
+    await user.keyboard("{End}")
+    expect(slider()).toHaveAttribute("aria-valuenow", "1")
+    expect(onThresholdCommit.mock.calls.map(([value]) => value)).toEqual([0.76, 0.71, 0.81, 0, 1])
+  })
+
+  it("applies presets, numeric steppers and out-of-range fallbacks", async () => {
+    const user = userEvent.setup()
+    render(<ConfidenceGate decisions={decisions} defaultThreshold={1.8} />)
+    expect(slider()).toHaveAttribute("aria-valuenow", "1")
+    await user.click(screen.getByRole("button", { name: "Strict" }))
+    expect(slider()).toHaveAttribute("aria-valuenow", "0.9")
+    expect(screen.getByRole("button", { name: "Strict" })).toHaveAttribute("aria-pressed", "true")
+    await user.click(screen.getByRole("button", { name: "Decrease threshold" }))
+    expect(slider()).toHaveAttribute("aria-valuenow", "0.89")
+    await user.click(screen.getByRole("button", { name: "Increase threshold" }))
+    expect(slider()).toHaveAttribute("aria-valuenow", "0.9")
+    const numeric = screen.getByRole("textbox", { name: "Threshold value" })
+    await user.clear(numeric)
+    await user.type(numeric, "0.55")
+    await user.keyboard("{Enter}")
+    expect(slider()).toHaveAttribute("aria-valuenow", "0.55")
+    await user.clear(numeric)
+    await user.type(numeric, "nope")
+    fireEvent.blur(numeric)
+    expect(numeric).toHaveValue("0.55")
+  })
+
+  it("inspects a decision marker and keeps empty, loading, error and disabled states usable", async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    const { rerender } = render(<ConfidenceGate decisions={decisions} />)
+    await user.click(screen.getByRole("button", { name: /Refund request/ }))
+    const detail = screen.getByRole("status", { name: "Selected decision" })
+    expect(detail).toHaveTextContent("Refund request")
+    expect(detail).toHaveTextContent("0.62")
+    expect(detail).toHaveTextContent("Needs a receipt")
+    await user.click(screen.getByRole("button", { name: /Refund request/ }))
+    expect(screen.queryByRole("status", { name: "Selected decision" })).toBeNull()
+
+    rerender(<ConfidenceGate decisions={[]} />)
+    expect(screen.getByRole("heading", { name: "No scored decisions" })).toBeVisible()
+    expect(slider()).toBeEnabled()
+
+    rerender(<ConfidenceGate decisions={decisions} loading />)
+    expect(screen.getByRole("status", { name: "Loading decisions" })).toBeVisible()
+    expect(screen.queryByRole("slider")).toBeNull()
+
+    rerender(
+      <ConfidenceGate decisions={decisions} error="Could not save the threshold." onRetry={onRetry} />,
+    )
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not save the threshold.")
+    await user.click(screen.getByRole("button", { name: "Retry" }))
+    expect(onRetry).toHaveBeenCalledOnce()
+
+    rerender(<ConfidenceGate decisions={decisions} disabled />)
+    expect(slider()).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Balanced" })).toBeDisabled()
+  })
+
+  it("honors a controlled threshold and optional aliases", () => {
+    const onChange = vi.fn()
+    const onCommit = vi.fn()
+    const { rerender } = render(
+      <ConfidenceGate decisions={decisions} threshold={0.8} onChange={onChange} onCommit={onCommit} />,
+    )
+    fireEvent.change(slider(), { target: { value: "0.6" } })
+    expect(onChange).toHaveBeenCalledWith(0.6)
+    expect(slider()).toHaveAttribute("aria-valuenow", "0.8")
+    rerender(
+      <ConfidenceGate decisions={decisions} threshold={0.6} onChange={onChange} onCommit={onCommit} />,
+    )
+    fireEvent.pointerUp(slider())
+    expect(onCommit).toHaveBeenCalledWith(0.6)
+  })
+
+  it("shows a reject band and percent scale when requested", () => {
+    render(
+      <ConfidenceGate
+        decisions={decisions}
+        defaultThreshold={0.75}
+        rejectAt={0.4}
+        scale="percent"
+        presets={[{ label: "Careful", threshold: 0.92 }]}
+      />,
+    )
+    expect(screen.getByText("Rejected", { selector: "dt" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "Careful" })).toBeVisible()
+    expect(screen.getByText("75%")).toBeVisible()
+    const metrics = screen.getByText("Review load").closest("dl")
+    expect(metrics).toHaveTextContent("Rejected")
+  })
+
+  it("announces newly appended decisions without moving focus", () => {
+    const { rerender } = render(<ConfidenceGate decisions={decisions.slice(0, 2)} />)
+    slider().focus()
+    rerender(<ConfidenceGate decisions={decisions.slice(0, 4)} />)
+    expect(slider()).toHaveFocus()
+    expect(screen.getByText(/new decisions/)).toBeInTheDocument()
+  })
+
+  it("keeps read-only inspection available while locking the threshold", async () => {
+    const user = userEvent.setup()
+    const onThresholdChange = vi.fn()
+    render(<ConfidenceGate decisions={decisions} readOnly onThresholdChange={onThresholdChange} />)
+    expect(slider()).toBeEnabled()
+    expect(slider()).toHaveAttribute("aria-readonly", "true")
+    slider().focus()
+    await user.keyboard("{ArrowRight}")
+    expect(slider()).toHaveAttribute("aria-valuenow", "0.75")
+    expect(onThresholdChange).not.toHaveBeenCalled()
+    await user.click(screen.getByRole("button", { name: /Password reset/ }))
+    expect(screen.getByRole("status", { name: "Selected decision" })).toHaveTextContent("Password reset")
+  })
+})

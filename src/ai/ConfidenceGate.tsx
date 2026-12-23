@@ -1,0 +1,553 @@
+"use client"
+
+import { clsx } from "clsx"
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
+import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { Button } from "../controls/actions.js"
+import { Input } from "../controls/fields.js"
+import { Alert, Badge, Skeleton } from "../controls/status.js"
+import { EmptyState } from "../controls/EmptyState.js"
+import { LiveRegion } from "../foundations/content.js"
+import {
+  clampUnit,
+  defaultConfidenceGateMessages,
+  defaultConfidenceGatePresets,
+  formatPercent,
+  formatUnit,
+  histogramBins,
+  normalizeStep,
+  outcomeLabel,
+  prepareDecisions,
+  snapThreshold,
+  summarizeDecisions,
+  zoneLabel,
+  type ConfidenceDecision,
+  type ConfidenceGateMessages,
+  type ConfidenceGatePreset,
+  type PreparedDecision,
+} from "./confidence-gate.js"
+
+export type { ConfidenceDecision, ConfidenceGateMessages, ConfidenceGatePreset } from "./confidence-gate.js"
+
+export interface ConfidenceGateProps {
+  decisions: readonly ConfidenceDecision[]
+  /** Controlled threshold from 0 through 1. */
+  threshold?: number
+  /** Starting threshold and the value restored by an uncontrolled reset. Defaults to 0.75. */
+  defaultThreshold?: number
+  step?: number
+  onThresholdChange?: (threshold: number) => void
+  onThresholdCommit?: (threshold: number) => void
+  /** Alias for onThresholdChange. */
+  onChange?: (threshold: number) => void
+  /** Alias for onThresholdCommit. */
+  onCommit?: (threshold: number) => void
+  loading?: boolean
+  error?: string
+  onRetry?: () => void
+  disabled?: boolean
+  readOnly?: boolean
+  title?: string
+  autoRunLabel?: string
+  reviewLabel?: string
+  rejectedLabel?: string
+  /** Scores below this cutoff enter the rejected band instead of human review. */
+  rejectAt?: number
+  /** Pass false to hide presets, or supply a custom list. Defaults to Strict, Balanced and Aggressive. */
+  presets?: boolean | readonly ConfidenceGatePreset[]
+  showInput?: boolean
+  showHistogram?: boolean
+  scale?: "unit" | "percent"
+  messages?: Partial<ConfidenceGateMessages>
+  className?: string
+}
+
+function emit(
+  next: number,
+  onThresholdChange?: (threshold: number) => void,
+  onChange?: (threshold: number) => void,
+) {
+  onThresholdChange?.(next)
+  onChange?.(next)
+}
+
+function commit(
+  next: number,
+  onThresholdCommit?: (threshold: number) => void,
+  onCommit?: (threshold: number) => void,
+) {
+  onThresholdCommit?.(next)
+  onCommit?.(next)
+}
+
+function displayValue(value: number, scale: "unit" | "percent") {
+  return scale === "percent" ? String(Math.round(value * 100)) : formatUnit(value)
+}
+
+function parseDraft(raw: string, scale: "unit" | "percent") {
+  const trimmed = raw.trim().replace(/%$/, "")
+  if (!trimmed) return Number.NaN
+  const numeric = Number(trimmed)
+  if (!Number.isFinite(numeric)) return Number.NaN
+  return scale === "percent" ? numeric / 100 : numeric
+}
+
+function markerName(decision: PreparedDecision, messages: ConfidenceGateMessages) {
+  return (
+    decision.label +
+    ", " +
+    messages.score +
+    " " +
+    formatUnit(decision.score) +
+    ", " +
+    outcomeLabel(decision, messages) +
+    ", " +
+    zoneLabel(decision.zone, messages)
+  )
+}
+
+export function ConfidenceGate({
+  decisions,
+  threshold,
+  defaultThreshold = 0.75,
+  step,
+  onThresholdChange,
+  onThresholdCommit,
+  onChange,
+  onCommit,
+  loading = false,
+  error,
+  onRetry,
+  disabled = false,
+  readOnly = false,
+  title,
+  autoRunLabel,
+  reviewLabel,
+  rejectedLabel,
+  rejectAt,
+  presets = true,
+  showInput = true,
+  showHistogram = true,
+  scale = "unit",
+  messages,
+  className,
+}: ConfidenceGateProps) {
+  const id = useId()
+  const copy = { ...defaultConfidenceGateMessages, ...messages }
+  const heading = title ?? copy.title
+  const autoLabel = autoRunLabel ?? copy.autoRun
+  const reviewZone = reviewLabel ?? copy.humanReview
+  const rejectZone = rejectedLabel ?? copy.rejected
+  const safeStep = normalizeStep(step)
+  const rejectCutoff = rejectAt == null || !Number.isFinite(rejectAt) ? undefined : clampUnit(rejectAt)
+  const inert = disabled || loading
+  const locked = inert || readOnly
+  const controlled = threshold !== undefined
+  const [local, setLocal] = useState(() => snapThreshold(defaultThreshold, safeStep))
+  const current = snapThreshold(controlled ? threshold : local, safeStep)
+  const [draft, setDraft] = useState(() => displayValue(current, scale))
+  const [selectedId, setSelectedId] = useState<string>()
+  const [live, setLive] = useState("")
+  const previousCount = useRef(decisions.length)
+  const dragging = useRef(false)
+  const latest = useRef(current)
+  const range = useRef<HTMLInputElement>(null)
+  latest.current = current
+
+  const prepared = useMemo(
+    () => prepareDecisions(decisions, current, rejectCutoff),
+    [decisions, current, rejectCutoff],
+  )
+  const summary = useMemo(() => summarizeDecisions(prepared), [prepared])
+  const bins = useMemo(() => histogramBins(prepared), [prepared])
+  const selected = prepared.find((decision) => decision.id === selectedId)
+  const maxLane = prepared.reduce((max, decision) => Math.max(max, decision.lane), 0)
+  const presetList = presets === false ? [] : presets === true ? defaultConfidenceGatePresets : presets
+  const summaryText =
+    formatUnit(current) +
+    ", " +
+    summary.autoCount +
+    " of " +
+    summary.total +
+    " " +
+    autoLabel.toLowerCase() +
+    " (" +
+    formatPercent(summary.autoShare) +
+    "), " +
+    summary.reviewCount +
+    " " +
+    reviewZone.toLowerCase()
+
+  useEffect(() => {
+    setDraft(displayValue(current, scale))
+  }, [current, scale])
+
+  useEffect(() => {
+    if (selectedId && !prepared.some((decision) => decision.id === selectedId)) setSelectedId(undefined)
+  }, [prepared, selectedId])
+
+  useEffect(() => {
+    const added = decisions.length - previousCount.current
+    previousCount.current = decisions.length
+    if (added > 0) setLive(added + " " + copy.newDecisions + ". " + summaryText)
+  }, [copy.newDecisions, decisions.length, summaryText])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLive(summaryText), 280)
+    return () => window.clearTimeout(timer)
+  }, [summaryText])
+
+  function apply(next: number, commitNow = false) {
+    if (locked) return latest.current
+    const snapped = snapThreshold(next, safeStep, latest.current)
+    latest.current = snapped
+    if (!controlled) setLocal(snapped)
+    if (snapped !== current) emit(snapped, onThresholdChange, onChange)
+    if (commitNow) commit(snapped, onThresholdCommit, onCommit)
+    return snapped
+  }
+
+  function finishCommit() {
+    dragging.current = false
+    if (locked) return
+    commit(latest.current, onThresholdCommit, onCommit)
+    setLive(summaryText)
+  }
+
+  function onRangeKey(event: KeyboardEvent<HTMLInputElement>) {
+    if (inert) return
+    const key = event.key
+    let next: number | undefined
+    if (key === "Home") next = 0
+    else if (key === "End") next = 1
+    else if (key === "PageUp") next = current + 0.1
+    else if (key === "PageDown") next = current - 0.1
+    else if (key === "ArrowRight" || key === "ArrowUp" || key === "ArrowLeft" || key === "ArrowDown") {
+      const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+      const increase =
+        key === "ArrowUp" || key === "ArrowRight" ? !rtl || key === "ArrowUp" : rtl && key === "ArrowLeft"
+      const delta = event.shiftKey ? 0.05 : safeStep
+      next = current + (increase ? delta : -delta)
+    }
+    if (next == null) return
+    event.preventDefault()
+    if (readOnly) return
+    apply(next)
+  }
+
+  function commitDraft() {
+    const parsed = parseDraft(draft, scale)
+    if (!Number.isFinite(parsed)) {
+      setDraft(displayValue(current, scale))
+      return
+    }
+    apply(parsed, true)
+  }
+
+  const plotStyle = {
+    "--limo-confidence-threshold": current,
+    "--limo-confidence-reject": rejectCutoff ?? 0,
+    "--limo-confidence-lanes": maxLane + 1,
+  } as CSSProperties
+
+  return (
+    <section
+      className={clsx("limo-confidence-gate", className)}
+      aria-labelledby={id + "-title"}
+      aria-busy={loading || undefined}
+      data-disabled={disabled || undefined}
+      data-readonly={readOnly || undefined}
+      data-loading={loading || undefined}
+      data-empty={!loading && prepared.length === 0 ? "" : undefined}
+    >
+      <AdaptiveHeight>
+        <div className="limo-confidence-heading">
+          <h2 id={id + "-title"}>{heading}</h2>
+          <p className="limo-confidence-readout">
+            <span>{copy.thresholdValue}</span>
+            <strong>
+              {displayValue(current, scale)}
+              {scale === "percent" ? "%" : ""}
+            </strong>
+          </p>
+        </div>
+
+        {error && (
+          <Alert tone="danger" title={error}>
+            {onRetry && (
+              <Button variant="secondary" size="sm" onClick={onRetry} disabled={disabled}>
+                {copy.retry}
+              </Button>
+            )}
+          </Alert>
+        )}
+
+        {presetList.length > 0 && (
+          <div className="limo-confidence-presets" role="group" aria-label={copy.presets}>
+            {presetList.map((preset) => {
+              const value = snapThreshold(preset.threshold, safeStep)
+              return (
+                <Button
+                  key={preset.id ?? preset.label}
+                  variant={value === current ? "secondary" : "ghost"}
+                  size="sm"
+                  aria-pressed={value === current}
+                  disabled={locked}
+                  onClick={() => apply(value, true)}
+                >
+                  {preset.label}
+                </Button>
+              )
+            })}
+          </div>
+        )}
+
+        {showInput && (
+          <div className="limo-confidence-numeric">
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={copy.decrease}
+              disabled={locked || current <= 0}
+              onClick={() => apply(current - safeStep, true)}
+            >
+              −
+            </Button>
+            <label className="limo-confidence-numeric-field" htmlFor={id + "-value"}>
+              <span className="limo-visually-hidden">{copy.numeric}</span>
+              <Input
+                id={id + "-value"}
+                inputMode="decimal"
+                value={draft}
+                disabled={locked}
+                aria-label={copy.numeric}
+                onChange={(event) => setDraft(event.currentTarget.value)}
+                onBlur={commitDraft}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault()
+                    commitDraft()
+                  }
+                }}
+              />
+            </label>
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={copy.increase}
+              disabled={locked || current >= 1}
+              onClick={() => apply(current + safeStep, true)}
+            >
+              +
+            </Button>
+          </div>
+        )}
+
+        <div className="limo-confidence-zones" aria-hidden="true">
+          {rejectCutoff != null && rejectCutoff > 0 && <span>{rejectZone}</span>}
+          <span>{reviewZone}</span>
+          <span>{autoLabel}</span>
+        </div>
+
+        {loading ? (
+          <div className="limo-confidence-plot" role="status" aria-label={copy.loading}>
+            <Skeleton style={{ height: "5.5rem" }} />
+          </div>
+        ) : (
+          <div className="limo-confidence-plot" style={plotStyle}>
+            <div className="limo-confidence-bands" aria-hidden="true">
+              {rejectCutoff != null && rejectCutoff > 0 && (
+                <span data-zone="rejected" style={{ flexGrow: rejectCutoff }} />
+              )}
+              <span
+                data-zone="review"
+                style={{ flexGrow: Math.max(0, Number((current - (rejectCutoff ?? 0)).toFixed(4))) }}
+              />
+              <span data-zone="auto" style={{ flexGrow: Math.max(0, Number((1 - current).toFixed(4))) }} />
+            </div>
+            {showHistogram && prepared.length > 0 && (
+              <div className="limo-confidence-histogram" aria-hidden="true">
+                {bins.map((height, index) => (
+                  <span key={index} style={{ height: height * 100 + "%" }} />
+                ))}
+              </div>
+            )}
+            <div className="limo-confidence-markers">
+              {prepared.map((decision) => (
+                <button
+                  key={decision.id}
+                  type="button"
+                  className="limo-confidence-marker"
+                  data-zone={decision.zone}
+                  data-outcome={
+                    decision.correct === true
+                      ? "correct"
+                      : decision.correct === false
+                        ? "incorrect"
+                        : "unlabeled"
+                  }
+                  aria-label={markerName(decision, copy)}
+                  aria-pressed={selectedId === decision.id}
+                  style={
+                    {
+                      insetInlineStart: decision.score * 100 + "%",
+                      "--limo-confidence-lane": decision.lane,
+                    } as CSSProperties
+                  }
+                  onClick={() =>
+                    setSelectedId((prior) => (prior === decision.id ? undefined : decision.id))
+                  }
+                />
+              ))}
+            </div>
+            <span className="limo-confidence-handle" aria-hidden="true" />
+            <input
+              ref={range}
+              className="limo-confidence-range"
+              type="range"
+              min={0}
+              max={1}
+              step={safeStep}
+              value={current}
+              disabled={inert}
+              readOnly={readOnly}
+              aria-label={copy.threshold}
+              aria-valuemin={0}
+              aria-valuemax={1}
+              aria-valuenow={current}
+              aria-valuetext={summaryText}
+              aria-readonly={readOnly || undefined}
+              onChange={(event) => apply(event.currentTarget.valueAsNumber)}
+              onPointerDown={() => {
+                dragging.current = true
+              }}
+              onPointerUp={finishCommit}
+              onPointerCancel={finishCommit}
+              onKeyDown={onRangeKey}
+              onKeyUp={(event) => {
+                if (
+                  event.key.startsWith("Arrow") ||
+                  event.key === "Home" ||
+                  event.key === "End" ||
+                  event.key === "PageUp" ||
+                  event.key === "PageDown"
+                ) {
+                  finishCommit()
+                }
+              }}
+              onBlur={() => {
+                if (dragging.current) finishCommit()
+              }}
+            />
+            <div className="limo-confidence-scale" aria-hidden="true">
+              <span>{scale === "percent" ? "0%" : "0.00"}</span>
+              <span>{scale === "percent" ? "100%" : "1.00"}</span>
+            </div>
+          </div>
+        )}
+
+        {!loading && prepared.length > 0 && (
+          <ul className="limo-confidence-legend" aria-label={copy.legend}>
+            <li data-outcome="correct">{copy.correct}</li>
+            <li data-outcome="incorrect">{copy.incorrect}</li>
+            <li data-outcome="unlabeled">{copy.unlabeled}</li>
+          </ul>
+        )}
+
+        {loading ? (
+          <div className="limo-confidence-metrics" aria-hidden="true">
+            <Skeleton />
+            <Skeleton />
+            <Skeleton />
+          </div>
+        ) : (
+          <dl className="limo-confidence-metrics">
+            <div>
+              <dt>{copy.autoRunShare}</dt>
+              <dd>
+                {summary.autoCount}
+                <small>
+                  {" "}
+                  / {summary.total} · {formatPercent(summary.autoShare)}
+                </small>
+              </dd>
+            </div>
+            <div>
+              <dt>{copy.humanReview}</dt>
+              <dd>
+                {summary.reviewCount}
+                <small>
+                  {" "}
+                  / {summary.total} · {formatPercent(summary.reviewShare)}
+                </small>
+              </dd>
+            </div>
+            {rejectCutoff != null && (
+              <div>
+                <dt>{copy.rejected}</dt>
+                <dd>
+                  {summary.rejectedCount}
+                  <small>
+                    {" "}
+                    / {summary.total} · {formatPercent(summary.rejectedShare)}
+                  </small>
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>{copy.autoAccuracy}</dt>
+              <dd>
+                {summary.autoAccuracy == null ? copy.noAccuracy : formatPercent(summary.autoAccuracy)}
+              </dd>
+            </div>
+            <div>
+              <dt>{copy.mistakesCaught}</dt>
+              <dd>{summary.mistakesCaught}</dd>
+            </div>
+            <div>
+              <dt>{copy.reviewLoad}</dt>
+              <dd>{formatPercent(summary.reviewShare + summary.rejectedShare)}</dd>
+            </div>
+          </dl>
+        )}
+
+        {!loading && prepared.length === 0 && (
+          <EmptyState title={copy.empty} description={copy.emptyDescription} headingLevel={3} />
+        )}
+
+        <AdaptiveHeight>
+          {selected ? (
+            <div className="limo-confidence-detail" role="status" aria-label={copy.selected}>
+              <strong>{selected.label}</strong>
+              <span>
+                {copy.score} {formatUnit(selected.score)}
+              </span>
+              <Badge
+                tone={
+                  selected.correct === true ? "success" : selected.correct === false ? "danger" : "neutral"
+                }
+              >
+                {outcomeLabel(selected, copy)}
+              </Badge>
+              <Badge
+                tone={
+                  selected.zone === "auto" ? "success" : selected.zone === "rejected" ? "danger" : "warning"
+                }
+              >
+                {selected.zone === "auto"
+                  ? autoLabel
+                  : selected.zone === "rejected"
+                    ? rejectZone
+                    : reviewZone}
+              </Badge>
+              {selected.meta && <p>{selected.meta}</p>}
+            </div>
+          ) : (
+            !loading && prepared.length > 0 && <p className="limo-confidence-hint">{copy.inspectHint}</p>
+          )}
+        </AdaptiveHeight>
+      </AdaptiveHeight>
+      <LiveRegion visuallyHidden>{live}</LiveRegion>
+    </section>
+  )
+}
