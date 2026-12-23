@@ -369,17 +369,7 @@ export function KnowledgeBaseBrowser({
               <li key={document.id}>
                 <Button
                   variant="ghost"
-                  aria-label={
-                    includeMetadataInName
-                      ? [
-                          document.title,
-                          document.description,
-                          document.collection && (document.collectionLabel ?? document.collection),
-                        ]
-                          .filter(Boolean)
-                          .join(" ")
-                      : document.title
-                  }
+                  aria-label={includeMetadataInName ? undefined : document.title}
                   onClick={() => onSelect(document)}
                 >
                   <BookOpen size={16} aria-hidden="true" />

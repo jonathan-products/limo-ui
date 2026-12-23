@@ -314,5 +314,7 @@ it("can name a knowledge result by its full visible metadata without changing th
   const { rerender } = render(<KnowledgeBaseBrowser {...props} />)
   expect(screen.getByRole("button")).toHaveAccessibleName("Field guide")
   rerender(<KnowledgeBaseBrowser {...props} includeMetadataInName />)
-  expect(screen.getByRole("button")).toHaveAccessibleName("Field guide Ready Design")
+  // Inline nodes in JSDOM lack the spacing provided by the browser layout.
+  expect(screen.getByRole("button")).not.toHaveAttribute("aria-label")
+  expect(screen.getByRole("button")).toHaveAccessibleName(/^Field guide\s*Ready\s*Design$/)
 })

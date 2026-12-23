@@ -195,6 +195,8 @@ test("narrow comparison keeps threshold signs with percentages", async ({ page }
 })
 test("retrieval results meet accessibility checks", async ({ page }) => {
   await open(page)
+  await expect(button(page, "Gift returns Indexed · 3 chunks · v1")).toBeVisible()
+  await expect(button(page, "Legacy return notes Failed")).toBeVisible()
   const report = await new AxeBuilder({ page })
     .include(".pf-case")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
