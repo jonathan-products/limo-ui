@@ -23,6 +23,10 @@ test('bilingual static guides expose real, reciprocal pages', async () => {
   if(zh) { assert.match(html,/[\u4e00-\u9fff]{4}/); assert.match(html,/href="\/\?lang=zh-CN"/) }
   if(enPath!='/guides/') {
    assert.match(html,/<ol>.+<\/ol>/);assert.match(html,zh ? /href="\/\?lang=zh-CN#\/(components|cases|docs)\// : /href="\/#\/(components|cases|docs)\//)
+   assert.ok(html.includes(zh ? '<h2>应用场景</h2>' : '<h2>What this solves</h2>'))
+   assert.ok(html.includes(zh ? '<h2>相关组件与状态</h2>' : '<h2>Components and state</h2>'))
+   assert.match(html,zh ? /href="\/\?lang=zh-CN#\/components\// : /href="\/#\/components\//)
+   if(enPath.includes('/cases/')) assert.ok(html.includes(zh ? '与所提产品无官方关联' : 'not affiliated with the named product'))
    const source=html.match(/href="https:\/\/github\.com\/jonathan-products\/limo-ui\/blob\/main\/([^"]+)"/);assert.ok(source);assert.ok((await stat(source[1])).isFile())
   }
   for(const [,href] of html.matchAll(/href="(\/(?:zh-cn\/)?guides\/[^"]*)"/g)) assert.ok((await stat(join('site-dist',href,'index.html'))).isFile())
