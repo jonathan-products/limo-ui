@@ -26,7 +26,7 @@ function FeaturedCases({ locale }: { locale: CaseLocale }) {
       </div>
       <p>{copy.caption}</p>
       <div className="home-case-list">
-        {projects.slice(0, 15).map(({ id, name, category, summary, categoryZh, summaryZh }) => (
+        {projects.slice(0, 21).map(({ id, name, category, summary, categoryZh, summaryZh }) => (
           <article key={id}>
             <Illustration id={id} />
             <div>

@@ -41,12 +41,12 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
     const links = main
       .getAllByRole<HTMLAnchorElement>("link")
       .filter((link) => link.hash.startsWith("#/components/"))
-    expect(links).toHaveLength(55)
+    expect(links).toHaveLength(52)
     for (const [group, names] of Object.entries({
-      "Creation & productivity": ["ChatGPT", "v0"],
-      "Data & collaboration": ["Linear"],
+      "Creation & productivity": ["ChatGPT", "v0", "Calendly"],
+      "Data & collaboration": ["Linear", "PostHog", "Airtable", "Notion", "Slack"],
       "AI workflows": ["Stack AI", "Perplexity", "Langfuse", "n8n", "Dify", "OpenRouter"],
-      "Agents & engineering": ["Codex", "Multica", "Orca", "OpenCode", "Cursor", "Supabase"],
+      "Agents & engineering": ["Codex", "Multica", "Orca", "OpenCode", "Cursor", "Supabase", "Sentry"],
     })) {
       const section = within(main.getByRole("region", { name: group }))
       expect(
@@ -67,24 +67,12 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
 )
 
 it("keeps the remaining planned scenarios separate from real case links", async () => {
-  history.replaceState(null, "", "/#/cases/sentry")
+  history.replaceState(null, "", "/#/cases/figma")
   render(<App />)
   const roadmap = await screen.findByRole("region", { name: "Case roadmap" })
   const rows = within(roadmap).getAllByRole("listitem")
   expect(rows.map((row) => within(row).getByRole("heading", { level: 3 }).textContent).sort()).toEqual(
-    [
-      "Sentry",
-      "PostHog",
-      "Airtable",
-      "Notion",
-      "Slack",
-      "Calendly",
-      "Raycast",
-      "Figma",
-      "Gamma",
-      "ElevenLabs",
-      "Granola",
-    ].sort(),
+    ["Raycast", "Figma", "Gamma", "ElevenLabs", "Granola"].sort(),
   )
   expect(
     rows
@@ -93,5 +81,5 @@ it("keeps the remaining planned scenarios separate from real case links", async 
   ).toEqual([])
   expect(roadmap.querySelector('a[href^="#/cases/"]')).toBeNull()
   for (const row of rows) expect(within(row).getAllByRole("link").length).toBeGreaterThanOrEqual(2)
-  expect(screen.getByRole("main").querySelectorAll('a[href^="#/cases/"]')).toHaveLength(15)
+  expect(screen.getByRole("main").querySelectorAll('a[href^="#/cases/"]')).toHaveLength(21)
 })

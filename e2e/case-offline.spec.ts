@@ -19,6 +19,12 @@ const workspaces = [
   ["dify", "textbox", "Test query"],
   ["openrouter", "button", "Run simulation"],
   ["supabase", "button", "Open issue 1042"],
+  ["sentry", "button", "Resolve"],
+  ["posthog", "button", "Retention"],
+  ["airtable", "button", "Edit The last lighthouse"],
+  ["notion", "button", "AI rewrite"],
+  ["slack", "textbox", "Message #night-train"],
+  ["calendly", "button", "Schedule"],
 ] as const
 
 async function checkProjectFiles(page: Page) {

@@ -19,46 +19,6 @@ export type Proposal = {
 
 export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = [
   {
-    group: "engineering",
-    items: [
-      {
-        name: "Sentry",
-        summary: "Triage an exception and trace the events that preceded it.",
-        summaryZh: "分诊异常，回溯出错前的事件。",
-        related: ["ErrorSummary", "LogExplorer"],
-      },
-    ],
-  },
-  {
-    group: "data",
-    items: [
-      {
-        name: "PostHog",
-        summary: "Compare two periods and track where customers drop out or return.",
-        summaryZh: "对比两个时段，定位用户流失或回访的环节。",
-        related: ["DateRangeComparison", "FunnelChart", "RetentionCohortTable"],
-      },
-      {
-        name: "Airtable",
-        summary: "Filter a table, edit records in bulk and save the view for later.",
-        summaryZh: "筛选表格、批量编辑记录，保存视图供下次使用。",
-        related: ["DataGrid", "FilterBuilder", "SavedViews"],
-      },
-      {
-        name: "Notion",
-        summary: "Organize a project brief and resolve comments in context.",
-        summaryZh: "整理项目简报，在原文中处理评论。",
-        related: ["RichTextEditor", "CommentThread"],
-      },
-      {
-        name: "Slack",
-        summary: "Catch up on channel activity and reply in a thread.",
-        summaryZh: "查看频道动态，在讨论串中回复。",
-        related: ["CollaborationStream", "MessageActions"],
-      },
-    ],
-  },
-  {
     group: "creation",
     items: [
       {
@@ -84,12 +44,6 @@ export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = 
         summary: "Review a meeting transcript and edit the action notes.",
         summaryZh: "核对会议转录，编辑待办事项。",
         related: ["LiveTranscript", "RichTextEditor"],
-      },
-      {
-        name: "Calendly",
-        summary: "Find a time across time zones, reschedule a meeting and review its history.",
-        summaryZh: "跨时区查找空档，改约会议并查看变更记录。",
-        related: ["MeetingScheduler", "EventCalendar", "ActivityTimeline"],
       },
       {
         name: "Raycast",

@@ -24,6 +24,12 @@ test("returning to Cases restores keyboard position on the launch card", async (
     "Dify",
     "OpenRouter",
     "Supabase",
+    "Sentry",
+    "PostHog",
+    "Airtable",
+    "Notion",
+    "Slack",
+    "Calendly",
   ]) {
     const card = page.getByRole("link", { name, exact: true })
     await card.press("Enter")
@@ -82,40 +88,59 @@ test.describe("compact shell", () => {
     "Dify",
     "OpenRouter",
     "Supabase",
+    "Sentry",
+    "PostHog",
+    "Airtable",
+    "Notion",
+    "Slack",
+    "Calendly",
   ]
-  test("all fifteen launches fit on screen", async ({ page }) => {
+  test("keeps fifteen rows above the fold and every launch and reference reachable by touch", async ({
+    page,
+  }) => {
     await page.goto("/#/cases")
     await page.evaluate(() => document.fonts.ready)
     const references = page.locator(".case-card .case-links a")
-    await expect(references).toHaveCount(30)
-    await expect(references.last()).toBeInViewport({ ratio: 1 })
-    const unreachable = await references.evaluateAll((links) =>
-      links
-        .filter((link) => {
-          const { left, top, width, height, bottom, right } = link.getBoundingClientRect()
-          return (
-            width < 44 ||
-            height < 44 ||
-            top < 0 ||
-            bottom > innerHeight ||
-            right > innerWidth ||
-            link.scrollWidth > link.clientWidth + 1 ||
-            !link.contains(document.elementFromPoint(left + width / 2, top + height / 2))
-          )
-        })
-        .map((link) => link.id),
-    )
-    expect(unreachable).toEqual([])
-    for (const name of names) {
-      const entry = page.getByRole("link", { name, exact: true })
-      await expect(entry).toBeInViewport({ ratio: 1 })
-      expect(
-        await entry.evaluate((el) => {
-          const { x, y, width, height } = el.getBoundingClientRect()
-          return el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
-        }),
-      ).toBe(true)
+    await expect(references).toHaveCount(names.length * 2)
+    await expect(references.nth(29)).toBeInViewport({ ratio: 1 })
+    const checkRows = async (from: number, to: number) => {
+      const links = page.locator(".case-card .case-links a")
+      const unreachable = await links.evaluateAll(
+        (all, range) =>
+          all
+            .slice(range[0] * 2, range[1] * 2)
+            .filter((link) => {
+              const { left, top, width, height, bottom, right } = link.getBoundingClientRect()
+              return (
+                width < 44 ||
+                height < 44 ||
+                top < 0 ||
+                bottom > innerHeight ||
+                right > innerWidth ||
+                link.scrollWidth > link.clientWidth + 1 ||
+                !link.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+              )
+            })
+            .map((link) => link.id),
+        [from, to],
+      )
+      expect(unreachable).toEqual([])
+      const cards = page.locator(".case-card")
+      for (let index = from; index < to; index++) {
+        const entry = cards.nth(index).locator('a[href^="#/cases/"]')
+        await expect(entry).toBeInViewport({ ratio: 1 })
+        expect(
+          await entry.evaluate((el) => {
+            const { x, y, width, height } = el.getBoundingClientRect()
+            return el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+          }),
+        ).toBe(true)
+      }
     }
+    await checkRows(0, 15)
+    await references.last().scrollIntoViewIfNeeded()
+    await checkRows(15, names.length)
+    await expect(references.last()).toBeInViewport({ ratio: 1 })
   })
 
   // Keep the same touch journey across multiple workspaces without a growing per-test time budget.

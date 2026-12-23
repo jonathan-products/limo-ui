@@ -28,6 +28,12 @@ function observeCaseAssets(page: Page) {
       "pf-case",
       "br-app",
       "gv-case",
+      "at-case",
+      "it-analysis",
+      "fl-case",
+      "fn-case",
+      "cp-app",
+      "mr-case",
       "export function LinearCase(",
       "export function Dashboard(",
     ].filter((marker) => files.some((file) => file.includes(marker)))

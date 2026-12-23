@@ -98,6 +98,10 @@
     background-color var(--limo-fast),
     color var(--limo-fast);
 }
+/* The toolbar is interactive before the PostHog view and its styles arrive. */
+.case-workspace:has(> main[aria-label="PostHog"]) .case-toolbar :is(a, button) {
+  transition: none;
+}
 .case-toolbar .site-btn {
   color: var(--limo-fg);
   font-weight: 500;
