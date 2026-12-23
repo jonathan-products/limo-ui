@@ -1,4 +1,4 @@
-import { Button, DockablePanel, Drawer, ResizablePanels } from "@limo-ui/react"
+import { Button, DockablePanel, Drawer, ResizablePanels, Select } from "@limo-ui/react"
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type KeyboardEvent } from "react"
 import {
   ChevronLeft,
@@ -16,9 +16,20 @@ import {
   Server,
 } from "lucide-react"
 import { Inspection } from "./Inspection"
-import { Session } from "./Session"
+import { Session, Terminal } from "./Session"
 import { Monitor, Stage, Worktrees, type Fleet } from "./Worktrees"
-import { applied, boot, cpu, host, reduce, status, tickets, type Controller, type Action } from "./runtime"
+import {
+  applied,
+  boot,
+  cpu,
+  elapsed,
+  host,
+  reduce,
+  status,
+  tickets,
+  type Controller,
+  type Action,
+} from "./runtime"
 import "./orca.css"
 
 function useRuntime() {
@@ -98,14 +109,15 @@ function Header({ runtime: r, openPanel, narrow }: { runtime: Runtime; openPanel
       </span>
       <div className="oc-row oc-end">
         <Button
-          iconOnly
+          className="oc-monitor"
           size="sm"
           variant="ghost"
           title="Agent monitor"
-          aria-label="Agent monitor"
+          aria-label={"Agent monitor · " + r.state.tasks.length + " agents"}
           onClick={openPanel}
         >
           <Network size={17} />
+          <span className="oc-wide">{r.state.tasks.length} agents</span>
         </Button>
         <RunButton {...r} />
       </div>
@@ -113,9 +125,37 @@ function Header({ runtime: r, openPanel, narrow }: { runtime: Runtime; openPanel
   )
 }
 
-function Inspector({ task: t, send, compact }: { compact: boolean } & Controller) {
+function Parallel({ task: t, state, online, send }: Runtime) {
+  const peer = state.tasks[t.peer - 1]
+  const options = state.tasks
+    .filter((item) => item.id !== t.id)
+    .map((item) => ({ value: String(item.id), label: item.branch }))
+  const props = { task: peer, online, send }
+  return (
+    <section className="oc-parallel" aria-label="Parallel worktree">
+      <div className="oc-row">
+        <Select
+          aria-label="Parallel branch"
+          size="sm"
+          options={options}
+          value={String(t.peer)}
+          onValueChange={(id) => send({ type: "patch", id: t.id, change: { peer: Number(id) } })}
+        />
+        <RunButton {...props} />
+      </div>
+      <div className="oc-row">
+        <strong>{tickets[peer.kind].title}</strong> {peer.model} · {cpu(peer, online)}% CPU{" "}
+        <Stage {...props} />
+      </div>
+      <Terminal key={peer.id} {...props} />
+    </section>
+  )
+}
+function Inspector(props: { compact: boolean } & Runtime) {
+  const { task: t, compact, send } = props
+  const paired = t.paired && !compact
   const choose = (view: "diff" | "preview") =>
-    send({ type: "patch", id: t.id, change: { view, inspect: true } })
+    send({ type: "patch", id: t.id, change: { view, inspect: true, paired: false } })
   return (
     <section className="oc-review" aria-label="Review workspace">
       <div className="oc-row oc-tabs">
@@ -125,30 +165,53 @@ function Inspector({ task: t, send, compact }: { compact: boolean } & Controller
             iconOnly
             variant="ghost"
             aria-label="Back to session"
+            data-destination="back"
             onClick={() => send({ type: "patch", id: t.id, change: { inspect: false } })}
           >
             <ChevronLeft size={16} />
           </Button>
         )}
-        <button className="oc-row" aria-pressed={t.view === "preview"} onClick={() => choose("preview")}>
+        <button
+          className="oc-row"
+          aria-pressed={!paired && t.view === "preview"}
+          onClick={() => choose("preview")}
+        >
           <Eye size={15} />
           Preview
         </button>
-        <button className="oc-row" aria-pressed={t.view === "diff"} onClick={() => choose("diff")}>
+        <button
+          className="oc-row"
+          aria-pressed={!paired && t.view === "diff"}
+          onClick={() => choose("diff")}
+        >
           <FileDiff size={15} />
           Diff
         </button>
-        <span className="oc-end">{applied(t) ? "2 files" : "No edits"}</span>
+        {!compact && (
+          <button
+            className="oc-row"
+            aria-pressed={paired}
+            onClick={() => send({ type: "patch", id: t.id, change: { paired: true } })}
+          >
+            <Columns2 size={15} />
+            Parallel
+          </button>
+        )}
+        {compact && <span className="oc-end">{applied(t) ? "2 files" : "No edits"}</span>}
       </div>
-      <Inspection
-        kind={t.kind}
-        view={t.view}
-        file={t.file}
-        applied={applied(t)}
-        sample={t.sample}
-        onSample={(sample) => send({ type: "patch", id: t.id, change: { sample } })}
-        onFile={(file) => send({ type: "patch", id: t.id, change: { file } })}
-      />
+      {paired ? (
+        <Parallel {...props} />
+      ) : (
+        <Inspection
+          kind={t.kind}
+          view={t.view}
+          file={t.file}
+          applied={applied(t)}
+          sample={t.sample}
+          onSample={(sample) => send({ type: "patch", id: t.id, change: { sample } })}
+          onFile={(file) => send({ type: "patch", id: t.id, change: { file } })}
+        />
+      )}
     </section>
   )
 }
@@ -222,7 +285,10 @@ function Footer({ task: t, online, running }: Runtime) {
         <Cpu size={13} />
         {cpu(t, online)}% CPU
       </span>
-      <span>{t.model}</span>
+      <span className="oc-wide">{t.model}</span>
+      <span role="status" className="oc-small">
+        <Stage task={t} online={online} />
+      </span>
       <span className="oc-wide">{running} running</span>
       <span className="oc-end">
         <span className="oc-wide">Orca-inspired · </span>Local simulation
@@ -232,7 +298,7 @@ function Footer({ task: t, online, running }: Runtime) {
 }
 
 function Body({ runtime: r, openPanel }: { runtime: Runtime; openPanel: Open }) {
-  const [narrow, set] = useState(() => window.innerWidth < 1010)
+  const [narrow, set] = useState(() => typeof window !== "undefined" && window.innerWidth < 1010)
   const box = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     if (!window.ResizeObserver) return
@@ -241,9 +307,25 @@ function Body({ runtime: r, openPanel }: { runtime: Runtime; openPanel: Open }) 
     return () => observer.disconnect()
   }, [])
   const { task: t, send } = r
+  const nextFocus = useRef("")
+  useLayoutEffect(() => {
+    if (!nextFocus.current) return
+    const target = box.current?.querySelector<HTMLElement>(nextFocus.current)
+    target?.focus()
+    nextFocus.current = ""
+  })
   function shortcut(event: KeyboardEvent) {
     if (event.shiftKey && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "j") {
+      if (
+        event.nativeEvent.isComposing ||
+        !event.currentTarget.contains(event.target as Node) ||
+        (event.target as HTMLElement).closest(".oc-parallel")
+      )
+        return
       event.preventDefault()
+      const field = t.pane === "terminal" ? "textarea" : "input"
+      nextFocus.current =
+        ".oc-session " + (status(t, r.online) === "Offline" ? "button[aria-pressed=true]" : field)
       send({
         type: "patch",
         id: t.id,
@@ -252,10 +334,30 @@ function Body({ runtime: r, openPanel }: { runtime: Runtime; openPanel: Open }) 
     }
   }
   return (
-    <div className="oc-body" data-narrow={narrow} ref={box} onKeyDown={shortcut}>
+    <div
+      className="oc-body"
+      data-narrow={narrow}
+      ref={box}
+      onKeyDown={shortcut}
+      onClickCapture={(event) => {
+        const from = (event.target as HTMLElement).closest<HTMLElement>("[data-destination]")?.dataset
+          .destination
+        if (from)
+          nextFocus.current =
+            (from === "file" ? ".oc-review" : ".oc-session") + " .oc-tabs button[aria-pressed=true]"
+      }}
+    >
       {!narrow && <Worktrees {...r} />}
       <Header runtime={r} openPanel={openPanel} narrow={narrow} />
-      <Workspace {...r} />
+      <div className="oc-main">
+        {status(t, r.online) === "Offline" && (
+          <div role="status" className="oc-frozen">
+            Cloud 01 offline · {t.phase === "Running" ? "Suspended" : t.phase} at {elapsed(t)}s. Reconnect
+            to restore this session.
+          </div>
+        )}
+        <Workspace {...r} />
+      </div>
       <Footer {...r} />
     </div>
   )

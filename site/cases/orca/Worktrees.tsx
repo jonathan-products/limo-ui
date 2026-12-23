@@ -12,7 +12,17 @@ import {
   Server,
   Waves,
 } from "lucide-react"
-import { cpu, host, status, tickets, type State, type Action, type Task, type Launch } from "./runtime"
+import {
+  cpu,
+  elapsed,
+  host,
+  status,
+  tickets,
+  type State,
+  type Action,
+  type Task,
+  type Launch,
+} from "./runtime"
 
 export type Fleet = { state: State; send: (action: Action) => void }
 const icons = {
@@ -168,7 +178,7 @@ export function Worktrees({ state, send }: Fleet) {
       <div className="oc-scroll">
         {matching.length === 0 && <p role="status">No worktrees found</p>}
         {[false, true].map((remote) => {
-          const group = matching.filter((t) => t.remote === remote).reverse()
+          const group = matching.filter((t) => t.remote === remote)
           const Icon = remote ? Server : Laptop
           return (
             group.length > 0 && (
@@ -228,7 +238,7 @@ export function Monitor({ state, send }: Fleet) {
           {host(t)} · {t.model} · {cpu(t, state.online)}% CPU
         </div>
         <div>
-          {t.seconds}s · {t.spans.length} recorded steps
+          {elapsed(t)}s · {t.spans.length} recorded steps
         </div>
       </div>
     ),

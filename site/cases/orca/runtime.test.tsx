@@ -74,3 +74,8 @@ it("treats unknown commands as inert text and gates failed or incomplete reports
   }
   expect(s.tasks[0].turns.at(-1)?.answer).toContain("500")
 })
+it("keeps the clock consistent with the completed steps after a retry", () => {
+  const state = tick(reduce(boot(), { type: "run", id: 3 }), 3)
+  const report = reduce(state, { type: "terminal", id: 3, text: "status" }).tasks[2]
+  expect(report.lines.at(-1)?.text).toContain("15s")
+})

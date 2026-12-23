@@ -5,11 +5,9 @@ import type { TerminalLine } from "./CommandTerminal"
 export const tickets = {
   fare: {
     title: "Bike fares",
-    prompt:
-      "Include the bike supplement in the ticket total. Keep the passenger fare unchanged and add a regression test.",
-    finding: "The receipt shows a bike, but the total only counts passengers.",
-    solution:
-      "Included the $4 bike supplement once per booking. One passenger with a bike now pays $22 instead of $18.",
+    prompt: "Add the bike fee to the total. Keep passenger fares unchanged and test both.",
+    finding: "The receipt lists a bike, but the total skips its fee.",
+    solution: "Added $4 once per booking. A rider with a bike now pays $22 instead of $18.",
     sample: "$18 + $4 → $22",
   },
   route: {
@@ -32,6 +30,8 @@ export const tickets = {
 export type Kind = keyof typeof tickets
 export type Launch = { kind: Kind; remote: boolean; model: "Swift" | "Atlas"; fail: boolean }
 type Context = {
+  paired: boolean
+  peer: number
   sample: Sample
   file: number
   view: "diff" | "preview"
@@ -65,6 +65,7 @@ export const host = (t: Task) => (t.remote ? "Cloud 01" : "Local Mac")
 export const status = (t: Task, online: boolean) => (t.remote && !online ? "Offline" : t.phase)
 export const cpu = (t: Task, online: boolean) =>
   status(t, online) === "Running" ? (t.model === "Atlas" ? 22 : 10) + ((t.seconds * 7 + t.id * 3) % 17) : 0
+export const elapsed = (t: Task) => t.spans.length * 3 + (t.seconds % 3)
 export const applied = (t: Task) => t.seconds >= 9
 export const paths = (t: Task) => ["src/" + t.kind + ".ts", "tests/" + t.kind + ".test.ts"]
 export const failure = "Test runner timed out. Retry checks with a fresh runner."
@@ -113,6 +114,8 @@ function launch({ kind, remote, model, fail }: Launch, id: number): Task {
     seconds: 0,
     phase: "Running",
     sample: initialSample,
+    paired: false,
+    peer: id === 1 ? 2 : 1,
     file: 0,
     pane: "chat",
     view: "preview",
@@ -145,6 +148,8 @@ function control(t: Task): Task {
     const next = launch({ ...t, fail: false }, t.id)
     return {
       ...next,
+      peer: t.peer,
+      paired: t.paired,
       turns: t.turns,
       lines: transcript(t, { text: "New run · " + t.branch, tone: "muted" }),
       draft: t.draft,
@@ -163,7 +168,7 @@ function control(t: Task): Task {
     seconds: retry ? 9 : t.seconds,
     fail: retry ? false : t.fail,
     lines: transcript(t, {
-      text: retry ? "Retrying checks" : phase + " · " + t.seconds + "s",
+      text: retry ? "Retrying checks" : phase + " · " + elapsed(t) + "s",
       tone: "muted",
     }),
   }
@@ -172,7 +177,7 @@ function control(t: Task): Task {
 function report(t: Task, command: string): TerminalLine {
   switch (command) {
     case "status":
-      return { text: [t.branch, host(t), t.model, t.phase, t.seconds + "s"].join(" · ") }
+      return { text: [t.branch, host(t), t.model, t.phase, elapsed(t) + "s"].join(" · ") }
     case "files":
       return { text: applied(t) ? paths(t).join(" · ") : "No changes yet · " + paths(t)[0] }
     case "check":

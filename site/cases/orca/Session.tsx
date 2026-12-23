@@ -10,10 +10,12 @@ import {
   Sparkles,
   SquareTerminal,
 } from "lucide-react"
+import { patches } from "./Inspection"
 import { CommandTerminal } from "./CommandTerminal"
 import {
   applied,
   commands,
+  elapsed,
   failure,
   paths,
   stages,
@@ -23,7 +25,9 @@ import {
   type Task,
 } from "./runtime"
 
-export function activity(t: Task) {
+export function activity(t: Task, online: boolean) {
+  if (status(t, online) === "Offline")
+    return "Offline · Saved at " + stages[Math.min(3, Math.floor(t.seconds / 3))]
   if (t.phase === "Failed") return failure
   if (t.phase === "Complete") return "Checks passed"
   return (
@@ -32,7 +36,22 @@ export function activity(t: Task) {
   )
 }
 
-function Transcript({ task: t, send }: Controller) {
+function FileDelta({ task, file }: { task: Task; file: number }) {
+  const patch = patches[task.kind][file]
+  const before = patch.before.split("\n")
+  const after = patch.after.split("\n")
+  const added = patch.after.startsWith(patch.before)
+    ? after.length - before.length
+    : after.filter((line) => !before.includes(line)).length
+  const removed = before.filter((line) => !after.includes(line)).length
+  return (
+    <span aria-hidden className="oc-row oc-end oc-delta">
+      <span>+{added}</span>
+      {removed > 0 && <span>−{removed}</span>}
+    </span>
+  )
+}
+function Transcript({ task: t, send, online }: Controller) {
   const ticket = tickets[t.kind]
   return (
     <div className="oc-reply">
@@ -52,14 +71,21 @@ function Transcript({ task: t, send }: Controller) {
             {paths(t).map((path, file) => (
               <button
                 key={path}
+                data-destination="file"
+                aria-current={t.view === "diff" && !t.paired && t.file === file ? "true" : undefined}
                 className="oc-row"
                 onClick={() =>
-                  send({ type: "patch", id: t.id, change: { view: "diff", file, inspect: true } })
+                  send({
+                    type: "patch",
+                    id: t.id,
+                    change: { view: "diff", file, inspect: true, paired: false },
+                  })
                 }
               >
                 <Files size={14} />
                 {path}
-                <ChevronRight className="oc-end" size={14} />
+                <FileDelta task={t} file={file} />
+                <ChevronRight size={14} />
               </button>
             ))}
           </div>
@@ -67,7 +93,8 @@ function Transcript({ task: t, send }: Controller) {
       )}
       <button
         className="oc-row oc-outcome"
-        data-state={t.phase}
+        data-state={status(t, online)}
+        data-destination="trace"
         onClick={() => send({ type: "patch", id: t.id, change: { pane: "trace" } })}
       >
         {t.phase === "Failed" ? (
@@ -77,7 +104,7 @@ function Transcript({ task: t, send }: Controller) {
         ) : (
           <Activity size={15} />
         )}
-        {activity(t)} · {t.seconds}s<ChevronRight size={14} />
+        {activity(t, online)} · {elapsed(t)}s<ChevronRight size={14} />
       </button>
     </div>
   )
@@ -98,21 +125,24 @@ function Chat(props: Controller) {
       label="Ask agent"
       value={t.draft}
       disabled={status(t, online) === "Offline"}
-      placeholder="Ask about changes, checks or progress…"
-      onValueChange={(draft) => send({ type: "patch", id: t.id, change: { draft: draft.slice(0, 501) } })}
+      placeholder={
+        status(t, online) === "Offline" ? "Offline · Reconnect to send" : "Ask about changes or checks…"
+      }
+      onValueChange={(draft) => send({ type: "patch", id: t.id, change: { draft: draft.slice(0, 500) } })}
       onSend={(text) => send({ type: "chat", id: t.id, text })}
       actions={
         <span className="oc-row oc-chat-model">
           <span className="oc-model" data-model={t.model}>
             {t.model[0]}
           </span>
-          {t.model} · Local simulation
+          {t.model} ·{" "}
+          {t.draft.length >= 425 ? <span role="status">{t.draft.length}/500</span> : "Local simulation"}
         </span>
       }
     />
   )
 }
-function Terminal({ task: t, send, online }: Controller) {
+export function Terminal({ task: t, send, online }: Controller) {
   return (
     <CommandTerminal
       label="Local command"
@@ -120,7 +150,9 @@ function Terminal({ task: t, send, online }: Controller) {
       lines={t.lines}
       commands={commands}
       value={t.command}
-      onValueChange={(command) => send({ type: "patch", id: t.id, change: { command } })}
+      onValueChange={(command) =>
+        send({ type: "patch", id: t.id, change: { command: command.slice(0, 200) } })
+      }
       onSubmit={(text) => send({ type: "terminal", id: t.id, text })}
       disabled={status(t, online) === "Offline"}
     />
@@ -167,10 +199,10 @@ function SessionHeader({ task: t, send }: Controller) {
     </div>
   )
 }
-function Trace({ task: t }: Controller) {
+function Trace({ task: t, online }: Controller) {
   return (
     <div className="oc-trace">
-      <p>{activity(t)}</p>
+      <p>{activity(t, online)}</p>
       <RunTrace title={"Run · " + t.branch} spans={t.spans} />
     </div>
   )
@@ -186,7 +218,7 @@ export function Session(props: Controller & { compact: boolean }) {
       <Trace {...props} />
     )
   return (
-    <section className="oc-session" aria-label="Agent session">
+    <section className="oc-session" aria-label="Agent session" data-split={t.split && !props.compact}>
       <SessionHeader {...props} />
       {t.split && !props.compact ? (
         <ResizablePanels
