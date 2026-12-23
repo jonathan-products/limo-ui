@@ -1,5 +1,23 @@
 import { useState } from "react"
-import { Button, Field, Mentions, type MentionOption } from "@limo-ui/react"
+import { useLimoLocale, type LimoLocale, Button, Field, Mentions, type MentionOption } from "@limo-ui/react"
+
+const en = {
+  team: "Team message",
+  hint: "Type @ to mention a teammate.",
+  placeholder: "Ask a teammate to review the draft…",
+  preview: "Preview message",
+  suggestions: "Mention suggestions",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    team: "团队消息",
+    hint: "输入 @ 提及队友。",
+    placeholder: "请队友审查草稿…",
+    preview: "预览消息",
+    suggestions: "提及建议",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 const people = [
   { value: "alice", label: "Alice Chen" },
@@ -9,6 +27,8 @@ const people = [
 ] satisfies readonly MentionOption[]
 
 export default function Example() {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const [preview, setPreview] = useState("")
   return (
     <form
@@ -18,16 +38,17 @@ export default function Example() {
         setPreview(String(new FormData(event.currentTarget).get("message") ?? ""))
       }}
     >
-      <Field label="Team message" description="Type @ to mention a teammate.">
+      <Field label={m.team} description={m.hint}>
         <Mentions
           name="message"
           rows={3}
           options={people}
-          placeholder="Ask a teammate to review the draft…"
+          placeholder={m.placeholder}
+          suggestionsLabel={m.suggestions}
         />
       </Field>
       <Button type="submit" variant="secondary">
-        Preview message
+        {m.preview}
       </Button>
       {preview && <output style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>{preview}</output>}
     </form>

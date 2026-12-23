@@ -1,4 +1,24 @@
-import { LogExplorer, type LogEntry } from "@limo-ui/react"
+import { useLimoLocale, type LimoLocale, LogExplorer, type LogEntry } from "@limo-ui/react"
+
+const en = {
+  title: "Preview build logs",
+  started: "Started preview build",
+  loaded: "Loaded theme tokens",
+  skipped: "Skipping missing optional thumbnail",
+  published: "Preview published",
+  empty: "No matching logs.",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    title: "预览构建日志",
+    started: "开始预览构建",
+    loaded: "已加载主题令牌",
+    skipped: "跳过缺失的可选缩略图",
+    published: "预览已发布",
+    empty: "没有匹配的日志。",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 const entries: LogEntry[] = [
   { id: "1", time: "09:18:03", level: "info", message: "Started preview build" },
@@ -8,5 +28,16 @@ const entries: LogEntry[] = [
 ]
 
 export default function LogExplorerExample() {
-  return <LogExplorer label="Preview build logs" entries={entries} />
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
+  return (
+    <LogExplorer
+      label={m.title}
+      emptyMessage={m.empty}
+      entries={entries.map((entry, index) => ({
+        ...entry,
+        message: m[(["started", "loaded", "skipped", "published"] as const)[index]],
+      }))}
+    />
+  )
 }

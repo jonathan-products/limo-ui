@@ -8,7 +8,12 @@ import { readFileSync, readdirSync } from "node:fs"
 const inventory = JSON.parse(readFileSync("docs/i18n-migration.json", "utf8")) as {
   legacyEnglishExampleIds: string[]
   fullyLocalizedExamples: { id: string; evidence: string }[]
-  migrationCandidates: { id: string; status: "partial" | "awaiting-acceptance"; remaining: string }[]
+  migrationCandidates: {
+    id: string
+    status: "partial" | "awaiting-acceptance"
+    remaining: string
+    sourceLocalization: "static" | "stock-only-or-neutral"
+  }[]
   caseInternalLibraryMessagesPending: { id: string; status: string }[]
 }
 
@@ -45,9 +50,15 @@ it("accounts for every site example and requires evidence for new localized exam
     expect(["partial", "awaiting-acceptance"]).toContain(entry.status)
     expect(entry.remaining.trim()).not.toBe("")
     const source = readFileSync(`site/examples/${entry.id}.tsx`, "utf8")
-    // These simple demos inherit locale provider labels from their stock components.
-    if (!["CodeBlock", "ResponseFeedback"].includes(entry.id))
-      expect(source).toMatch(/useLimoLocale|locale|messages/)
+    // Neutral and stock-only examples intentionally retain original test data or code.
+    expect(["static", "stock-only-or-neutral"]).toContain(entry.sourceLocalization)
+    if (entry.sourceLocalization === "static") {
+      expect(source).toMatch(/useLimoLocale/)
+      expect(source).not.toMatch(/from ["']\.\.\/i18n/)
+    } else {
+      expect(frozenBaseline).toContain(entry.id)
+      expect(source).not.toMatch(/useLimoLocale/)
+    }
   }
   for (const entry of inventory.fullyLocalizedExamples) {
     expect(entry.evidence.trim()).not.toBe("")

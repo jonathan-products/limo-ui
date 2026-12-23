@@ -1,210 +1,5 @@
 {
-  "legacyEnglishExampleIds": [
-    "AIOrb",
-    "APIKeyManager",
-    "Accordion",
-    "AccountMenu",
-    "AgentSchedules",
-    "AlertDialog",
-    "AlphaSlider",
-    "AnimatedText",
-    "AppShell",
-    "ApprovalInbox",
-    "AreaChart",
-    "AspectRatio",
-    "AudioRecorder",
-    "AudioTrim",
-    "AuditLog",
-    "Autocomplete",
-    "Avatar",
-    "AvatarGroup",
-    "BarChart",
-    "BorderBeam",
-    "BottomSheet",
-    "Breadcrumbs",
-    "BulkActionBar",
-    "ButtonGroup",
-    "Calendar",
-    "Card",
-    "Carousel",
-    "Cascader",
-    "ChapterScrubber",
-    "CheckboxGroup",
-    "CheckoutSummary",
-    "ClarificationRequest",
-    "CodeEditor",
-    "Collapsible",
-    "ColorArea",
-    "ColorField",
-    "ColorPicker",
-    "CombinedChart",
-    "Combobox",
-    "CommandPalette",
-    "ConnectedAccounts",
-    "Container",
-    "ContextBreakdown",
-    "ContextMenu",
-    "ContrastPreview",
-    "CopyButton",
-    "CostBreakdown",
-    "CurrencyField",
-    "DateField",
-    "DatePicker",
-    "DateRangeComparison",
-    "DateRangePicker",
-    "DateTimeField",
-    "DescriptionList",
-    "DockablePanel",
-    "DonutChart",
-    "DropdownMenu",
-    "DurationField",
-    "EmojiPicker",
-    "EmptyState",
-    "ErrorState",
-    "ErrorSummary",
-    "EvaluationResults",
-    "EventCalendar",
-    "Fieldset",
-    "FileBrowser",
-    "FileDropzone",
-    "FilePreview",
-    "FilterBuilder",
-    "FilterChips",
-    "FloatingTableOfContents",
-    "Form",
-    "FunnelChart",
-    "GanttTimeline",
-    "GeneratedImageGallery",
-    "GeneratedImageReveal",
-    "Grid",
-    "Heading",
-    "Heatmap",
-    "HoldToConfirm",
-    "HoverCard",
-    "HueSlider",
-    "ImageCompare",
-    "ImageCropper",
-    "ImageGalleryPicker",
-    "ImageLightbox",
-    "InlineCode",
-    "InputGroup",
-    "IntegrationDirectory",
-    "InvoiceHistory",
-    "JsonTreeEditor",
-    "KanbanBoard",
-    "KeyboardShortcut",
-    "LineChart",
-    "Link",
-    "Listbox",
-    "LivePresence",
-    "LiveRegion",
-    "LiveTranscript",
-    "LogExplorer",
-    "MCPServerSetup",
-    "MediaPlayer",
-    "MeetingScheduler",
-    "MemoryManager",
-    "Mentions",
-    "Menubar",
-    "Meter",
-    "MetricCard",
-    "MobileTabBar",
-    "ModelTraffic",
-    "MultiSelect",
-    "MultiStepForm",
-    "NavigationMenu",
-    "NotificationCenter",
-    "NumberField",
-    "NumericTicker",
-    "OfflineBanner",
-    "OnboardingChecklist",
-    "OneTimeCode",
-    "OrderTracking",
-    "PageHeader",
-    "Pagination",
-    "PasswordField",
-    "PasswordRecovery",
-    "PaymentMethodPicker",
-    "PermissionMatrix",
-    "PhoneField",
-    "PixelReveal",
-    "PlanComparison",
-    "Popconfirm",
-    "Popover",
-    "PricingTable",
-    "ProductTour",
-    "ProfileSettings",
-    "PullToRefresh",
-    "QRCode",
-    "RadarChart",
-    "RadialChart",
-    "RadioGroup",
-    "RangeSlider",
-    "RateLimitNotice",
-    "Rating",
-    "RegionMap",
-    "RepeatingFields",
-    "ResizablePanels",
-    "Result",
-    "RetentionCohortTable",
-    "RichTextEditor",
-    "SankeyChart",
-    "SavedViews",
-    "ScatterChart",
-    "ScrollArea",
-    "SearchField",
-    "SeatMap",
-    "Segmented",
-    "SessionTimeoutWarning",
-    "ShareDialog",
-    "Sidebar",
-    "SignIn",
-    "SignUp",
-    "SignaturePad",
-    "Skeleton",
-    "SkipLink",
-    "SlideToConfirm",
-    "SortableList",
-    "Sparkline",
-    "SplitButton",
-    "Stack",
-    "StatusIndicator",
-    "Stepper",
-    "StreamingMarkdown",
-    "SubscriptionManagement",
-    "SwipeActions",
-    "TagInput",
-    "TeamAccess",
-    "Text",
-    "TextSelectionActions",
-    "ThinkingOrb",
-    "TimePicker",
-    "TimeZonePicker",
-    "Toast",
-    "Toggle",
-    "ToggleGroup",
-    "ToolSelector",
-    "Toolbar",
-    "Tooltip",
-    "TraceFlameGraph",
-    "TransferList",
-    "TreeSelect",
-    "TreeView",
-    "TwoFactorSetup",
-    "UndoableAction",
-    "UnsavedChangesPrompt",
-    "UploadQueue",
-    "UsageBudget",
-    "VirtualList",
-    "VoiceActivityIndicator",
-    "VoiceAura",
-    "VoiceConversation",
-    "WaterfallChart",
-    "WaveformPlayer",
-    "WebhookEditor",
-    "WheelPicker",
-    "WorkspaceSwitcher"
-  ],
+  "legacyEnglishExampleIds": [],
   "fullyLocalizedExamples": [],
   "caseInternalLibraryMessagesPending": [
     {
@@ -292,322 +87,1622 @@
     {
       "id": "AIChat",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AIOrb",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "AITask",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "APIKeyManager",
+      "status": "partial",
+      "remaining": "src/integrations/credentials.tsx + actions.tsx: status/create/revoke/confirm/errors fixed English",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Accordion",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AccountMenu",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "ActivityTimeline",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "AgentActivityIndicator",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "AgentChangeLedger",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "AgentHandoffCard",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "AgentNetwork",
       "status": "partial",
-      "remaining": "shared AgentNetwork built-in labels"
+      "remaining": "shared AgentNetwork built-in labels",
+      "sourceLocalization": "static"
     },
     {
       "id": "AgentPlanEditor",
       "status": "awaiting-acceptance",
-      "remaining": "Stock component and example migrated; unit/browser verification and bilingual screenshots required"
+      "remaining": "Stock component and example migrated; unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AgentSchedules",
+      "status": "partial",
+      "remaining": "src/ai/operations.tsx: empty state No schedules fixed English; nonempty demo migrated",
+      "sourceLocalization": "static"
     },
     {
       "id": "AgentSteering",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "Alert",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AlertDialog",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AlphaSlider",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AnimatedText",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AppShell",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ApprovalInbox",
+      "status": "partial",
+      "remaining": "src/ai/ApprovalInbox.tsx: fixed-English filters, status, labels, and search currently indexes display tool/summary strings; deliberately retain canonical search text to preserve selected request and unsaved approval draft. Add locale messages and optional bilingual search aliases before translating fixture display titles.",
+      "sourceLocalization": "static",
+      "technicalException": "Actual argument values and risk/status IDs are canonical payload data, not translations."
+    },
+    {
+      "id": "AreaChart",
+      "status": "partial",
+      "remaining": "src/applications/report-charts.tsx: View values, headings, plot/table accessibility, tooltip labels, label-as-key inspection",
+      "sourceLocalization": "static"
     },
     {
       "id": "ArtifactPanel",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "ArtifactVersionHistory",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AspectRatio",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "AssigneePicker",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AudioRecorder",
+      "status": "partial",
+      "remaining": "src/media/voice.tsx + playback.tsx: recorder/permissions/error states and native audio fallback",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AudioTrim",
+      "status": "partial",
+      "remaining": "src/media/playback.tsx: start/end, preview controls, errors",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "AuditLog",
+      "status": "partial",
+      "remaining": "src/integrations/directory.tsx: search/category controls; category names preserved (filter identity=display string) to retain selection",
+      "sourceLocalization": "static",
+      "technicalException": "Audit category IDs/filter values remain stable; display names can be localized independently."
+    },
+    {
+      "id": "Autocomplete",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Avatar",
+      "status": "awaiting-acceptance",
+      "remaining": "Language neutral example: original proper names, image paths and initials preserved; inspect stock behavior and screenshots.",
+      "sourceLocalization": "stock-only-or-neutral",
+      "technicalException": "Proper names, initials, image URLs are unchanged."
+    },
+    {
+      "id": "AvatarGroup",
+      "status": "partial",
+      "remaining": "src/foundations/content.tsx: overflow accessible more label",
+      "sourceLocalization": "static"
     },
     {
       "id": "BackgroundTaskQueue",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "Badge",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "BarChart",
+      "status": "partial",
+      "remaining": "src/applications/report-charts.tsx: shared values/table/plot accessibility, label-as-key inspection",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "BorderBeam",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "BottomSheet",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Breadcrumbs",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "BulkActionBar",
+      "status": "partial",
+      "remaining": "src/applications/data-views.tsx: fixed Clear selection",
+      "sourceLocalization": "static"
     },
     {
       "id": "Button",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ButtonGroup",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Calendar",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Card",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Carousel",
+      "status": "partial",
+      "remaining": "src/media/images.tsx: prev/next, empty, role description",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Cascader",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ChapterScrubber",
+      "status": "partial",
+      "remaining": "src/media/playback.tsx: Chapters ARIA and range valueText 'of'",
+      "sourceLocalization": "static"
     },
     {
       "id": "ChatComposer",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "Checkbox",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "CheckboxGroup",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "CheckoutSummary",
+      "status": "partial",
+      "remaining": "src/commerce/checkout.tsx: Order summary, Total, Checkout summary label and empty",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ClarificationRequest",
+      "status": "partial",
+      "remaining": "src/ai/clarification-batch.tsx: raw question text is draft identity and changing resets unsaved answers; preserve raw question + translated description; stock Optional/Other/Answer/submit",
+      "sourceLocalization": "static",
+      "technicalException": "Raw question identity, choice IDs and submitted answers must not change with locale; display prompt needs distinct localized render label."
     },
     {
       "id": "CodeBlock",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "stock-only-or-neutral"
+    },
+    {
+      "id": "CodeEditor",
+      "status": "partial",
+      "remaining": "src/editors/code.tsx: indentation actions/group; raw JavaScript and language name intentionally unchanged",
+      "sourceLocalization": "stock-only-or-neutral",
+      "technicalException": "Raw JavaScript and language names are technical source, not UI."
     },
     {
       "id": "CollaborationStream",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Collapsible",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ColorArea",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ColorField",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ColorPicker",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "CombinedChart",
+      "status": "partial",
+      "remaining": "src/applications/report-charts.tsx: shared values/table/plot accessibility/comparison labels, label-as-key inspection",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Combobox",
+      "status": "partial",
+      "remaining": "src/foundations/selection.tsx: fixed Show options aria-label",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "CommandPalette",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "CommentThread",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ConnectedAccounts",
+      "status": "partial",
+      "remaining": "src/integrations/credentials.tsx + actions.tsx: status/connect/dialog/feedback fixed English",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Container",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ContextBreakdown",
+      "status": "partial",
+      "remaining": "src/ai/operations.tsx stock context usage, tokens, table headers; locale numeric formatting",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ContextMenu",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "ContextMeter",
       "status": "awaiting-acceptance",
-      "remaining": "Stock component and example migrated; unit/browser verification and bilingual screenshots required"
+      "remaining": "Stock component and example migrated; unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "ContextPicker",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ContrastPreview",
+      "status": "partial",
+      "remaining": "src/foundations/ContrastPreview.tsx stock sample text, contrast ratio and status; ColorField stock validation",
+      "sourceLocalization": "static"
     },
     {
       "id": "ConversationHistory",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "CopyButton",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "CostBreakdown",
+      "status": "partial",
+      "remaining": "src/ai/operations.tsx stock Cost breakdown, Item, Cost, Total and formatting",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "CurrencyField",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "DataGrid",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "DateField",
+      "status": "partial",
+      "remaining": "native date input/browser calendar and validation message locale may follow browser rather than app locale (src/foundations/native-date-field.tsx)",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "DatePicker",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "DateRangeComparison",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "DateRangePicker",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "DateTimeField",
+      "status": "partial",
+      "remaining": "native date-time input/browser and validation message locale may follow browser rather than app locale (src/foundations/native-date-field.tsx)",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "DescriptionList",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "Dialog",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "DiffViewer",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "DockablePanel",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "DocumentIndexingStatus",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "DonutChart",
+      "status": "partial",
+      "remaining": "src/applications/report-charts.tsx stock accessible expandable data table (View values, headers, no data)",
+      "sourceLocalization": "static"
     },
     {
       "id": "Drawer",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "DropdownMenu",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "DurationField",
+      "status": "partial",
+      "remaining": "src/foundations/DurationField.tsx stock Enter whole minutes, Equivalent, Duration equivalent and duration unit formatting",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "EmojiPicker",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "EmptyState",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ErrorState",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ErrorSummary",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "EvaluationResults",
+      "status": "partial",
+      "remaining": "src/ai/operations.tsx stock passed/failed/skipped status, Show failed cases only, empty state",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "EventCalendar",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "Field",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Fieldset",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "FileBrowser",
+      "status": "partial",
+      "remaining": "src/applications/files.tsx stock Folder path accessible label; other file/folder/empty labels overridden in demo",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "FileDropzone",
+      "status": "partial",
+      "remaining": "src/workflows/FileDropzone.tsx stock picker, selected files, rejection errors and remove labels",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "FilePreview",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "FileTree",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "FilterBuilder",
+      "status": "partial",
+      "remaining": "src/applications/data-views.tsx stock operator labels, numbered filter accessible labels and missing field fallback",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "FilterChips",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "FloatingTableOfContents",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "FollowUpQuestions",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Form",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "FunnelChart",
+      "status": "partial",
+      "remaining": "src/applications/report-charts.tsx stock accessible expandable data table (View values, headers, no data)",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "GanttTimeline",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "GeneratedImageGallery",
+      "status": "partial",
+      "remaining": "src/ai/artifacts-images.tsx stock Image options and nested image loading/error captions",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "GeneratedImageReveal",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Grid",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Heading",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Heatmap",
+      "status": "partial",
+      "remaining": "src/applications/reporting.tsx stock Period table header, unavailable cells, empty state",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "HoldToConfirm",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "HoverCard",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "HueSlider",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ImageCompare",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ImageCropper",
+      "status": "partial",
+      "remaining": "src/media/images.tsx — zoom/position/apply/error",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ImageGalleryPicker",
+      "status": "partial",
+      "remaining": "src/media/images.tsx — No images empty state only, not reachable in populated sample",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ImageLightbox",
+      "status": "partial",
+      "remaining": "src/media/images.tsx — carousel previous/next/navigation aria",
+      "sourceLocalization": "static"
     },
     {
       "id": "InlineCitation",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "InlineCode",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "InlineEdit",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "Input",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "InputGroup",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "IntegrationDirectory",
+      "status": "partial",
+      "remaining": "src/integrations/directory.tsx: fixed-English labels, status/actions; category strings are used as stable filter IDs (canonical data retained to preserve selection). Separate category ID and localized label plus bilingual search aliases to finish.",
+      "sourceLocalization": "static",
+      "technicalException": "Category values are stable filter IDs; locale-aware display labels must be separate."
+    },
+    {
+      "id": "InvoiceHistory",
+      "status": "partial",
+      "remaining": "src/commerce/checkout.tsx — invoice status/filter/table/download/empty",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "JsonTreeEditor",
+      "status": "partial",
+      "remaining": "No example-owned text; JSON fixture unchanged; stock src/editors/json-tree.tsx contains JSON tree/value/expand-edit/add/remove etc.",
+      "sourceLocalization": "stock-only-or-neutral",
+      "technicalException": "Raw JSON field names/data/code are intentionally unchanged."
+    },
+    {
+      "id": "KanbanBoard",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "KeyboardShortcut",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "KnowledgeBaseBrowser",
       "status": "partial",
-      "remaining": "fixture collection labels retained as stable filters"
+      "remaining": "fixture collection labels retained as stable filters",
+      "sourceLocalization": "static",
+      "technicalException": "Collection matching tokens remain canonical; display collection labels should be localized independently when stock API supports it."
+    },
+    {
+      "id": "LineChart",
+      "status": "partial",
+      "remaining": "src/applications/report-charts.tsx — plot/table aria, View values, item/value/empty",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Link",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Listbox",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "LivePresence",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "LiveRegion",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "LiveTranscript",
+      "status": "partial",
+      "remaining": "src/media/voice.tsx — No speech yet empty state only (sample starts with one line)",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "LogExplorer",
+      "status": "partial",
+      "remaining": "src/applications/files-log.tsx — search/level/filter/table labels; own empty override done",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "MCPServerSetup",
+      "status": "partial",
+      "remaining": "src/integrations/editors.tsx — form labels/validation/action/state; initial editable server name stays user content during switch",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "MediaPlayer",
+      "status": "partial",
+      "remaining": "src/media/playback.tsx — Download fallback link; native controls browser-owned",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "MeetingScheduler",
+      "status": "partial",
+      "remaining": "src/applications/planning-schedule.tsx — Times/Meeting times labels and Calendar localization; date/time locale and confirm/empty/unavailable overrides done",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "MemoryManager",
+      "status": "partial",
+      "remaining": "src/ai/operations.tsx — Find memories, Remove/confirmation/empty",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Mentions",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Menubar",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "MessageActions",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "MessageBranches",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Meter",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "MetricCard",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "MobileTabBar",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "ModelPicker",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ModelTraffic",
+      "status": "partial",
+      "remaining": "src/ai/operations.tsx — table's Model/Requests/Errors headings",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "MultiSelect",
+      "status": "partial",
+      "remaining": "src/foundations/selection.tsx — Show options aria; own remove and empty labels done, controlled IDs for switch",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "MultiStepForm",
+      "status": "partial",
+      "remaining": "src/workflows/MultiStepForm.tsx and Stepper.tsx — internal exception message, Progress aria; validation stored from caller at submit; back/next/submit localized",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "NavigationMenu",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "NotificationCenter",
+      "status": "partial",
+      "remaining": "src/applications/planning-collaboration.tsx — Filter notifications, All/Unread, Mark read/empty",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "NumberField",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "NumericTicker",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "OfflineBanner",
+      "status": "partial",
+      "remaining": "src/applications/guidance.tsx — Try again",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "OnboardingChecklist",
+      "status": "partial",
+      "remaining": "src/applications/guidance.tsx — Setup progress and completion count",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "OneTimeCode",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "OrderTracking",
+      "status": "partial",
+      "remaining": "src/commerce/subscriptions.tsx — delivery status, tracking updates, milestone statuses",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "PageHeader",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Pagination",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "PasswordField",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "PasswordRecovery",
+      "status": "partial",
+      "remaining": "No customizable demo chrome; accounts.tsx has Recover password, Send recovery link, Email, success/failure in English.",
+      "sourceLocalization": "stock-only-or-neutral"
+    },
+    {
+      "id": "PaymentMethodPicker",
+      "status": "partial",
+      "remaining": "checkout.tsx still renders ending in before masked digits and No saved payment methods.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "PermissionMatrix",
+      "status": "partial",
+      "remaining": "accounts.tsx table header Permission and locked accessibility labels remain English.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "PhoneField",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "PixelReveal",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "PlanComparison",
+      "status": "partial",
+      "remaining": "plans.tsx renders boolean Included / Not included plus Feature / empty state.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Popconfirm",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Popover",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "PricingTable",
+      "status": "partial",
+      "remaining": "plans.tsx uses Billing interval, Monthly/Yearly, Current plan, Choose plan, billing suffixes.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ProductTour",
+      "status": "partial",
+      "remaining": "guidance.tsx Step n of m and Previous/Next/Done; all step content and trigger now translated.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ProfileSettings",
+      "status": "partial",
+      "remaining": "accounts.tsx fields, Save profile and form validation/status still stock English; initial bio localized only on fresh mount, existing user text unchanged.",
+      "sourceLocalization": "static"
     },
     {
       "id": "Progress",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "PromptLibrary",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "PromptSuggestions",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "PromptVariables",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "PullToRefresh",
+      "status": "partial",
+      "remaining": "guidance-gestures.tsx has Pull to refresh/Release to refresh and failed message.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "QRCode",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "RadarChart",
+      "status": "partial",
+      "remaining": "report-charts.tsx has View values, Item, Value and plot/values accessible suffixes.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "RadialChart",
+      "status": "partial",
+      "remaining": "report-charts.tsx has View values, Item, Value and plot/values accessible suffixes.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "RadioGroup",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "RangeSlider",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "RateLimitNotice",
+      "status": "partial",
+      "remaining": "operations.tsx Retry after / Retry remain English.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Rating",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "RegionMap",
+      "status": "partial",
+      "remaining": "report-charts.tsx includes map/values accessibility labels, View values, Item and Value.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "RepeatingFields",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
     },
     {
       "id": "ResearchProgress",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ResizablePanels",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
     },
     {
       "id": "ResponseComparison",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "ResponseFeedback",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "stock-only-or-neutral"
+    },
+    {
+      "id": "Result",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "RetentionCohortTable",
+      "status": "partial",
+      "remaining": "reporting.tsx renders Cohort/Size and Unavailable / No data available.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "RichTextEditor",
+      "status": "partial",
+      "remaining": "rich-text.tsx formatting controls and Text formatting group aria remain English; initial editable sample translated on fresh mount, user content retained.",
+      "sourceLocalization": "static"
     },
     {
       "id": "RunCheckpoints",
       "status": "awaiting-acceptance",
-      "remaining": "Stock component and example migrated; unit/browser verification and bilingual screenshots required"
+      "remaining": "Stock component and example migrated; unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "RunTrace",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SankeyChart",
+      "status": "partial",
+      "remaining": "SankeyChart.tsx renders Nodes/Flows/Flow values, incoming/outgoing, no-selection and empty prompts.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SavedViews",
+      "status": "partial",
+      "remaining": "data-views.tsx renders Choose a view / Remove view / New view name / Save; named fixture views switch, user-created names retain values.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ScatterChart",
+      "status": "partial",
+      "remaining": "report-charts.tsx renders View values, Item/Value, plot/values accessible suffixes.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ScrollArea",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SearchField",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SeatMap",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Segmented",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
     },
     {
       "id": "Select",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "Separator",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SessionTimeoutWarning",
+      "status": "partial",
+      "remaining": "No customizable demo text; guidance.tsx Session expiring/expired, remaining time, Stay signed in and retry error.",
+      "sourceLocalization": "stock-only-or-neutral"
+    },
+    {
+      "id": "ShareDialog",
+      "status": "partial",
+      "remaining": "accounts.tsx stock Share [resource] title, Copy link, Invite by email, Access level, send invitation, form status. Demo roles/trigger and resource translated.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Sidebar",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SignIn",
+      "status": "partial",
+      "remaining": "accounts.tsx Sign in, Email, Password, Forgot password and success plus PasswordField visibility label stock; failure provided in both languages.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SignUp",
+      "status": "partial",
+      "remaining": "accounts.tsx Create account, Email/Password/Name and validation/status stock; terms/failure now bilingual.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SignaturePad",
+      "status": "partial",
+      "remaining": "signature.tsx Draw signature, Type signature, Signature name, Drawing area, Undo stroke and Clear signature stock; accessible group label translated.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Skeleton",
+      "status": "awaiting-acceptance",
+      "remaining": "Skeleton consists only of decorative aria-hidden spans; no text/label to localize. Shapes and styles unchanged.",
+      "sourceLocalization": "stock-only-or-neutral",
+      "technicalException": "Decorative placeholder has no translatable content."
+    },
+    {
+      "id": "SkipLink",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SlideToConfirm",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned strings and reachable configurable stock labels translated with typed en/zh-CN dictionaries; candidate only, no independent build, tests or visual proof.",
+      "sourceLocalization": "static"
     },
     {
       "id": "Slider",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SortableList",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "SourceList",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "SourcePreview",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Sparkline",
+      "status": "partial",
+      "remaining": "src/applications/report-charts.tsx: shared chart plot/readout disclosure/table headings and empty status.",
+      "sourceLocalization": "static"
     },
     {
       "id": "Spinner",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SplitButton",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Stack",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "StatusIndicator",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Stepper",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "StreamingMarkdown",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "StructuredOutputViewer",
       "status": "partial",
-      "remaining": "original JSON raw values retained intentionally"
+      "remaining": "src/ai/artifacts-structured.tsx: built-in fallback and truncation UI labels [Unavailable], [Circular], [Depth limit], more entries need opt-in locale. Original JSON and technical types remain exact.",
+      "sourceLocalization": "static",
+      "technicalException": "Raw JSON keys, enum values, primitive values and technical Array/Object type names are data and must not be translated."
+    },
+    {
+      "id": "SubscriptionManagement",
+      "status": "partial",
+      "remaining": "src/commerce/subscriptions.tsx: subscription region/status and confirmation chrome.",
+      "sourceLocalization": "static"
     },
     {
       "id": "SuggestedEditReview",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "SwipeActions",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "Switch",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "Table",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
     },
     {
       "id": "Tabs",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "TagInput",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "TeamAccess",
+      "status": "partial",
+      "remaining": "src/patterns/index.tsx: Invite, No members yet, Role for member (stock). Canonical role values preserved via inverse mapping.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Text",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "TextSelectionActions",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "Textarea",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ThinkingOrb",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "TimePicker",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "TimeZonePicker",
+      "status": "partial",
+      "remaining": "src/foundations/selection.tsx: nested Combobox Show options accessible label; actual IANA zone IDs are deliberately unchanged.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Toast",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Toggle",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ToggleGroup",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
     },
     {
       "id": "ToolApproval",
       "status": "partial",
-      "remaining": "Simulated host error is caller-owned; if a failure was rendered before language switch, its existing host text remains in original language. Built-in validation and error labels switch dynamically."
+      "remaining": "The demo-generated simulated host error is retained as caller-owned text by the component; the example must translate a stable synthetic error code without altering real host errors. Built-in validation and error messages already localized.",
+      "sourceLocalization": "static",
+      "technicalException": "Actual input/output arguments and caller-supplied error strings must remain exactly as supplied; only demo-generated error state may be localized before submission."
     },
     {
       "id": "ToolCallInspector",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "ToolSelector",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Toolbar",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "Tooltip",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "TraceFlameGraph",
+      "status": "partial",
+      "remaining": "src/ai/trace-flame.tsx: built-in no trace spans, span table disclosure/column labels.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "TransferList",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "TreeSelect",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "TreeView",
+      "status": "partial",
+      "remaining": "src/patterns/TreeView.tsx: No items (unreachable in fixed nonempty fixture, still a stock residual).",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "TwoFactorSetup",
+      "status": "partial",
+      "remaining": "No demo-owned UI prose: setupKey/code are exact credentials in synthetic fixture and remain unchanged. src/applications/accounts.tsx stock labels, instructions, verify result/error remain English.",
+      "sourceLocalization": "stock-only-or-neutral",
+      "technicalException": "Synthetic setup key and verification code are literal credential fixtures, not prose."
+    },
+    {
+      "id": "UndoableAction",
+      "status": "partial",
+      "remaining": "src/applications/guidance.tsx: built-in apply/undo failure messages (not triggered by successful local callbacks).",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "UnsavedChangesPrompt",
+      "status": "partial",
+      "remaining": "src/applications/guidance.tsx: confirmation title/description/keep editing action.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "UploadQueue",
+      "status": "partial",
+      "remaining": "src/applications/files.tsx: internal upload status labels, retry/cancel accessibility labels.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "UsageBudget",
+      "status": "partial",
+      "remaining": "src/ai/operations.tsx: remaining/over budget labels.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "VirtualList",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "VoiceActivityIndicator",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "VoiceAura",
+      "status": "awaiting-acceptance",
+      "remaining": "Demo-owned natural language and configurable labels localized; unified bilingual interaction, build, screenshots pending.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "VoiceConversation",
+      "status": "partial",
+      "remaining": "src/media/voice.tsx: Start/End conversation built-in actions.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "WaterfallChart",
+      "status": "partial",
+      "remaining": "src/applications/report-charts.tsx: shared chart plot/readout disclosure/table headings and empty status.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "WaveformPlayer",
+      "status": "partial",
+      "remaining": "src/media/playback.tsx: seek/audio accessible labels and 'of' duration readout; native audio UI uses browser locale.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "WebhookEditor",
+      "status": "partial",
+      "remaining": "src/integrations/editors.tsx: name/URL/event labels, validation and save feedback; webhook config names, URLs and event IDs retain actual payload semantics.",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "WheelPicker",
+      "status": "partial",
+      "remaining": "src/controls/WheelPicker.tsx: Previous/Next accessible labels.",
+      "sourceLocalization": "static"
     },
     {
       "id": "WorkflowCanvas",
       "status": "partial",
-      "remaining": "shared WorkflowCanvas built-in labels"
+      "remaining": "shared WorkflowCanvas built-in labels",
+      "sourceLocalization": "static"
     },
     {
       "id": "WorkflowSurface",
       "status": "awaiting-acceptance",
-      "remaining": "Unit/browser verification and bilingual screenshots required"
+      "remaining": "Unit/browser verification and bilingual screenshots required",
+      "sourceLocalization": "static"
+    },
+    {
+      "id": "WorkspaceSwitcher",
+      "status": "partial",
+      "remaining": "src/applications/workspace.tsx: Current workspace accessible icon label.",
+      "sourceLocalization": "static"
     }
   ]
 }
