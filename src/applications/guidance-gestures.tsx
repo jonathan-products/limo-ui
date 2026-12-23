@@ -9,8 +9,38 @@ import {
   type ReactNode,
   type RefObject,
 } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { Button } from "../controls/actions.js"
 import { Alert } from "../controls/status.js"
+
+const en = {
+  "Refreshable content": "Refreshable content",
+  Refresh: "Refresh",
+  "Refreshing…": "Refreshing…",
+  "Refreshed.": "Refreshed.",
+  "Could not refresh. Try again.": "Could not refresh. Try again.",
+  "Release to refresh": "Release to refresh",
+  "Pull to refresh": "Pull to refresh",
+  Actions: "Actions",
+}
+const gestureCopy = {
+  en,
+  "zh-CN": {
+    "Refreshable content": "可刷新的内容",
+    Refresh: "刷新",
+    "Refreshing…": "正在刷新…",
+    "Refreshed.": "已刷新。",
+    "Could not refresh. Try again.": "无法刷新，请重试。",
+    "Release to refresh": "松开以刷新",
+    "Pull to refresh": "下拉刷新",
+    Actions: "操作",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+
+function useGestureCopy() {
+  const { locale } = useLimoLocale()
+  return { locale, t: (key: keyof typeof en) => gestureCopy[locale][key] }
+}
 
 interface TouchGesture {
   start: (event: TouchEvent) => boolean
@@ -94,11 +124,12 @@ export interface PullToRefreshProps {
 export function PullToRefresh({
   children,
   onRefresh,
-  label = "Refreshable content",
-  refreshLabel = "Refresh",
+  label,
+  refreshLabel,
   threshold = 72,
   disabled,
 }: PullToRefreshProps) {
+  const { t } = useGestureCopy()
   const surface = useRef<HTMLDivElement>(null)
   const pull = useRef(0)
   const lock = useRef(false)
@@ -147,17 +178,17 @@ export function PullToRefresh({
           disabled={disabled}
           onClick={refresh}
         >
-          {refreshLabel}
+          {refreshLabel === undefined ? t("Refresh") : refreshLabel}
         </Button>
         <div role="status">
-          {state === "pending" ? "Refreshing…" : state === "success" ? "Refreshed." : ""}
+          {state === "pending" ? t("Refreshing…") : state === "success" ? t("Refreshed.") : ""}
         </div>
       </div>
-      {state === "error" && <Alert tone="danger">Could not refresh. Try again.</Alert>}
+      {state === "error" && <Alert tone="danger">{t("Could not refresh. Try again.")}</Alert>}
       <div
         className="limo-pull-region"
         role="region"
-        aria-label={label}
+        aria-label={label ?? t("Refreshable content")}
         aria-busy={state === "pending"}
         tabIndex={0}
         ref={surface}
@@ -165,7 +196,7 @@ export function PullToRefresh({
         {distance > 0 && (
           <div className="limo-pull-indicator" aria-hidden="true">
             <progress value={distance} max={limit} />
-            <span>{distance >= limit ? "Release to refresh" : "Pull to refresh"}</span>
+            <span>{distance >= limit ? t("Release to refresh") : t("Pull to refresh")}</span>
           </div>
         )}
         <div className="limo-pull-content" style={{ transform: "translateY(" + distance * 0.55 + "px)" }}>
@@ -192,13 +223,8 @@ export interface SwipeActionsProps {
   threshold?: number
 }
 
-export function SwipeActions({
-  label,
-  children,
-  actions,
-  actionLabel = "Actions",
-  threshold = 48,
-}: SwipeActionsProps) {
+export function SwipeActions({ label, children, actions, actionLabel, threshold = 48 }: SwipeActionsProps) {
+  const { t } = useGestureCopy()
   const surface = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
@@ -269,7 +295,7 @@ export function SwipeActions({
             aria-controls={panelId}
             onClick={() => setOpen(!open)}
           >
-            {actionLabel}
+            {actionLabel ?? t("Actions")}
           </Button>
         )}
       </div>

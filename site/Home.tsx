@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { catalog, type Category } from "./catalog"
+import { useLocale } from "./i18n"
 import ScaledPreview from "./ScaledPreview"
 
 const highlights = [
@@ -11,6 +12,7 @@ const highlights = [
 ] as const satisfies readonly { category: Category; id: string }[]
 
 export default function Home() {
+  const { locale, t, text } = useLocale()
   const [selected, setSelected] = useState<Category>("AI")
   const highlight = highlights.find((item) => item.category === selected)!
   const featured = [
@@ -21,30 +23,31 @@ export default function Home() {
     <main className="home page">
       <section className="home-hero">
         <a className="home-badge" href="#/components">
-          <span>{catalog.length} components</span> Open-source React UI <ArrowRight size={15} />
+          <span>{locale === "zh-CN" ? `${catalog.length} 个组件` : `${catalog.length} components`}</span>{" "}
+          {t("Open-source React UI")} <ArrowRight size={15} />
         </a>
-        <h1>UI for modern applications</h1>
-        <p>Explore interactive React components for everyday interfaces and AI workflows.</p>
+        <h1>{t("UI for modern applications")}</h1>
+        <p>{t("Explore interactive React components for everyday interfaces and AI workflows.")}</p>
         <div className="home-actions">
           <a className="home-primary" href="#/components">
-            Browse components <ArrowRight size={16} />
+            {t("Browse components")} <ArrowRight size={16} />
           </a>
           <a className="home-secondary" href="#/docs/installation">
-            Get started
+            {t("Get started")}
           </a>
         </div>
       </section>
       <section className="home-showcase" aria-labelledby="showcase-heading">
-        <h2 id="showcase-heading">Explore the library</h2>
-        <p>Live examples for building interfaces with Limo UI.</p>
-        <div className="showcase-tabs" aria-label="Featured categories">
+        <h2 id="showcase-heading">{t("Explore the library")}</h2>
+        <p>{t("Live examples for building interfaces with Limo UI.")}</p>
+        <div className="showcase-tabs" aria-label={t("Featured categories")}>
           {highlights.map(({ category }) => (
             <button
               key={category}
               aria-pressed={selected === category}
               onClick={() => setSelected(category)}
             >
-              {category}
+              {text(category)}
             </button>
           ))}
         </div>
@@ -57,14 +60,14 @@ export default function Home() {
               <a className="showcase-link" href={item.url}>
                 {item.title} <ArrowUpRight size={15} />
               </a>
-              <p>{item.description}</p>
+              <p>{text(item.description)}</p>
             </article>
           ))}
         </div>
       </section>
       <div className="home-more">
         <a href="#/playground">
-          Open playground <ArrowRight size={16} />
+          {t("Open playground")} <ArrowRight size={16} />
         </a>
       </div>
     </main>

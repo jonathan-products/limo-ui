@@ -2,6 +2,21 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import { Button } from "../controls/actions.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
+const en = {
+  editing: "Code editing",
+  indent: "Indent selection",
+  unindent: "Unindent selection",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    editing: "代码编辑",
+    indent: "缩进选中内容",
+    unindent: "取消选中内容缩进",
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 export interface CodeEditorProps {
   label: string
@@ -22,6 +37,8 @@ export function CodeEditor({
   readOnly,
   name,
 }: CodeEditorProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [local, setLocal] = useState(defaultValue)
   const [scroll, setScroll] = useState(0)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -75,14 +92,14 @@ export function CodeEditor({
     <div className="limo-editor-stack">
       <label htmlFor={id}>{label}</label>
       {!readOnly && (
-        <div className="limo-editor-actions" role="group" aria-label="Code editing">
+        <div className="limo-editor-actions" role="group" aria-label={copy.editing}>
           <Button
             size="sm"
             variant="secondary"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => indent(true)}
           >
-            Indent selection
+            {copy.indent}
           </Button>
           <Button
             size="sm"
@@ -90,7 +107,7 @@ export function CodeEditor({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => indent(false)}
           >
-            Unindent selection
+            {copy.unindent}
           </Button>
         </div>
       )}

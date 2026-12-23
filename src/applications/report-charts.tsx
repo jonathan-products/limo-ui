@@ -12,8 +12,49 @@ import {
   type SVGProps,
 } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
+const en = {
+  comparison: "Comparison",
+  x: "X",
+  noData: "No data available",
+  view: "View values",
+  item: "Item",
+  value: "Value",
+  plot: (label: string) => label + " plot",
+  map: (label: string) => label + " map",
+  table: (label: string) => label + " values",
+  colon: ": ",
+  comma: ", ",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    comparison: "对比值",
+    x: "X",
+    noData: "暂无数据",
+    view: "查看数值",
+    item: "项目",
+    value: "数值",
+    plot: (label: string) => label + "图表",
+    map: (label: string) => label + "地图",
+    table: (label: string) => label + "数值表",
+    colon: "：",
+    comma: "，",
+  },
+} satisfies Record<LimoLocale, typeof en>
+const percentFormats = {
+  en: new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 2 }),
+  "zh-CN": new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 2 }),
+}
+const numberFormatZh = new Intl.NumberFormat("zh-CN", { maximumSignificantDigits: 21 })
+function defaultFormat(locale: LimoLocale) {
+  return locale === "en" ? String : (value: number) => numberFormatZh.format(value)
+}
 
 export interface ChartDatum {
+  /** Unique, stable identifier to keep inspection active when a label changes. */
+  id?: string
   label: string
   value: number
   x?: number
@@ -42,9 +83,12 @@ function chartRows<T extends ChartDatum>(data: readonly T[], positive = false) {
 }
 
 type Row = { datum: ChartDatum; index: number }
-const rowKey = ({ datum, index }: Row) => index + ":" + datum.label
+const rowKey = ({ datum, index }: Row) =>
+  datum.id === undefined ? index + ":" + datum.label : "id:" + datum.id
+const renderKey = ({ datum, index }: Row) => (datum.id === undefined ? index : "id:" + datum.id)
 
 function useInspection(rows: readonly Row[]) {
+  const { locale } = useLimoLocale()
   const root = useRef<HTMLElement>(null)
   const id = useId()
   const [hover, setHover] = useState<string>()
@@ -90,7 +134,7 @@ function useInspection(rows: readonly Row[]) {
     setFocus(rowKey(row))
     setHover(undefined)
   }
-  return { root, active, id, preview, focusRow, blur: () => setFocus(undefined) }
+  return { locale, root, active, id, preview, focusRow, blur: () => setFocus(undefined) }
 }
 
 type Inspection = ReturnType<typeof useInspection>
@@ -103,8 +147,10 @@ function markProps<T extends ChartDatum>(
   combined = false,
 ): ChartMarkProps {
   const { datum, index } = row
-  const comparison = combined && Number.isFinite(datum.comparison) ? ", " + format(datum.comparison!) : ""
-  const label = `${datum.label}: ${format(datum.value)}${comparison}`
+  const copy = messages[inspection.locale]
+  const comparison =
+    combined && Number.isFinite(datum.comparison) ? copy.comma + format(datum.comparison!) : ""
+  const label = datum.label + copy.colon + format(datum.value) + comparison
   function onKeyDown(event: KeyboardEvent<SVGGElement>) {
     if (event.key !== "Enter" && event.key !== " ") return
     event.preventDefault()
@@ -150,7 +196,8 @@ function ChartFigure<T extends ChartDatum>({
   share?: (row: Row) => number
   inspection: Inspection
 }) {
-  const { active, root, id } = inspection
+  const { active, root, id, locale } = inspection
+  const copy = messages[locale]
   const datum = active?.datum
   return (
     <figure ref={root} className={clsx("limo-report-chart", className)}>
@@ -158,37 +205,37 @@ function ChartFigure<T extends ChartDatum>({
         <span>{label}</span>
         {active && datum && (
           <span role="tooltip" id={id}>
-            {datum.label}: {format(datum.value)}
-            {combined && Number.isFinite(datum.comparison) && " · Comparison: " + format(datum.comparison!)}
-            {scatter && Number.isFinite(datum.x) && " · X: " + format(datum.x!)}
-            {share &&
-              " · " +
-                new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 2 }).format(
-                  share(active),
-                )}
+            {datum.label}
+            {copy.colon}
+            {format(datum.value)}
+            {combined &&
+              Number.isFinite(datum.comparison) &&
+              " · " + copy.comparison + copy.colon + format(datum.comparison!)}
+            {scatter && Number.isFinite(datum.x) && " · " + copy.x + copy.colon + format(datum.x!)}
+            {share && " · " + percentFormats[locale].format(share(active))}
           </span>
         )}
       </figcaption>
       <AdaptiveHeight contentClassName="limo-report-body">
         {rows.length === 0 ? (
-          <p>No data available</p>
+          <p>{copy.noData}</p>
         ) : (
           <>
             {children}
             <details>
-              <summary>View values</summary>
-              <table aria-label={label + " values"}>
+              <summary>{copy.view}</summary>
+              <table aria-label={copy.table(label)}>
                 <thead>
                   <tr>
-                    <th scope="col">Item</th>
-                    {scatter && <th scope="col">X</th>}
-                    <th scope="col">Value</th>
-                    {combined && <th scope="col">Comparison</th>}
+                    <th scope="col">{copy.item}</th>
+                    {scatter && <th scope="col">{copy.x}</th>}
+                    <th scope="col">{copy.value}</th>
+                    {combined && <th scope="col">{copy.comparison}</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map(({ datum, index }) => (
-                    <tr key={index} {...inspection.preview({ datum, index })}>
+                    <tr key={renderKey({ datum, index })} {...inspection.preview({ datum, index })}>
                       <th scope="row">{datum.label}</th>
                       {scatter && <td>{Number.isFinite(datum.x) ? format(datum.x!) : "—"}</td>}
                       <td>{format(datum.value)}</td>
@@ -212,11 +259,13 @@ function Cartesian({
   data,
   mode,
   className,
-  formatValue = String,
+  formatValue: providedFormat,
   onSelect,
 }: ChartProps & { mode: PlotMode }) {
   const rows = chartRows(data)
   const inspection = useInspection(rows)
+  const copy = messages[inspection.locale]
+  const formatValue = providedFormat ?? defaultFormat(inspection.locale)
   const magnitude = rows.reduce(
     (max, { datum }) =>
       Math.max(
@@ -286,7 +335,7 @@ function Cartesian({
       combined={mode === "combined"}
       scatter={mode === "scatter"}
     >
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label={label + " plot"} data-mode={mode}>
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label={copy.plot(label)} data-mode={mode}>
         <line
           x1={PAD}
           x2={WIDTH - PAD}
@@ -307,7 +356,10 @@ function Cartesian({
           <path d={comparisonPath} className="limo-chart-line limo-chart-comparison" aria-hidden="true" />
         )}
         {points.map(({ row, cx, start, end, comparison }) => (
-          <g key={row.index} {...markProps(row, formatValue, onSelect, inspection, mode === "combined")}>
+          <g
+            key={renderKey(row)}
+            {...markProps(row, formatValue, onSelect, inspection, mode === "combined")}
+          >
             {isLine || mode === "scatter" ? (
               <circle cx={cx} cy={y(end)} r={5} className="limo-chart-dot" />
             ) : (
@@ -362,12 +414,14 @@ function Proportions({
   label,
   data,
   className,
-  formatValue = String,
+  formatValue: providedFormat,
   onSelect,
   mode,
 }: ChartProps & { mode: "donut" | "radial" | "radar" | "funnel" }) {
   const rows = chartRows(data, true)
   const inspection = useInspection(rows)
+  const copy = messages[inspection.locale]
+  const formatValue = providedFormat ?? defaultFormat(inspection.locale)
   const max = rows.reduce((result, { datum }) => Math.max(result, datum.value), 0)
   const values = rows.map(({ datum }) => datum.value / max)
   const total = values.reduce((sum, value) => sum + value, 0)
@@ -386,7 +440,7 @@ function Proportions({
       format={formatValue}
       className={className}
     >
-      <svg viewBox="0 0 320 156" role="group" aria-label={label + " plot"}>
+      <svg viewBox="0 0 320 156" role="group" aria-label={copy.plot(label)}>
         {mode === "radar" && (
           <>
             <polygon
@@ -411,7 +465,11 @@ function Proportions({
           const top = PAD + i * step
           const [cx, cy] = polar(i, values[i] * 63)
           return (
-            <g key={row.index} {...markProps(row, formatValue, onSelect, inspection)} data-palette={i % 4}>
+            <g
+              key={renderKey(row)}
+              {...markProps(row, formatValue, onSelect, inspection)}
+              data-palette={i % 4}
+            >
               {(mode === "donut" || mode === "radial") && (
                 <circle
                   cx="160"
@@ -464,11 +522,13 @@ export function RegionMap({
   regions,
   viewBox,
   className,
-  formatValue = String,
+  formatValue: providedFormat,
   onSelect,
 }: RegionMapProps) {
   const rows = chartRows(regions)
   const inspection = useInspection(rows)
+  const copy = messages[inspection.locale]
+  const formatValue = providedFormat ?? defaultFormat(inspection.locale)
   return (
     <ChartFigure
       inspection={inspection}
@@ -477,10 +537,10 @@ export function RegionMap({
       format={formatValue}
       className={className}
     >
-      <svg viewBox={viewBox} role="group" aria-label={label + " map"}>
+      <svg viewBox={viewBox} role="group" aria-label={copy.map(label)}>
         {rows.map((row, index) => (
           <g
-            key={row.index}
+            key={renderKey(row)}
             {...markProps(row, formatValue, onSelect, inspection)}
             data-palette={index % 4}
           >

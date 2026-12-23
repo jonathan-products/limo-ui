@@ -26,6 +26,8 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react"
 import { connectionIssue, kinds, status, tickMs, type Step, type Graph, type Run } from "./workflow"
 
+import { useStackLocale } from "./locale"
+
 export const icons = { input: TextCursorInput, model: Sparkles, output: FileText }
 type Props = {
   graph: Graph
@@ -40,6 +42,8 @@ type Props = {
   openEditor: () => void
 }
 function NodeBody({ node, run, count }: { node: Step; run?: Run; count: number }) {
+  const { t, text, locale, step } = useStackLocale()
+  const localized = step(node)
   const Icon = node.format === "checklist" ? ListChecks : icons[node.kind]
   const state = status(run, node.id)
   const State =
@@ -50,24 +54,32 @@ function NodeBody({ node, run, count }: { node: Step; run?: Run; count: number }
         : state === "running"
           ? LoaderCircle
           : Timer
-  const excerpt = run?.outputs[node.id] ?? node.text
+  const excerpt = run?.outputs[node.id] ?? localized.text
   const note =
     node.kind === "input"
-      ? node.text.trim().split(/\s+/).filter(Boolean).length + " words"
+      ? (locale === "zh-CN"
+          ? [...new Intl.Segmenter(locale, { granularity: "word" }).segment(localized.text)].filter(
+              (segment) => segment.isWordLike,
+            ).length
+          : localized.text.trim().split(/\s+/).filter(Boolean).length) + t(" words")
       : node.kind === "model"
-        ? count + " inputs"
+        ? count + t(" inputs")
         : node.format === "checklist"
-          ? "Checklist"
-          : "Brief"
+          ? t("Checklist")
+          : t("Brief")
   return (
     <>
       <span className="sa-row sa-node-title">
         <span className="sa-icon" data-kind={node.kind}>
           <Icon size={17} />
         </span>
-        <strong dir="auto">{node.label || "Untitled"}</strong>
+        <strong dir="auto">{localized.label || t("Untitled")}</strong>
       </span>
-      <span aria-hidden="true" className="sa-excerpt">
+      <span
+        aria-hidden="true"
+        className="sa-excerpt"
+        lang={run?.outputs[node.id] !== undefined ? run.locale : undefined}
+      >
         {node.kind === "model" && excerpt.includes("{{input}}") ? (
           <>
             <span>{excerpt.split("{{input}}")[0]}</span>
@@ -78,13 +90,13 @@ function NodeBody({ node, run, count }: { node: Step; run?: Run; count: number }
         )}
       </span>
       <span aria-hidden="true" className="sa-foot sa-row">
-        <span>{kinds[node.kind]}</span>
+        <span>{text(kinds[node.kind])}</span>
         {state === "idle" ? (
           note
         ) : (
           <span className="sa-state" data-state={state}>
             <State size={12} />
-            {state === "complete" ? tickMs + " ms" : state}
+            {state === "complete" ? tickMs + " ms" : text(state)}
           </span>
         )}
       </span>
@@ -299,6 +311,7 @@ function useSelection(props: Props, view: ReturnType<typeof useView>) {
 }
 
 function SelectionBar({ selection, props }: { selection: ReturnType<typeof useSelection>; props: Props }) {
+  const { t, step } = useStackLocale()
   const { tool, setTool, group, arrange, select } = selection
   const { selected, duplicate, openEditor, running } = props
   const Icon = icons[selected.kind]
@@ -317,8 +330,8 @@ function SelectionBar({ selection, props }: { selection: ReturnType<typeof useSe
             variant="ghost"
             key={id}
             iconOnly
-            title={label}
-            aria-label={label}
+            title={t(label)}
+            aria-label={t(label)}
             aria-pressed={tool === id}
             onClick={() => {
               setTool(id)
@@ -331,13 +344,16 @@ function SelectionBar({ selection, props }: { selection: ReturnType<typeof useSe
       </div>
       {group.length > 1 ? (
         <div className="sa-cluster sa-row">
-          <b role="status">{group.length} selected</b>
+          <b role="status">
+            {group.length}
+            {t(" selected")}
+          </b>
           <Button
             variant="ghost"
             size="sm"
             iconOnly
-            title="Arrange in row"
-            aria-label="Arrange in row"
+            title={t("Arrange in row")}
+            aria-label={t("Arrange in row")}
             disabled={running}
             onClick={() => arrange(true)}
           >
@@ -347,8 +363,8 @@ function SelectionBar({ selection, props }: { selection: ReturnType<typeof useSe
             variant="ghost"
             size="sm"
             iconOnly
-            title="Arrange in column"
-            aria-label="Arrange in column"
+            title={t("Arrange in column")}
+            aria-label={t("Arrange in column")}
             disabled={running}
             onClick={() => arrange(false)}
           >
@@ -358,7 +374,7 @@ function SelectionBar({ selection, props }: { selection: ReturnType<typeof useSe
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Clear selection"
+            aria-label={t("Clear selection")}
             onClick={() => select([])}
           >
             <X size={15} />
@@ -367,24 +383,24 @@ function SelectionBar({ selection, props }: { selection: ReturnType<typeof useSe
       ) : (
         <div className="sa-cluster sa-row sa-selection" data-kind={selected.kind}>
           <Icon size={15} />
-          <strong>{selected.label || "Untitled"}</strong>
+          <strong>{step(selected).label || t("Untitled")}</strong>
           <DropdownMenu
             align="end"
             trigger={
-              <Button variant="ghost" iconOnly size="sm" aria-label="Node actions">
+              <Button variant="ghost" iconOnly size="sm" aria-label={t("Node actions")}>
                 <Ellipsis size={16} />
               </Button>
             }
             items={[
               {
                 id: "edit",
-                label: "Configure node",
+                label: t("Configure node"),
                 icon: <PanelRightOpen size={15} />,
                 onSelect: openEditor,
               },
               {
                 id: "duplicate",
-                label: "Duplicate node",
+                label: t("Duplicate node"),
                 icon: <Copy size={15} />,
                 disabled: running,
                 onSelect: duplicate,
@@ -475,6 +491,7 @@ function useWire(view: ReturnType<typeof useView>, connect: (from: string, to: s
 }
 
 export function Canvas(props: Props) {
+  const { t, text, step } = useStackLocale()
   const { graph, selected, choose, change, run, running } = props
   const [link, setLink] = useState<{ graph: Graph; id: string; error?: string }>()
   const source = link?.graph === graph && !running ? graph.nodes.find((n) => n.id === link.id) : undefined
@@ -522,11 +539,19 @@ export function Canvas(props: Props) {
     >
       {source ? (
         <div className="sa-link sa-row" role="status">
-          <Button variant="secondary" size="sm" iconOnly aria-label="Cancel connection" onClick={cancel}>
+          <Button
+            variant="secondary"
+            size="sm"
+            iconOnly
+            aria-label={t("Cancel connection")}
+            onClick={cancel}
+          >
             <X size={15} />
           </Button>
           <ArrowRight size={15} />
-          <span>{link?.error ?? "Choose a destination for " + source.label}</span>
+          <span>
+            {link?.error ? text(link.error) : t("Choose a destination for ") + step(source).label}
+          </span>
         </div>
       ) : (
         <SelectionBar props={props} selection={selection} />
@@ -541,19 +566,19 @@ export function Canvas(props: Props) {
           onKeyDown={source ? undefined : selection.extend}
         >
           <WorkflowSurface
-            label="Workflow canvas"
+            label={t("Workflow canvas")}
             style={{ width: w + pad, height: h + pad, zoom: scale }}
             nodeSize={{ width, height }}
             orientation={vertical ? "vertical" : "horizontal"}
             nodes={nodes.map((node) => ({
               ...node,
-              label: node.label || "Untitled",
+              label: step(node).label || t("Untitled"),
               description:
-                kinds[node.kind] +
+                text(kinds[node.kind]) +
                 ", " +
-                status(run, node.id) +
-                ". Arrow keys move this node. Shift+Enter toggles group selection." +
-                (selection.group.some((n) => n.id === node.id) ? " In group." : ""),
+                text(status(run, node.id)) +
+                t(". Arrow keys move this node. Shift+Enter toggles group selection.") +
+                (selection.group.some((n) => n.id === node.id) ? t(" In group.") : ""),
               content: (
                 <NodeBody
                   node={node}
@@ -599,6 +624,7 @@ export function Canvas(props: Props) {
   )
 }
 function CanvasTools({ scale, zoomBy, reset }: ReturnType<typeof useView>) {
+  const { t } = useStackLocale()
   return (
     <div className="sa-tools sa-row">
       <div className="sa-cluster sa-row sa-zoom">
@@ -606,7 +632,7 @@ function CanvasTools({ scale, zoomBy, reset }: ReturnType<typeof useView>) {
           size="sm"
           variant="ghost"
           iconOnly
-          aria-label="Zoom out"
+          aria-label={t("Zoom out")}
           disabled={scale <= 0.4}
           onClick={() => zoomBy(-0.1)}
         >
@@ -617,7 +643,7 @@ function CanvasTools({ scale, zoomBy, reset }: ReturnType<typeof useView>) {
           size="sm"
           variant="ghost"
           iconOnly
-          aria-label="Zoom in"
+          aria-label={t("Zoom in")}
           disabled={scale >= 2}
           onClick={() => zoomBy(0.1)}
         >
@@ -627,26 +653,26 @@ function CanvasTools({ scale, zoomBy, reset }: ReturnType<typeof useView>) {
           size="sm"
           variant="ghost"
           iconOnly
-          aria-label="Reset zoom"
-          title="Fit workflow"
+          aria-label={t("Reset zoom")}
+          title={t("Fit workflow")}
           onClick={reset}
         >
           <Maximize size={15} />
         </Button>
       </div>
       <Popover
-        title="Canvas controls"
+        title={t("Canvas controls")}
         trigger={
-          <Button size="sm" variant="secondary" aria-label="Canvas controls" iconOnly>
+          <Button size="sm" variant="secondary" aria-label={t("Canvas controls")} iconOnly>
             <Keyboard size={17} />
           </Button>
         }
         side="top"
         align="end"
       >
-        Drag the background to pan. Move a node with arrow keys. Drag from a port to a card, or select the
-        port and then the destination. Escape cancels. Use Box select or Shift+Enter to group nodes for
-        alignment.
+        {t(
+          "Drag the background to pan. Move a node with arrow keys. Drag from a port to a card, or select the port and then the destination. Escape cancels. Use Box select or Shift+Enter to group nodes for alignment.",
+        )}
       </Popover>
     </div>
   )

@@ -1,4 +1,5 @@
 import type { ComponentType } from "react"
+import type { Locale } from "../i18n"
 
 export const projects = [
   {
@@ -70,7 +71,7 @@ export const priorities = [
 
 export type Project = (typeof projects)[number]
 export type Implementation = {
-  loadView: () => Promise<ComponentType>
+  loadView: () => Promise<ComponentType<{ locale?: Locale }>>
   files: readonly [SourceFile, ...SourceFile[]]
   components: readonly [string, ...string[]]
 }
@@ -81,21 +82,23 @@ const sources = import.meta.glob<string>(
   [
     "./linear/{LinearCase,IssueList,IssueDetail,IssueFields}.tsx",
     "./linear/issues.ts",
+    "./linear/locale.tsx",
     "./linear/{linear,relay-actions}.css",
     "./stack-ai/{StackAICase,Canvas,Inspector}.tsx",
     "./stack-ai/workflow.ts",
+    "./stack-ai/locale.tsx",
     "./stack-ai/stack-ai.css",
     "./chatgpt/{ChatGPTCase,Reply}.tsx",
-    "./chatgpt/{workspace,palettes}.ts",
+    "./chatgpt/{workspace,palettes,copy}.ts",
     "./chatgpt/chatgpt.css",
     "./perplexity/{PerplexityCase,Report,Sources}.tsx",
-    "./perplexity/desk.ts",
+    "./perplexity/{desk,locale}.ts",
     "./perplexity/perplexity.css",
     "./v0/{V0Case,Conversation,Dashboard,Workspace}.tsx",
-    "./v0/{model,builder}.ts",
+    "./v0/{model,builder,locale}.ts",
     "./v0/{v0,dashboard}.css",
     "./codex/{CodexCase,Agent,Review}.tsx",
-    "./codex/model.ts",
+    "./codex/{model,copy}.ts",
     "./codex/{codex,review}.css",
   ],
   { query: "?raw", import: "default" },

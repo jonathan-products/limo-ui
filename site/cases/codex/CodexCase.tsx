@@ -13,7 +13,8 @@ import {
   SquareCode,
 } from "lucide-react"
 import { type Dispatch, type SetStateAction, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { Action, Agent, labels } from "./Agent"
+import { Action, Agent } from "./Agent"
+import { useCaseCopy, issueCopy } from "./copy"
 import { Comments, Review, type Note } from "./Review"
 import { createJob, issues, transition, type Command, type Job, type Issue } from "./model"
 import "./codex.css"
@@ -110,6 +111,7 @@ function TaskRow({
   active: boolean
   choose: () => void
 }) {
+  const { locale, m } = useCaseCopy()
   const Icon = icons[job.phase]
   return (
     <button
@@ -119,17 +121,18 @@ function TaskRow({
       data-phase={job.phase}
     >
       <Icon size={16} />
-      <span>{item.title}</span>
+      <span>{issueCopy(item, locale).title}</span>
       <small>
-        #{item.id} · {labels[job.phase]}
+        #{item.id} · {m[job.phase]}
       </small>
     </button>
   )
 }
 function Sidebar({ all, issue, choose, jump }: SidebarProps) {
+  const { locale, m } = useCaseCopy()
   const [query, setQuery] = useState("")
   const matches = issues.filter((item) =>
-    ("#" + item.id + " " + item.title + " " + item.branch)
+    ("#" + item.id + " " + item.title + " " + issueCopy(item, locale).title + " " + item.branch)
       .toLowerCase()
       .includes(query.toLowerCase().trim()),
   )
@@ -143,17 +146,18 @@ function Sidebar({ all, issue, choose, jump }: SidebarProps) {
       </div>
       <SearchField
         size="sm"
-        aria-label="Search tasks"
-        placeholder="Search tasks"
+        aria-label={m.searchTasks}
+        placeholder={m.searchTasks}
+        clearLabel={m.clearSearch}
         value={query}
         onValueChange={setQuery}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.nativeEvent.isComposing && matches.length) choose(matches[0])
         }}
       />
-      <nav aria-label="Tasks">
+      <nav aria-label={m.tasks}>
         <h2>
-          Tasks <small>{matches.length}</small>
+          {m.tasks} <small>{matches.length}</small>
         </h2>
         {matches.map((item) => (
           <TaskRow
@@ -164,15 +168,16 @@ function Sidebar({ all, issue, choose, jump }: SidebarProps) {
             choose={() => choose(item)}
           />
         ))}
-        {!matches.length && <p role="status">No matching tasks</p>}
+        {!matches.length && <p role="status">{m.noTasks}</p>}
       </nav>
       <div className="pw-tree">
         <h2>
-          Files <small>{issue.files.length}</small>
+          {m.files} <small>{issue.files.length}</small>
         </h2>
         <FileTree
           key={issue.id}
-          label="Task files"
+          label={m.taskFiles}
+          typeLabels={{ file: m.file, directory: m.folder }}
           selectedId={all[issue.id].path}
           defaultExpandedIds={["src", "tests"]}
           entries={issue.files.map(({ path }) => ({
@@ -189,15 +194,16 @@ function Sidebar({ all, issue, choose, jump }: SidebarProps) {
       <footer>
         <span className="pw-flex">
           <SquareCode size={15} />
-          Local simulation
+          {m.localSimulation}
         </span>
-        GitHub / Codex-inspired
+        {m.inspired}
       </footer>
     </div>
   )
 }
 
 export function CodexCase() {
+  const { locale, m } = useCaseCopy()
   const { all, issue, choose, task, patch, run, setAll } = useTasks()
   const [drawer, showDrawer] = useState(false)
   const [collapsed, collapse] = useState(false)
@@ -278,19 +284,20 @@ export function CodexCase() {
           className="pw-desktop"
           variant="ghost"
           iconOnly
-          aria-label={collapsed ? "Show sidebar" : "Hide sidebar"}
+          aria-label={collapsed ? m.showSidebar : m.hideSidebar}
           onClick={() => collapse(!collapsed)}
         >
           <PanelLeft size={17} />
         </Button>
         <Drawer
           className="pw-drawer"
-          title="Workspace"
+          title={m.workspace}
+          closeLabel={m.close}
           side="left"
           open={drawer}
           onOpenChange={showDrawer}
           trigger={
-            <Button className="pw-mobile" iconOnly variant="ghost" aria-label="Open workspace">
+            <Button className="pw-mobile" iconOnly variant="ghost" aria-label={m.openWorkspace}>
               <Menu size={18} />
             </Button>
           }
@@ -305,10 +312,10 @@ export function CodexCase() {
         <span
           className="pw-mobile pw-mobile-id"
           role="group"
-          aria-label={`orchard / store · Task #${issue.id} · ${issue.title} · Local demo`}
+          aria-label={`orchard / store · ${m.task} #${issue.id} · ${issueCopy(issue, locale).title} · ${m.localDemo}`}
         >
           #{issue.id}
-          <small>Local demo</small>
+          <small>{m.localDemo}</small>
         </span>
         <div className="pw-end pw-flex">
           <Comments {...review} />
@@ -319,12 +326,12 @@ export function CodexCase() {
       </header>
       <div className="pw-tabs">
         <button aria-pressed={task.agent} onClick={() => patch({ agent: true })}>
-          Agent
+          {m.agent}
         </button>
         <button aria-pressed={!task.agent} onClick={() => patch({ agent: false })}>
-          Files · {issue.files.length}
+          {m.files} · {issue.files.length}
         </button>
-        <small role="status">{labels[job.phase]}</small>
+        <small role="status">{m[job.phase]}</small>
       </div>
       <Agent key={issue.id} {...session} />
       <Review

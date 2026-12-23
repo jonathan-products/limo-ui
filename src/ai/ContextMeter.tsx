@@ -3,25 +3,51 @@
 import { clsx } from "clsx"
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 
 export interface ContextMeterProps {
   max: number
-  segments: readonly { label: string; value: number; color?: string }[]
+  /** Provide unique, stable ids to preserve inspection when labels change. */
+  segments: readonly { id?: string; label: string; value: number; color?: string }[]
   label?: string
   className?: string
 }
 
 const colors = ["var(--limo-accent)", "var(--limo-success)", "var(--limo-warning)", "var(--limo-muted)"]
 const positive = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0)
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumSignificantDigits: 4 })
-const exact = new Intl.NumberFormat("en", { maximumSignificantDigits: 21 })
-const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 2 })
+const en = {
+  context: "Context",
+  remaining: "Remaining",
+  share: "Share of ",
+  capacity: "of ",
+  separator: ", ",
+  valueText: (total: number, limit: number) => total + " of " + limit,
+}
+const copy = {
+  en,
+  "zh-CN": {
+    context: "上下文",
+    remaining: "剩余",
+    share: "占总量 ",
+    capacity: "/ ",
+    separator: "，",
+    valueText: (total: number, limit: number) => `已用 ${total}，总量 ${limit}`,
+  },
+} satisfies Record<LimoLocale, typeof en>
+function formats(locale: LimoLocale) {
+  return {
+    compact: new Intl.NumberFormat(locale, { notation: "compact", maximumSignificantDigits: 4 }),
+    exact: new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 }),
+    percent: new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }),
+  }
+}
+const numberFormats = { en: formats("en"), "zh-CN": formats("zh-CN") }
 
-function meterParts(segments: ContextMeterProps["segments"], max: number) {
+function meterParts(segments: ContextMeterProps["segments"], max: number, remainingLabel: string) {
   const limit = positive(max) || 1
-  const parts = segments.map(({ label, value, color }, index) => ({
+  const parts = segments.map(({ id, label, value, color }, index) => ({
     index,
-    key: index + ":" + label,
+    key: id === undefined ? index + ":" + label : "id:" + id,
     label,
     value: positive(value),
     color: color ?? colors[index % colors.length],
@@ -30,7 +56,7 @@ function meterParts(segments: ContextMeterProps["segments"], max: number) {
   const remaining = {
     index: parts.length,
     key: "remaining",
-    label: "Remaining",
+    label: remainingLabel,
     value: limit - total,
     color: "var(--limo-subtle)",
   }
@@ -103,6 +129,9 @@ function Capacity({
   limit: number
   active?: { label: string; value: number }
 }) {
+  const { locale } = useLimoLocale()
+  const messages = copy[locale]
+  const { compact, exact, percent } = numberFormats[locale]
   return (
     <div className="limo-capacity">
       <div
@@ -111,15 +140,19 @@ function Capacity({
         aria-valuemin={0}
         aria-valuemax={limit}
         aria-valuenow={Math.min(total, limit)}
-        aria-valuetext={total + " of " + limit}
+        aria-valuetext={messages.valueText(total, limit)}
       >
-        {compact.format(total)} <small>of {compact.format(limit)}</small>
+        {compact.format(total)}{" "}
+        <small>
+          {messages.capacity}
+          {compact.format(limit)}
+        </small>
       </div>
       {active && (
         <div
           id={id}
           role="tooltip"
-          aria-label={"Share of " + exact.format(limit)}
+          aria-label={messages.share + exact.format(limit)}
           className="limo-meter-detail"
         >
           <span>{active.label}</span>
@@ -140,6 +173,8 @@ function Legend({
   id: string
   preview: ReturnType<typeof useInspection>["preview"]
 }) {
+  const { locale } = useLimoLocale()
+  const { compact } = numberFormats[locale]
   if (!parts.length) return null
   return (
     <div className="limo-key">
@@ -162,9 +197,13 @@ function Legend({
   )
 }
 
-export function ContextMeter({ max, segments, label = "Context", className }: ContextMeterProps) {
+export function ContextMeter({ max, segments, label: providedLabel, className }: ContextMeterProps) {
+  const { locale } = useLimoLocale()
+  const messages = copy[locale]
+  const { exact, percent } = numberFormats[locale]
+  const label = providedLabel ?? messages.context
   const id = useId()
-  const { limit, total, parts, bars } = meterParts(segments, max)
+  const { limit, total, parts, bars } = meterParts(segments, max, messages.remaining)
   const { root, active, preview, inspect } = useInspection(bars)
   const range = Math.max(limit, total)
   return (
@@ -178,7 +217,9 @@ export function ContextMeter({ max, segments, label = "Context", className }: Co
               key={key}
               id={id + "-" + index}
               type="button"
-              aria-label={label + ", " + exact.format(value) + ", " + percent.format(value / limit)}
+              aria-label={[label, exact.format(value), percent.format(value / limit)].join(
+                messages.separator,
+              )}
               aria-describedby={active?.key === key ? id : undefined}
               style={{ flex: value / range }}
               {...inspect(key)}

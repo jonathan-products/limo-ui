@@ -11,12 +11,14 @@ import {
   WrapText,
 } from "lucide-react"
 import { Button, Drawer } from "@limo-ui/react"
+import { LanguageControl, useLocale, type Locale } from "../i18n"
 import { catalog } from "../catalog"
 import { CodeText, CopyButton } from "../CodeBlock"
 import { available, caseGroups, priorities, type Implementation } from "./registry"
 import { Illustration } from "./Illustration"
 
 function ComponentLinks({ ids, newTab = false }: { ids: readonly string[]; newTab?: boolean }) {
+  const { href } = useLocale()
   return (
     <div className="case-links">
       {ids.map((id) => {
@@ -25,7 +27,7 @@ function ComponentLinks({ ids, newTab = false }: { ids: readonly string[]; newTa
         return (
           <a
             key={id}
-            href={item.url}
+            href={newTab ? href(item.url) : item.url}
             target={newTab ? "_blank" : undefined}
             rel={newTab ? "noopener" : undefined}
           >
@@ -41,18 +43,19 @@ function ComponentLinks({ ids, newTab = false }: { ids: readonly string[]; newTa
 type CaseEntry = (typeof available)[number]
 
 function CaseCard({ project }: { project: CaseEntry }) {
+  const { text } = useLocale()
   return (
     <article className="case-card">
       <Illustration id={project.id} />
       <div className="case-copy">
-        <div className="case-meta">{project.category}</div>
+        <div className="case-meta">{text(project.category)}</div>
         <h3>
           <a id={"launch-" + project.id} href={project.url}>
             {project.name}
             <ArrowRight size={17} aria-hidden />
           </a>
         </h3>
-        <p>{project.summary}</p>
+        <p>{text(project.summary)}</p>
       </div>
       <ComponentLinks ids={project.components.slice(0, 2)} />
     </article>
@@ -60,6 +63,7 @@ function CaseCard({ project }: { project: CaseEntry }) {
 }
 
 export function Cases({ returnTo }: { returnTo?: string }) {
+  const { t, text } = useLocale()
   useEffect(() => {
     if (!returnTo) return
     const link = document.getElementById("launch-" + returnTo)
@@ -68,8 +72,8 @@ export function Cases({ returnTo }: { returnTo?: string }) {
   }, [returnTo])
   return (
     <main className="page cases">
-      <h1>Cases</h1>
-      <p className="subtitle">Local examples inspired by real products.</p>
+      <h1>{t("Cases")}</h1>
+      <p className="subtitle">{t("Local examples inspired by real products.")}</p>
       {caseGroups.map(({ id, title }) => (
         <section
           key={id}
@@ -78,7 +82,7 @@ export function Cases({ returnTo }: { returnTo?: string }) {
           id={"case-" + id}
           aria-labelledby={"group-" + id}
         >
-          <h2 id={"group-" + id}>{title}</h2>
+          <h2 id={"group-" + id}>{text(title)}</h2>
           <div className="case-grid">
             {available
               .filter((project) => project.group === id)
@@ -89,14 +93,14 @@ export function Cases({ returnTo }: { returnTo?: string }) {
         </section>
       ))}
       <section tabIndex={-1} id="case-roadmap" aria-labelledby="case-roadmap-title">
-        <h2 id="case-roadmap-title">Case roadmap</h2>
-        <p>Planned examples, ranked by component reuse and the new workflows they introduce.</p>
+        <h2 id="case-roadmap-title">{t("Case roadmap")}</h2>
+        <p>{t("Planned examples, ranked by component reuse and the new workflows they introduce.")}</p>
         <ol>
           {priorities.map((item) => (
             <li key={item.name}>
               <div>
                 <h3>{item.name}</h3>
-                <p>{item.summary}</p>
+                <p>{text(item.summary)}</p>
               </div>
               <ComponentLinks ids={item.related} />
             </li>
@@ -120,6 +124,7 @@ function FileContent({
   wrap: boolean
   onWrap: () => void
 }) {
+  const { t, locale } = useLocale()
   const [text, setText] = useState<string | null>()
   useEffect(() => {
     let active = true
@@ -145,12 +150,20 @@ function FileContent({
       node.scrollLeft = saved.left
     }
   }, [file, text, positions])
-  if (text === null) return <p role="alert">Could not load {file.path}. Reopen Source to retry.</p>
-  if (text === undefined) return <p role="status">Loading {file.path}…</p>
+  if (text === null)
+    return (
+      <p role="alert">
+        {locale === "zh-CN"
+          ? `无法加载 ${file.path}，请重新打开源码重试。`
+          : `Could not load ${file.path}. Reopen Source to retry.`}
+      </p>
+    )
+  if (text === undefined)
+    return <p role="status">{locale === "zh-CN" ? `正在加载 ${file.path}…` : `Loading ${file.path}…`}</p>
   return (
     <>
       <div className="case-tools">
-        <button aria-pressed={wrap} aria-label="Wrap lines" title="Wrap lines" onClick={onWrap}>
+        <button aria-pressed={wrap} aria-label={t("Wrap lines")} title={t("Wrap lines")} onClick={onWrap}>
           <WrapText size={16} />
         </button>
         <CopyButton text={text} />
@@ -162,6 +175,7 @@ function FileContent({
           positions.current = { ...positions.current, [file.path]: { top, left } }
         }}
         dir="ltr"
+        lang="en"
         role="region"
         aria-label={file.path}
         tabIndex={0}
@@ -174,28 +188,30 @@ function FileContent({
 }
 
 function References({ components }: Pick<Implementation, "components">) {
+  const { t } = useLocale()
   const [expanded, setExpanded] = useState(false)
   return (
-    <nav className="case-references" aria-label="Limo UI components">
+    <nav className="case-references" aria-label={t("Limo UI components")}>
       <button
         className="case-expand"
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
       >
         <ChevronsUpDown size={14} aria-hidden />
-        {expanded ? "Collapse" : "Expand"}
-        <span className="limo-visually-hidden"> components</span>
+        {t(expanded ? "Collapse" : "Expand")}
+        <span className="limo-visually-hidden">{t(" components")}</span>
       </button>
       <h3>
-        Components <span>{components.length}</span>
+        {t("Components")} <span>{components.length}</span>
       </h3>
-      <p>Docs open in a new tab.</p>
+      <p>{t("Docs open in a new tab.")}</p>
       <ComponentLinks ids={components} newTab />
     </nav>
   )
 }
 
 function CaseSource({ files, components }: Implementation) {
+  const { t } = useLocale()
   const positions = useRef<ReadingPositions>({})
   const [index, setIndex] = useState(0)
   const [wrap, setWrap] = useState(true)
@@ -205,10 +221,10 @@ function CaseSource({ files, components }: Implementation) {
     <Drawer
       className="case-source"
       initialFocus={select}
-      title="Source code"
+      title={t("Source code")}
       trigger={
         <button className="site-btn">
-          <Code2 size={15} /> Source
+          <Code2 size={15} /> {t("Source")}
         </button>
       }
     >
@@ -217,7 +233,7 @@ function CaseSource({ files, components }: Implementation) {
           <div className="case-file" dir="ltr">
             <select
               ref={select}
-              aria-label="Source file"
+              aria-label={t("Source file")}
               value={index}
               onChange={(event) => setIndex(event.target.selectedIndex)}
             >
@@ -244,7 +260,8 @@ function CaseSource({ files, components }: Implementation) {
 }
 
 function WorkspaceContent({ name, loadView }: Pick<CaseEntry, "name" | "loadView">) {
-  const [view, setView] = useState<{ View: ComponentType } | null>()
+  const { t, locale } = useLocale()
+  const [view, setView] = useState<{ View: ComponentType<{ locale?: Locale }> } | null>()
   useEffect(() => {
     let current = true
     loadView().then(
@@ -263,19 +280,19 @@ function WorkspaceContent({ name, loadView }: Pick<CaseEntry, "name" | "loadView
   if (view === undefined)
     return (
       <div className="case-message" role="status">
-        Loading {name}…
+        {locale === "zh-CN" ? `正在加载 ${name}…` : `Loading ${name}…`}
       </div>
     )
   if (view === null)
     return (
       <div className="case-message">
-        <span role="alert">Could not load {name}.</span>
+        <span role="alert">{locale === "zh-CN" ? `无法加载 ${name}。` : `Could not load ${name}.`}</span>
         <Button variant="secondary" onClick={() => location.reload()}>
-          Reload page
+          {t("Reload page")}
         </Button>
       </div>
     )
-  return <view.View />
+  return <view.View locale={locale} />
 }
 
 export function CaseWorkspace({
@@ -285,21 +302,23 @@ export function CaseWorkspace({
   entry: CaseEntry
   theme: { dark: boolean; toggle: () => void }
 }) {
+  const { t } = useLocale()
   const Title = entry.id === "chatgpt" ? "span" : "h1"
   return (
     <div className="case-workspace">
       <header className="case-toolbar">
-        <a href="#/cases" aria-label="Cases">
-          <ArrowLeft size={15} /> <span>Cases</span>
+        <a href="#/cases" aria-label={t("Cases")}>
+          <ArrowLeft size={15} /> <span>{t("Cases")}</span>
         </a>
         <Title>{entry.name}</Title>
         <button
           className="micro"
-          aria-label={"Switch to " + (theme.dark ? "light" : "dark") + " theme"}
+          aria-label={t(theme.dark ? "Switch to light theme" : "Switch to dark theme")}
           onClick={theme.toggle}
         >
           {theme.dark ? <Sun size={18} /> : <Moon size={18} />}
         </button>
+        <LanguageControl />
         <CaseSource {...entry} />
       </header>
       <main aria-label={entry.name}>

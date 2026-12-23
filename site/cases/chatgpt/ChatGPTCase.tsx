@@ -32,9 +32,19 @@ import {
   Palette,
   SquarePen,
 } from "lucide-react"
+import { useLocale, type Locale } from "../../i18n"
+import { copy } from "./copy"
 import { Mark, Reply, type Rate, type SwitchView } from "./Reply"
 import { type PaletteFile, readPalette, palettes, type Format } from "./palettes"
-import { initialWorkspace, reduceWorkspace, transcript, type Thread, type Turn } from "./workspace"
+import {
+  initialWorkspace,
+  reduceWorkspace,
+  transcript,
+  displayPrompt,
+  displayThreadTitle,
+  type Thread,
+  type Turn,
+} from "./workspace"
 import "./chatgpt.css"
 
 function messages(
@@ -42,6 +52,7 @@ function messages(
   rate: Rate,
   retry: () => void,
   switchView: SwitchView,
+  locale: Locale,
 ): ChatMessage[] {
   return turns.flatMap((turn, index): ChatMessage[] => [
     {
@@ -55,7 +66,7 @@ function messages(
               {turn.file.name}
             </span>
           )}
-          {turn.prompt}
+          {displayPrompt(turn, locale)}
         </>
       ),
     },
@@ -75,20 +86,22 @@ function messages(
 }
 
 function Suggestions({ suggest }: { suggest: (prompt: string) => void }) {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   return (
     <div className="folio-welcome">
       <Mark />
-      <h2>What are we designing?</h2>
-      <p>Describe a mood or setting for your palette.</p>
+      <h2>{t("What are we designing?")}</h2>
+      <p>{t("Describe a mood or setting for your palette.")}</p>
       <div className="folio-ideas">
         {palettes.slice(1, 4).map(({ prompt, title, colors }) => (
-          <Button key={title} variant="secondary" onClick={() => suggest(prompt)}>
+          <Button key={title} variant="secondary" onClick={() => suggest(t(prompt))}>
             <span className="folio-dot">
               {colors.slice(0, 3).map((hex) => (
                 <i key={hex} style={{ background: hex }} />
               ))}
             </span>
-            {title}
+            {t(title)}
           </Button>
         ))}
       </div>
@@ -107,6 +120,8 @@ function Attachment({
   pending: boolean
   setPending: (value: boolean) => void
 }) {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   const picker = useRef<HTMLInputElement>(null)
   const [error, setError] = useState("")
 
@@ -128,7 +143,7 @@ function Attachment({
         hidden
         type="file"
         ref={picker}
-        aria-label="Palette file"
+        aria-label={t("Palette file")}
         accept=".css,.json,.txt"
         onChange={(event) => {
           const selected = event.target.files?.[0]
@@ -139,8 +154,8 @@ function Attachment({
       <button
         type="button"
         className="folio-attach"
-        title="Attach a local CSS, JSON or TXT palette (up to 32 KB)"
-        aria-label="Attach palette"
+        title={t("Attach a local CSS, JSON or TXT palette (up to 32 KB)")}
+        aria-label={t("Attach palette")}
         disabled={pending}
         onClick={() => picker.current?.click()}
       >
@@ -149,11 +164,11 @@ function Attachment({
       {(pending || error || file) && (
         <div className="folio-file">
           {pending ? (
-            <span role="status">Reading palette…</span>
+            <span role="status">{t("Reading palette…")}</span>
           ) : error ? (
             <span role="alert">
-              {error}
-              {file && " Still attached: " + file.name}
+              {t(error)}
+              {file && " " + t("Still attached: ") + file.name}
             </span>
           ) : (
             <>
@@ -167,7 +182,7 @@ function Attachment({
           {!pending && (
             <button
               type="button"
-              aria-label={error ? "Dismiss error" : "Remove palette"}
+              aria-label={t(error ? "Dismiss error" : "Remove palette")}
               onClick={() => (error ? setError("") : change())}
             >
               <X size={15} aria-hidden />
@@ -188,6 +203,8 @@ function ComposerActions({
   change: (format: Format) => void
   suggest: (prompt: string) => void
 }) {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   return (
     <>
       <DropdownMenu
@@ -196,16 +213,20 @@ function ComposerActions({
         trigger={
           <button type="button">
             <Palette size={16} aria-hidden />
-            Ideas
+            {t("Ideas")}
           </button>
         }
-        items={palettes.map((p) => ({ id: p.name, label: p.title, onSelect: () => suggest(p.prompt) }))}
+        items={palettes.map((p) => ({
+          id: p.name,
+          label: t(p.title),
+          onSelect: () => suggest(t(p.prompt)),
+        }))}
       />
       <DropdownMenu
         align="start"
         side="top"
         trigger={
-          <button type="button" aria-label={"Output format: " + format}>
+          <button type="button" aria-label={t("Output format: ") + format}>
             <CodeXml size={16} aria-hidden />
             {format}
             <ChevronDown size={13} className="limo-menu-chevron" aria-hidden />
@@ -216,7 +237,7 @@ function ComposerActions({
             { id: "CSS", label: "CSS variables" },
             { id: "JSON", label: "JSON tokens" },
           ] as const
-        ).map((item) => ({ ...item, onSelect: () => change(item.id) }))}
+        ).map((item) => ({ ...item, label: t(item.label), onSelect: () => change(item.id) }))}
       />
     </>
   )
@@ -243,29 +264,32 @@ function History({
   open: (id?: string) => void
   search: () => void
 }) {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   const rows = useRef<HTMLDivElement>(null)
   useRowSelection(rows, '[aria-current="true"]', current, threads)
   return (
     <>
       <Button className="folio-new" variant="ghost" onClick={() => open()}>
         <SquarePen size={17} aria-hidden />
-        New chat
+        {t("New chat")}
       </Button>
       <Button className="folio-search" variant="ghost" onClick={search}>
         <Search size={17} aria-hidden />
-        Search chats<kbd aria-hidden>⌘ K</kbd>
+        {t("Search chats")}
+        <kbd aria-hidden>⌘ K</kbd>
       </Button>
-      <nav className="folio-recent" aria-label="Conversation history">
+      <nav className="folio-recent" aria-label={t("Conversation history")}>
         <div ref={rows}>
           {threads.map((t, i) => (
             <div key={t.id}>
-              {threads[i - 1]?.period !== t.period && <h2>{t.period}</h2>}
+              {threads[i - 1]?.period !== t.period && <h2>{copy(locale, t.period)}</h2>}
               <Button
                 variant="ghost"
                 aria-current={t.id === current || undefined}
                 onClick={() => open(t.id)}
               >
-                <span>{threadName(t)}</span>
+                <span>{threadName(t, locale)}</span>
               </Button>
             </div>
           ))}
@@ -275,21 +299,21 @@ function History({
   )
 }
 
-function threadName(thread: Thread) {
+function threadName(thread: Thread, locale: Locale) {
   return thread.turns.length
-    ? thread.title
-    : "Draft · " + (thread.draft || thread.file?.name || "").slice(0, 35)
+    ? displayThreadTitle(thread, locale)
+    : copy(locale, "Draft · ") + (thread.draft || thread.file?.name || "").slice(0, 35)
 }
 
-function snippet(thread: Thread, query: string) {
+function snippet(thread: Thread, query: string, locale: Locale) {
   const text = [
     thread.draft,
     thread.file?.name,
     ...thread.turns.flatMap((t) => [
-      t.prompt,
-      transcript(t),
+      displayPrompt(t, locale),
+      transcript(t, locale),
       t.file?.name,
-      t.state === "done" && !t.file ? t.answer.palette.notes : "",
+      t.state === "done" && !t.file ? copy(locale, t.answer.palette.notes) : "",
     ]),
   ]
     .filter(Boolean)
@@ -327,6 +351,8 @@ function useChatViewport() {
 }
 
 export function ChatGPTCase() {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   const [state, dispatch] = useReducer(reduceWorkspace, undefined, initialWorkspace)
   const [pending, setPending] = useState(false)
   const [query, setQuery] = useState("")
@@ -392,8 +418,8 @@ export function ChatGPTCase() {
   const rate = useCallback<Rate>((id, rating) => dispatch({ type: "rate", id, rating }), [])
   const switchView = useCallback<SwitchView>((id, source) => dispatch({ type: "source", id, source }), [])
   const chat = useMemo(
-    () => messages(thread.turns, rate, retry, switchView),
-    [thread.turns, rate, retry, switchView],
+    () => messages(thread.turns, rate, retry, switchView, locale),
+    [thread.turns, rate, retry, switchView, locale],
   )
   const open = (id?: string) => {
     const log = section.current?.querySelector<HTMLElement>('[role="log"]')
@@ -423,7 +449,7 @@ export function ChatGPTCase() {
     <Button
       variant="ghost"
       iconOnly
-      aria-label={collapsed ? "Show sidebar" : "Hide sidebar"}
+      aria-label={t(collapsed ? "Show sidebar" : "Hide sidebar")}
       ref={toggleRef}
       onClick={() => {
         restoreToggle.current = true
@@ -438,10 +464,10 @@ export function ChatGPTCase() {
     requestAnimationFrame(focusInput)
   }
   return (
-    <section className="folio-case" aria-label="Folio palette assistant" ref={section}>
+    <section className="folio-case" aria-label={t("Folio palette assistant")} ref={section}>
       <Dialog
         ref={find}
-        title="Search chats"
+        title={t("Search chats")}
         open={searching}
         initialFocus={input}
         onOpenChange={(value) => {
@@ -463,11 +489,16 @@ export function ChatGPTCase() {
           }}
         >
           <ConversationHistory
+            label={t("Conversation history")}
             currentId={thread.id}
             onSelect={open}
             items={
               searching
-                ? threads.map((t) => ({ id: t.id, title: threadName(t), detail: snippet(t, query) }))
+                ? threads.map((t) => ({
+                    id: t.id,
+                    title: threadName(t, locale),
+                    detail: snippet(t, query, locale),
+                  }))
                 : []
             }
           />
@@ -492,7 +523,7 @@ export function ChatGPTCase() {
             title="Folio"
             className="folio-drawer"
             trigger={
-              <Button variant="ghost" iconOnly aria-label="Open conversations">
+              <Button variant="ghost" iconOnly aria-label={t("Open conversations")}>
                 <Menu size={20} aria-hidden />
               </Button>
             }
@@ -500,21 +531,25 @@ export function ChatGPTCase() {
             {history}
           </Drawer>
           {collapsed && <div className="folio-expand">{toggle}</div>}
-          <h1>{thread.title}</h1>
+          <h1>{displayThreadTitle(thread, locale)}</h1>
           <CopyButton
             key={thread.id + "-" + last?.id}
             disabled={!last || running !== undefined}
             text={
               running !== undefined
                 ? ""
-                : thread.turns.map((t) => t.prompt + "\n\n" + transcript(t)).join("\n\n")
+                : thread.turns
+                    .map((t) => displayPrompt(t, locale) + "\n\n" + transcript(t, locale))
+                    .join("\n\n")
             }
             size="sm"
             variant="ghost"
-            aria-label="Copy chat"
+            copiedLabel={t("Copied")}
+            errorLabel={t("Copy failed")}
+            aria-label={t("Copy chat")}
           >
             <Clipboard size={15} aria-hidden />
-            <span>Copy chat</span>
+            <span>{t("Copy chat")}</span>
           </CopyButton>
         </header>
         <AIChat
@@ -529,7 +564,11 @@ export function ChatGPTCase() {
             focusInput()
           }}
           loading={running !== undefined}
-          placeholder="Describe a color palette…"
+          placeholder={t("Describe a color palette…")}
+          label={t("Message")}
+          conversationLabel={t("Conversation")}
+          scrollToBottomLabel={t("Jump to latest")}
+          newOutputLabel={t("New output")}
           emptyState={<Suggestions suggest={suggest} />}
           actions={
             <>
@@ -538,7 +577,7 @@ export function ChatGPTCase() {
                 pending={pending}
                 setPending={setPending}
                 change={(file) => {
-                  dispatch({ type: "attach", file })
+                  dispatch({ type: "attach", file, defaultDraft: t("Build a palette from these colors.") })
                   requestAnimationFrame(focusInput)
                 }}
               />
@@ -550,7 +589,7 @@ export function ChatGPTCase() {
             </>
           }
         />
-        <div className="folio-note">Inspired by ChatGPT · Local simulation</div>
+        <div className="folio-note">{t("Inspired by ChatGPT · Local simulation")}</div>
       </div>
     </section>
   )

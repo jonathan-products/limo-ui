@@ -1,7 +1,11 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { createElement, useMemo, type ReactNode } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
+
+const labels = { en: "Markdown response", "zh-CN": "Markdown 回复" } satisfies Record<LimoLocale, string>
 
 const inlineToken = /(\x60[^\x60\n]+\x60)|\[([^\]\n]+)\]\(([^)\n]+)\)|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g
 const fenceStart = /^ {0,3}(\x60{3,}|~{3,})\s*([\w-]*)\s*$/
@@ -145,14 +149,15 @@ export interface StreamingMarkdownProps {
   label?: string
 }
 
-export function StreamingMarkdown({
-  markdown,
-  streaming = false,
-  label = "Markdown response",
-}: StreamingMarkdownProps) {
+export function StreamingMarkdown({ markdown, streaming = false, label }: StreamingMarkdownProps) {
+  const { locale } = useLimoLocale()
   const blocks = useMemo(() => markdownBlocks(markdown), [markdown])
   return (
-    <article className="limo-streaming-markdown" aria-label={label} aria-busy={streaming}>
+    <article
+      className="limo-streaming-markdown"
+      aria-label={label === undefined ? labels[locale] : label}
+      aria-busy={streaming}
+    >
       <AdaptiveHeight contentClassName="limo-markdown-blocks">{blocks}</AdaptiveHeight>
     </article>
   )

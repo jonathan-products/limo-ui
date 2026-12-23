@@ -1,16 +1,34 @@
 import { useState } from "react"
-import { AgentActivityIndicator, Button, Stack } from "@limo-ui/react"
+import { useLimoLocale, type LimoLocale, AgentActivityIndicator, Button, Stack } from "@limo-ui/react"
+
+const en = {
+  compare: "Comparing references",
+  wait: "Waiting for review",
+  pause: "Pause",
+  resume: "Resume",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    compare: "正在比较参考资料",
+    wait: "等待审查",
+    pause: "暂停",
+    resume: "继续",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export default function Example() {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const [running, setRunning] = useState(true)
   return (
     <Stack gap={2} align="start">
       <AgentActivityIndicator
         status={running ? "running" : "waiting"}
-        label={running ? "Comparing references" : "Waiting for review"}
+        label={running ? m.compare : m.wait}
       />
       <Button size="sm" variant="secondary" onClick={() => setRunning((previous) => !previous)}>
-        {running ? "Pause" : "Resume"}
+        {running ? m.pause : m.resume}
       </Button>
     </Stack>
   )

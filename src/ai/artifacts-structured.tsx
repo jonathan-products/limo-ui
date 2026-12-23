@@ -1,8 +1,30 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { useState, type ReactNode } from "react"
+
+const en = {
+  unavailable: "[Unavailable]",
+  circular: "[Circular]",
+  depthLimit: "[Depth limit]",
+  array: "Array",
+  object: "Object",
+  more: "{count} more entries",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    unavailable: "[不可用]",
+    circular: "[循环引用]",
+    depthLimit: "[深度上限]",
+    array: "数组",
+    object: "对象",
+    more: "还有 {count} 个条目",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface StructuredOutputViewerProps {
   label: string
@@ -13,13 +35,13 @@ export interface StructuredOutputViewerProps {
   className?: string
 }
 
-function primitiveValue(value: unknown): ReactNode {
+function primitiveValue(value: unknown, copy: typeof en): ReactNode {
   if (typeof value === "string") return <code data-value-type="string">{JSON.stringify(value)}</code>
   if (value === null) return <code data-value-type="null">null</code>
   if (typeof value === "number" && !Number.isFinite(value)) return <code data-value-type="null">null</code>
   if (typeof value === "boolean" || typeof value === "number" || typeof value === "bigint")
     return <code data-value-type={typeof value}>{String(value)}</code>
-  return <code data-value-type="unsupported">{value === undefined ? "undefined" : "[Unavailable]"}</code>
+  return <code data-value-type="unsupported">{value === undefined ? "undefined" : copy.unavailable}</code>
 }
 
 interface StructuredNodeOptions {
@@ -59,6 +81,8 @@ function StructuredNode({
   ancestors: ReadonlySet<object>
   options: StructuredNodeOptions
 }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const nameLabel =
     name === undefined ? null : (
       <span className="limo-structured-key">
@@ -70,26 +94,26 @@ function StructuredNode({
     return (
       <div className="limo-structured-leaf">
         {nameLabel}
-        {primitiveValue(value)}
+        {primitiveValue(value, copy)}
       </div>
     )
   if (ancestors.has(value))
     return (
       <div className="limo-structured-leaf">
         {nameLabel}
-        <code>[Circular]</code>
+        <code>{copy.circular}</code>
       </div>
     )
   if (depth >= options.maxDepth)
     return (
       <div className="limo-structured-leaf">
         {nameLabel}
-        <code>[Depth limit]</code>
+        <code>{copy.depthLimit}</code>
       </div>
     )
   const array = Array.isArray(value)
   const keys = Object.keys(value)
-  const summary = array ? "Array(" + value.length + ")" : "Object(" + keys.length + ")"
+  const summary = array ? copy.array + "(" + value.length + ")" : copy.object + "(" + keys.length + ")"
   const parents = new Set([...ancestors, value])
   if (!keys.length)
     return (
@@ -122,7 +146,9 @@ function StructuredNode({
             </li>
           ))}
           {keys.length > options.maxEntries && (
-            <li className="limo-structured-limit">{keys.length - options.maxEntries} more entries</li>
+            <li className="limo-structured-limit">
+              {copy.more.replace("{count}", String(keys.length - options.maxEntries))}
+            </li>
           )}
         </ul>
       )}

@@ -1,5 +1,40 @@
+import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
 import { useRef, useState } from "react"
 import { CitationClaim, InlineCitation, SourcePreview, type ResearchSource } from "@limo-ui/react"
+
+const en = {
+  stepperTitle: "Stepper notes",
+  stepperExcerpt: "Keep the active marker in place while the current step changes.",
+  popoverTitle: "Popup motion",
+  popoverExcerpt: "Open from the trigger and let the surface grow with its content.",
+  treeTitle: "Focus treatment",
+  treeExcerpt: "Keep the focused row visible as the list changes.",
+  handbookTitle: "Motion handbook",
+  publisher: "Design library",
+  location: "Page 3",
+  handbookExcerpt: "Keep keyboard focus visible throughout the interaction.",
+  claim1: "Keep the focus target stationary as nearby controls change.",
+  claim2: "The internal handbook describes the same focus treatment.",
+  label: "Design references",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    stepperTitle: "步骤条说明",
+    stepperExcerpt: "当前步骤变化时保持活动标记位置稳定。",
+    popoverTitle: "弹窗动效",
+    popoverExcerpt: "从触发点打开，并让弹层随内容自然扩展。",
+    treeTitle: "焦点处理",
+    treeExcerpt: "列表变化时保持焦点所在行可见。",
+    handbookTitle: "动效手册",
+    publisher: "设计资料库",
+    location: "第 3 页",
+    handbookExcerpt: "交互全过程保持键盘焦点可见。",
+    claim1: "相邻控件变化时保持焦点目标稳定。",
+    claim2: "内部手册描述了相同的焦点处理方式。",
+    label: "设计参考",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 const references: readonly ResearchSource[] = [
   {
@@ -34,13 +69,38 @@ const handbook: ResearchSource = {
 }
 
 export default function InlineCitationExample() {
+  const { locale } = useLimoLocale()
+  const text = copy[locale]
+  const localizedReferences = references.map((source) => ({
+    ...source,
+    title:
+      source.id === "stepper"
+        ? text.stepperTitle
+        : source.id === "popover"
+          ? text.popoverTitle
+          : text.treeTitle,
+    excerpt:
+      source.id === "stepper"
+        ? text.stepperExcerpt
+        : source.id === "popover"
+          ? text.popoverExcerpt
+          : text.treeExcerpt,
+  }))
+  const localizedHandbook = {
+    ...handbook,
+    title: text.handbookTitle,
+    publisher: text.publisher,
+    location: text.location,
+    excerpt: text.handbookExcerpt,
+  }
   const trigger = useRef<HTMLButtonElement>(null)
-  const [preview, setPreview] = useState<ResearchSource>()
+  const [previewId, setPreviewId] = useState<string>()
+  const preview = [localizedHandbook, ...localizedReferences].find((source) => source.id === previewId)
   const [previewOpen, setPreviewOpen] = useState(false)
 
   function openPreview(source: ResearchSource, citation: HTMLButtonElement) {
     trigger.current = citation
-    setPreview(source)
+    setPreviewId(source.id)
     setPreviewOpen(true)
   }
 
@@ -48,14 +108,12 @@ export default function InlineCitationExample() {
     <div>
       <p>
         <CitationClaim>
-          Keep the focus target stationary as nearby controls change.{" "}
-          <InlineCitation sources={references} label="Design references" />
+          {text.claim1} <InlineCitation sources={localizedReferences} label={text.label} />
         </CitationClaim>
       </p>
       <p>
         <CitationClaim>
-          The internal handbook describes the same focus treatment.{" "}
-          <InlineCitation source={handbook} onPreview={openPreview} />
+          {text.claim2} <InlineCitation source={localizedHandbook} onPreview={openPreview} />
         </CitationClaim>
       </p>
       {preview && (

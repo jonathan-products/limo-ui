@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { clsx } from "clsx"
 import { ArrowRight } from "lucide-react"
 import {
@@ -14,6 +16,20 @@ import {
 } from "react"
 import { Button } from "../controls/actions.js"
 import { Dialog } from "../overlays/surfaces.js"
+
+const slideMessages = {
+  en: {
+    confirm: "Confirm",
+    cancel: "Cancel",
+    instructions:
+      "Drag the handle to the other end and release. Tap or press Enter or Space for a confirmation dialog.",
+  },
+  "zh-CN": {
+    confirm: "确认",
+    cancel: "取消",
+    instructions: "将滑块拖到另一端后松开。点击或按 Enter 或空格键打开确认对话框。",
+  },
+} satisfies Record<LimoLocale, { confirm: string; cancel: string; instructions: string }>
 
 export interface SlideToConfirmProps {
   children: ReactNode
@@ -55,13 +71,15 @@ export function SlideToConfirm({
   onConfirm,
   confirmTitle,
   confirmDescription,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   disabled = false,
   className,
-  instructions = "Drag the handle to the other end and release. Tap or press Enter or Space for a confirmation dialog.",
+  instructions,
 }: SlideToConfirmProps) {
   const track = useRef<HTMLDivElement>(null)
+  const { locale } = useLimoLocale()
+  const copy = slideMessages[locale]
   const cancelButton = useRef<HTMLButtonElement>(null)
   const active = useRef<Gesture | null>(null)
   const dialogPending = useRef(false)
@@ -161,7 +179,7 @@ export function SlideToConfirm({
         {children}
       </span>
       <span className="limo-visually-hidden" id={helpId}>
-        {instructions}
+        {instructions ?? copy.instructions}
       </span>
       <Dialog
         title={confirmTitle}
@@ -175,7 +193,7 @@ export function SlideToConfirm({
         footer={
           <>
             <Button ref={cancelButton} variant="secondary" onClick={close}>
-              {cancelLabel}
+              {cancelLabel ?? copy.cancel}
             </Button>
             <Button
               variant="danger"
@@ -185,7 +203,7 @@ export function SlideToConfirm({
                 onConfirm()
               }}
             >
-              {confirmLabel}
+              {confirmLabel ?? copy.confirm}
             </Button>
           </>
         }

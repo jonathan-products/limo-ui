@@ -1,7 +1,11 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
+
+const labels = { en: "Selection actions", "zh-CN": "选中文本操作" } satisfies Record<LimoLocale, string>
 
 export interface TextSelectionAction {
   id: string
@@ -20,11 +24,8 @@ interface SelectedText {
   rect: DOMRect
 }
 
-export function TextSelectionActions({
-  actions,
-  children,
-  label = "Selection actions",
-}: TextSelectionActionsProps) {
+export function TextSelectionActions({ actions, children, label }: TextSelectionActionsProps) {
+  const { locale } = useLimoLocale()
   const scope = useRef<HTMLDivElement>(null)
   const toolbar = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState<SelectedText | null>(null)
@@ -107,7 +108,7 @@ export function TextSelectionActions({
           ref={toolbar}
           className="limo-selection-actions"
           role="group"
-          aria-label={label}
+          aria-label={label === undefined ? labels[locale] : label}
           style={{ left, top }}
         >
           {actions.map((action) => (

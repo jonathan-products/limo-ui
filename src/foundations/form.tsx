@@ -14,9 +14,28 @@ import {
   type ReactNode,
   type RefAttributes,
 } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Checkbox, type ChoiceOption } from "../controls/choices.js"
+
+const formMessages = {
+  en: {
+    add: "Add item",
+    remove: "Remove",
+    removeItem: (index: number) => "Remove item " + (index + 1),
+    heading: "Check the following fields",
+  },
+  "zh-CN": {
+    add: "添加项目",
+    remove: "移除",
+    removeItem: (index: number) => "移除项目 " + (index + 1),
+    heading: "请检查以下字段",
+  },
+} satisfies Record<
+  LimoLocale,
+  { add: string; remove: string; removeItem: (index: number) => string; heading: string }
+>
 
 type FormValues = Record<string, unknown>
 
@@ -131,11 +150,13 @@ export function RepeatingFields<Item extends RepeatingFieldItem>({
   renderItem,
   minItems = 0,
   maxItems = Infinity,
-  addLabel = "Add item",
-  removeLabel = (_, index) => "Remove item " + (index + 1),
+  addLabel,
+  removeLabel,
   disabled,
   ...props
 }: RepeatingFieldsProps<Item>) {
+  const { locale } = useLimoLocale()
+  const copy = formMessages[locale]
   const listRef = useRef<HTMLUListElement>(null)
   const addRef = useRef<HTMLButtonElement>(null)
   const nextFocus = useRef<{ add: string } | { remove: number } | null>(null)
@@ -177,7 +198,7 @@ export function RepeatingFields<Item extends RepeatingFieldItem>({
       <AdaptiveHeight className="limo-repeat-slot">
         <ul className="limo-repeating-fields" ref={listRef}>
           {items.map((item, index) => {
-            const label = removeLabel(item, index)
+            const label = removeLabel ? removeLabel(item, index) : copy.removeItem(index)
             return (
               <li key={item.id} data-limo-repeat-row={item.id} tabIndex={-1}>
                 <div>{renderItem(item, index)}</div>
@@ -189,7 +210,7 @@ export function RepeatingFields<Item extends RepeatingFieldItem>({
                   disabled={disabled || items.length <= minItems}
                   onClick={() => remove(item, index)}
                 >
-                  Remove
+                  {copy.remove}
                 </Button>
               </li>
             )
@@ -203,7 +224,7 @@ export function RepeatingFields<Item extends RepeatingFieldItem>({
         disabled={disabled || items.length >= maxItems}
         onClick={add}
       >
-        {addLabel}
+        {addLabel === undefined ? copy.add : addLabel}
       </Button>
     </Fieldset>
   )
@@ -222,11 +243,12 @@ export interface ErrorSummaryProps extends Omit<ComponentPropsWithoutRef<"sectio
 
 export function ErrorSummary({
   issues,
-  heading = "Check the following fields",
+  heading,
   focusOnShow = false,
   className,
   ...props
 }: ErrorSummaryProps) {
+  const { locale } = useLimoLocale()
   const headingId = useId()
   const ref = useRef<HTMLElement>(null)
   const hasIssues = issues.length > 0
@@ -244,7 +266,7 @@ export function ErrorSummary({
           aria-labelledby={headingId}
           tabIndex={-1}
         >
-          <strong id={headingId}>{heading}</strong>
+          <strong id={headingId}>{heading === undefined ? formMessages[locale].heading : heading}</strong>
           <ul>
             {issues.map(({ fieldId, message }, index) => (
               <li key={index}>

@@ -1,6 +1,7 @@
 import { AdaptiveHeight, Button, SourceList } from "@limo-ui/react"
 import { BookOpenText, CornerUpLeft, FileText, X } from "lucide-react"
 import { useLayoutEffect, useRef } from "react"
+import { useQuarry } from "./locale"
 import type { Document } from "./desk"
 
 export type Preview = (doc: Document, trigger: HTMLButtonElement) => void
@@ -24,6 +25,7 @@ export function Sources({
   inDrawer,
   preparing,
 }: SourceProps) {
+  const { t, display, document } = useQuarry()
   const item = documents.find((doc) => doc.id === active)
   const passage = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -33,23 +35,23 @@ export function Sources({
     }
   }, [active, inDrawer])
   return (
-    <section className="quarry-sources" aria-label="Source details">
+    <section className="quarry-sources" aria-label={t("Source details")}>
       <div className="quarry-line">
         <BookOpenText size={17} />
-        <h3>Sources</h3>
+        <h3>{t("Sources")}</h3>
         <span>{documents.length}</span>
         {close && (
-          <Button variant="ghost" iconOnly size="sm" aria-label="Close sources" onClick={close}>
+          <Button variant="ghost" iconOnly size="sm" aria-label={t("Close sources")} onClick={close}>
             <X size={16} />
           </Button>
         )}
       </div>
       {question && (
-        <p className="quarry-origin" title={question}>
-          {question}
+        <p className="quarry-origin" title={display(question)}>
+          {display(question)}
         </p>
       )}
-      <p className="quarry-caption">Fictional records · Local simulation</p>
+      <p className="quarry-caption">{t("Fictional records · Local simulation")}</p>
       <AdaptiveHeight>
         {item && (
           <section
@@ -57,17 +59,17 @@ export function Sources({
             tabIndex={-1}
             key={item.id}
             className="quarry-extract"
-            aria-label="Selected passage"
+            aria-label={t("Selected passage")}
           >
             <div className="quarry-line">
               <FileText size={15} />
-              Source {documents.indexOf(item) + 1} · {item.collection} · {item.location}
+              {t("Source")} {documents.indexOf(item) + 1} · {t(item.collection)} · {document(item).location}
             </div>
-            <h4>{item.title}</h4>
-            <blockquote>{item.excerpt}</blockquote>
+            <h4>{document(item).title}</h4>
+            <blockquote>{document(item).excerpt}</blockquote>
             <Button variant="ghost" size="sm" onClick={back}>
               <CornerUpLeft size={14} />
-              {preparing ? "Back to question" : "Back to claim"}
+              {preparing ? t("Back to question") : t("Back to claim")}
             </Button>
           </section>
         )}
@@ -75,19 +77,23 @@ export function Sources({
       {documents.length === 0 ? (
         <p className="quarry-no-sources" role="status">
           {!question
-            ? "Excerpts will appear here as you research."
+            ? t("Excerpts will appear here as you research.")
             : preparing
-              ? "Waiting for matching records…"
-              : "No records matched this question and scope."}
+              ? t("Waiting for matching records…")
+              : t("No records matched this question and scope.")}
         </p>
       ) : (
         <div className="quarry-index" data-reading={item ? documents.indexOf(item) + 1 : 0}>
           <SourceList
-            label="Example sources"
+            label={t("Example sources")}
             sources={documents.map((doc) => ({
-              ...doc,
+              ...document(doc),
               excerpt: undefined,
-              publisher: (active === doc.id ? "Selected · " : "") + doc.publisher + " · " + doc.collection,
+              publisher:
+                (active === doc.id ? t("Selected · ") : "") +
+                display(doc.publisher) +
+                " · " +
+                t(doc.collection),
             }))}
             onPreview={(source, trigger) =>
               preview(

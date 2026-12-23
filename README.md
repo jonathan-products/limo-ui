@@ -113,6 +113,22 @@ Set `data-limo-theme="dark"` on `<html>` to include menus and dialogs rendered i
 
 [Browse all tokens](src/tokens.css) · [Try the interaction checklist](docs/design-review.md) · [Read the development guide](docs/README.md)
 
+### Opt in to localized built-in labels
+
+The locale provider has no effect on application-owned content or business IDs. Without a provider, existing English labels remain the defaults. The Simplified Chinese built-in coverage is being expanded; [the migration register](docs/i18n.md) distinguishes verified surfaces from outstanding work.
+
+```tsx
+import { AIChat, LimoLocaleProvider } from "@limo-ui/react"
+
+export function Conversation() {
+  return (
+    <LimoLocaleProvider locale="zh-CN">
+      <AIChat messages={[]} onSend={(message) => console.log(message)} />
+    </LimoLocaleProvider>
+  )
+}
+```
+
 ## Contributing
 
 Start with a [working example](site/examples) or an item on the [roadmap](docs/roadmap.md). For interaction changes, include the steps to reproduce the behavior with a pointer and a keyboard. Check narrow layouts, dark mode, and reduced motion.

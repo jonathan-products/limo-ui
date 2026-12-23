@@ -699,3 +699,16 @@
 .vb-history .limo-version-options .limo-badge {
   display: none;
 }
+
+/* At intermediate desktop widths, wrap ancillary toolbar controls rather than
+   wrapping the four translated navigation segments into two rows. */
+@container builder (min-width: 861px) {
+  .vb-tools .limo-segmented {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+  .vb-tools .limo-segmented > .limo-check-label {
+    flex: 0 0 auto;
+    min-inline-size: 44px;
+  }
+}

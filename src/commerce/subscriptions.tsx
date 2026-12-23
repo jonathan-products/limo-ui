@@ -2,15 +2,59 @@
 
 import { clsx } from "clsx"
 import { useRef, useState, type ReactNode } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Badge, type Tone } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
 import { Dialog } from "../overlays/surfaces.js"
 
+const en = {
+  Active: "Active",
+  Paused: "Paused",
+  "Ends at renewal": "Ends at renewal",
+  Expired: "Expired",
+  Subscription: "Subscription",
+  "Go back": "Go back",
+  Completed: "Completed",
+  "In progress": "In progress",
+  Pending: "Pending",
+  "Needs attention": "Needs attention",
+  "Get help": "Get help",
+  "No tracking updates": "No tracking updates",
+  "Order tracking": "Order tracking",
+  "Delivery status": "Delivery status",
+  "Tracking updates": "Tracking updates",
+}
+const subscriptionCopy = {
+  en,
+  "zh-CN": {
+    Active: "生效中",
+    Paused: "已暂停",
+    "Ends at renewal": "续订时到期",
+    Expired: "已过期",
+    Subscription: "订阅",
+    "Go back": "返回",
+    Completed: "已完成",
+    "In progress": "进行中",
+    Pending: "待处理",
+    "Needs attention": "需要关注",
+    "Get help": "获取帮助",
+    "No tracking updates": "暂无物流更新",
+    "Order tracking": "订单跟踪",
+    "Delivery status": "配送状态",
+    "Tracking updates": "物流更新",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+
+function useSubscriptionCopy() {
+  const { locale } = useLimoLocale()
+  return { locale, t: (key: keyof typeof en) => subscriptionCopy[locale][key] }
+}
+
 export type SubscriptionStatus = "active" | "paused" | "ending" | "expired"
 
-const subscriptionStates: Record<SubscriptionStatus, { title: string; tone: Tone }> = {
+const subscriptionStates: Record<SubscriptionStatus, { title: keyof typeof en; tone: Tone }> = {
   active: { title: "Active", tone: "success" },
   paused: { title: "Paused", tone: "warning" },
   ending: { title: "Ends at renewal", tone: "warning" },
@@ -50,6 +94,7 @@ export function SubscriptionManagement({
   error,
   className,
 }: SubscriptionManagementProps) {
+  const { t } = useSubscriptionCopy()
   const [selected, setSelected] = useState<string>()
   const action = actions.find(({ id }) => selected === id)
   const originatingButton = useRef<HTMLButtonElement>(null)
@@ -63,13 +108,13 @@ export function SubscriptionManagement({
   }
 
   return (
-    <section aria-label="Subscription" className={clsx("limo-subscription-manager", className)}>
+    <section aria-label={t("Subscription")} className={clsx("limo-subscription-manager", className)}>
       <AdaptiveHeight contentClassName="limo-commerce-stack">
         <div className="limo-subscription-heading">
           <Heading level={3} size="sm">
             {planName}
           </Heading>
-          <Badge tone={state.tone}>{state.title}</Badge>
+          <Badge tone={state.tone}>{t(state.title)}</Badge>
         </div>
         {price != null && <Text size="sm">{price}</Text>}
         {nextDate && (
@@ -112,7 +157,7 @@ export function SubscriptionManagement({
         footer={
           <>
             <Button ref={backButton} size="sm" variant="secondary" onClick={close}>
-              Go back
+              {t("Go back")}
             </Button>
             <Button
               size="sm"
@@ -154,7 +199,7 @@ export interface OrderTrackingProps {
   className?: string
 }
 
-const milestoneStates: Record<OrderMilestoneStatus, { label: string; tone: Tone }> = {
+const milestoneStates: Record<OrderMilestoneStatus, { label: keyof typeof en; tone: Tone }> = {
   completed: { label: "Completed", tone: "success" },
   current: { label: "In progress", tone: "accent" },
   pending: { label: "Pending", tone: "neutral" },
@@ -165,19 +210,20 @@ export function OrderTracking({
   reference,
   milestones,
   onHelp,
-  helpLabel = "Get help",
-  emptyLabel = "No tracking updates",
+  helpLabel,
+  emptyLabel,
   className,
 }: OrderTrackingProps) {
+  const { t } = useSubscriptionCopy()
   const current = milestones
     .slice()
     .reverse()
     .find(({ status }) => status === "current" || status === "problem")
   return (
-    <section aria-label="Order tracking" className={clsx("limo-order-tracking", className)}>
+    <section aria-label={t("Order tracking")} className={clsx("limo-order-tracking", className)}>
       <div className="limo-subscription-heading">
         <Heading level={3} size="sm">
-          Delivery status
+          {t("Delivery status")}
         </Heading>
         {reference && (
           <Text as="span" size="sm" tone="muted">
@@ -187,7 +233,7 @@ export function OrderTracking({
       </div>
       <AdaptiveHeight>
         {milestones.length ? (
-          <ol className="limo-tracking-updates" aria-label="Tracking updates">
+          <ol className="limo-tracking-updates" aria-label={t("Tracking updates")}>
             {milestones.map((milestone) => {
               const state = milestoneStates[milestone.status]
               return (
@@ -200,7 +246,7 @@ export function OrderTracking({
                     <Text as="span" size="sm" weight="semibold">
                       {milestone.title}
                     </Text>
-                    <Badge tone={state.tone}>{state.label}</Badge>
+                    <Badge tone={state.tone}>{t(state.label)}</Badge>
                   </div>
                   {milestone.time && (
                     <Text tone="muted" size="xs">
@@ -218,14 +264,14 @@ export function OrderTracking({
           </ol>
         ) : (
           <Text size="sm" tone="muted">
-            {emptyLabel}
+            {emptyLabel ?? t("No tracking updates")}
           </Text>
         )}
       </AdaptiveHeight>
       {onHelp && (
         <div>
           <Button size="sm" variant="secondary" onClick={onHelp}>
-            {helpLabel}
+            {helpLabel ?? t("Get help")}
           </Button>
         </div>
       )}
