@@ -56,6 +56,10 @@ preview. Tests enter through the Cases gallery by default, with a standalone
 preview for the bilingual prop test. Set `LUMEN_ISOLATED=1` for a preview-only run. Set `LUMEN_PORT` to reuse a
 running local server.
 
+On a short screen the comparison header and footer stay visible. Touch or
+focus the comparison content and use End or Home to read the full table.
+Escape returns focus to Compare. Open baseline goes straight to the selected run.
+
 ## Languages
 
 Pass `locale="zh-CN"` to `LangfuseCase` or omit the prop for English. Change

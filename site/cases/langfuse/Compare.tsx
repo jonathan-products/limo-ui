@@ -151,6 +151,7 @@ function Delta({ value, format }: { value: number; format: (n: number) => string
   )
 }
 function Comparison({ a, b, scores, locale }: Localized & { a: Trace; b: Trace; scores: Scores }) {
+  const calls = a.spans.filter((call) => call.kind === "Model" || call.kind === "Tool")
   const copy = compareCopy[locale]
   return (
     <>
@@ -182,7 +183,7 @@ function Comparison({ a, b, scores, locale }: Localized & { a: Trace; b: Trace; 
         ))}
       </div>
       <table className="lf-breakdown">
-        <caption>{copy.differences}</caption>
+        <caption>{copy.differences(calls.length)}</caption>
         <thead>
           <tr>
             <th>{copy.observation}</th>
@@ -191,35 +192,33 @@ function Comparison({ a, b, scores, locale }: Localized & { a: Trace; b: Trace; 
           </tr>
         </thead>
         <tbody>
-          {a.spans
-            .filter((call) => call.kind === "Model" || call.kind === "Tool")
-            .map((call) => {
-              const other = b.spans.find((s) => s.id === call.id)!
-              return (
-                <tr key={call.id}>
-                  <th>
-                    {call.name}
-                    {call.name !== other.name && (
-                      <small>
-                        {" "}
-                        {copy.versus} {other.name}
-                      </small>
-                    )}
-                    {call.model && (
-                      <small>
-                        {call.model} {copy.versus} {other.model}
-                      </small>
-                    )}
-                  </th>
-                  <td>
-                    <Delta value={call.duration - other.duration} format={seconds} />
-                  </td>
-                  <td>
-                    <Delta value={call.cost - other.cost} format={money} />
-                  </td>
-                </tr>
-              )
-            })}
+          {calls.map((call) => {
+            const other = b.spans.find((s) => s.id === call.id)!
+            return (
+              <tr key={call.id}>
+                <th>
+                  {call.name}
+                  {call.name !== other.name && (
+                    <small>
+                      {" "}
+                      {copy.versus} {other.name}
+                    </small>
+                  )}
+                  {call.model && (
+                    <small>
+                      {call.model} {copy.versus} {other.model}
+                    </small>
+                  )}
+                </th>
+                <td>
+                  <Delta value={call.duration - other.duration} format={seconds} />
+                </td>
+                <td>
+                  <Delta value={call.cost - other.cost} format={money} />
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </>
@@ -261,32 +260,36 @@ export function Compare({
           <span>{copy.compare}</span>
         </Button>
       }
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => toggle(false)}>
+            {copy.closeComparison}
+          </Button>
+          <Button
+            onClick={() => {
+              toggle(false)
+              choose(baseline.id)
+            }}
+          >
+            {copy.openBaseline}
+          </Button>
+        </>
+      }
     >
-      <strong>
-        {trace.name} · {trace.id}
-      </strong>
-      <div className="lf-baseline">
-        <small>{copy.baseline}</small>
-        <Select
-          aria-label={copy.baseline}
-          options={candidates.map((t) => ({ value: t.id, label: t.name + " · " + t.id }))}
-          value={baseline.id}
-          onValueChange={setId}
-        />
-      </div>
-      <Comparison a={trace} b={baseline} scores={scores} locale={locale} />
-      <div className="lf-row lf-right">
-        <Button variant="secondary" onClick={() => toggle(false)}>
-          {copy.closeComparison}
-        </Button>
-        <Button
-          onClick={() => {
-            toggle(false)
-            choose(baseline.id)
-          }}
-        >
-          {copy.openBaseline}
-        </Button>
+      <div className="lf-comparison-body" role="region" aria-label={copy.compareTitle} tabIndex={0}>
+        <strong>
+          {trace.name} · {trace.id}
+        </strong>
+        <div className="lf-baseline">
+          <small>{copy.baseline}</small>
+          <Select
+            aria-label={copy.baseline}
+            options={candidates.map((t) => ({ value: t.id, label: t.name + " · " + t.id }))}
+            value={baseline.id}
+            onValueChange={setId}
+          />
+        </div>
+        <Comparison a={trace} b={baseline} scores={scores} locale={locale} />
       </div>
     </Dialog>
   )

@@ -342,7 +342,37 @@
   width: min(480px, 100% - 24px);
 }
 .limo-dialog.lf-compare {
+  --lf-edge: max(1rem, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  --lf-pad: var(--limo-space-6);
+  --lf-height: calc(100dvh - 2 * var(--lf-edge));
   width: min(680px, 100% - 24px);
+  max-height: var(--lf-height);
+  overflow: clip;
+}
+/* Bound the measured layout, leaving the title and actions at their natural heights. */
+.lf-compare .limo-surface-layout {
+  max-height: calc(var(--lf-height) - 2 * (var(--lf-pad) + 1px));
+}
+.lf-compare :is(.limo-surface-header, .limo-overlay-footer) {
+  flex: none;
+}
+.lf-comparison-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  gap: inherit;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+}
+.lf-compare .lf-comparison-body:focus-visible {
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.lf-compare .limo-overlay-footer {
+  border-top: 1px solid var(--lf-line);
+  padding-top: 12px;
 }
 .limo-dialog.lf-trends {
   width: min(565px, 100% - 24px);
@@ -484,8 +514,12 @@
     padding-inline-end: 12px;
   }
   .lf-surface.limo-dialog {
-    padding: 16px;
+    --lf-pad: 16px;
+    padding: var(--lf-pad);
     gap: 12px;
+  }
+  .lf-comparison-body {
+    gap: 10px;
   }
   .lf-deltas strong {
     font-size: 15px;

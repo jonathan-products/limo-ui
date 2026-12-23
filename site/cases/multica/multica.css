@@ -667,6 +667,8 @@
 @media (max-width: 570px) {
   .td-panel.limo-drawer {
     padding: 16px;
+    padding-block-end: max(16px, env(safe-area-inset-bottom));
+    scroll-padding-block-end: max(16px, env(safe-area-inset-bottom));
     gap: 12px;
   }
   .td-panel .td-detail {

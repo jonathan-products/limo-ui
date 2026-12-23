@@ -11,7 +11,10 @@ it("provides a nonempty translation for every comparison, metric and evaluation 
   const zh = compareCopy["zh-CN"]
   expect(Object.keys(zh).sort()).toEqual(Object.keys(compareCopy.en).sort())
   expect(Object.keys(zh.chart).sort()).toEqual(Object.keys(compareCopy.en.chart).sort())
-  for (const value of [...Object.values(zh), ...Object.values(zh.chart)]) {
+  const { differences, ...labels } = zh
+  expect(differences(1)).toContain("1 次调用")
+  expect(compareCopy.en.differences(1)).toContain("1 call ·")
+  for (const value of [...Object.values(labels), ...Object.values(zh.chart)]) {
     if (typeof value === "string") expect(value).toMatch(/\p{Script=Han}/u)
     if (typeof value === "function") expect(value("X")).toMatch(/\p{Script=Han}/u)
   }
@@ -42,8 +45,12 @@ it("uses only supplied traces, preserves ratings and disables a missing baseline
   click("对比")
   expect(screen.getByRole("dialog")).toHaveTextContent("错误")
   expect(screen.getByRole("dialog")).toHaveTextContent("差评")
+  const calls = rows[0].spans.filter((span) => ["Model", "Tool"].includes(span.kind))
+  const table = screen.getByRole("table", { name: calls.length + " 次调用 · 当前值减去基准值" })
+  expect(table.querySelectorAll("tbody tr")).toHaveLength(calls.length)
   view.rerender(createElement(Compare, { ...props, locale: "en" }))
   expect(screen.getByRole("dialog")).toHaveTextContent("Poor")
+  expect(screen.getByRole("table", { name: calls.length + " calls · current minus baseline" })).toBe(table)
   view.rerender(createElement(Compare, { ...props, locale: "zh-CN" }))
   click("打开基准")
   expect(choose).toHaveBeenCalledWith(rows[1].id)
