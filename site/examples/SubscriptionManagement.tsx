@@ -7,14 +7,13 @@ const en = {
   "Dec 31": "Dec 31",
   "Access ends": "Access ends",
   Renews: "Renews",
-  "Keep subscription": t("Keep subscription"),
-  "Keep the Team plan?": t("Keep the Team plan?"),
-  "Your plan will renew on Dec 31.": t("Your plan will renew on Dec 31."),
-  "Cancel subscription": t("Cancel subscription"),
-  "Cancel the Team plan?": t("Cancel the Team plan?"),
-  "Access continues through Dec 31. This sample updates only your preview.": t(
+  "Keep subscription": "Keep subscription",
+  "Keep the Team plan?": "Keep the Team plan?",
+  "Your plan will renew on Dec 31.": "Your plan will renew on Dec 31.",
+  "Cancel subscription": "Cancel subscription",
+  "Cancel the Team plan?": "Cancel the Team plan?",
+  "Access continues through Dec 31. This sample updates only your preview.":
     "Access continues through Dec 31. This sample updates only your preview.",
-  ),
 }
 const copy = {
   en,
