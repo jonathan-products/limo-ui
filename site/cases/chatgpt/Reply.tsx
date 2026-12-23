@@ -1,4 +1,4 @@
-import { memo } from "react"
+import { memo, useState } from "react"
 import {
   AITask,
   AdaptiveHeight,
@@ -28,6 +28,18 @@ export function Mark() {
         />
       ))}
     </svg>
+  )
+}
+
+function ActivityDetails({ calls }: { calls: InspectedToolCall[] }) {
+  const [selected, setSelected] = useState("find")
+  return (
+    <ToolCallInspector
+      calls={calls}
+      value={selected}
+      onSelectionChange={setSelected}
+      className={selected === "find" ? "folio-lookup" : undefined}
+    />
   )
 }
 
@@ -66,6 +78,7 @@ function Activity({ turn }: { turn: Turn }) {
   return (
     <Dialog
       title="Tool activity"
+      className="folio-activity"
       trigger={
         <Button variant="ghost" size="sm" className="folio-tools" aria-label={label}>
           <Waypoints size={14} aria-hidden />
@@ -82,7 +95,7 @@ function Activity({ turn }: { turn: Turn }) {
             call.status === "completed" ? "complete" : call.status === "running" ? "running" : "pending",
         }))}
       />
-      <ToolCallInspector calls={calls} />
+      <ActivityDetails calls={calls} />
     </Dialog>
   )
 }

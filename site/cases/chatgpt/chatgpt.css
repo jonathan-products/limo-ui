@@ -216,6 +216,17 @@
   color: var(--limo-muted);
   gap: 5px;
 }
+.limo-dialog.folio-activity {
+  width: min(40rem, 100% - 2rem);
+}
+/* Both inputs and the lookup result are prose. Keep generated CSS and JSON preformatted. */
+.folio-activity .limo-tool-inspector pre:first-of-type,
+.folio-activity .folio-lookup pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-block-size: none;
+  font: 1rem/1.5 var(--limo-font);
+}
 .folio-colors {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

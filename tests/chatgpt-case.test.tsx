@@ -19,6 +19,23 @@ function start(text: string) {
 
 afterEach(() => vi.useRealTimers())
 
+it("keeps the selected tool while its output arrives and can return to the original notes", () => {
+  vi.useFakeTimers()
+  render(<ChatGPTCase />)
+  start("Coastal journal")
+  fireEvent.click(button("1 of 2 · Searching notes…"))
+  const details = screen.getByRole("region", { name: "Tool calls" })
+  const build = within(details).getByRole("button", { name: /Build tokens/ })
+  fireEvent.click(build)
+  expect(details).toHaveTextContent("No output")
+  advance(10000)
+  expect(build).toHaveAttribute("aria-pressed", "true")
+  expect(within(details).getByLabelText("Tool output")).toHaveTextContent("--ink: #173B50")
+  fireEvent.click(within(details).getByRole("button", { name: /Search notes/ }))
+  expect(within(details).getByLabelText("Tool input")).toHaveTextContent("Coastal journal")
+  expect(within(details).getByLabelText("Tool output")).toHaveTextContent(/past the breakers\.$/)
+})
+
 it("stops partial output permanently, then regenerates a single answer", () => {
   vi.useFakeTimers()
   render(<ChatGPTCase />)

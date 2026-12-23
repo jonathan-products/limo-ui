@@ -24,6 +24,7 @@ From the repository root run `npm run dev -- --host 127.0.0.1 --port 57327 --str
 | Read during generation   | Focused log and scroll position | Home goes to the beginning. New output leaves a detached reader in place. Jump to latest returns focus to the log.       |
 | Wrap or shorten a draft  | Header and caret                | The composer adapts in both directions. A rapid reversal starts from the current height.                                 |
 | Inspect sources or calls | Opening control                 | Escape restores focus. The narrow drawer keeps navigation reachable by touch.                                            |
+| Read tool activity       | Selected tool and focused field | Inputs and notes wrap. Tab reaches both fields. CSS and JSON preserve indentation and scroll inside the output.          |
 | Switch threads           | Detached transcript             | Return to the stored scroll offset and the selected preview or code view. A late file read cannot update another thread. |
 | Keyboard opens           | Visible composer                | Keep the send control above the visual viewport edge without intercepting pinch zoom.                                    |
 | Switch result view       | Preview and Code buttons        | Content below the switch adapts to the new height. Reduced motion goes directly to the target.                           |

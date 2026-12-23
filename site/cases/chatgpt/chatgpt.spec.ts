@@ -38,6 +38,45 @@ test("inspect citations and tools, copy code and return to a rated chat", async 
   await expect(button("Helpful")).toHaveAttribute("aria-pressed", "true")
 })
 
+for (const width of [1440, 390]) {
+  test(`tool activity shows full notes and keeps code keyboard accessible at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    if (width === 390) await page.getByRole("button", { name: "Switch to dark theme" }).click()
+    const trigger = page.getByRole("button", { name: "Used 2 tools" })
+    const dialog = page.getByRole("dialog", { name: "Tool activity" })
+    const build = dialog.getByRole("button", { name: /Build tokens/ })
+    const input = dialog.getByLabel("Tool input")
+    const output = dialog.getByLabel("Tool output")
+    await trigger.press("Enter")
+    await expect(input).toHaveText(/Include the CSS variables\.$/)
+    await expect(output).toHaveText(/just past the breakers\.$/)
+    for (const field of [input, output, dialog]) {
+      await expect(field).toBeInViewport({ ratio: 1 })
+      expect(
+        await field.evaluate(
+          (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+        ),
+      ).toBe(true)
+    }
+    await build.press("Tab")
+    await expect(input).toBeFocused()
+    await page.keyboard.press("Tab")
+    await expect(output).toBeFocused()
+    await build.press("Enter")
+    await expect(output).toContainText("--ink: #173B50")
+    await expect(output).toHaveCSS("white-space", "pre")
+    await page.keyboard.press("Tab")
+    await page.keyboard.press("Tab")
+    await expect(output).toBeFocused()
+    await page.keyboard.press("Escape")
+    await expect(trigger).toBeFocused()
+    await trigger.press("Enter")
+    await expect(output).toHaveText(/just past the breakers\.$/)
+  })
+}
+
 test("stream without stealing scroll, stop and retry with a single user turn", async ({ page }) => {
   const input = page.getByRole("textbox", { name: "Message" })
   const log = page.getByRole("log")
