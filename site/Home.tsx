@@ -63,6 +63,7 @@ export default function Home() {
         </div>
       </section>
       <div className="home-more">
+        <a href="https://limoui.com/guides/ai-chat/">Read component and case guides <ArrowRight size={16} /></a>
         <a href="#/playground">
           Open playground <ArrowRight size={16} />
         </a>
