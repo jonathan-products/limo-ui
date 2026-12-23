@@ -66,6 +66,22 @@
   /* Switch ink and surface together when the surrounding theme changes. */
   transition: border-color var(--limo-fast);
 }
+/* Keep focus, press and resize feedback without fading through the opposite palette. */
+.it-app .limo-button {
+  transition: transform var(--limo-duration) var(--limo-spring);
+}
+.it-app .limo-segmented > .limo-check-label {
+  transition-property: border-color;
+}
+.it-app .limo-select {
+  transition:
+    border-color var(--limo-fast) var(--limo-ease),
+    box-shadow var(--limo-ring-motion),
+    border-radius var(--limo-duration) var(--limo-ease),
+    padding var(--limo-field-resize, 0s) var(--limo-ease),
+    height var(--limo-field-resize, 0s) var(--limo-ease),
+    gap var(--limo-field-resize, 0s) var(--limo-ease);
+}
 :is(.it-app, .it-overlay) button:focus-visible {
   outline: 2px solid var(--it-blue);
   outline-offset: 2px;
