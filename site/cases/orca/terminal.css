@@ -1,0 +1,94 @@
+.oc-terminal-root {
+  --oc-terminal-font: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--limo-bg);
+  color: var(--limo-fg);
+  font: 400 12.5px/1.65 var(--oc-terminal-font);
+}
+.oc-terminal-log {
+  overflow: auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px 16px;
+  direction: ltr;
+}
+.oc-terminal-log:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+.oc-terminal-log [data-tone="command"] {
+  font-weight: 600;
+}
+.oc-terminal-log [data-tone="command"]:not(:first-child) {
+  margin-top: 10px;
+}
+.oc-terminal-log [data-tone="command"] span,
+.oc-terminal-entry > span {
+  color: var(--limo-accent);
+}
+.oc-terminal-log [data-tone="success"] {
+  color: var(--limo-success);
+}
+.oc-terminal-log [data-tone="error"] {
+  color: var(--limo-danger);
+}
+.oc-terminal-log [data-tone="muted"] {
+  color: var(--limo-muted);
+}
+.oc-terminal-shortcuts,
+.oc-terminal-entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+}
+.oc-terminal-shortcuts {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.oc-terminal-shortcuts .limo-button {
+  --limo-inset: 9px;
+  font: inherit;
+  font-size: 12px;
+  box-shadow: none;
+}
+.oc-terminal-entry {
+  grid-row: 3;
+  border-top: 1px solid var(--limo-border);
+  padding-block: 4px;
+  background: color-mix(in srgb, var(--limo-subtle) 52%, var(--limo-bg));
+}
+.oc-terminal-entry > span {
+  flex: none;
+  max-width: 33%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.oc-terminal-entry .limo-input {
+  flex: 1;
+  padding-inline: 4px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font: inherit;
+}
+.oc-terminal-entry .limo-input:focus {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .oc-terminal-root .limo-button {
+    --limo-size: 38px;
+  }
+  .oc-terminal-entry .limo-input {
+    font-size: 16px;
+  }
+}

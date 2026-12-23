@@ -1,0 +1,66 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { it, expect, afterEach, beforeEach } from "vitest"
+import { OrcaCase } from "./OrcaCase"
+
+beforeEach(() => {
+  render(<OrcaCase />)
+})
+afterEach(cleanup)
+const btn = (name: string | RegExp) => screen.getByRole("button", { name })
+const click = (name: string | RegExp) => fireEvent.click(btn(name))
+function fill(label: string, text: string) {
+  const field = screen.getByLabelText(label)
+  fireEvent.change(field, { target: { value: text } })
+  return field
+}
+it("filters, switches and restores the right change and both drafts", () => {
+  fill("Search worktrees", "empty")
+  expect(screen.getByText("No worktrees found")).toBeVisible()
+  fill("Search worktrees", "")
+  fill("Ask agent", "status")
+  click("Add passenger")
+  click("Terminal")
+  fill("Local command", "check")
+  click(/Port search/)
+  expect(screen.getByLabelText("Ask agent")).toHaveValue("")
+  click(/Bike fares/)
+  expect(screen.getByLabelText("Local command")).toHaveValue("check")
+  expect(screen.getByLabelText("Total fare")).toHaveTextContent("$40.00")
+  click("Chat")
+  fireEvent.keyDown(screen.getByLabelText("Ask agent"), { key: "Enter" })
+  expect(screen.getByText(/fix\/fare-1 · Local Mac/)).toBeVisible()
+})
+it("keeps disconnected runtime evidence visible and restores the task controls", () => {
+  click(/Port search/)
+  click("Resume")
+  click("Disconnect remote")
+  expect(screen.getByLabelText("Ask agent")).toBeDisabled()
+  click("Reconnect")
+  click("Pause")
+  expect(btn("Resume")).toBeEnabled()
+  click(/Boarding time/)
+  click("Retry checks")
+  click("Trace")
+  expect(screen.getByText(/Retrying checks/)).toBeVisible()
+})
+it("opens the fleet and selects a worker before docking", () => {
+  click("Agent monitor")
+  const dialog = screen.getByRole("complementary", { name: "Agent monitor" })
+  fireEvent.click(within(dialog).getByRole("button", { name: /fix\/route-2/ }))
+  expect(btn("Resume")).toBeEnabled()
+  click("Close panel")
+})
+it("opens a new failing run using a fresh branch and can split the terminal", async () => {
+  click("New task")
+  const dialog = await screen.findByRole("dialog")
+  fireEvent.click(within(dialog).getByRole("switch", { name: "Fail the first check" }))
+  click("Launch agent")
+  expect(screen.getAllByText("fix/fare-4").length).toBeGreaterThan(0)
+  click("Split terminal")
+  expect(screen.getByLabelText("Local command")).toBeVisible()
+  fireEvent.keyDown(fill("Local command", "status"), { key: "Enter" })
+  expect(screen.getByText(/fix\/fare-4 · Local Mac/)).toBeVisible()
+  click("Close split")
+  click("Diff")
+  expect(screen.getByRole("region", { name: "File changes" })).toBeVisible()
+})
