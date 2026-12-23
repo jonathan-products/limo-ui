@@ -47,9 +47,9 @@ Repeat these sequences with reduced motion. The selection and focus must move im
 
 | Workspace | Trigger and observable result |
 | --- | --- |
-| Relay | Match the preview titles and initials to the rows. Reverse row selection and check each comment draft. Open commands from a row, choose Create and cancel. Focus returns to that row. Escape from the bulk action bar restores the selection toggle. Check that the compact Commands label leaves room for New issue. |
+| Relay | Match the preview titles and initials to the rows. Reverse row selection and check each comment draft. Open commands from a row, choose Create and cancel. Focus returns to that row. Escape from the bulk action bar restores the selection toggle. Check that the compact Commands label leaves room for New issue. In the In progress filter, complete two issues. Undo typing in Search, then tap the batch Undo button. Both checked rows return, the first has focus and the untouched row stays clear. |
 | Feedback digest | Remove the first node of a multiselection and extend the selection again. Test a step with a timeout, retry it and run the whole graph. Stop with completed spans, wait past the last tick and restart. Only findings receive checklist boxes. On narrow screens Canvas returns to the selected card. Locate followed by immediate navigation must leave no pending focus change. |
-| Folio | Open and dismiss search twice from the composer. Check the toolbar and Source keep their own focus. Inspect tool input and output at 390 px. Notes wrap and code scrolls horizontally on focus. Stop a response, change threads and return to the draft. Verify the preview and code agree without moving the composer offscreen. |
+| Folio | Open and dismiss search twice from the composer. Check the toolbar and Source keep their own focus. Inspect tool input and output at 390 px. Notes wrap and code scrolls horizontally on focus. Stop a response, change threads and return to the draft. Verify that an imported accent matches the preview, Build tokens output and copied CSS. Switching threads mid-stream leaves a stopped reply and cancelled tool in the original thread, with the destination draft intact. |
 
 
 ## Acceptance checklist

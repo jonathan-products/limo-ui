@@ -21,9 +21,20 @@ import {
   canApply,
   type BatchAction,
   type View,
+  type Filters,
 } from "./issues"
 import "./linear.css"
 import "./relay-actions.css"
+
+interface BatchUndo {
+  previous: Issue[]
+  message: string
+  checked: string[]
+  view: View
+  query: string
+  filters: Filters
+  order: (typeof orders)[number]
+}
 
 export function LinearCase() {
   const [issues, setIssues] = useState(initialIssues)
@@ -36,7 +47,7 @@ export function LinearCase() {
   const [creating, setCreating] = useState(false)
   const [initial, setInitial] = useState(() => defaults(view, filters))
   const [batch, setBatch] = useState<string[] | null>(null)
-  const [undo, setUndo] = useState<{ previous: Issue[]; message: string } | null>(null)
+  const [undo, setUndo] = useState<BatchUndo | null>(null)
   const [commandId, setCommandId] = useState<string>()
   const commandIssue = issues.find((issue) => issue.id === commandId)
   const filtered = Boolean(query.trim() || Object.values(filters).some(Boolean))
@@ -54,12 +65,13 @@ export function LinearCase() {
   const root = useRef<HTMLDivElement>(null)
   const returnTo = useRef<HTMLElement | null>(null)
   const previous = useRef<HTMLButtonElement | null>(null)
-  const focus = useRef<"details" | "row" | "reveal" | null>(null)
+  const focus = useRef<"details" | "row" | "reveal" | "batch" | null>(null)
 
   useLayoutEffect(() => {
     if (!focus.current) return
     const row = root.current?.querySelector<HTMLButtonElement>('.relay-row[aria-pressed="true"]')
-    if (focus.current === "reveal") row?.scrollIntoView({ block: "nearest" })
+    if (focus.current === "batch") row?.focus()
+    else if (focus.current === "reveal") row?.scrollIntoView({ block: "nearest" })
     else if (focus.current === "details") {
       heading.current?.focus({ preventScroll: true })
       row?.scrollIntoView({ block: "nearest" })
@@ -78,10 +90,30 @@ export function LinearCase() {
     const next = applyBatch(issues, checked, action, Date.now())
     const count = next.filter((item, i) => item !== issues[i]).length
     const verb = action === "assign" ? "assigned to you" : "completed"
-    setUndo({ previous: issues, message: count + " issue" + (count === 1 ? "" : "s") + " " + verb })
+    setUndo({
+      previous: issues,
+      checked: checked.map((issue) => issue.id),
+      view,
+      query,
+      filters,
+      order,
+      message: count + " issue" + (count === 1 ? "" : "s") + " " + verb,
+    })
     setIssues(next)
     setBatch(null)
     search.current?.focus()
+  }
+  function restoreBatch() {
+    if (!undo) return
+    setIssues(undo.previous)
+    setView(undo.view)
+    setQuery(undo.query)
+    setFilters(undo.filters)
+    sort(undo.order)
+    // Do not reopen a detail the user closed. On compact screens it would hide the batch.
+    setBatch(undo.checked)
+    focus.current = "batch"
+    setUndo(null)
   }
   function open(issue: Issue) {
     if (selection === issue.id) {
@@ -343,11 +375,7 @@ export function LinearCase() {
               setBatch={setBatch}
               run={runBatch}
               message={undo?.message}
-              restore={() => {
-                if (undo) setIssues(undo.previous)
-                setUndo(null)
-                search.current?.focus()
-              }}
+              restore={restoreBatch}
               dismiss={() => {
                 setUndo(null)
                 search.current?.focus()

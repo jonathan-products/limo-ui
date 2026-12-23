@@ -215,8 +215,13 @@ test("composer growth reverses without moving the header", async ({ page }) => {
   expect(await header.boundingBox()).toEqual(top)
 })
 
-test("import, recover, remove, and use a local accent without losing a draft", async ({ page }) => {
+test("import, recover and match the local accent across preview, tools and copied CSS", async ({
+  page,
+  context,
+}, info) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
   const input = page.getByRole("textbox", { name: "Message" })
+  await page.setViewportSize({ width: 1440, height: 900 })
   await input.fill("A rose invitation")
   const attach = async (body: string) =>
     page
@@ -235,6 +240,22 @@ test("import, recover, remove, and use a local accent without losing a draft", a
   await expect(page.getByRole("button", { name: "Remove palette" })).toBeVisible()
   await input.press("Enter")
   await expect(page.getByRole("button", { name: "Copy Accent #ED0044" })).toBeVisible({ timeout: 10000 })
+  const reply = page.locator(".folio-reply").last()
+  await expect(reply.locator(".folio-sun")).toHaveCSS("background-color", "rgb(237, 0, 68)")
+  await page.screenshot({ animations: "disabled", path: info.outputPath("import-preview.png") })
+  await reply.getByRole("button", { name: "Used 2 tools" }).click()
+  await expect(page.getByLabel("Tool input")).toHaveText("rose.css")
+  await expect(page.getByLabel("Tool output")).toHaveText("#ED0044")
+  await page.getByRole("button", { name: /Build tokens/ }).click()
+  const css = await page.getByLabel("Tool output").innerText()
+  expect(css).toContain("--accent: #ED0044;")
+  await page.getByLabel("Tool output").scrollIntoViewIfNeeded()
+  await page.screenshot({ animations: "disabled", path: info.outputPath("import-tools.png") })
+  await page.keyboard.press("Escape")
+  await reply.getByRole("button", { name: "Code", exact: true }).click()
+  await expect(reply.locator("code")).toHaveText(css)
+  await reply.getByRole("button", { name: "Copy code", exact: true }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(css)
   await page.getByRole("button", { name: "Color source" }).click()
   await expect(page.getByText("Local attachment")).toBeVisible()
 })
@@ -275,4 +296,39 @@ test("keep the mobile composer inside a reduced visual viewport", async ({ page 
     window.visualViewport!.dispatchEvent(new Event("resize"))
   })
   await expect.poll(() => send.evaluate((el) => el.getBoundingClientRect().bottom)).toBeGreaterThan(700)
+})
+
+test("switching mid-stream keeps the stopped reply and tool evidence with its origin", async ({
+  page,
+}, info) => {
+  const chat = (name: string) => page.getByRole("button", { name, exact: true })
+  const log = page.getByRole("log")
+  const input = page.getByRole("textbox", { name: "Message" })
+  await chat("Twilight poster series").click()
+  const other = await log.innerText()
+  await input.fill("Draft in Twilight")
+  await chat("Coastal color palette").click()
+  await page.clock.install({ time: new Date("2026-01-01T10:00:00Z") })
+  await page.clock.pauseAt(new Date("2026-01-01T10:00:01Z"))
+  await input.fill("A forest theme for the hiking club")
+  await input.press("Enter")
+  await page.clock.runFor(1455)
+  const reply = log.locator(".folio-reply").last()
+  const partial = await reply.locator("p").innerText()
+  expect(partial).toContain("Pair fir")
+  await expect(chat("Stop response")).toBeVisible()
+  await chat("Twilight poster series").click()
+  await page.clock.runFor(10000)
+  await expect(input).toHaveValue("Draft in Twilight")
+  expect(await log.innerText()).toBe(other)
+  await expect(chat("Stop response")).toHaveCount(0)
+  await chat("Coastal color palette").click()
+  await expect(reply.getByRole("button", { name: "Stopped" })).toBeVisible()
+  await expect(reply.locator("p")).toHaveText(partial)
+  await expect(reply.getByRole("button", { name: "Copy code" })).toHaveCount(0)
+  await expect(chat("Regenerate response")).toBeVisible()
+  await chat("Stopped").click()
+  await page.clock.runFor(500)
+  await expect(page.getByRole("region", { name: "Tool calls" })).toContainText("Cancelled")
+  await page.screenshot({ animations: "disabled", path: info.outputPath("switch-stopped.png") })
 })

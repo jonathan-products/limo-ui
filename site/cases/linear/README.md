@@ -13,7 +13,7 @@ Open `#/cases/linear` to try the integrated workspace. The case uses AppShell, C
 - Pick a project or personal view. Search matches issue ID, title, description, project or assignee. Filter by status, priority and assignee together, then sort by status, priority, last update or creation order.
 - Open RLY-128, edit the title and description, check a step and add a comment. Each change adds a timestamped event. Mark done and reopen to resume the previous status. When an edit removes the issue from the current list, the detail stays open. Close it to return to the search field.
 - Choose New issue or use the plus sign in a status group. The form takes defaults from the project, group and filters. Creation clears filters and switches views only when the new task would otherwise be hidden.
-- In Unassigned, enter selection mode and select all matches. Assign the selection to yourself and undo from the empty list. Undo is available until dismissed or another write occurs. Changing the search, view or filters clears the selection.
+- In Unassigned, enter selection mode and select all matches. Assign the selection to yourself and undo from the empty list. Undo restores the original view, search, filters, order and checked issues. Focus returns to the first checked row in that order. The action is available until dismissed or another write occurs. Changing the search, view or filters clears the selection.
 
 | Shortcut | Action |
 | --- | --- |
@@ -23,6 +23,7 @@ Open `#/cases/linear` to try the integrated workspace. The case uses AppShell, C
 | Enter / X on a row | Open details or toggle membership in the batch |
 | E in details | Edit title and description |
 | Command or Control + Enter in a comment | Post the comment |
+| Command or Control + Z in a text field | Use the browser’s native text undo. The batch Undo button remains available. |
 | Escape | Dismiss the current overlay, cancel selection or return from details |
 
 ## Design review
