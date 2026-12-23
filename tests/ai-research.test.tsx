@@ -299,3 +299,20 @@ it("localizes research status, citation navigation and preview without modifying
   expect(screen.getByRole("button", { name: "Retry Read original" })).toBeVisible()
   expect(screen.getByRole("button", { name: "Citation 1: Field guide" })).toBe(trigger)
 })
+
+it("can name a knowledge result by its full visible metadata without changing the title-only default", () => {
+  const docs = [
+    {
+      id: "guide",
+      title: "Field guide",
+      description: "Ready",
+      collection: "studio",
+      collectionLabel: "Design",
+    },
+  ]
+  const props = { label: "Knowledge base", documents: docs, onSelect: vi.fn() }
+  const { rerender } = render(<KnowledgeBaseBrowser {...props} />)
+  expect(screen.getByRole("button")).toHaveAccessibleName("Field guide")
+  rerender(<KnowledgeBaseBrowser {...props} includeMetadataInName />)
+  expect(screen.getByRole("button")).toHaveAccessibleName("Field guide Ready Design")
+})

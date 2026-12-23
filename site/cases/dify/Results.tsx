@@ -77,7 +77,7 @@ function Cards({
             <Button
               variant="ghost"
               size="sm"
-              aria-label={t.inspect + " " + (i + 1)}
+              aria-label={t.why + " · " + t.inspect + " " + (i + 1)}
               onClick={() => inspect({ hit, run })}
             >
               {t.why}
@@ -151,7 +151,8 @@ function Param({ run, t }: { run: Run; t: Words }) {
   const o = run.options
   return (
     <span>
-      #{run.id} · {o.hybrid ? t.hybrid + " " + o.weight + "%" : t.keyword} · K {o.limit} · ≥ {o.threshold}%
+      #{run.id} · {o.hybrid ? t.hybrid + " " + o.weight + "%" : t.keyword} · K {o.limit} · ≥&nbsp;
+      {o.threshold}%
     </span>
   )
 }
@@ -201,7 +202,16 @@ function Comparison({
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label={t.inspectLabel + " " + (i + 1) + " " + (j ? t.current : t.baseline)}
+                      aria-label={
+                        t.inspectLabel +
+                        " " +
+                        (i + 1) +
+                        " " +
+                        (j ? t.current : t.baseline) +
+                        " · " +
+                        h.score +
+                        "%"
+                      }
                       onClick={() => inspect({ hit: h, run: j ? run : prior })}
                     >
                       {h.score}%<ChevronRight size={14} />

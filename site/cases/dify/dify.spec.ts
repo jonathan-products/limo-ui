@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 const integrated = process.env.DIFY_INTEGRATED === "1"
 async function open(page: Page, locale = "en") {
@@ -41,7 +42,7 @@ async function fits(page: Page) {
 test("explains terms, switches to the prior score and protects a changed query", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await open(page)
-  const inspect = button(page, "Inspect result 2")
+  const inspect = button(page, "Why this matched · Inspect result 2")
   await inspect.press("Enter")
   const detail = page.getByRole("dialog")
   await expect(detail).toContainText("gift → present")
@@ -50,7 +51,7 @@ test("explains terms, switches to the prior score and protects a changed query",
   await expect(inspect).toBeFocused()
   await button(page, "Compare").click()
   await expect(page.getByText("+15 pp")).toBeVisible()
-  await button(page, "Inspect chunk 2 Baseline").click()
+  await button(page, /^Inspect chunk 2 Baseline · \d+%$/).click()
   await expect(detail).toContainText("50%")
   await page.keyboard.press("Escape")
   await page.getByRole("slider", { name: "Score threshold" }).press("End")
@@ -61,11 +62,11 @@ test("explains terms, switches to the prior score and protects a changed query",
   await expect(page.locator(".pf-output")).toBeFocused()
   await query.fill("")
   await expect(button(page, "Lower threshold and retry")).toHaveCount(0)
-  await button(page, "Restore test 3").click()
+  await button(page, /^Restore test #3 /).click()
   await button(page, "Lower threshold and retry").click()
   await expect(page.getByText("No matching chunks")).toHaveCount(0)
   await expect(page.getByRole("slider", { name: "Score threshold" })).toHaveAttribute("aria-valuenow", "0")
-  await button(page, "Restore test 1").click()
+  await button(page, /^Restore test #1 /).click()
   await expect(page.getByRole("radio", { name: "Keyword" })).toBeChecked()
   await fits(page)
 })
@@ -88,7 +89,7 @@ test("preview, cancel, publish, re-split and inspect the old version", async ({ 
   await field(page, "Test query").fill("ribbon")
   await button(page, "Run test").click()
   await expect(chunks).toHaveCount(1)
-  await button(page, "Holiday gift policy").click()
+  await button(page, /^Holiday gift policy /).click()
   await page.getByRole("radio", { name: "Length", exact: true }).click()
   await page.getByRole("slider", { name: "Max length" }).press("Home")
   await expect(chunks).toHaveCount(2)
@@ -97,11 +98,11 @@ test("preview, cancel, publish, re-split and inspect the old version", async ({ 
   await button(page, "Back to test").click()
   await button(page, "Run test").click()
   await button(page, "Compare").click()
-  await button(page, "Inspect chunk 1 Baseline").click()
+  await button(page, /^Inspect chunk 1 Baseline · \d+%$/).click()
   await expect(page.getByRole("dialog")).toContainText("v1")
   await expect(page.locator(".pf-source[data-target=true]")).toHaveText(/ribbon wraps$/)
   await page.keyboard.press("Escape")
-  await button(page, "Inspect chunk 1 Selected").click()
+  await button(page, /^Inspect chunk 1 Selected · \d+%$/).click()
   await expect(page.getByRole("dialog")).toContainText("v2")
   await expect(page.locator(".pf-source[data-target=true]")).toContainText("fold packing paper")
   await fits(page)
@@ -174,4 +175,29 @@ test("restores focus after closing and reversing a motion-enabled drawer", async
     .toBe(0)
   await page.keyboard.press("Escape")
   await expect(toggle).toBeFocused()
+})
+test("narrow comparison keeps threshold signs with percentages", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await open(page)
+  await button(page, "Compare").click()
+  const params = page.locator(".pf-comparison > .pf-pair span")
+  await expect(params).toHaveCount(2)
+  const lines = await params.evaluateAll((nodes) =>
+    nodes.map((el) => {
+      const text = Array.from(el.childNodes).find((node) => node.textContent?.includes("≥")) as Text,
+        range = document.createRange()
+      range.setStart(text, text.data.indexOf("≥"))
+      range.setEndAfter(el.lastChild!)
+      return new Set([...range.getClientRects()].map((rect) => rect.top)).size
+    }),
+  )
+  expect(lines).toEqual([1, 1])
+})
+test("retrieval results meet accessibility checks", async ({ page }) => {
+  await open(page)
+  const report = await new AxeBuilder({ page })
+    .include(".pf-case")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze()
+  expect(report.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
 })

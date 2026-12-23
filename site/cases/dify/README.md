@@ -19,7 +19,7 @@ The public Dify references for the workflow are [chunking and cleaning](https://
 - The last 20 runs retain their own documents and options. Comparison chooses the closest earlier identical trimmed query. It pairs equal passages within each document once, then matches edits at the same starting offset. Rank, score or text changes are flagged. Unpaired entries are added or dropped.
 - No file parsing, model inference, vector database, parent-child splitting, reranker or remote write. The scores describe this small dictionary only.
 
-## Integration handoff
+## Site registration
 
 ```ts
 {
@@ -41,7 +41,7 @@ Load the named `DifyCase` export from `./dify/DifyCase`. Optional `locale` overr
 ./dify/{dify,responsive}.css
 ```
 
-Catalog references are `KnowledgeBaseBrowser`, `DocumentIndexingStatus`, `Button`, `Drawer`, `EmptyState`, `Field`, `Input`, `Segmented`, `Slider` and `Textarea`. The existing `AdaptiveHeight` helper handles changing content. No additional package API is required. The integrating owner supplies the case illustration, registry and roadmap changes.
+Catalog references are `KnowledgeBaseBrowser`, `DocumentIndexingStatus`, `Button`, `Drawer`, `EmptyState`, `Field`, `Input`, `Segmented`, `Slider` and `Textarea`. The existing `AdaptiveHeight` helper handles changing content. Document rows use `includeMetadataInName` so speech input can match the visible title and indexing status. Open `#/cases/dify` from the gallery.
 
 ## Verification and motion
 
@@ -53,4 +53,4 @@ CHOKIDAR_USEPOLLING=1 node_modules/.bin/playwright test -c site/cases/dify/playw
 
 For the independent entry use `/site/cases/dify/preview.html?lang=zh-CN` on a local Vite server. For a registered site set `DIFY_INTEGRATED=1`, `DIFY_PREVIEW=1` and `DIFY_PORT` to the running preview port. The same tests enter through Cases.
 
-Design review handoff for the shared checklist — the results region keeps the query and badges above changing hits. The editor footer stays available on either phone pane. A completed import keeps keyboard focus on the action or the current control. Library and explanation drawers enter from their edges, reverse on Escape and restore focus. Reduced motion uses Limo defaults and preserves the job timer. Recheck the 320px footer and both languages when changing copy.
+The results region keeps the query and badges above changing hits. The editor footer stays available on either phone pane. A completed import keeps keyboard focus on the action or the current control. Library and explanation drawers enter from their edges, reverse on Escape and restore focus. Reduced motion uses Limo defaults and preserves the job timer. Recheck the 320px footer and both languages when changing copy.

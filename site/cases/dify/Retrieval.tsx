@@ -142,7 +142,6 @@ export function Retrieval(props: Control & { focusResults: () => void }) {
         {state.runs.map((run) => (
           <Button
             key={run.id}
-            aria-label={t.restore + " " + run.id}
             aria-pressed={state.current === run.id}
             variant="ghost"
             onClick={() => {
@@ -151,12 +150,14 @@ export function Retrieval(props: Control & { focusResults: () => void }) {
               focusResults()
             }}
           >
-            <span>#{run.id}</span>
+            <span>
+              <i className="pf-action">{t.restore} </i>#{run.id}
+            </span>
             <span>
               {run.query}
               <small>
                 {run.options.hybrid ? t.hybrid + " " + run.options.weight + "%" : t.keyword} · K{" "}
-                {run.options.limit} · ≥ {run.options.threshold}%
+                {run.options.limit} · ≥&nbsp;{run.options.threshold}%
               </small>
             </span>
             <small>

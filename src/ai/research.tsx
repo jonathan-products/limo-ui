@@ -288,6 +288,8 @@ export interface KnowledgeDocument {
 export interface KnowledgeBaseBrowserProps {
   label: string
   documents: readonly KnowledgeDocument[]
+  /** Use the full visible row as the accessible name instead of just the document title. */
+  includeMetadataInName?: boolean
   onSelect: (document: KnowledgeDocument) => void
   searchLabel?: string
   collectionLabel?: string
@@ -298,6 +300,7 @@ export interface KnowledgeBaseBrowserProps {
 export function KnowledgeBaseBrowser({
   label,
   documents,
+  includeMetadataInName = false,
   onSelect,
   searchLabel,
   collectionLabel,
@@ -364,7 +367,21 @@ export function KnowledgeBaseBrowser({
           <ul>
             {results.map((document) => (
               <li key={document.id}>
-                <Button variant="ghost" aria-label={document.title} onClick={() => onSelect(document)}>
+                <Button
+                  variant="ghost"
+                  aria-label={
+                    includeMetadataInName
+                      ? [
+                          document.title,
+                          document.description,
+                          document.collection && (document.collectionLabel ?? document.collection),
+                        ]
+                          .filter(Boolean)
+                          .join(" ")
+                      : document.title
+                  }
+                  onClick={() => onSelect(document)}
+                >
                   <BookOpen size={16} aria-hidden="true" />
                   <span>
                     <strong>{document.title}</strong>

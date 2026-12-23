@@ -71,6 +71,7 @@ function Library({ state, t, dispatch }: Control) {
         <b>{docs.length}</b>
       </div>
       <KnowledgeBaseBrowser
+        includeMetadataInName
         label={t.documents}
         searchLabel={t.search}
         documents={docs}
