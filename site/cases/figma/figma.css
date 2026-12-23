@@ -1,0 +1,436 @@
+.fg-case,
+.fg-drawer {
+  --fg-muted: light-dark(#686b76, #a8acba);
+  --fg-line: light-dark(#e4e5e9, #34363c);
+  --fg-panel: light-dark(#fff, #222328);
+  --fg-accent: light-dark(#145bbc, #94c5ff);
+  --fg-soft: light-dark(#e5f0ff, #293c54);
+  --fg-surface: light-dark(#f4f5f7, #303137);
+  --limo-radius-sm: 5px;
+  --limo-radius-md: 7px;
+  --limo-radius-lg: 9px;
+  color: var(--limo-fg);
+  font: 400 13px/1.45 var(--limo-font);
+  background: var(--fg-panel);
+  overflow-wrap: anywhere;
+}
+.fg-case *,
+.fg-drawer * {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+}
+.fg-case {
+  height: 100cqh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  container: switchline/inline-size;
+  isolation: isolate;
+}
+.fg-case .limo-button svg,
+.fg-drawer .limo-button svg {
+  width: 16px;
+  height: 16px;
+}
+.fg-case > header,
+.fg-case > footer,
+.fg-file,
+.fg-mark,
+.fg-object,
+.fg-object > div,
+.fg-property h4,
+.fg-swatches,
+.fg-fields span,
+.fg-compose > div,
+.fg-switch,
+.fg-nav,
+.fg-tools,
+.fg-case > footer button,
+.fg-layers > button,
+.fg-threads button,
+.fg-changed button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fg-case > header {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--fg-line);
+}
+.fg-mark {
+  color: white;
+  background: #6751d1;
+  border-radius: 8px;
+  padding: 5px;
+  margin-inline-end: 4px;
+}
+.fg-file {
+  margin-inline-end: auto;
+  color: var(--fg-muted);
+}
+.fg-file strong {
+  color: var(--limo-fg);
+  font-size: 14px;
+  letter-spacing: -0.3px;
+}
+.fg-decision {
+  font-size: 12px;
+  padding: 4px 8px;
+  color: var(--fg-accent);
+  background: var(--fg-soft);
+  border-radius: 6px;
+}
+.fg-decision[data-decision="approved"] {
+  color: var(--limo-success);
+}
+.fg-case .fg-review-btn {
+  background: light-dark(#1661d4, #3071df);
+  color: white;
+  border-color: transparent;
+}
+.fg-case > footer {
+  padding: 3px 12px;
+  border-top: 1px solid var(--fg-line);
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+.fg-case > footer > span {
+  margin-inline-end: auto;
+}
+.fg-case > footer button:not(.limo-button),
+.fg-layers > button,
+.fg-threads button,
+.fg-changed button,
+.fg-tools > button:not(.limo-button) {
+  border: 0;
+  padding: 7px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: start;
+  transition: background-color var(--limo-fast);
+}
+.fg-case > footer > button:last-child {
+  color: var(--limo-fg);
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+}
+.fg-object > i,
+.fg-swatches > i,
+.fg-case > footer i {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 4px;
+  border: 1px solid #8886;
+}
+.fg-layout {
+  display: flex;
+  min-height: 0;
+}
+.fg-layers {
+  flex: 0 0 222px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 11px;
+  border-inline-end: 1px solid var(--fg-line);
+}
+.fg-layers h3 {
+  font-size: 12px;
+  font-weight: 600;
+  padding-inline: 9px;
+  margin: 19px 0 9px;
+}
+.fg-layers h3:nth-of-type(2) {
+  border-top: 1px solid var(--fg-line);
+  padding-top: 18px;
+}
+.fg-layers > button,
+.fg-threads button,
+.fg-changed button {
+  width: 100%;
+  min-height: 34px;
+}
+.fg-layers > button[aria-pressed="true"] {
+  background: var(--fg-surface);
+  font-weight: 550;
+}
+.fg-layers > button svg:last-child:not(:first-child) {
+  margin-inline-start: auto;
+}
+.fg-layers .limo-tree {
+  background: none;
+  border: 0;
+  padding: 0 0 12px;
+  font-size: 13px;
+}
+.fg-layers .limo-tree-row {
+  padding-inline-start: calc(var(--limo-tree-depth) * 16px + 1px);
+  min-height: 32px;
+  gap: 6px;
+}
+.fg-layers .limo-tree-items,
+.fg-layers .limo-tree [role="group"] {
+  gap: 1px;
+}
+.fg-layers .limo-tree-row[data-selected],
+.fg-threads button[aria-pressed="true"],
+.fg-changed button[aria-pressed="true"],
+.fg-switch button[aria-pressed="true"] {
+  color: var(--fg-accent);
+  background: var(--fg-soft);
+  font-weight: 550;
+  border-color: transparent;
+}
+.fg-drawer .fg-layers {
+  border: 0;
+  padding: 0;
+}
+.fg-dock.limo-dockable {
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.fg-dock .limo-dockable-primary {
+  min-height: 0;
+  display: flex;
+}
+.fg-dock .limo-dockable-panel {
+  background: var(--fg-panel);
+}
+.fg-dock .limo-dockable-body {
+  padding: 0 14px 20px;
+  overscroll-behavior: contain;
+}
+.fg-dock .limo-dockable-header {
+  font-size: 13px;
+  padding: 4px 8px;
+}
+.fg-inspector {
+  position: relative;
+  min-width: 0;
+}
+.fg-inspector .limo-segmented {
+  margin-top: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.fg-inspector .limo-segmented .limo-check-label {
+  font-size: 12px;
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+  padding-inline: 6px;
+}
+.fg-object {
+  margin: 18px 0;
+  gap: 10px;
+}
+.fg-object > i {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.fg-object > div {
+  align-items: start;
+  flex-direction: column;
+  gap: 1px;
+}
+.fg-object small,
+.fg-swatches,
+.fg-switch > span,
+.fg-compose small,
+.fg-threads button span,
+.fg-property h4 span {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+.fg-property {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--fg-line);
+  padding-block: 16px;
+}
+.fg-property h4,
+.fg-property p {
+  margin: 0;
+}
+.fg-property h4,
+.fg-property .limo-field-label {
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 560;
+}
+.fg-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.fg-fields span {
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--fg-surface);
+  color: var(--fg-muted);
+  gap: 16px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.fg-fields b {
+  color: var(--limo-fg);
+  font-weight: 500;
+}
+.fg-property .limo-color-swatches {
+  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.fg-property .limo-color-swatch {
+  width: 100%;
+  max-width: 38px;
+  height: 35px;
+  border-color: transparent;
+  padding: 3px;
+}
+.fg-property .limo-color-swatch[aria-pressed="true"] {
+  border-color: var(--fg-accent);
+}
+.fg-property .limo-color-value {
+  gap: 10px;
+}
+.fg-property .limo-color-value code {
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 13px;
+}
+.fg-property .limo-contrast-preview {
+  padding: 0;
+  border: none;
+  display: block;
+  background: none;
+}
+.fg-property .limo-contrast-preview-sample,
+.fg-property .limo-contrast-preview-pair {
+  display: none;
+}
+.fg-property .limo-contrast-preview-heading {
+  font-size: 12px;
+}
+.fg-property .limo-contrast-preview-levels {
+  font-size: 11px;
+}
+.fg-threads button span,
+.fg-changed svg,
+.fg-compose small {
+  margin-inline-start: auto;
+}
+.fg-threads button b {
+  display: grid;
+  place-items: center;
+  background: #6452c9;
+  color: white;
+  border-radius: 50% 50% 50% 2px;
+  width: 23px;
+  height: 23px;
+}
+.fg-compose {
+  display: grid;
+  gap: 8px;
+}
+.fg-property .limo-comment-body {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fg-compose > div {
+  justify-content: flex-end;
+}
+.fg-comparison {
+  position: relative;
+  gap: 8px;
+}
+.fg-comparison .limo-diff-table :is(td, th) {
+  font-size: 12px;
+  padding: 5px 6px;
+}
+.fg-warning,
+.fg-property [role="alert"] {
+  display: grid;
+  gap: 4px;
+  border-radius: 7px;
+  background: light-dark(#fff2d8, #483519);
+  color: light-dark(#824506, #ffda8b);
+  padding: 10px;
+}
+.fg-warning button {
+  color: inherit;
+  justify-self: start;
+}
+.fg-case .limo-button:focus-visible,
+.fg-drawer button:focus-visible,
+.fg-case button:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fg-layers > button:hover,
+  .fg-case > footer button:not(.limo-button):hover,
+  .fg-threads button:hover,
+  .fg-changed button:hover,
+  .fg-tools > button:not(.limo-button):hover {
+    background: var(--limo-hover);
+  }
+  .fg-case .fg-review-btn:hover {
+    background: #094fc4;
+  }
+}
+@container switchline (max-width:959px) {
+  .fg-case > header {
+    gap: 5px;
+    padding: 5px 8px;
+  }
+  .fg-case > footer {
+    padding: 2px 8px;
+  }
+  .fg-case > footer button:last-child {
+    max-width: 45%;
+    padding: 5px 3px;
+  }
+}
+@container switchline (max-width:560px) {
+  .fg-file {
+    font-size: 0;
+    gap: 0;
+  }
+  .fg-file svg,
+  .fg-decision {
+    display: none;
+  }
+  .fg-case > footer > span {
+    font-size: 10px;
+  }
+}
+@media (pointer: coarse) {
+  .fg-case .limo-button,
+  .fg-drawer .limo-button,
+  .fg-case > footer button,
+  .fg-layers .limo-tree-row,
+  .fg-layers > button,
+  .fg-threads button,
+  .fg-changed button {
+    min-height: 40px;
+  }
+  .fg-case .limo-button[data-icon-only] {
+    width: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-layers > button,
+  .fg-case > footer button:not(.limo-button),
+  .fg-threads button,
+  .fg-changed button {
+    transition: none;
+  }
+}
