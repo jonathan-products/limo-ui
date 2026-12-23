@@ -37,7 +37,7 @@ Open [AI Chat](https://limoui.com/#/components/AIChat) and select **Load sample 
 
 Also try [AI Task](https://limoui.com/#/components/AITask): use the **Pause task** and **Resume task** controls to pause and start the local timed demo.
 
-In the [Stack AI case](https://limoui.com/#/cases/stack-ai), fail a step, retry it, and inspect the run trace. No API key.
+In the [Stack AI case](https://limoui.com/#/cases/stack-ai), enable **Fail next attempt**, select **Test step**, then **Retry** the failed step. Inspect the run trace, then select **Run workflow**. No API key.
 
 ## Is Limo UI for you?
 

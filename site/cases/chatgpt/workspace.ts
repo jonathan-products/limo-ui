@@ -1,9 +1,11 @@
 import type { ResponseRating } from "@limo-ui/react"
-import { buildReply, palettes, type Format } from "./palettes"
+import { buildReply, palettes, type Format, type PaletteFile } from "./palettes"
 
 export type Turn = {
   id: number
+  file?: PaletteFile
   prompt: string
+  source?: boolean
   rating?: ResponseRating
   revision: number
   answer: ReturnType<typeof buildReply>
@@ -11,7 +13,9 @@ export type Turn = {
   state: "writing" | "stopped" | "done"
 }
 
-type Thread = {
+export type Thread = {
+  file?: PaletteFile
+  period: "Today" | "Yesterday" | "Previous 7 days"
   id: string
   title: string
   draft: string
@@ -27,6 +31,8 @@ export type Workspace = {
 
 type Action =
   | { type: "open"; id?: string }
+  | { type: "attach"; file?: PaletteFile }
+  | { type: "source"; id: number; source: boolean }
   | { type: "rate"; id: number; rating: ResponseRating }
   | { type: "draft"; text: string }
   | { type: "format"; format: Format }
@@ -36,21 +42,25 @@ type Action =
 
 export const lookupTicks = 6
 export function visibleText(turn: Turn) {
-  return turn.answer.text.slice(0, Math.max(0, turn.progress - lookupTicks) * 3)
+  return turn.answer.words.slice(0, Math.max(0, turn.progress - lookupTicks)).join("")
 }
 
 export function transcript(turn: Turn) {
-  return [visibleText(turn), turn.state === "done" ? turn.answer.code : "Stopped"]
+  return [
+    visibleText(turn),
+    turn.state === "done" ? turn.answer.code : turn.state === "stopped" ? "Stopped" : "Generating",
+  ]
     .filter(Boolean)
     .join("\n\n")
 }
 
-function generate(id: number, prompt: string, format: Format, revision = 0): Turn {
+function generate(id: number, prompt: string, format: Format, revision = 0, file?: PaletteFile): Turn {
   return {
     id,
     prompt,
     revision,
-    answer: buildReply(prompt, format, revision),
+    file,
+    answer: buildReply(prompt, format, revision, file),
     progress: 0,
     state: "writing",
   }
@@ -61,10 +71,11 @@ export function initialWorkspace(): Workspace {
     const turn = generate(index, prompt, "CSS")
     return {
       id: name,
+      period: index < 2 ? "Today" : index < 4 ? "Yesterday" : "Previous 7 days",
       title,
       draft: "",
       format: "CSS",
-      turns: [{ ...turn, progress: lookupTicks + turn.answer.text.length, state: "done" }],
+      turns: [{ ...turn, progress: lookupTicks + turn.answer.words.length, state: "done" }],
     }
   })
   return { threads, current: threads[0].id, sequence: threads.length }
@@ -77,6 +88,19 @@ function replaceLast(thread: Thread, turn: Turn): Thread {
 function update(thread: Thread, action: Action, sequence: number): Thread {
   const last = thread.turns.at(-1)
   switch (action.type) {
+    case "attach":
+      return {
+        ...thread,
+        file: action.file,
+        draft: action.file && !thread.draft.trim() ? "Build a palette from these colors." : thread.draft,
+      }
+    case "source":
+      return {
+        ...thread,
+        turns: thread.turns.map((turn) =>
+          turn.id === action.id ? { ...turn, source: action.source } : turn,
+        ),
+      }
     case "rate":
       return {
         ...thread,
@@ -94,13 +118,17 @@ function update(thread: Thread, action: Action, sequence: number): Thread {
       return {
         ...thread,
         title,
+        file: undefined,
         draft: "",
-        turns: [...thread.turns, generate(sequence, action.prompt, thread.format)],
+        turns: [...thread.turns, generate(sequence, action.prompt, thread.format, 0, thread.file)],
       }
     }
     case "retry":
       if (!last || last.state === "writing") return thread
-      return replaceLast(thread, generate(sequence, last.prompt, last.answer.format, last.revision + 1))
+      return replaceLast(
+        thread,
+        generate(sequence, last.prompt, last.answer.format, last.revision + 1, last.file),
+      )
     case "open":
     case "stop":
       return last?.state === "writing" ? replaceLast(thread, { ...last, state: "stopped" }) : thread
@@ -123,16 +151,27 @@ export function reduceWorkspace(state: Workspace, action: Action): Workspace {
     if (action.id)
       return threads.some((t) => t.id === action.id) ? { ...state, current: action.id, threads } : state
     const current = String(state.sequence)
-    const blank: Thread = { id: current, title: "New chat", draft: "", format: "CSS", turns: [] }
+    const blank: Thread = {
+      period: "Today",
+      id: current,
+      title: "New chat",
+      draft: "",
+      format: "CSS",
+      turns: [],
+    }
     return {
       current,
       sequence: state.sequence + 1,
-      threads: [blank, ...threads.filter((t) => t.turns.length || t.draft.trim())],
+      threads: [blank, ...threads.filter((t) => t.turns.length || t.file || t.draft.trim())],
     }
   }
   if (next === active) return state
   if (action.type === "send" || action.type === "retry") {
-    return { ...state, sequence: state.sequence + 1, threads: [next, ...threads.filter((t) => t !== next)] }
+    return {
+      ...state,
+      sequence: state.sequence + 1,
+      threads: [{ ...next, period: "Today" }, ...threads.filter((t) => t !== next)],
+    }
   }
   return { ...state, threads }
 }

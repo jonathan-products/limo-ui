@@ -11,6 +11,7 @@ it("enables exactly the reviewed workspaces with portable, matching source and c
   for (const { id, components, files } of available) {
     const paths = files.map(({ path }) => path)
     expect(new Set(paths).size).toBe(paths.length)
+    expect(paths.every((path) => !/preview|fixture|\.spec\.|playwright|test\./i.test(path))).toBe(true)
     expect(paths[0]).toMatch(/Case\.tsx$/)
     expect(paths).toContain(id + ".css")
     const imports = new Set<string>()

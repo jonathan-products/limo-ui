@@ -1,8 +1,18 @@
-import { useEffect, useState } from "react"
-import { ArrowLeft, ArrowUpRight, Code2, Moon, Sun } from "lucide-react"
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronsUpDown,
+  Code2,
+  Moon,
+  Sun,
+  WrapText,
+} from "lucide-react"
 import { Drawer } from "@limo-ui/react"
 import { catalog } from "../catalog"
-import { CodeBlock } from "../CodeBlock"
+import { CodeText, CopyButton } from "../CodeBlock"
 import { available, priorities, projects, type Implementation, type Project } from "./registry"
 import { Illustration } from "./Illustration"
 
@@ -13,7 +23,12 @@ function ComponentLinks({ ids, newTab = false }: { ids: readonly string[]; newTa
         const item = catalog.find((entry) => entry.id === id)
         if (!item) throw new Error("Unknown case component: " + id)
         return (
-          <a key={id} href={item.url} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener" : undefined}>
+          <a
+            key={id}
+            href={item.url}
+            target={newTab ? "_blank" : undefined}
+            rel={newTab ? "noopener" : undefined}
+          >
             {item.title}
             <ArrowUpRight size={13} aria-hidden />
           </a>
@@ -35,30 +50,33 @@ function CaseCard({ project }: { project: Project }) {
         </div>
         <h2>
           {ready ? (
-            <a href={ready.url}>
+            <a id={"launch-" + project.id} href={ready.url}>
               {project.name}
-              <ArrowUpRight size={20} aria-hidden />
+              <ArrowRight size={17} aria-hidden />
             </a>
           ) : (
             project.name
           )}
         </h2>
         <p>{project.summary}</p>
-        <ComponentLinks ids={ready ? ready.components.slice(0, 2) : project.related} />
       </div>
+      <ComponentLinks ids={ready ? ready.components.slice(0, 2) : project.related} />
     </article>
   )
 }
 
-export function Cases() {
+export function Cases({ returnTo }: { returnTo?: string }) {
+  useEffect(() => {
+    if (!returnTo) return
+    const link = document.getElementById("launch-" + returnTo)
+    link?.focus({ preventScroll: true })
+    link?.scrollIntoView?.({ block: "center" })
+  }, [returnTo])
   return (
     <main className="page cases">
       <section tabIndex={-1} id="case-collection" aria-labelledby="case-title">
-        <p className="page-kicker">Product examples</p>
         <h1 id="case-title">Cases</h1>
-        <p className="subtitle">
-          Try three interactive workspaces built with Limo UI. All data and responses stay local.
-        </p>
+        <p className="subtitle">Explore three local workspaces and the Limo UI code behind them.</p>
         <div className="case-grid">
           {projects.map((project) => (
             <CaseCard key={project.id} project={project} />
@@ -67,7 +85,7 @@ export function Cases() {
       </section>
       <section tabIndex={-1} id="case-roadmap" aria-labelledby="case-roadmap-title">
         <h2 id="case-roadmap-title">Case roadmap</h2>
-        <p>Proposed next, ordered by how much of each workflow we can reuse and what it adds.</p>
+        <p>Planned examples, ranked by component reuse and the new workflows they introduce.</p>
         <ol>
           {priorities.map((item) => (
             <li key={item.name}>
@@ -84,7 +102,19 @@ export function Cases() {
   )
 }
 
-function FileContent({ file }: { file: Implementation["files"][number] }) {
+type ReadingPositions = Record<string, { top: number; left: number }>
+
+function FileContent({
+  file,
+  wrap,
+  onWrap,
+  positions,
+}: {
+  positions: RefObject<ReadingPositions>
+  file: Implementation["files"][number]
+  wrap: boolean
+  onWrap: () => void
+}) {
   const [text, setText] = useState<string | null>()
   useEffect(() => {
     let active = true
@@ -100,41 +130,110 @@ function FileContent({ file }: { file: Implementation["files"][number] }) {
       active = false
     }
   }, [file])
+  const code = useRef<HTMLPreElement>(null)
+  useLayoutEffect(() => {
+    const node = code.current
+    if (!node) return
+    const saved = positions.current[file.path]
+    if (saved) {
+      node.scrollTop = saved.top
+      node.scrollLeft = saved.left
+    }
+  }, [file, text, positions])
   if (text === null) return <p role="alert">Could not load {file.path}. Reopen Source to retry.</p>
   if (text === undefined) return <p role="status">Loading {file.path}…</p>
-  return <CodeBlock label={file.path} text={text} />
+  return (
+    <>
+      <div className="case-tools">
+        <button aria-pressed={wrap} aria-label="Wrap lines" title="Wrap lines" onClick={onWrap}>
+          <WrapText size={16} />
+        </button>
+        <CopyButton text={text} />
+      </div>
+      <pre
+        ref={code}
+        onScroll={({ currentTarget }) => {
+          const { scrollTop: top, scrollLeft: left } = currentTarget
+          positions.current = { ...positions.current, [file.path]: { top, left } }
+        }}
+        dir="ltr"
+        role="region"
+        aria-label={file.path}
+        tabIndex={0}
+        data-wrap={wrap}
+      >
+        <CodeText text={text} />
+      </pre>
+    </>
+  )
+}
+
+function References({ components }: Pick<Implementation, "components">) {
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <nav className="case-references" aria-label="Limo UI components">
+      <button
+        className="case-expand"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        <ChevronsUpDown size={14} aria-hidden />
+        {expanded ? "Collapse" : "Expand"}
+        <span className="limo-visually-hidden"> components</span>
+      </button>
+      <h3>
+        Components <span>{components.length}</span>
+      </h3>
+      <p>Docs open in a new tab.</p>
+      <ComponentLinks ids={components} newTab />
+    </nav>
+  )
 }
 
 function CaseSource({ files, components }: Implementation) {
+  const positions = useRef<ReadingPositions>({})
   const [index, setIndex] = useState(0)
+  const [wrap, setWrap] = useState(true)
+  const select = useRef<HTMLSelectElement>(null)
   const file = files[index]
   return (
     <Drawer
       className="case-source"
+      initialFocus={select}
       title="Source code"
       trigger={
         <button className="site-btn">
-          <Code2 size={16} /> Source
+          <Code2 size={15} /> Source
         </button>
       }
     >
-      <h3>Limo UI components</h3>
-      <p>Component references open in a new tab.</p>
-      <ComponentLinks ids={components} newTab />
-      {files.length > 1 && (
-        <select
-          aria-label="Source file"
-          value={index}
-          onChange={(event) => setIndex(event.target.selectedIndex)}
-        >
-          {files.map(({ path }, i) => (
-            <option key={path} value={i}>
-              {path}
-            </option>
-          ))}
-        </select>
-      )}
-      <FileContent key={file.path} file={file} />
+      <div className="case-reader">
+        <div className="case-editor">
+          <div className="case-file" dir="ltr">
+            <select
+              ref={select}
+              aria-label="Source file"
+              value={index}
+              onChange={(event) => setIndex(event.target.selectedIndex)}
+            >
+              {files.map(({ path }, i) => (
+                <option key={path} value={i}>
+                  {path}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={14} aria-hidden />
+          </div>
+          <FileContent
+            positions={positions}
+            key={file.path}
+            file={file}
+            wrap={wrap}
+            onWrap={() => setWrap((value) => !value)}
+          />
+        </div>
+        <References components={components} />
+      </div>
     </Drawer>
   )
 }
@@ -150,8 +249,8 @@ export function CaseWorkspace({
   return (
     <div className="case-workspace">
       <header className="case-toolbar">
-        <a href="#/cases">
-          <ArrowLeft size={16} /> Cases
+        <a href="#/cases" aria-label="Cases">
+          <ArrowLeft size={15} /> <span>Cases</span>
         </a>
         <Title>{entry.name}</Title>
         <button

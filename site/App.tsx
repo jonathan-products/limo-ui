@@ -100,6 +100,7 @@ const searchItems = [
 export function App() {
   const [hash, setHash] = useState(location.hash)
   const [, route = "", id, tab] = hash.split("/")
+  const [returnTo, setReturnTo] = useState<string>()
   const [search, setSearch] = useState(false)
   const [menu, setMenu] = useState(false)
   const theme = useTheme()
@@ -110,6 +111,7 @@ export function App() {
   const pageLabel = pageLabels[route] ?? ""
   useEffect(() => {
     function change() {
+      setReturnTo(location.hash === "#/cases" ? activeCase?.id : undefined)
       setHash(location.hash)
       setMenu(false)
       setSearch(false)
@@ -244,7 +246,7 @@ export function App() {
             <Gallery g={gallery} theme={theme} />
           )
         ) : route === "cases" ? (
-          <Cases />
+          <Cases returnTo={returnTo} />
         ) : route === "tokens" ? (
           <TokenStudio theme={theme} />
         ) : route === "docs" ? (

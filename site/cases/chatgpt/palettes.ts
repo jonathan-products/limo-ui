@@ -1,4 +1,4 @@
-// Fictional field notes. Only these swatches can reach a CSS declaration.
+// Fictional field notes. Imports may override these swatches with validated six-digit colors.
 export const palettes = [
   {
     title: "Coastal color palette",
@@ -75,13 +75,31 @@ export const palettes = [
 export const roles = ["Ink", "Primary", "Soft", "Paper", "Accent"]
 export type Format = "CSS" | "JSON"
 
-export function buildReply(prompt: string, format: Format, revision: number) {
+export type PaletteFile = { name: string; values: readonly string[] }
+
+export async function readPalette(file: File): Promise<PaletteFile> {
+  if (!/\.(css|json|txt)$/i.test(file.name)) throw new Error("Choose a CSS, JSON or TXT palette.")
+  if (file.size > 32768) throw new Error("Choose a palette of 32 KB or less.")
+  const text = await file.text().catch(() => {
+    throw new Error("Could not read the palette. Try another file.")
+  })
+  const matches = text.toUpperCase().match(/#[0-9A-F]{6}\b/g)
+  if (!matches) throw new Error("Include a six-digit hex color such as #137A65.")
+  return { name: file.name, values: Array.from(new Set(matches)).slice(0, 5) }
+}
+
+export function buildReply(prompt: string, format: Format, revision: number, file?: PaletteFile) {
   const match = palettes.find((item) => item.match.test(prompt))
   const index = Array.from(prompt).reduce((sum, c) => sum + c.charCodeAt(0), 0) % palettes.length
   const palette = match ?? palettes[index]
+  // A single supplied swatch is the accent. A full set follows the displayed role order.
+  const imported =
+    file?.values.length === 5
+      ? file.values
+      : [undefined, file?.values[1], file?.values[2], file?.values[3], file?.values[0]]
   const colors = palette.colors.map((hex, i) => ({
     label: roles[i],
-    hex: revision % 2 && (i === 1 || i === 2) ? palette.colors[3 - i] : hex,
+    hex: imported[i] ?? (revision % 2 && (i === 1 || i === 2) ? palette.colors[3 - i] : hex),
   }))
   const code =
     format === "JSON"
@@ -90,7 +108,14 @@ export function buildReply(prompt: string, format: Format, revision: number) {
           "\n",
         )
   const intro = !match ? "I can only suggest palettes here. Try " + palette.name + ". " : ""
-  const text =
-    intro + (revision % 2 ? "For a lighter primary, I swapped the two midtones. " : "") + palette.advice
-  return { palette, colors, code, format, text }
+  const text = file
+    ? file.values.length === 5
+      ? "I mapped the five colors in your file to ink, primary, soft, paper and accent, in order."
+      : "I used " +
+        file.values[0] +
+        " as the accent and filled the missing roles from the " +
+        palette.name +
+        " collection."
+    : intro + (revision % 2 ? "For a lighter primary, I swapped the two midtones. " : "") + palette.advice
+  return { palette, colors, code, format, text, words: text.match(/\S+\s*/g) ?? [] }
 }

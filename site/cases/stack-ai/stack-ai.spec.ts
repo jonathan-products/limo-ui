@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true })
-const entry = "/site/cases/stack-ai/preview.html"
+const entry = "/#/cases/stack-ai"
 
 test.beforeEach(async ({ page }) => {
   await page.goto(entry)
@@ -114,6 +114,8 @@ test.describe("touch layout", () => {
     await page.screenshot({ path: test.info().outputPath("mobile.png"), fullPage: true })
     for (const card of await page.locator(".sa-card").all())
       await expect(card).toBeInViewport({ ratio: 0.99 })
+    const main = page.locator("main")
+    expect(await main.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0)
     await button(page, "Connect from Usage report").tap()
     await button(page, "Weekly brief").tap()
     await expect(button(page, "Disconnect Usage report")).toBeVisible()
@@ -123,4 +125,89 @@ test.describe("touch layout", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     }
   })
+})
+
+test("pans, resets, aligns a box selection without erasing stopped evidence", async ({ page }) => {
+  const card = button(page, "Customer notes")
+  const view = page.locator(".sa-viewport")
+  const frame = (await view.boundingBox())!
+  const before = (await card.boundingBox())!
+  await page.mouse.move(frame.x + 25, frame.y + 30)
+  await page.mouse.down()
+  await page.mouse.move(frame.x + 85, frame.y + 60)
+  await page.mouse.up()
+  expect((await card.boundingBox())!.x).toBeCloseTo(before.x + 60, 0)
+  await button(page, "Reset zoom").click()
+  await expect.poll(async () => (await card.boundingBox())!.x).toBeCloseTo(before.x, 0)
+  await button(page, "Run workflow").click()
+  await expect(button(page, "Customer notes Complete")).toBeVisible()
+  await button(page, "Stop run").click()
+  await button(page, "Box select").click()
+  await page.mouse.move(frame.x + 4, frame.y + 4)
+  await page.mouse.down()
+  await page.mouse.move(frame.x + frame.width / 3, frame.y + frame.height - 5)
+  await page.mouse.up()
+  await page.screenshot({ path: test.info().outputPath("group.png") })
+  await button(page, "Arrange in row").click()
+  await page.getByRole("radio", { name: "Results" }).click()
+  await expect(button(page, "Customer notes Complete")).toBeVisible()
+  await expect(page.getByText("Run stopped", { exact: true })).toBeVisible()
+})
+
+test("search adds by keyboard, tests a single node and locates a failure", async ({ page }) => {
+  await page.getByRole("radio", { name: "Test data" }).click()
+  await page.screenshot({ path: test.info().outputPath("test-data.png"), animations: "disabled" })
+  await button(page, "Add node").click()
+  const search = page.getByLabel("Search nodes")
+  await search.fill("missing")
+  await expect(page.getByText(/No matching nodes/)).toBeVisible()
+  await search.fill("Text input")
+  await search.press("Enter")
+  await expect(page.getByLabel("Node name")).toHaveValue("Text input 6")
+  await button(page, "Test step").click()
+  await expect(page.getByRole("region", { name: "Output preview" })).toContainText(
+    "Enter a new observation.",
+  )
+  await button(page, "Analyze feedback").click()
+  await page.getByRole("switch").click()
+  await button(page, "Test step").click()
+  await button(page, "Locate").click()
+  await expect(button(page, "Analyze feedback")).toBeFocused()
+  await button(page, "Retry").click()
+  await expect(page.getByText("3 of 3 complete")).toBeVisible()
+  await page.screenshot({ path: test.info().outputPath("step.png"), animations: "disabled" })
+})
+
+test("drags a port to a card with a live wire and no accidental second connection", async ({ page }) => {
+  const port = button(page, "Connect from Usage report")
+  const target = button(page, "Weekly brief")
+  const a = (await port.boundingBox())!,
+    b = (await target.boundingBox())!
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(a.x + 55, a.y - 20)
+  await expect(page.locator(".sa-wire path")).toHaveAttribute("d", /^M/)
+  await page.mouse.move(b.x + 40, b.y + 40)
+  await expect(target).toHaveCSS("outline-style", "dashed")
+  await page.screenshot({ path: test.info().outputPath("wire.png") })
+  await page.mouse.up()
+  await expect(button(page, "Disconnect Usage report")).toBeVisible()
+  await expect(port).toHaveAttribute("aria-pressed", "false")
+  await expect(target).not.toHaveCSS("outline-style", "dashed")
+  await expect(page.locator(".sa-wire path")).not.toHaveAttribute("d", /^M/)
+})
+
+test("keyboard users can extend a selection, cancel and align", async ({ page }) => {
+  const card = button(page, "Customer notes")
+  await card.press("Shift+Enter")
+  await expect(page.getByText("2 selected")).toBeVisible()
+  await expect(card).toBeFocused()
+  await card.press("Escape")
+  await expect(page.getByText("2 selected")).toHaveCount(0)
+  await card.press("Shift+Enter")
+  await button(page, "Arrange in column").press("Enter")
+  expect((await card.boundingBox())!.x).toBeCloseTo(
+    (await button(page, "Analyze feedback").boundingBox())!.x,
+    0,
+  )
 })

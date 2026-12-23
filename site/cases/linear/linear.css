@@ -1,7 +1,10 @@
 .relay-case,
 .relay-dialog,
-.relay-popover {
-  --relay-ink: light-dark(#584aca, #b4abff);
+.relay-popover,
+.relay-commands {
+  --relay-ink: light-dark(#5142b9, #b4abff);
+  --relay-progress: light-dark(#a66b00, #ffd46f);
+  --relay-group: color-mix(in srgb, var(--limo-subtle) 80%, var(--limo-bg));
   --relay-fill: #6054cd;
   --relay-wash: color-mix(in srgb, var(--relay-ink) 9%, var(--limo-bg));
   --relay-line: color-mix(in srgb, var(--limo-border) 78%, var(--limo-bg));
@@ -24,7 +27,7 @@
 .relay-case .limo-app-shell-layout[data-navigation] {
   grid-template-columns: 216px minmax(0, 1fr);
   block-size: var(--linear-case-height, 100dvh);
-  min-block-size: 320px;
+  min-block-size: min(320px, var(--linear-case-height, 100dvh));
   grid-template-rows: minmax(0, 1fr);
 }
 .relay-case .limo-app-shell-content {
@@ -105,7 +108,7 @@
 }
 .relay-brand {
   padding: 0 8px;
-  height: 58px;
+  height: 49px;
   font-weight: 650;
   font-size: 16px;
   letter-spacing: -0.4px;
@@ -119,10 +122,11 @@
   width: 26px;
   height: 26px;
 }
-.relay-sidebar nav {
+.relay-sidebar > .limo-adaptive {
   flex: 1;
 }
-.relay-sidebar nav p {
+.relay-sidebar nav p,
+.relay-pins p {
   color: var(--limo-muted);
   font-size: 12px;
   font-weight: 500;
@@ -199,7 +203,7 @@
 .relay-detail header {
   padding-inline: 20px;
   border-bottom: 1px solid var(--relay-line);
-  min-height: 58px;
+  min-height: 49px;
 }
 .relay-top h2 {
   font-size: 15px;
@@ -210,7 +214,6 @@
   background: var(--limo-subtle);
 }
 .relay-top .limo-button {
-  margin-inline-start: auto;
   gap: 5px;
 }
 .relay-top kbd::before {
@@ -226,7 +229,7 @@
   margin-inline-start: 4px;
 }
 .relay-tools {
-  padding: 12px 20px;
+  padding: 8px 18px;
   gap: 8px;
   flex-wrap: wrap;
   border-bottom: 1px solid var(--relay-line);
@@ -271,31 +274,37 @@
 }
 .relay-rows h3 {
   padding-inline: 20px;
-  height: 35px;
-  background: color-mix(in srgb, var(--limo-subtle) 65%, var(--limo-bg));
+  height: 32px;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--relay-group);
   font-size: 12.5px;
   border-bottom: 1px solid var(--relay-line);
 }
-.relay-rows [data-status="In progress"] {
-  color: light-dark(#a96a01, #fbc660);
+:is(.relay-case, .relay-dialog, .relay-commands) [data-status="In progress"] {
+  color: var(--relay-progress);
+  background: conic-gradient(currentColor 50%, transparent 0);
+  border-radius: 50%;
 }
-.relay-rows [data-status="In review"] {
+:is(.relay-case, .relay-dialog, .relay-commands) [data-status="In review"] {
   color: var(--relay-ink);
 }
-.relay-rows [data-status="Done"] {
+:is(.relay-case, .relay-dialog, .relay-commands) [data-status="Done"] {
   color: var(--limo-success);
 }
-.relay-rows [data-status="Todo"],
-.relay-rows [data-status="Backlog"] {
+:is(.relay-case, .relay-dialog, .relay-commands) [data-status="Todo"],
+:is(.relay-case, .relay-dialog, .relay-commands) [data-status="Backlog"] {
   color: var(--limo-muted);
 }
 .relay-case .relay-row {
   display: grid;
   align-items: center;
-  grid-template-columns: 16px 56px 16px minmax(0, 1fr) 100px 23px;
+  grid-template-columns: 15px 52px 15px minmax(0, 1fr) auto 23px;
   gap: 10px;
-  padding: 0 20px;
-  height: 45px;
+  padding: 0 18px;
+  height: 39px;
+  scroll-margin-block-start: 34px;
   border-bottom: 1px solid var(--relay-line);
 }
 .relay-row .relay-project,
@@ -400,7 +409,7 @@
   font-weight: 550;
 }
 .relay-scroll {
-  padding: 24px;
+  padding: 20px 22px;
 }
 .relay-scroll .relay-project {
   font-size: 12px;
@@ -420,21 +429,21 @@
 }
 .relay-scroll h3 {
   font-size: 14px;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 .relay-fields {
   display: grid;
   grid-template-columns: minmax(85px, 1fr) minmax(0, 1.55fr);
-  gap: 8px;
+  gap: 4px;
   align-items: center;
 }
 .relay-fields > span {
   font-size: 13px;
   color: var(--limo-muted);
 }
-.relay-detail .relay-fields {
-  padding: 16px 0;
-  margin: 20px 0;
+.relay-properties {
+  padding: 12px 0;
+  margin: 16px 0;
   border-block: 1px solid var(--relay-line);
 }
 .relay-detail .limo-select {
@@ -536,7 +545,7 @@
     gap: 8px;
     padding: 0 14px;
   }
-  .relay-row .relay-project,
+  .relay-row .relay-row-meta,
   .relay-top kbd {
     display: none;
   }
@@ -547,8 +556,31 @@
   }
 }
 @container relay-list (max-width:420px) {
-  .relay-tools .limo-adorned-input {
-    min-width: 100%;
+  .relay-tools {
+    gap: 6px;
+  }
+  .relay-tools .limo-button {
+    padding-inline: 7px;
+  }
+  .relay-tools .limo-select {
+    padding-inline-end: 6px;
+  }
+  .relay-row .relay-row-meta {
+    display: flex;
+    grid-row: 1;
+    grid-column: 3;
+    align-self: end;
+    padding-inline-start: 60px;
+    overflow: hidden;
+  }
+  .relay-row-meta :is(.relay-step-count, .relay-label) {
+    display: none;
+  }
+  .relay-row .relay-project {
+    font-size: 11px;
+  }
+  .relay-row .relay-project svg {
+    display: none;
   }
   .relay-sort {
     margin-inline-start: auto;
@@ -569,7 +601,7 @@
     grid-row: 2;
     align-self: start;
   }
-  .relay-row > :is(.relay-priority, svg, .limo-avatar) {
+  .relay-row > :is(.relay-box, .relay-priority, [data-status], svg, .limo-avatar) {
     grid-row: span 2;
   }
   .relay-row > :last-child {
@@ -580,11 +612,13 @@
   }
 }
 @container relay (max-width:320px) {
+  .relay-row .relay-row-meta,
   .relay-count,
   .relay-top .limo-button span {
     display: none;
   }
   .relay-top .limo-button {
+    padding: 0;
     width: 32px;
   }
   .relay-sort .limo-select {

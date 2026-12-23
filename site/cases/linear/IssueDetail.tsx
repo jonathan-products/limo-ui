@@ -1,11 +1,15 @@
-import { AdaptiveHeight, ActivityTimeline, Button, Textarea } from "@limo-ui/react"
-import { ArrowUp, ChevronDown, ChevronUp, X } from "lucide-react"
+import { AdaptiveHeight, ActivityTimeline, Checkbox, Button, Textarea } from "@limo-ui/react"
+import { ArrowUp, ChevronDown, ChevronUp, X, Pencil, Star, CircleCheck, Undo2 } from "lucide-react"
 import { type RefObject } from "react"
-import { IssueFields } from "./IssueFields"
+import { IssueFields, StatusMark } from "./IssueFields"
 import { Project } from "./IssueList"
-import type { Issue, Properties } from "./issues"
+import type { Issue, Change } from "./issues"
 
 interface DetailProps {
+  favorite: () => void
+  edit: () => void
+  finish: () => void
+  pin: () => void
   issue: Issue
   rows: Issue[]
   message: string
@@ -13,7 +17,7 @@ interface DetailProps {
   heading: RefObject<HTMLHeadingElement | null>
   close: () => void
   open: (issue: Issue) => void
-  update: (change: Properties | string) => void
+  update: (change: Change) => void
 }
 const dateFormat = new Intl.DateTimeFormat("en", {
   month: "short",
@@ -24,6 +28,10 @@ const dateFormat = new Intl.DateTimeFormat("en", {
 
 export function IssueDetail({
   issue,
+  edit,
+  favorite,
+  finish,
+  pin,
   rows,
   heading,
   close,
@@ -40,9 +48,32 @@ export function IssueDetail({
     timeLabel: dateFormat.format(date),
   }))
   return (
-    <section className="relay-detail" aria-label="Issue details">
+    <section className="relay-detail" onFocusCapture={pin} aria-label="Issue details">
       <header>
-        <span>{issue.id}</span>
+        <span>
+          <StatusMark status={issue.status} />
+          {issue.id}
+        </span>
+        <Button
+          variant="ghost"
+          iconOnly
+          size="sm"
+          onClick={favorite}
+          aria-label={issue.favorite ? "Remove from favorites" : "Add to favorites"}
+          title={issue.favorite ? "Remove from favorites" : "Add to favorites"}
+        >
+          <Star size={16} fill={issue.favorite ? "currentColor" : "none"} />
+        </Button>
+        <Button
+          variant="ghost"
+          iconOnly
+          size="sm"
+          onClick={edit}
+          aria-label="Edit issue"
+          title="Edit issue (E)"
+        >
+          <Pencil size={15} />
+        </Button>
         <Button
           iconOnly
           variant="ghost"
@@ -69,14 +100,56 @@ export function IssueDetail({
       </header>
       <div className="relay-scroll" key={issue.id}>
         <AdaptiveHeight>
-          <Project name={issue.project} />
+          <div className="relay-context">
+            <Project name={issue.project} />
+            {issue.label && (
+              <span className="relay-label" data-label={issue.label}>
+                {issue.label}
+              </span>
+            )}
+            <Button size="sm" variant="secondary" onClick={finish}>
+              {issue.status === "Done" ? (
+                <>
+                  <Undo2 size={14} />
+                  Reopen issue
+                </>
+              ) : (
+                <>
+                  <CircleCheck size={15} />
+                  Mark done
+                </>
+              )}
+            </Button>
+          </div>
           <h2 tabIndex={-1} ref={heading}>
             {issue.title}
           </h2>
           {issue.description && <p>{issue.description}</p>}
-          <IssueFields value={issue} onChange={update} />
+          <div className="relay-properties">
+            <IssueFields value={issue} onChange={update} />
+          </div>
+          {issue.steps && (
+            <div className="relay-checklist">
+              <h3>
+                Checklist{" "}
+                <span>
+                  {issue.steps.filter((item) => item.done).length} / {issue.steps.length}
+                </span>
+              </h3>
+              {issue.steps.map((step, index) => (
+                <Checkbox
+                  key={step.text}
+                  checked={step.done}
+                  label={<span data-done={step.done}>{step.text}</span>}
+                  onCheckedChange={() => update({ step: index })}
+                />
+              ))}
+            </div>
+          )}
           {index === -1 && <p role="status">This issue is outside the current view.</p>}
-          <h3>Activity</h3>
+          <h3>
+            Activity <span>{history.length}</span>
+          </h3>
           <ActivityTimeline items={history} />
         </AdaptiveHeight>
       </div>

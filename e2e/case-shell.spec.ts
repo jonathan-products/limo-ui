@@ -1,0 +1,122 @@
+import { expect, test } from "@playwright/test"
+
+test.beforeEach(async ({ context }) => {
+  await context.route("https://api.github.com/**", (route) =>
+    route.fulfill({ json: { stargazers_count: 0 } }),
+  )
+})
+
+test("returning to Cases restores keyboard position on the launch card", async ({ page }) => {
+  await page.setViewportSize({ width: 845, height: 420 })
+  await page.goto("/#/cases")
+  for (const name of ["ChatGPT", "Stack AI"]) {
+    const card = page.getByRole("link", { name, exact: true })
+    await card.press("Enter")
+    await expect(page.getByRole("main", { name })).toBeVisible()
+    if (name === "ChatGPT") await page.goBack()
+    else await page.getByRole("link", { name: "Cases", exact: true }).press("Enter")
+    await expect(card).toBeFocused()
+    await expect(card).toBeInViewport({ ratio: 1 })
+    expect((await card.boundingBox())!.y).toBeGreaterThan(64)
+  }
+})
+
+test("Source starts on the file, keeps long lines readable and handles rapid changes", async ({ page }) => {
+  await page.goto("/#/cases/linear")
+  const source = page.getByRole("button", { name: "Source", exact: true })
+  await source.press("Enter")
+  const drawer = page.getByRole("dialog", { name: "Source code" })
+  const files = drawer.getByLabel("Source file")
+  await expect(files).toBeFocused()
+  const code = drawer.getByRole("region", { name: "LinearCase.tsx" })
+  await expect(code).toBeVisible()
+  const wrap = drawer.getByRole("button", { name: "Wrap lines" })
+  await expect(wrap).toHaveAttribute("aria-pressed", "true")
+  await wrap.click()
+  await expect(wrap).toHaveAttribute("aria-pressed", "false")
+  await files.selectOption({ label: "linear.css" })
+  await files.selectOption({ label: "IssueDetail.tsx" })
+  await expect(drawer.locator("code")).toContainText("function IssueDetail")
+  await drawer.locator("pre").evaluate((el) => (el.scrollTop = 370))
+  await expect(drawer.getByRole("link", { name: "App Shell" })).toHaveAttribute("rel", "noopener")
+  await page.keyboard.press("Escape")
+  await expect(source).toBeFocused()
+  await expect(drawer).toHaveCount(0)
+  await source.press("Enter")
+  await expect(files).toBeFocused()
+  await expect(drawer.getByRole("region", { name: "IssueDetail.tsx" })).toBeVisible()
+  await expect(wrap).toHaveAttribute("aria-pressed", "false")
+  expect(await drawer.locator("pre").evaluate((el) => el.scrollTop)).toBe(370)
+})
+
+test.describe("compact shell", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  test("all three launches fit on screen and Source reserves space for code", async ({ page }) => {
+    await page.goto("/#/cases")
+    await page.evaluate(() => document.fonts.ready)
+    const names = ["Linear", "Stack AI", "ChatGPT"]
+    for (const name of names) {
+      const entry = page.getByRole("link", { name, exact: true })
+      await expect(entry).toBeInViewport({ ratio: 1 })
+      expect(
+        await entry.evaluate((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect()
+          return el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+        }),
+      ).toBe(true)
+    }
+    for (const name of names) {
+      const entry = page.getByRole("link", { name, exact: true })
+      await entry.tap()
+      const toolbar = page.locator(".case-toolbar")
+      await expect(toolbar).toBeVisible()
+      expect((await toolbar.boundingBox())!.height).toBeLessThanOrEqual(46)
+      for (const hit of await toolbar.locator("button,a").all()) {
+        const box = await hit.boundingBox()
+        expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44)
+      }
+      await page.getByRole("button", { name: "Source", exact: true }).tap()
+      const code = page.locator(".case-source pre")
+      await expect(code).toBeInViewport({ ratio: 0.99 })
+      const rect = await code.boundingBox()
+      expect(rect!.y).toBeLessThan(150)
+      expect(rect!.height).toBeGreaterThan(400)
+      expect(await code.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
+      const expand = page.getByRole("button", { name: "Expand components" })
+      await expand.tap()
+      const last = page.locator(".case-references a").last()
+      await expect(last).toBeInViewport({ ratio: 1 })
+      await page.getByRole("button", { name: "Collapse components" }).tap()
+      await expect(expand).toBeVisible()
+      await page
+        .getByRole("dialog", { name: "Source code" })
+        .getByRole("button", { name: "Close", exact: true })
+        .tap()
+      await page.getByRole("link", { name: "Cases", exact: true }).tap()
+    }
+  })
+})
+
+test("clipboard failure fits a narrow reader with reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async () => {
+          throw Error("Denied")
+        },
+      },
+    }),
+  )
+  await page.goto("/#/cases/chatgpt")
+  await page.getByRole("button", { name: "Source", exact: true }).click()
+  const drawer = page.getByRole("dialog", { name: "Source code" })
+  await drawer.getByRole("button", { name: "Copy code", exact: true }).click()
+  const feedback = drawer.getByRole("button", { name: "Select and copy manually" })
+  await expect(feedback).toBeVisible()
+  expect(await feedback.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0)
+  expect(await drawer.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+  await drawer.getByRole("button", { name: "Expand components" }).click()
+  expect(await drawer.locator(".case-reader").evaluate((el) => el.getAnimations().length)).toBe(0)
+})

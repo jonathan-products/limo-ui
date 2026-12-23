@@ -32,11 +32,25 @@ Try Soft with Bouncy under **Customize → Motion feel** to separate the respons
 
 ## Product cases
 
-Open Cases from the main menu or search for “examples”. Check the component links independently from the case title. Unavailable projects show their status without an active launch target. Use the section shortcut and Tab into the first roadmap link on a short screen. The illustrations stay still in both motion modes.
+Start on Home → Cases on a production build. Capture the collection, each initial workspace, one active state and the Source drawer in both themes at 1440 × 900 and 390 × 844. Compare the same task and viewport with the deployed baseline. Keep screenshots outside the package. Review typography, contrast, alignment, clipping and focus visually, even when the checks pass.
 
-In Relay, reverse the issue selection and retain each comment draft. In Feedback digest, open the inspector on a narrow screen and return to the selected card. In Folio, interrupt generation and check that a subsequent reply keeps the composer and scroll position usable. Check the same actions with reduced motion, including immediate focus return.
+| Scenario | Observable acceptance criteria |
+| --- | --- |
+| Choose a workspace | All three titles are visible at 390 × 844 before scrolling. The preview, title and unused card space launch the same workspace. The two component links have independent focus and destinations. The static illustrations carry no unique information. |
+| Return to the collection | Launch the last case with Enter. Browser Back and the Cases link return focus to the launch link, clear of the sticky header. Check the roadmap shortcut and its next Tab target on a short screen. |
+| Use the workspace | The toolbar occupies at most 42 px on desktop and 46 px on a 390 px touch screen at default zoom. Each touch control is at least 44 × 44 px. Check the main action and composer with the actual case content. |
+| Inspect implementation | Open Source over a draft. Focus starts on the file selector. At 390 × 844 the code pane begins above 150 px, shows at least 400 px of code and wraps long lines without sideways scrolling. Disable wrapping, switch files rapidly and revisit a scrolled file. The selected file, wrapping preference and per-file scroll offsets survive closing Source within this workspace. |
+| Consult a component | On mobile, expand the references and reach the last item. Reverse halfway through expansion. The boundary must follow the new target without shifting the toolbar. Documentation opens in a separate tab. Escape restores focus to Source and leaves the draft intact. Check both successful and denied clipboard writes. |
+| Check motion and access | Sample the opening, intermediate and settled positions of the right drawer and reverse before it settles. With reduced motion the same states and focus are available immediately. Check keyboard scrolling, narrow RTL, forced colors and a short viewport. |
 
-Keep a draft open and choose Source. The drawer enters from the right over the mounted workflow. Switch files without moving the underlying workspace. Escape returns focus to Source and preserves the draft. Reverse the transition before it settles. With reduced motion, verify immediate open and close, visible focus and the same code and component links.
+Repeat these sequences with reduced motion. The selection and focus must move immediately even if a drawer or marker is still in transit.
+
+| Workspace | Trigger and observable result |
+| --- | --- |
+| Relay | Match the preview titles and initials to the rows. Reverse row selection and check each comment draft. Open commands from a row, choose Create and cancel. Focus returns to that row. Escape from the bulk action bar restores the selection toggle. Check that the compact Commands label leaves room for New issue. In the In progress filter, complete two issues. Undo typing in Search, then tap the batch Undo button. Both checked rows return, the first has focus and the untouched row stays clear. |
+| Feedback digest | Remove the first node of a multiselection and extend the selection again. Test a step with a timeout, retry it and run the whole graph. Stop with completed spans, wait past the last tick and restart. Only findings receive checklist boxes. On narrow screens Canvas returns to the selected card. Locate followed by immediate navigation must leave no pending focus change. |
+| Folio | Open and dismiss search twice from the composer. Check the toolbar and Source keep their own focus. Inspect tool input and output at 390 px. Notes wrap and code scrolls horizontally on focus. Stop a response, change threads and return to the draft. Verify that an imported accent matches the preview, Build tokens output and copied CSS. Switching threads mid-stream leaves a stopped reply and cancelled tool in the original thread, with the destination draft intact. |
+
 
 ## Acceptance checklist
 
