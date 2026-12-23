@@ -32,6 +32,11 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run test:maintenance
       - run: npm run coverage -- --maxWorkers=2
+      - name: Enforce coverage for the three case-local Vitest suites
+        run: |
+          for case_dir in perplexity v0 codex; do
+            npm run coverage -- --config "site/cases/$case_dir/vitest.config.ts" --maxWorkers=2 || exit 1
+          done
       - name: Verify the generated roadmap
         run: |
           npm run roadmap
@@ -41,13 +46,16 @@ jobs:
         env:
           LIMO_TEST_LIVE: "0"
         run: npm run e2e -- --workers=2
-      - name: Exercise the standalone Linear, Stack AI and ChatGPT cases
+      - name: Exercise all six standalone Playwright suites
+        # Leave PATCHWORK_PORT unset so Codex starts its own server on 57572.
         env:
           LINEAR_CASE_PORT: "54921"
           STACK_AI_PORT: "54923"
           FOLIO_PORT: "54922"
+          QUARRY_PORT: "54924"
+          V0_PORT: "54925"
         run: |
-          for case_dir in linear stack-ai chatgpt; do
+          for case_dir in linear stack-ai chatgpt perplexity v0 codex; do
             npm run e2e -- --config "site/cases/$case_dir/playwright.config.ts" --workers=1 || exit 1
           done
       - name: Install and render the packed library in React 18.2 and 19
