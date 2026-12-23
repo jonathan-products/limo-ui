@@ -75,21 +75,12 @@ function Plot({ lab, index, choose }: { lab: Lab; index: number; choose: (i: num
           const value = rate(current.counts, i, relative)
           const before = prev ? rate(prev.counts, i, relative) : null
           const count = current.counts[i]
-          const name = i + 1 + " · " + t[step]
           return (
             <button
               className="it-column"
               key={step}
               aria-pressed={index === i}
               data-active={active === i}
-              aria-label={
-                name +
-                " · " +
-                count +
-                " · " +
-                formatRate(value) +
-                (prev ? " · " + label + " " + formatRate(before) : "")
-              }
               onMouseEnter={() => peek(i)}
               onFocus={() => peek(i)}
               onBlur={() => peek(null)}
@@ -108,17 +99,18 @@ function Plot({ lab, index, choose }: { lab: Lab; index: number; choose: (i: num
                 </i>
               </span>
               <span className="it-caption">
-                <span>{i + 1}</span>
-                {t[step]}
-              </span>
+                <span aria-hidden>{i + 1}</span>
+                <i className="limo-visually-hidden">{i + 1} ·</i> {t[step]}
+              </span>{" "}
               <span className="it-bar-data">
-                <b>{formatRate(value)}</b>
-                {count.toLocaleString(locale)}
+                <b>{formatRate(value)}</b> {count.toLocaleString(locale)}
               </span>
               {prev && (
                 <span className="it-prev">
+                  {" "}
                   <i className="it-marker" />
-                  {formatRate(before)}
+                  <span className="limo-visually-hidden">{label}</span> {formatRate(before)}{" "}
+                  <small>{prev.counts[i].toLocaleString(locale)}</small>
                 </span>
               )}
             </button>
@@ -126,6 +118,27 @@ function Plot({ lab, index, choose }: { lab: Lab; index: number; choose: (i: num
         })}
       </div>
     </div>
+  )
+}
+function Leak({ lab }: { lab: Lab }) {
+  const { t, current, inspect } = lab
+  const losses = current.counts.slice(1).map((n, i) => current.counts[i] - n)
+  const count = Math.max(...losses)
+  if (!count) return null
+  const stage = 1 + losses.indexOf(count)
+  const name = t[steps[stage]]
+  return (
+    <button
+      className="it-loss"
+      onClick={(e) => inspect(lost(current.people, stage), name + " · " + t.dropped, e.currentTarget)}
+    >
+      <ArrowDownRight size={15} />
+      <span>{t.leak}</span>
+      <b>
+        {name} · {count.toLocaleString(lab.locale)}
+      </b>
+      <ChevronRight size={13} />
+    </button>
   )
 }
 function Detail({ lab, index }: { lab: Lab; index: number }) {
@@ -144,13 +157,19 @@ function Detail({ lab, index }: { lab: Lab; index: number }) {
           {t.median} · {hours === null ? "—" : decimal(hours) + " " + t.hours}
         </span>
       </div>
-      <button disabled={!reached.length} onClick={() => inspect(reached, title + " · " + t.reached)}>
+      <button
+        disabled={!reached.length}
+        onClick={(e) => inspect(reached, title + " · " + t.reached, e.currentTarget)}
+      >
         <ArrowUpRight size={16} />
         {t.reached} <b>{reached.length.toLocaleString(locale)}</b>
         <ChevronRight size={14} />
       </button>
       {index > 0 && (
-        <button disabled={!missing.length} onClick={() => inspect(missing, title + " · " + t.dropped)}>
+        <button
+          disabled={!missing.length}
+          onClick={(e) => inspect(missing, title + " · " + t.dropped, e.currentTarget)}
+        >
           <ArrowDownRight size={16} />
           {t.dropped} <b>{missing.length.toLocaleString(locale)}</b>
           <ChevronRight size={14} />
@@ -162,7 +181,7 @@ function Detail({ lab, index }: { lab: Lab; index: number }) {
 
 function Breakdown({ lab }: { lab: Lab }) {
   const { s, t, filter } = lab
-  const [group, pick] = useState<Facet>("channel")
+  const group = s.group
   const rows = useMemo(
     () => facets[group].map((value) => ({ value, result: analyze({ ...s.query, [group]: value }) })),
     [s.query, group],
@@ -176,7 +195,7 @@ function Breakdown({ lab }: { lab: Lab }) {
           aria-label={t.group}
           value={group}
           options={(Object.keys(facets) as Facet[]).map((value) => ({ value, label: t[value] }))}
-          onValueChange={(value) => pick(value as Facet)}
+          onValueChange={(value) => lab.update({ group: value as Facet })}
         />
       </div>
       <div className="it-segments">
@@ -208,8 +227,8 @@ function Breakdown({ lab }: { lab: Lab }) {
 }
 export function Funnel({ lab }: { lab: Lab }) {
   const { t, s, update, current, baseline, label } = lab
-  const [index, choose] = useState(2)
-  const [volume, toggle] = useState(false)
+  const { stage: index, volume } = s
+  const choose = (stage: number) => update({ stage })
   const Icon = volume ? ChartColumn : Filter
   return (
     <>
@@ -217,6 +236,7 @@ export function Funnel({ lab }: { lab: Lab }) {
       <section className="it-box it-chart">
         <div className="it-section">
           <h3>{t.funnel}</h3>
+          <Leak lab={lab} />
           <div className="it-tools">
             {!volume && (
               <Segmented
@@ -235,7 +255,7 @@ export function Funnel({ lab }: { lab: Lab }) {
               variant="secondary"
               aria-label={volume ? t.rateView : t.chart}
               title={volume ? t.rateView : t.chart}
-              onClick={() => toggle(!volume)}
+              onClick={() => update({ volume: !volume })}
             >
               <Icon size={15} />
             </Button>

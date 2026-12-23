@@ -11,6 +11,10 @@ function Explorer({ lab, selection }: { lab: Lab; selection: Selection }) {
   const ids = selection.ids.filter((id) => id.toLowerCase().includes(query.trim().toLowerCase()))
   const current = ids[index] ? person(ids[index]) : null
   const from = Math.floor(index / 6) * 6
+  const deadline =
+    current && lab.s.tab === "activation"
+      ? Date.parse(current.events[0].at) + lab.s.query.window * 86400000
+      : null
   const date = new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
@@ -73,10 +77,18 @@ function Explorer({ lab, selection }: { lab: Lab; selection: Selection }) {
               {t[current.device]} · {t[current.channel]} · {t[current.plan]}
             </p>
             <h4>{t.events}</h4>
+            {deadline !== null && (
+              <p>
+                {t.until} · {date.format(deadline)}
+              </p>
+            )}
             <ol>
               {current.events.map((e, i) => (
                 <li key={i}>
-                  <span>{t[e.step]}</span>
+                  <span>
+                    {t[e.step]}
+                    {deadline !== null && Date.parse(e.at) > deadline && <small>{t.late}</small>}
+                  </span>
                   <time dateTime={e.at}>{date.format(new Date(e.at))}</time>
                 </li>
               ))}

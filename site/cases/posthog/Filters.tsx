@@ -1,7 +1,14 @@
 import { useState } from "react"
-import { Button, DateRangeComparison, Dialog, Select, type DateRangeComparisonMode } from "@limo-ui/react"
+import {
+  AdaptiveHeight,
+  Button,
+  DateRangeComparison,
+  Dialog,
+  Select,
+  type DateRangeComparisonMode,
+} from "@limo-ui/react"
 import { enUS, zhCN } from "react-day-picker/locale"
-import { CalendarDays, ChevronDown, RotateCcw } from "lucide-react"
+import { CalendarDays, ChevronDown, RotateCcw, SlidersHorizontal } from "lucide-react"
 import type { Lab } from "./PostHogCase"
 import { initial, type Query } from "./engine"
 import { dateKey, day, facets, range, type Facet } from "./insights"
@@ -126,43 +133,68 @@ function Dates({ lab }: { lab: Lab }) {
 const all = { device: "allDevice", channel: "allChannel", plan: "allPlan" } as const
 export function Filters({ lab }: { lab: Lab }) {
   const { s, t, filter } = lab
+  const [expanded, expand] = useState(false)
+  const summary = [s.query.device, s.query.channel, s.query.plan]
+    .filter((k) => k !== "all")
+    .map((k) => t[k])
+  const changed = summary.length + (s.tab === "activation" && s.query.window !== initial.window ? 1 : 0)
+  const summaryLabel = [...summary, ...(s.tab === "activation" ? [t.days(s.query.window)] : [])].join(" · ")
   return (
     <div className="it-controls">
       <Dates lab={lab} />
-      {(["device", "channel", "plan"] as Facet[]).map((dim) => (
-        <Select
-          key={dim}
-          aria-label={t[dim]}
-          size="sm"
-          value={s.query[dim]}
-          options={[
-            { value: "all", label: t[all[dim]] },
-            ...facets[dim].map((value) => ({ value, label: t[value] })),
-          ]}
-          onValueChange={(value) => filter({ [dim]: value })}
-        />
-      ))}
-      {s.tab === "activation" && (
-        <Select
-          size="sm"
-          aria-label={t.window}
-          title={t.window}
-          value={String(s.query.window)}
-          onValueChange={(value) => filter({ window: Number(value) as Query["window"] })}
-          options={[1, 3, 7].map((n) => ({ value: String(n), label: t.days(n) }))}
-        />
-      )}
       <Button
-        variant="ghost"
+        className="it-filter-toggle"
+        variant="secondary"
         size="sm"
-        iconOnly
-        aria-label={t.reset}
-        title={t.reset}
-        onClick={() => filter(initial)}
-        disabled={Object.entries(initial).every(([k, v]) => s.query[k as keyof Query] === v)}
+        aria-expanded={expanded}
+        onClick={() => expand(!expanded)}
       >
-        <RotateCcw size={14} />
+        <SlidersHorizontal size={14} />
+        {t.filterLabel}
+        {changed > 0 ? " · " + changed : ""}
       </Button>
+      <AdaptiveHeight className="it-extra" contentClassName="it-extra-inner">
+        <div className="it-facets" data-open={expanded}>
+          {(["device", "channel", "plan"] as Facet[]).map((dim) => (
+            <Select
+              key={dim}
+              className={"it-facet-" + dim}
+              aria-label={t[dim]}
+              size="sm"
+              value={s.query[dim]}
+              options={[
+                { value: "all", label: t[all[dim]] },
+                ...facets[dim].map((value) => ({ value, label: t[value] })),
+              ]}
+              onValueChange={(value) => filter({ [dim]: value })}
+            />
+          ))}
+          {s.tab === "activation" && (
+            <Select
+              size="sm"
+              aria-label={t.window}
+              title={t.window}
+              value={String(s.query.window)}
+              onValueChange={(value) => filter({ window: Number(value) as Query["window"] })}
+              options={[1, 3, 7].map((n) => ({ value: String(n), label: t.days(n) }))}
+            />
+          )}
+          <Button
+            className="it-reset"
+            variant="ghost"
+            size="sm"
+            iconOnly
+            aria-label={t.reset}
+            title={t.reset}
+            onClick={() => filter(initial)}
+            disabled={Object.entries(initial).every(([k, v]) => s.query[k as keyof Query] === v)}
+          >
+            <RotateCcw size={14} />
+            <span>{t.reset}</span>
+          </Button>
+        </div>
+      </AdaptiveHeight>
+      {!expanded && changed > 0 && <small className="it-active-filters">{summaryLabel}</small>}
     </div>
   )
 }

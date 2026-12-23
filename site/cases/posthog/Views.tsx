@@ -29,8 +29,9 @@ export function SaveView({ lab }: { lab: Lab }) {
       field.current?.focus()
       return
     }
-    const id = Math.max(0, ...views.map((v) => v.id)) + 1
-    store([createView(s, id, draft), ...views])
+    const view = createView(s, lab.nextId.current++, draft)
+    store([view, ...views])
+    lab.announce(view)
     toggle(false)
   }
   return (
@@ -89,9 +90,10 @@ function Entry({ lab, v }: { lab: Lab; v: View }) {
   const [open, setOpen] = useState(false)
   const name = nameOf(v, t)
   const title = range(v.query, locale) + " · " + filters(v.query, t)
-  const current = v.example ? s.reference?.example === v.example : s.reference?.name === v.name
+  const current = s.reference?.id === v.id
+  const row = useRef<HTMLDivElement>(null)
   return (
-    <div className="it-entry">
+    <div className="it-entry" ref={row}>
       <button
         title={title}
         onClick={() =>
@@ -100,6 +102,10 @@ function Entry({ lab, v }: { lab: Lab; v: View }) {
             mode: v.mode,
             tab: v.tab,
             relative: v.relative,
+            volume: v.volume,
+            group: v.group,
+            stage: v.stage,
+            cohort: v.cohort,
             reference: v.reference,
           })
         }
@@ -114,6 +120,7 @@ function Entry({ lab, v }: { lab: Lab; v: View }) {
         onClick={() => (current ? navigate({ reference: null }) : pin(v))}
       >
         {current ? <Check size={15} /> : <Columns2 size={14} />}
+        <span>{t.compare}</span>
       </button>
       <Dialog
         open={open}
@@ -136,7 +143,12 @@ function Entry({ lab, v }: { lab: Lab; v: View }) {
           <Button
             variant="danger"
             onClick={() => {
+              const target =
+                row.current?.nextElementSibling?.querySelector("button") ??
+                row.current?.previousElementSibling?.querySelector("button") ??
+                row.current?.closest("nav")?.querySelector<HTMLButtonElement>(".it-link[aria-pressed=true]")
               store(views.filter((x) => x.id !== v.id))
+              requestAnimationFrame(() => target?.focus())
               setOpen(false)
             }}
           >

@@ -62,6 +62,27 @@
   justify-content: space-between;
   gap: 12px;
 }
+.it-section .it-loss {
+  font-size: 12px;
+  gap: 5px;
+  color: var(--it-sub);
+  padding: 4px 7px;
+  background: color-mix(in srgb, var(--it-bad) 6%, var(--it-bg));
+  margin-inline-end: auto;
+}
+.it-loss b {
+  font-weight: 550;
+  color: var(--it-bad);
+}
+.it-loss svg:first-child {
+  color: var(--it-bad);
+}
+.it-loss:hover {
+  text-decoration: underline;
+}
+.it-prev small {
+  font-size: 12px;
+}
 .it-section h3 {
   font-size: 16px;
 }
@@ -74,6 +95,8 @@
   gap: 1px;
 }
 .it-tools .limo-segmented .limo-check-label {
+  white-space: nowrap;
+  flex-basis: auto;
   min-height: 26px;
   font-size: 12px;
   padding: 2px 9px;
@@ -99,7 +122,7 @@
   background: var(--it-fill);
 }
 .it-plot {
-  --height: clamp(158px, 21cqw, 234px);
+  --height: clamp(138px, 18cqw, 210px);
   position: relative;
   padding: 14px 0 0 44px;
 }
@@ -337,13 +360,24 @@
     gap: 7px;
   }
 }
+
+@container analysis (min-width:681px) {
+  .it-chart .it-legend {
+    margin-top: -19px;
+    margin-inline-start: 45%;
+    text-align: end;
+  }
+  .it-chart > p {
+    max-width: 54%;
+  }
+}
 @container analysis (max-width:680px) {
   .it-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0;
   }
   .it-metrics > div {
-    padding: 11px;
+    padding: 8px 10px;
   }
   .it-metrics > div:nth-child(3) {
     border-inline-start: none;
@@ -355,10 +389,23 @@
     gap: 4px 8px;
     font-size: 21px;
   }
-  .it-chart .it-section {
-    align-items: start;
+  .it-chart {
+    display: flex;
     flex-direction: column;
-    gap: 8px;
+  }
+  .it-chart .it-section {
+    display: contents;
+  }
+  .it-section .it-loss {
+    order: 1;
+    min-height: 34px;
+    margin-top: 8px;
+  }
+  .it-chart .it-tools {
+    margin-top: 8px;
+  }
+  .it-prev small {
+    display: none;
   }
   .it-tools {
     width: 100%;
@@ -376,14 +423,14 @@
     height: 37px;
   }
   .it-chart > p {
-    margin-block: 8px;
+    margin-block: 4px;
   }
   .it-legend {
     justify-content: start;
   }
   .it-plot {
     padding-inline-start: 0;
-    --height: 150px;
+    --height: 130px;
   }
   .it-axis span {
     font-size: 0;
@@ -438,7 +485,7 @@
   }
   .it-box {
     padding: 12px;
-    margin-top: 12px;
+    margin-top: 9px;
   }
   .it-segments button {
     grid-template-columns: 1fr auto auto 14px;

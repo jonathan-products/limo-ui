@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Button, Dialog, Drawer } from "@limo-ui/react"
 import { AudioLines, ChevronRight, CircleHelp, Database, Menu, SearchX } from "lucide-react"
 import { useLocale, type Locale } from "../../i18n"
@@ -25,6 +25,13 @@ import "./inlet.css"
 function useReport(locale: Locale) {
   const [s, set] = useState<Settings>(defaults)
   const [views, store] = useState<View[]>(samples)
+  const nextId = useRef(samples.length + 1)
+  const [saved, announce] = useState<View | null>(null)
+  useEffect(() => {
+    if (!saved) return
+    const timer = window.setTimeout(() => announce(null), 3600)
+    return () => window.clearTimeout(timer)
+  }, [saved])
   const [nav, openNav] = useState(false)
   const [selection, show] = useState<Selection | null>(null)
   const scroll = useRef<HTMLDivElement>(null)
@@ -36,8 +43,8 @@ function useReport(locale: Locale) {
     openNav(false)
     if (scroll.current) scroll.current.scrollTop = 0
   }
-  const inspect = (ids: string[], title: string) => {
-    origin.current = document.activeElement as HTMLElement
+  const inspect = (ids: string[], title: string, trigger: HTMLButtonElement) => {
+    origin.current = trigger
     show({ ids, title })
   }
   const t = copy[locale]
@@ -52,6 +59,9 @@ function useReport(locale: Locale) {
     s,
     views,
     store,
+    nextId,
+    saved,
+    announce,
     nav,
     openNav,
     scroll,
@@ -162,6 +172,8 @@ function Report({ lab }: { lab: Lab }) {
           baseline={baseline}
           comparisonLabel={label}
           inspect={inspect}
+          value={s.cohort}
+          onChange={(cohort) => lab.update({ cohort })}
         />
       )}
     </div>
@@ -199,6 +211,13 @@ export function PostHogCase({ locale }: { locale?: Locale } = {}) {
             </footer>
           </div>
         </div>
+      </div>
+      <div role="status" className="it-notice">
+        {lab.saved && lab.views.includes(lab.saved) && (
+          <span>
+            {t.confirmed} · {lab.saved.name}
+          </span>
+        )}
       </div>
       <People lab={lab} />
     </div>

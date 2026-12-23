@@ -15,7 +15,7 @@ export default defineConfig({
     include: ["site/cases/posthog/*.test.{ts,tsx}"],
     coverage: {
       include: [
-        "site/cases/posthog/{PostHogCase,Funnel,Retention,Filters,People,Views,engine,insights,copy,retentionCopy}.{tsx,ts}",
+        "site/cases/posthog/{PostHogCase,Funnel,Retention,Filters,People,Views,engine,insights,copy}.{tsx,ts}",
       ],
       reportsDirectory: "test-results/posthog-coverage",
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },

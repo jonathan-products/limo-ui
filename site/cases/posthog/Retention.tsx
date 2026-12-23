@@ -46,7 +46,9 @@ type Props = {
   current: Summary
   baseline: Summary | null
   comparisonLabel: string
-  inspect: (ids: string[], title: string) => void
+  value?: Selection
+  onChange?: (entry: Selection) => void
+  inspect: (ids: string[], title: string, trigger: HTMLButtonElement) => void
 }
 type Cohort = Summary["cohorts"][number]
 type Selection = { from: string; week: number }
@@ -269,7 +271,7 @@ function Breakdown({
             size="sm"
             variant="secondary"
             disabled={!ids.length}
-            onClick={() => inspect(ids, [group, title.week, label].join(" · "))}
+            onClick={(e) => inspect(ids, [group, title.week, label].join(" · "), e.currentTarget)}
           >
             <UsersRound size={14} aria-hidden />
             <span>{label}</span>
@@ -290,8 +292,9 @@ export function Retention(props: Props) {
   function choose(entry: Selection) {
     preview(null)
     setSelection(entry)
+    props.onChange?.(entry)
   }
-  const active = hover ?? selection
+  const active = hover ?? props.value ?? selection
   const shown = current.cohorts.some((row) => row.from === active.from) ? active : { ...active, from: "" }
   return (
     <div className="it-ret">

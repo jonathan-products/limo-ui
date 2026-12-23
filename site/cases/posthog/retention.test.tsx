@@ -61,12 +61,24 @@ it("weights only observed cohorts and passes the exact disjoint ID lists for eac
   expect(btn(/^Week 4/)).toHaveTextContent("—")
   expect(screen.getByText(/−16.7 pp/)).toBeVisible()
   fireEvent.click(btn(/^Returned/))
-  expect(data.inspect).toHaveBeenLastCalledWith(["a", "b"], expect.stringContaining("Week 1"))
+  expect(data.inspect).toHaveBeenLastCalledWith(
+    ["a", "b"],
+    expect.stringContaining("Week 1"),
+    expect.any(HTMLButtonElement),
+  )
   fireEvent.click(btn(/^Did not return/))
-  expect(data.inspect).toHaveBeenLastCalledWith(["c", "d"], expect.stringContaining("Week 1"))
+  expect(data.inspect).toHaveBeenLastCalledWith(
+    ["c", "d"],
+    expect.stringContaining("Week 1"),
+    expect.any(HTMLButtonElement),
+  )
   fireEvent.click(btn(/^Week 2/))
   fireEvent.click(btn(/^Returned/))
-  expect(data.inspect).toHaveBeenLastCalledWith(["d"], expect.stringContaining("Week 2"))
+  expect(data.inspect).toHaveBeenLastCalledWith(
+    ["d"],
+    expect.stringContaining("Week 2"),
+    expect.any(HTMLButtonElement),
+  )
 })
 it("previews on hover, restores on leave, pins a keyboard cell and preserves locale selection", () => {
   const data = props()
@@ -83,7 +95,11 @@ it("previews on hover, restores on leave, pins a keyboard cell and preserves loc
   fireEvent.focus(cell)
   expect(screen.getByRole("status")).toHaveTextContent("1 / 3")
   fireEvent.click(btn(/^Did not return/))
-  expect(data.inspect).toHaveBeenCalledWith(["a", "c"], expect.stringContaining("Week 3"))
+  expect(data.inspect).toHaveBeenCalledWith(
+    ["a", "c"],
+    expect.stringContaining("Week 3"),
+    expect.any(HTMLButtonElement),
+  )
   rerender(
     <LimoLocaleProvider locale="zh-CN">
       <Retention {...data} locale="zh-CN" />
@@ -91,7 +107,11 @@ it("previews on hover, restores on leave, pins a keyboard cell and preserves loc
   )
   expect(screen.getByRole("status")).toHaveTextContent("1 / 3")
   fireEvent.click(btn(/^已回访/))
-  expect(data.inspect).toHaveBeenLastCalledWith(["b"], expect.stringContaining("第 3 周"))
+  expect(data.inspect).toHaveBeenLastCalledWith(
+    ["b"],
+    expect.stringContaining("第 3 周"),
+    expect.any(HTMLButtonElement),
+  )
 })
 it("distinguishes observed zero, missing baselines and incomplete periods", () => {
   const data = props()

@@ -3,20 +3,33 @@ import type { Locale } from "../../i18n"
 import { initial, prior, type Query } from "./engine"
 import type { Words } from "./copy"
 
-export type Reference = { name: string; example?: "mobileSample" | "partnerSample"; query: Query }
+export type Reference = {
+  id: number
+  name: string
+  example?: "mobileSample" | "partnerSample"
+  query: Query
+}
 export type Settings = {
   query: Query
   tab: "activation" | "retention"
   mode: DateRangeComparisonMode
   relative: boolean
+  volume: boolean
+  group: Facet
+  stage: number
+  cohort: { from: string; week: number }
   reference: Reference | null
 }
-export type View = Settings & Reference & { id: number }
+export type View = Settings & Reference
 export const defaults: Settings = {
   query: initial,
   tab: "activation",
   mode: "previous-period",
   relative: false,
+  volume: false,
+  group: "channel",
+  stage: 2,
+  cohort: { from: "", week: 0 },
   reference: null,
 }
 export const samples: View[] = [
@@ -27,7 +40,7 @@ export function nameOf(v: Reference, t: Words) {
   return v.example ? t[v.example] : v.name
 }
 export function snapshot(v: Reference): Reference {
-  return { name: v.name, example: v.example, query: { ...v.query } }
+  return { id: v.id, name: v.name, example: v.example, query: { ...v.query } }
 }
 export function createView(s: Settings, id: number, name: string): View {
   return {
@@ -37,6 +50,10 @@ export function createView(s: Settings, id: number, name: string): View {
     tab: s.tab,
     mode: s.mode,
     relative: s.relative,
+    volume: s.volume,
+    stage: s.stage,
+    group: s.group,
+    cohort: { ...s.cohort },
     reference: s.reference && snapshot(s.reference),
   }
 }
