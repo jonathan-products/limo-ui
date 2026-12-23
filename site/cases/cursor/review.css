@@ -1,0 +1,223 @@
+.pc-review {
+  container: parcel-review / inline-size;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 48%;
+  border-block-start: 1px solid var(--pc-edge);
+  color: var(--pc-fg);
+  background: var(--pc-bg);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.pc-review :is(button:not(.limo-button), select) {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--limo-fast) var(--limo-ease),
+    color var(--limo-fast) var(--limo-ease);
+}
+.pc-review :is(button, select):focus-visible {
+  outline: 2px solid var(--pc-blue);
+  outline-offset: -2px;
+}
+.pc-review-head,
+.pc-review-tools,
+.pc-review-head button,
+.pc-review-name,
+.pc-review-link,
+.pc-review-values,
+.pc-review-next {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pc-review-head {
+  flex: none;
+  min-height: 36px;
+  padding-inline: 8px;
+  color: var(--pc-sub);
+  background: var(--pc-fill);
+  gap: 2px;
+  font-size: 12px;
+}
+.pc-review-head button {
+  min-height: 32px;
+  padding-inline: 7px;
+  border-radius: 5px;
+  gap: 5px;
+}
+.pc-review-head button[aria-expanded="true"] {
+  color: var(--pc-fg);
+  font-weight: 600;
+}
+.pc-review-head button span {
+  font-variant-numeric: tabular-nums;
+  color: var(--pc-blue);
+}
+.pc-review-head [data-pass="false"] {
+  color: var(--pc-red);
+}
+.pc-review-head [data-pass="true"] {
+  color: var(--pc-green);
+}
+.pc-review-head [data-stale="true"] {
+  color: var(--pc-sub);
+  text-decoration: line-through;
+}
+.pc-review-tools {
+  margin-inline-start: auto;
+  gap: 2px;
+}
+.pc-review-tools select {
+  width: 4.6em;
+  padding-inline: 4px;
+  height: 28px;
+  border-radius: 5px;
+}
+.pc-review-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
+}
+.pc-review .pc-review-row {
+  width: 100%;
+  text-align: start;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 5px;
+  border-block-start: 1px solid var(--pc-edge);
+  --outcome: var(--pc-red);
+}
+.pc-review-row[data-passed="true"] {
+  --outcome: var(--pc-green);
+}
+.pc-review-name svg,
+.pc-review-outcome,
+.pc-review-values span:last-child code {
+  color: var(--outcome);
+}
+.pc-review-outcome {
+  font-size: 12px;
+}
+.pc-review-values {
+  grid-column: 1/-1;
+  grid-row: 2;
+  color: var(--pc-sub);
+  padding-inline-start: 22px;
+  gap: 18px;
+  font-size: 12px;
+}
+.pc-review-values code {
+  color: var(--pc-fg);
+  margin-inline-start: 4px;
+  font: 12px var(--pc-mono);
+}
+.pc-review .pc-review-link {
+  font: 12px var(--pc-mono);
+  color: var(--pc-sub);
+  padding: 0;
+  gap: 4px;
+}
+.pc-review .pc-review-next,
+.pc-review-note,
+.pc-review-alert {
+  margin: 8px 12px;
+  padding: 6px;
+  color: var(--pc-sub);
+  font-size: 12px;
+}
+.pc-review .pc-review-next {
+  margin-block-start: 0;
+  background: var(--pc-pale);
+  color: var(--pc-blue);
+  border-radius: 6px;
+}
+.pc-review .limo-edit-review,
+.pc-review .limo-review-card {
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  gap: 5px;
+  background: var(--pc-bg);
+  color: var(--pc-fg);
+}
+.pc-review .limo-review-card {
+  padding: 9px 12px;
+  border-block-start: 1px solid var(--pc-edge);
+}
+.pc-review .limo-review-card .limo-artifact-toolbar:last-child {
+  justify-content: flex-end;
+}
+.pc-review .limo-review-card button.pc-review-link {
+  min-height: 24px;
+}
+.pc-review .limo-diff-wrapper {
+  border-radius: 5px;
+}
+.pc-review .limo-diff-table :is(td, th) {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.pc-review .limo-diff-table code {
+  font: 12px/1.5 var(--pc-mono);
+}
+@container parcel-review (width < 420px) {
+  .pc-review .pc-review-row {
+    padding: 10px;
+    gap: 6px;
+    grid-template-columns: 1fr;
+  }
+  .pc-review-values {
+    gap: 12px;
+    padding: 0;
+  }
+  .pc-review-values,
+  .pc-review .pc-review-link {
+    font-size: 11px;
+  }
+  .pc-review-head button {
+    padding-inline: 5px;
+  }
+  .pc-review .limo-diff-table td:last-child {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+@container parcel-review (width < 355px) {
+  .pc-review-head > button svg {
+    display: none;
+  }
+  .pc-review-values {
+    justify-content: space-between;
+    gap: 4px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc-review :is(.pc-review-head button, .pc-review-tools select, .pc-review-row):hover {
+    background: var(--pc-pale);
+  }
+  .pc-review button.pc-review-link:hover,
+  .pc-review-row:hover .pc-review-link {
+    color: var(--pc-blue);
+  }
+}
+@media (pointer: coarse) {
+  .pc-review-head button,
+  .pc-review-tools select,
+  .pc-review .pc-review-next,
+  .pc-review .limo-review-card button {
+    min-height: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-review :is(button, select) {
+    transition: none;
+  }
+}
