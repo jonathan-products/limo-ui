@@ -46,6 +46,8 @@ jobs:
         env:
           LIMO_TEST_LIVE: "0"
         run: npm run e2e -- --workers=2
+      - name: Verify static guide pages
+        run: node --test tests/seo.test.mjs
       - name: Exercise all nine case Playwright suites
         # Leave PATCHWORK_PORT unset so Codex starts its own server on 57572.
         env:
