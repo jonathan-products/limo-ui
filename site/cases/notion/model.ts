@@ -1,5 +1,5 @@
 import type { RichTextRun } from "@limo-ui/react"
-import type { Words } from "./words"
+import { words, type Words } from "./words"
 
 export type PageId = "harbor" | "recordings" | "access"
 type Copy = keyof Words
@@ -98,7 +98,19 @@ export function move(page: Snapshot, id: string, step: number) {
   const others = page.filter((item) => item.id !== id)
   return [...others.slice(0, index + step), page[index], ...others.slice(index + step)]
 }
+const samples = Object.values(words).flatMap(
+  (w) =>
+    [
+      [w.route, w.routeEdit],
+      [w.intro, w.introEdit],
+      [w.call, w.callEdit],
+      [w.mic, w.micEdit],
+      [w.ramp, w.rampEdit],
+    ] as const,
+)
 export function rewrite(text: string) {
+  const match = samples.find(([source]) => text === source)
+  if (match) return match[1]
   const clean = text.trim().replace(/\s+/g, " ")
   if (!clean || text.length > 600) return ""
   const short = clean
@@ -107,5 +119,7 @@ export function rewrite(text: string) {
     .replace(/进行一个/g, "进行")
   const result = short.charAt(0).toUpperCase() + short.slice(1)
   if (result && result !== text) return result
-  return /[\u4e00-\u9fff]/u.test(clean) ? "要点｜" + clean : "In brief — " + clean
+  return /[\u4e00-\u9fff]/u.test(clean)
+    ? words["zh-CN"].summary + "｜" + clean
+    : words.en.summary + " — " + clean
 }

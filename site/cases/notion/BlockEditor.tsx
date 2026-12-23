@@ -30,11 +30,13 @@ import type { Words } from "./words"
 export function TaskDialog({
   w,
   task,
+  context,
   close,
   save,
 }: {
   w: Words
   task?: Task
+  context: string
   close: () => void
   save: (task?: Task) => void
 }) {
@@ -44,6 +46,7 @@ export function TaskDialog({
     <Dialog
       open
       title={task ? w.editTask : w.link}
+      description={<span className="fn-context">{context}</span>}
       onOpenChange={(open) => {
         if (!open) close()
       }}
@@ -184,7 +187,12 @@ export function BlockEditor(props: Props) {
       }}
     >
       <Handle {...props} />
-      <div className="fn-editor" data-placeholder={w.write} onFocus={focus} onBlur={stop}>
+      <div
+        className="fn-editor"
+        style={{ "--fn-write": JSON.stringify(w.write) } as React.CSSProperties}
+        onFocus={focus}
+        onBlur={stop}
+      >
         {kind === "callout" && <Lightbulb size={18} aria-hidden />}
         <RichTextEditor
           label={w.block + " " + (index + 1)}
@@ -196,6 +204,7 @@ export function BlockEditor(props: Props) {
         className="fn-comment"
         size="sm"
         variant="ghost"
+        data-thread={comments.length > 0 || undefined}
         data-open={(comments.length && !resolved) || undefined}
         aria-label={note}
         title={note}

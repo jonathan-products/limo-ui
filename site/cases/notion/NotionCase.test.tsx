@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { expect, it } from "vitest"
 import { NotionCase } from "./NotionCase"
+import { words } from "./words"
 const button = (name: string) => screen.getByRole("button", { name })
 const click = (name: string) => fireEvent.click(button(name))
 const box = (name: string) => screen.getByRole("textbox", { name })
@@ -26,8 +27,6 @@ it("keeps comments with a moved block and protects newer text from a stale sugge
   expect(box("Block 4")).toHaveTextContent("Hear the gulls.")
   expect(button("Discuss block 4")).toHaveTextContent("2")
 })
-import { waitFor } from "@testing-library/react"
-import { words } from "./words"
 const type = (label: string, value: string) => fireEvent.change(box(label), { target: { value } })
 it("localizes both dictionaries", () => {
   expect(Object.keys(words.en)).toEqual(Object.keys(words["zh-CN"]))
@@ -98,4 +97,22 @@ it("inserts blocks, recovers from empty suggestions and discards without replaci
   expect(box("Block 2")).toHaveTextContent(words.en.h1)
   click("Add a block")
   expect(box("Block 9")).toBeEmptyDOMElement()
+})
+it("shows the source of a linked task and navigates across open and resolved threads", async () => {
+  render(<NotionCase />)
+  click("Edit task 6")
+  const panel = await screen.findByRole("dialog")
+  expect(panel).toHaveTextContent(words.en.deck)
+  click("Cancel")
+  click("Discuss block 1")
+  expect(screen.queryByRole("button", { name: "Next thread" })).toBeNull()
+  type(words.en.reply, "Time the walk")
+  click("Post")
+  click("Resolve")
+  click("Next thread")
+  expect(button("Discuss block 3")).toHaveTextContent("2")
+  expect(screen.getByText(words.en.q)).toBeVisible()
+  click("Previous thread")
+  expect(screen.getByText("Time the walk")).toBeVisible()
+  expect(button("Reopen")).toBeEnabled()
 })

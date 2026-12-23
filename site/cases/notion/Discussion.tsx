@@ -1,5 +1,5 @@
 import { AdaptiveHeight, Button, CommentThread, Textarea } from "@limo-ui/react"
-import { Check, CornerDownLeft, LocateFixed, RotateCcw } from "lucide-react"
+import { ChevronLeft, ChevronRight, Check, CornerDownLeft, LocateFixed, RotateCcw } from "lucide-react"
 import { plain, type Block } from "./model"
 import type { Words } from "./words"
 
@@ -11,8 +11,9 @@ interface Props {
   onDraft: (text: string) => void
   change: (patch: Partial<Block>) => void
   jump: () => void
+  navigate?: (direction: number) => void
 }
-export function Discussion({ block, index, w, draft, onDraft, change, jump }: Props) {
+export function Discussion({ block, index, w, draft, onDraft, change, jump, navigate }: Props) {
   const { comments, resolved } = block
   const entries = comments.map(({ id, key, body, author }) => ({
     id,
@@ -30,6 +31,23 @@ export function Discussion({ block, index, w, draft, onDraft, change, jump }: Pr
         <strong>
           {w.block} {index + 1}
         </strong>
+        {navigate && (
+          <div className="fn-thread-nav">
+            {[-1, 1].map((direction) => (
+              <Button
+                key={direction}
+                aria-label={direction < 0 ? w.prev : w.next}
+                title={direction < 0 ? w.prev : w.next}
+                size="sm"
+                iconOnly
+                variant="ghost"
+                onClick={() => navigate(direction)}
+              >
+                {direction < 0 ? <ChevronLeft /> : <ChevronRight />}
+              </Button>
+            ))}
+          </div>
+        )}
         {comments.length > 0 && (
           <Button size="sm" variant="ghost" onClick={() => change({ resolved: !resolved })}>
             {resolved ? <RotateCcw /> : <Check />}

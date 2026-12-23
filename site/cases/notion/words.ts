@@ -48,7 +48,7 @@ const en = {
   history: "Version actions",
   ai: "AI rewrite",
   suggest: "Suggested rewrite",
-  hint: "Local rules · Replaces this block with plain text.",
+  hint: "Local preview · Applies as plain text.",
   stale: "This block changed. Refresh before applying.",
   invalid: "Write 1–600 characters in this block, then retry.",
   retry: "Refresh preview",
@@ -88,6 +88,17 @@ const en = {
   deck: "The upper deck is quieter after 18:30.",
   gate: "The east ramp joins the main route at the blue gate.",
   mix: "Use the longer tail for the last stop.",
+  routeEdit: "Start at the ferry steps at dusk. Introduce the harbor only after the first horn fades.",
+  introEdit:
+    "Follow six recordings from the ferry steps to the breakwater light on this self-guided harbor walk.",
+  callEdit: "Keep 12 seconds of harbor sound between stops. It’s part of the score.",
+  micEdit: "Record the horn in stereo from two spots — the steps and the upper deck.",
+  rampEdit: "For step-free access, start at the east ramp. Both routes meet at the blue gate.",
+  next: "Next thread",
+  prev: "Previous thread",
+  noTasks: "Use a block’s menu to link your first task.",
+  inspired: "Notion-inspired",
+  summary: "In brief",
 }
 export type Words = typeof en
 export const words = {
@@ -178,5 +189,15 @@ export const words = {
     deck: "18:30 后上层甲板更安静。",
     gate: "东侧坡道在蓝门处与主路汇合。",
     mix: "最后一站保留较长的尾音。",
+    routeEdit: "黄昏时从渡口石阶出发。第一声汽笛淡去后，再用旁白介绍港湾。",
+    introEdit: "沿着六段录音的指引，从渡口石阶自行漫步至防波堤灯塔。",
+    callEdit: "把港湾声融入配乐，每站之间保留 12 秒环境声。",
+    micEdit: "在石阶和上层甲板各录一次立体声汽笛。",
+    rampEdit: "无台阶路线从东侧坡道出发，在蓝门处与主路汇合。",
+    next: "下一条讨论",
+    prev: "上一条讨论",
+    noTasks: "从段落菜单关联第一项任务。",
+    inspired: "灵感来自 Notion",
+    summary: "要点",
   },
 } satisfies Record<Locale, Words>

@@ -258,7 +258,7 @@
   line-height: 1.18;
   font-weight: 680;
 }
-.fn-meta span {
+.fn-meta span:first-child {
   background: var(--fn-lemon);
   color: var(--fn-gold);
   padding: 3px 9px;
@@ -327,7 +327,7 @@
   scroll-margin-block: 20px;
 }
 .fn-editor .limo-edit-surface:empty:before {
-  content: attr(aria-label);
+  content: var(--fn-write);
   color: var(--fn-dim);
 }
 .fn-block[data-kind="heading"] {
@@ -377,6 +377,7 @@
 }
 .fn-review {
   padding-block: 10px;
+  scroll-margin-block: 16px;
 }
 .fn-review .limo-edit-review {
   padding: 0;
@@ -490,6 +491,21 @@
   }
 }
 @container paper (max-width:600px) {
+  .fn-page-type {
+    display: none;
+  }
+  .fn-review .limo-diff-table :is(td, th):not(:last-child) {
+    display: none;
+  }
+  .fn-review .limo-diff-table td:last-child {
+    padding-block: 8px;
+  }
+  .fn-title h2 {
+    font-size: clamp(26px, 7.8cqw, 30px);
+  }
+  .fn-review .limo-review-card {
+    padding: 10px;
+  }
   .fn-page article {
     padding-inline: 2px;
   }
@@ -566,4 +582,67 @@
 }
 .fn-linked .limo-checkbox::before {
   inset: 0;
+}
+.fn-meta .fn-page-type {
+  margin-inline-start: auto;
+  font-size: 12px;
+}
+.fn-discussion .limo-comment > div :is(.limo-comment-body, .limo-text) {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.fn-discussion .limo-comment-body {
+  margin-block-start: 4px;
+}
+.fn-thread-nav {
+  display: flex;
+}
+.fn-thread-nav:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.fn-context {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.fn-case .fn-review code {
+  font: inherit;
+  white-space: inherit;
+}
+.fn-case .limo-button svg,
+.fn-drawer .limo-button svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.85;
+}
+.fn-work .fn-block > .limo-button {
+  margin-block-start: 2px;
+}
+.fn-block > .fn-comment {
+  justify-self: center;
+}
+.fn-case .fn-block > .fn-comment:not([data-thread]) {
+  width: 100%;
+}
+.fn-case .fn-block > .fn-comment[data-thread]:not([data-open]) {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  .fn-case .fn-block:not([data-active]) > .limo-button:not([data-thread], :focus-visible) {
+    color: color-mix(in srgb, var(--fn-dim) 80%, var(--fn-paper));
+  }
+  .fn-case .fn-review .limo-button {
+    min-width: 80px;
+  }
+  .fn-case .fn-review [role="alert"] .limo-button {
+    min-width: 40px;
+  }
+  .fn-drawer .fn-thread-top {
+    gap: 3px;
+  }
+  .fn-drawer .fn-thread-nav .limo-button {
+    width: 40px;
+  }
 }

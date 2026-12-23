@@ -35,3 +35,13 @@ it("edits the actual local draft and handles blank and long input", () => {
   expect(rewrite("   ")).toBe("")
   expect(rewrite("a".repeat(601))).toBe("")
 })
+it("turns the exhibition draft into a concrete route instruction in either language", () => {
+  expect(
+    rewrite(
+      "We need to start at the ferry steps at dusk. Let the first horn fade before the narrator introduces the harbor.",
+    ),
+  ).toBe("Start at the ferry steps at dusk. Introduce the harbor only after the first horn fades.")
+  expect(rewrite("我们需要在黄昏时从渡口石阶出发。等第一声汽笛淡去，再由旁白介绍港湾。")).toBe(
+    "黄昏时从渡口石阶出发。第一声汽笛淡去后，再用旁白介绍港湾。",
+  )
+})

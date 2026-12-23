@@ -146,3 +146,101 @@ test.describe("touch", () => {
       await fits(page)
     })
 })
+
+test("formats selected prose, restores focus and keeps task templates bilingual", async ({ page }) => {
+  await open(page)
+  await block(page, 1).focus()
+  await block(page, 1).press("ControlOrMeta+a")
+  await button(page, "Bold").click()
+  await expect(block(page, 1).locator("strong")).toContainText("A self-guided")
+  await block(page, 1).press("ControlOrMeta+z")
+  await expect(block(page, 1).locator("strong")).toHaveCount(0)
+  await choose(page, "Block actions 1", "Heading")
+  await expect(page.locator(".fn-block").first()).toHaveAttribute("data-kind", "heading")
+  await choose(page, "Block actions 1", "Link task")
+  await expect(page.getByRole("dialog")).toContainText("A self-guided")
+  await page.keyboard.press("Escape")
+  await expect(button(page, "Block actions 1")).toBeFocused()
+  await button(page, "Edit task 6").click()
+  await page.getByRole("combobox", { name: "Assignee" }).click()
+  await page.getByRole("option", { name: "Mira Chen" }).click()
+  await button(page, "Save task").click()
+  await page.locator(".site-language select").selectOption("zh-CN")
+  await expect(page.getByRole("checkbox", { name: "录制末班渡轮的汽笛声" })).toBeVisible()
+  await expect(button(page, "编辑任务 6")).toContainText("Mira Chen")
+})
+test("interrupts a preview, then finishes and dismisses with reduced motion", async ({ page }) => {
+  await open(page)
+  const preview = page.locator('[data-block="route"] .fn-suggestion')
+  await expect(preview).toHaveCSS("height", "0px")
+  await expect.poll(() => preview.evaluate((e) => e.style.height)).toBe("0px")
+  const mid = await page.evaluate(async () => {
+    const shell = document.querySelector<HTMLElement>('[data-block="route"] .fn-suggestion')!
+    document.querySelector<HTMLButtonElement>(".fn-ai")!.click()
+    let height = 0
+    for (let i = 0; i < 45; i++) {
+      await new Promise(requestAnimationFrame)
+      height = shell.getBoundingClientRect().height
+      if (height > 0 && height < shell.firstElementChild!.getBoundingClientRect().height) break
+    }
+    const full = shell.firstElementChild!.getBoundingClientRect().height
+    shell.querySelector<HTMLButtonElement>('button[aria-label^="Reject"]')!.click()
+    return { height, full }
+  })
+  expect(mid.height).toBeGreaterThan(0)
+  expect(mid.height).toBeLessThan(mid.full)
+  await expect(preview).toHaveCSS("height", "0px")
+  await expect(block(page, 3)).toBeFocused()
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" })
+  await page.evaluate(() => (document.documentElement.dir = "rtl"))
+  await button(page, "AI rewrite").click()
+  await expect(preview).toHaveCSS("transition-duration", "0s")
+  await expect
+    .poll(() => preview.evaluate((e) => Math.abs(e.clientHeight - e.firstElementChild!.clientHeight)))
+    .toBeLessThan(2)
+  await button(page, "Reject Suggested rewrite").click()
+  await expect(preview).toHaveCSS("height", "0px")
+  await fits(page)
+})
+if (integrated)
+  test("opens the localized component reference separately and leaves the adjacent case intact", async ({
+    page,
+  }) => {
+    await open(page, "zh-CN")
+    await button(page, "源码").click()
+    await expect(page.getByRole("region", { name: "NotionCase.tsx" })).toBeVisible()
+    const [tab] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.locator('.case-references a[href$="/RichTextEditor"]').click(),
+    ])
+    await expect(tab).toHaveURL(/lang=zh-CN#\/components\/RichTextEditor/)
+    await tab.close()
+    await page.keyboard.press("Escape")
+    await expect(page.locator(".fn-case")).toBeVisible()
+    await page.goto("/?lang=en#/cases/linear")
+    await expect(page.locator(".relay-list")).toBeVisible()
+  })
+
+test("keeps long content, inline markup and task details readable on a 320px viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await open(page)
+  const original = "<b>wind</b>" + "a".repeat(590)
+  await block(page, 1).fill(original)
+  await button(page, "AI rewrite").click()
+  await expect(page.getByRole("alert")).toContainText("1–600")
+  await button(page, "Dismiss preview").click()
+  await expect(block(page, 1).locator("b")).toHaveCount(0)
+  await choose(page, "Block actions 1", "Link task")
+  const modal = page.getByRole("dialog")
+  await expect(modal).toContainText("<b>wind</b>")
+  await modal.getByRole("textbox").fill("W".repeat(90))
+  await button(page, "Save task").click()
+  await expect(page.getByRole("checkbox", { name: "W".repeat(90) })).toBeVisible()
+  await fits(page)
+  await button(page, "Team wiki").click()
+  await fits(page)
+  await page.keyboard.press("Escape")
+  await expect(button(page, "Team wiki")).toBeFocused()
+})

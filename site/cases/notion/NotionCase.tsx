@@ -96,6 +96,7 @@ function Library({
         </span>
       </h3>
       <AdaptiveHeight>
+        {!tasks.length && <p>{w.noTasks}</p>}
         {tasks.map(({ id, block, task }) => (
           <button
             className="fn-task"
@@ -232,7 +233,8 @@ export function NotionCase({ locale }: { locale?: Locale } = {}) {
     requestAnimationFrame(() => {
       const element = sheet.current?.querySelector<HTMLElement>('[data-block="' + id + '"] ' + selector)
       element?.focus({ preventScroll: true })
-      element?.scrollIntoView({ block: "nearest" })
+      const anchor = element?.closest(".fn-review") ?? element
+      anchor?.scrollIntoView({ block: "nearest" })
     })
   }
   function visit(id: PageId, target?: string) {
@@ -320,10 +322,20 @@ export function NotionCase({ locale }: { locale?: Locale } = {}) {
     find(block.id)
   }
   const library = <Library {...{ page, w, shelf, visit, query, search }} />
+  const threads = blocks.filter((item) => item.comments.length)
+  function navigate(direction: number) {
+    const index = threads.indexOf(current)
+    const target = threads[(index + direction + threads.length) % threads.length]
+    focus(target.id)
+    sheet.current
+      ?.querySelector<HTMLElement>('[data-block="' + target.id + '"]')
+      ?.scrollIntoView({ block: "nearest" })
+  }
   const thread = (
     <Discussion
       w={w}
       index={blocks.indexOf(current)}
+      navigate={current.comments.length && threads.length > 1 ? navigate : undefined}
       block={current}
       draft={drafts[current.id] ?? ""}
       onDraft={(text) => setDrafts((previous) => ({ ...previous, [current.id]: text }))}
@@ -396,6 +408,9 @@ export function NotionCase({ locale }: { locale?: Locale } = {}) {
                   {team[0]}
                   <i />
                   {w.updated}
+                  <span className="fn-page-type">
+                    {page === "harbor" ? w.brief : page === "recordings" ? w.sheet : w.guide}
+                  </span>
                 </div>
               </div>
               <AdaptiveHeight>
@@ -438,7 +453,9 @@ export function NotionCase({ locale }: { locale?: Locale } = {}) {
           )}
         </div>
         <footer className="fn-status">
-          <span>Notion · {w.local}</span>
+          <span>
+            {w.inspired} · {w.local}
+          </span>
           <span role="status">{status ? w[status] : book.present === book.saved ? w.saved : w.draft}</span>
         </footer>
       </div>
@@ -467,6 +484,7 @@ export function NotionCase({ locale }: { locale?: Locale } = {}) {
         <TaskDialog
           w={w}
           task={task.task}
+          context={w.block + " " + (blocks.indexOf(task) + 1) + " · " + (plain(task, w) || w.write)}
           close={() => setTask(undefined)}
           save={(value) => {
             change(task, { task: value })
