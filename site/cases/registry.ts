@@ -1,53 +1,76 @@
 import type { ComponentType } from "react"
-import { LinearCase } from "./linear"
-import { StackAICase } from "./stack-ai"
-import { ChatGPTCase } from "./chatgpt"
 
 export const projects = [
   {
     id: "linear",
+    group: "engineering",
     name: "Linear",
     category: "Issue tracking",
     summary: "Triage issues, assign owners and follow the discussion.",
-    related: ["AppShell", "AssigneePicker"],
   },
   {
     id: "stack-ai",
+    group: "engineering",
     name: "Stack AI",
     category: "Workflow builder",
     summary: "Connect steps, run a workflow and trace the results.",
-    related: ["WorkflowSurface", "RunTrace"],
   },
   {
     id: "chatgpt",
+    group: "creation",
     name: "ChatGPT",
     category: "Conversation",
     summary: "Build a color palette in chat and copy the CSS.",
-    related: ["AIChat", "ConversationHistory"],
   },
+  {
+    id: "perplexity",
+    group: "creation",
+    name: "Perplexity",
+    category: "Research",
+    summary: "Compare tools and trace each claim to a source.",
+  },
+  {
+    id: "v0",
+    group: "creation",
+    name: "v0",
+    category: "UI builder",
+    summary: "Describe a dashboard, edit design.json and restore a version.",
+  },
+  {
+    id: "codex",
+    group: "engineering",
+    name: "Codex",
+    category: "Code review",
+    summary: "Review a patch, leave a note and approve or reject edits.",
+  },
+] as const
+
+export const caseGroups = [
+  { id: "creation", title: "Research & creation" },
+  { id: "engineering", title: "Engineering & automation" },
 ] as const
 
 export const priorities = [
   {
-    name: "v0 / Lovable",
-    summary: "Pair chat with a live preview so a team can compare and restore design revisions.",
-    related: ["ChatComposer", "ArtifactPanel", "ArtifactVersionHistory"],
+    name: "Airtable",
+    summary: "Filter a table, edit records in bulk and save the view for later.",
+    related: ["DataGrid", "FilterBuilder", "SavedViews"],
   },
   {
-    name: "Perplexity",
-    summary: "Extend the conversation into research so readers can check each claim against its source.",
-    related: ["ResearchProgress", "InlineCitation", "SourceList"],
+    name: "PostHog",
+    summary: "Compare two periods and track where customers drop out or return.",
+    related: ["DateRangeComparison", "FunnelChart", "RetentionCohortTable"],
   },
   {
-    name: "GitHub / Codex",
-    summary: "Combine issue context and run history with file review and approval before applying edits.",
-    related: ["FileTree", "DiffViewer", "ToolApproval"],
+    name: "Calendly",
+    summary: "Find a time across time zones, reschedule a meeting and review its history.",
+    related: ["MeetingScheduler", "EventCalendar", "ActivityTimeline"],
   },
 ] as const
 
 export type Project = (typeof projects)[number]
 export type Implementation = {
-  View: ComponentType
+  loadView: () => Promise<ComponentType>
   files: readonly [SourceFile, ...SourceFile[]]
   components: readonly [string, ...string[]]
 }
@@ -65,6 +88,15 @@ const sources = import.meta.glob<string>(
     "./chatgpt/{ChatGPTCase,Reply}.tsx",
     "./chatgpt/{workspace,palettes}.ts",
     "./chatgpt/chatgpt.css",
+    "./perplexity/{PerplexityCase,Report,Sources}.tsx",
+    "./perplexity/desk.ts",
+    "./perplexity/perplexity.css",
+    "./v0/{V0Case,Conversation,Dashboard,Workspace}.tsx",
+    "./v0/{model,builder}.ts",
+    "./v0/{v0,dashboard}.css",
+    "./codex/{CodexCase,Agent,Review}.tsx",
+    "./codex/model.ts",
+    "./codex/{codex,review}.css",
   ],
   { query: "?raw", import: "default" },
 )
@@ -81,9 +113,9 @@ function files(id: Project["id"], entry: string): Implementation["files"] {
   ]
 }
 
-const implementations: Partial<Record<Project["id"], Implementation>> = {
+const implementations: Record<Project["id"], Implementation> = {
   linear: {
-    View: LinearCase,
+    loadView: async () => (await import("./linear/LinearCase")).LinearCase,
     files: files("linear", "LinearCase.tsx"),
     components: [
       "AppShell",
@@ -104,7 +136,7 @@ const implementations: Partial<Record<Project["id"], Implementation>> = {
     ],
   },
   "stack-ai": {
-    View: StackAICase,
+    loadView: async () => (await import("./stack-ai/StackAICase")).StackAICase,
     files: files("stack-ai", "StackAICase.tsx"),
     components: [
       "WorkflowSurface",
@@ -120,7 +152,7 @@ const implementations: Partial<Record<Project["id"], Implementation>> = {
     ],
   },
   chatgpt: {
-    View: ChatGPTCase,
+    loadView: async () => (await import("./chatgpt/ChatGPTCase")).ChatGPTCase,
     files: files("chatgpt", "ChatGPTCase.tsx"),
     components: [
       "AIChat",
@@ -137,9 +169,57 @@ const implementations: Partial<Record<Project["id"], Implementation>> = {
       "Dialog",
     ],
   },
+  perplexity: {
+    loadView: async () => (await import("./perplexity/PerplexityCase")).PerplexityCase,
+    files: files("perplexity", "PerplexityCase.tsx"),
+    components: [
+      "InlineCitation",
+      "SourceList",
+      "ResearchProgress",
+      "Segmented",
+      "Button",
+      "Drawer",
+      "Input",
+      "Select",
+      "Textarea",
+    ],
+  },
+  v0: {
+    loadView: async () => (await import("./v0/V0Case")).V0Case,
+    files: files("v0", "V0Case.tsx"),
+    components: [
+      "ChatComposer",
+      "ArtifactPanel",
+      "ArtifactVersionHistory",
+      "FileTree",
+      "Segmented",
+      "Button",
+      "Popover",
+      "Dialog",
+      "Field",
+      "Textarea",
+    ],
+  },
+  codex: {
+    loadView: async () => (await import("./codex/CodexCase")).CodexCase,
+    files: files("codex", "CodexCase.tsx"),
+    components: [
+      "DiffViewer",
+      "ToolApproval",
+      "FileTree",
+      "RunTrace",
+      "Button",
+      "Dialog",
+      "Drawer",
+      "SearchField",
+      "Segmented",
+      "Textarea",
+    ],
+  },
 }
 
-export const available = projects.flatMap((project) => {
-  const implementation = implementations[project.id]
-  return implementation ? [{ ...project, ...implementation, url: "#/cases/" + project.id }] : []
-})
+export const available = projects.map((project) => ({
+  ...project,
+  ...implementations[project.id],
+  url: "#/cases/" + project.id,
+}))

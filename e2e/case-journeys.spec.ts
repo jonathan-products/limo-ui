@@ -57,6 +57,7 @@ test("Command+K follows the current workspace and never opens a second palette",
 
 test("Folio ignores keyboard commands originating in the site toolbar", async ({ page }) => {
   await enter(page, "ChatGPT")
+  await expect(page.getByRole("textbox", { name: "Message" })).toBeVisible()
   const theme = button(page, "Switch to dark theme")
   await theme.press("Meta+k")
   await expect(theme).toBeFocused()
@@ -67,6 +68,7 @@ test("a failed step can retry, stop and restart the full workflow with a clean c
   page,
 }) => {
   await enter(page, "Stack AI")
+  await expect(button(page, "Test step")).toBeVisible()
   await page.clock.install()
   const step = async (count: number) => {
     for (let i = 0; i < count; i++) await page.clock.runFor(450)
@@ -150,3 +152,33 @@ test("cancelling Create after leaving bulk mode returns to the persistent select
   await page.keyboard.press("Escape")
   await expect(toggle).toBeFocused()
 })
+
+for (const [name, slug, field] of [
+  ["Perplexity", "perplexity", "Research question"],
+  ["v0", "v0", "Describe a change"],
+  ["Codex", "codex", "Search tasks"],
+] as const) {
+  test(`${name} deep links and shortcuts keep the active case in charge`, async ({ page }) => {
+    await page.goto("/")
+    await page.keyboard.press("Control+k")
+    const search = page.getByPlaceholder("Search components…")
+    await search.fill(name)
+    await page.getByRole("option", { name, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp("#/cases/" + slug + "$"))
+    await page.reload()
+    await expect(page).toHaveTitle(name + " · Limo UI")
+    const input = page.getByLabel(field, { exact: true })
+    await input.fill("Keep my draft")
+    await page.keyboard.press("Meta+k")
+    await expect(search).toHaveCount(0)
+    await expect(input).toBeFocused()
+    await button(page, "Source").click()
+    await page.keyboard.press("Control+k")
+    await expect(page.getByRole("dialog")).toHaveCount(1)
+    await page.keyboard.press("Escape")
+    await expect(button(page, "Source")).toBeFocused()
+    await expect(input).toHaveValue("Keep my draft")
+    await page.getByRole("link", { name: "Cases", exact: true }).click()
+    await expect(page.getByRole("link", { name, exact: true })).toBeFocused()
+  })
+}

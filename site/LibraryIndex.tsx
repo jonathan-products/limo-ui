@@ -11,11 +11,12 @@ import {
   Layers3,
   PanelsTopLeft,
 } from "lucide-react"
+import { caseGroups } from "./cases/registry"
 import { catalog, categories } from "./catalog"
 
 const sections: Record<string, readonly [string, string][]> = {
   cases: [
-    ["case-collection", "Product examples"],
+    ...caseGroups.map(({ id, title }): [string, string] => ["case-" + id, title]),
     ["case-roadmap", "Case roadmap"],
   ],
   docs: [

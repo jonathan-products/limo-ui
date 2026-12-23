@@ -1,10 +1,27 @@
 @import "./source.css";
 
+.cases .case-group {
+  scroll-margin-block-start: 118px;
+}
+.cases .case-group > h2 {
+  font-size: 17px;
+  margin-top: 26px;
+  letter-spacing: -0.025em;
+}
+.case-art[data-project="perplexity"] {
+  color: light-dark(#0e7486, #67cdd6);
+}
+.case-art[data-project="v0"] {
+  color: light-dark(#3464cf, #9abaff);
+}
+.case-art[data-project="codex"] {
+  color: light-dark(#9f5824, #f7b273);
+}
 .case-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(14px, 1.8cqi, 24px);
-  margin-block: 26px 52px;
+  margin-block: 14px 36px;
 }
 .case-card {
   --inset: clamp(16px, 1.8cqi, 24px);
@@ -66,7 +83,7 @@
   margin-bottom: 16px;
   flex: 1;
 }
-.case-copy h2 a,
+.case-copy h3 a,
 .case-links,
 .case-links a,
 .case-toolbar,
@@ -81,31 +98,32 @@
   color: var(--limo-muted);
   font-size: 12px;
 }
-.cases h2 {
+.cases h2,
+.case-copy h3 {
   font-size: 22px;
   font-weight: 590;
   letter-spacing: -0.035em;
 }
-.case-copy h2 {
+.case-copy h3 {
   margin-block: 4px 6px;
 }
-.case-copy h2 a {
+.case-copy h3 a {
   justify-content: space-between;
   scroll-margin-block: 120px;
 }
-.case-copy h2 svg {
+.case-copy h3 svg {
   color: var(--limo-muted);
 }
-.case-copy h2 a::after {
+.case-copy h3 a::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: var(--limo-radius-lg);
 }
-.case-copy h2 a:focus-visible {
+.case-copy h3 a:focus-visible {
   outline: 0;
 }
-.case-copy h2 a:focus-visible::after {
+.case-copy h3 a:focus-visible::after {
   outline: 2px solid var(--limo-ring);
   outline-offset: 3px;
 }
@@ -140,10 +158,10 @@
   margin-inline-start: -8px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .case-card:has(h2 a:hover) {
+  .case-card:has(h3 a:hover) {
     border-color: var(--limo-control-border);
   }
-  .case-copy h2 a:hover svg {
+  .case-copy h3 a:hover svg {
     color: var(--limo-fg);
   }
   .case-links a:hover,
@@ -158,7 +176,7 @@
   background-color: var(--limo-hover);
 }
 .case-toolbar:dir(rtl) a svg,
-.case-copy h2:dir(rtl) svg {
+.case-copy h3:dir(rtl) svg {
   transform: scaleX(-1);
 }
 #case-roadmap ol {
@@ -219,23 +237,37 @@
   }
 }
 @container (max-width:535px) {
+  .cases .case-group > h2 {
+    font-size: 15px;
+    margin-top: 16px;
+  }
   .case-grid {
-    margin-block: 18px 32px;
-    gap: 12px;
+    margin-block: 8px 14px;
+    gap: 0;
+    border: 1px solid var(--limo-border);
+    border-radius: var(--limo-radius-lg);
   }
   .case-card {
-    grid-template-columns: 52px minmax(0, 1fr);
-    --inset: 14px;
+    grid-template-columns: 50px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    --inset: 12px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .case-card + .case-card {
+    border-block-start: 1px solid var(--limo-border);
   }
   .case-card .case-art {
-    height: 38px;
-    width: 38px;
-    margin-block-start: 14px;
-    margin-inline-start: 14px;
+    height: 32px;
+    width: 32px;
+    margin: 6px 0 0;
+    margin-inline-start: 12px;
     grid-row: 1;
-    border-radius: 10px;
+    border-radius: 9px;
   }
-  .case-art > svg:first-child {
+  .case-art > svg:first-child,
+  .case-copy p {
     display: none;
   }
   .case-art > svg:last-child {
@@ -243,26 +275,48 @@
   }
   .case-card > .case-links {
     grid-column: 1 / -1;
-    padding-block: 3px;
+    margin-inline-start: 50px;
+    padding-block: 0;
     gap: 0;
+    border: 0;
   }
   .case-copy {
-    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    padding-inline: 0 34px;
+    margin: 0;
+    min-height: 44px;
   }
-  .case-copy h2 {
-    font-size: 19px;
-    margin-block: 0 3px;
+  .case-copy h3 {
+    font-size: 17px;
+    margin: 0;
+    order: -1;
   }
-  .case-copy p {
-    font-size: 13px;
+  .case-copy h3 svg {
+    position: absolute;
+    inset-inline-end: 14px;
+    top: 14px;
+  }
+  .case-copy h3 a {
+    gap: 0;
+  }
+  .case-meta {
+    font-size: 12px;
+  }
+  .case-card .case-links a {
+    font-size: 12px;
+    gap: 3px;
+    padding-inline: 5px;
+  }
+  .case-card .case-links a:first-child {
+    margin-inline-start: -5px;
   }
 }
-@container (max-width:305px) {
-  .case-card {
-    display: flex;
-  }
-  .case-card .case-art {
-    display: none;
+@container (max-width:345px) {
+  .case-card > .case-links {
+    margin-inline-start: 12px;
   }
 }
 .case-workspace {
@@ -279,6 +333,30 @@
   overflow: auto;
 }
 
+/* Split workspace CSS loads after the library online and before it offline.
+   Keep these equal-specificity rules on the same Limo geometry in both builds. */
+.case-workspace .relay-tools .limo-button[data-icon-only] {
+  padding: 0;
+}
+.case-workspace .sa-inspector-tabs .limo-segmented {
+  gap: var(--limo-space-1);
+  padding: var(--limo-space-1);
+  border-radius: var(--limo-radius-lg);
+}
+@media (pointer: coarse) {
+  .case-workspace .limo-input[data-size] {
+    font-size: max(1rem, 16px);
+  }
+}
+.case-message {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--limo-space-3);
+  min-height: 100%;
+  color: var(--limo-muted);
+  font-size: 14px;
+}
 .case-toolbar {
   padding: 0 clamp(6px, 1.2vw, 18px);
   min-height: 40px;
@@ -344,7 +422,7 @@
   }
 }
 @media (forced-colors: active) {
-  .case-copy h2 a:focus-visible::after {
+  .case-copy h3 a:focus-visible::after {
     outline-color: Highlight;
   }
 }

@@ -27,6 +27,11 @@ test("selects a nested file with a long name and exposes the path at phone width
   await expect(file).not.toHaveAttribute("aria-expanded")
   await expect(file).toHaveAttribute("aria-selected", "true")
   await expect(page.getByRole("status", { name: "Selected path" })).toHaveText("Brand / Assets / " + name)
+  await expect(page.getByText("Item activations: 1", { exact: true })).toBeVisible()
+  await page.keyboard.press("Enter")
+  await expect(page.getByText("Item activations: 2", { exact: true })).toBeVisible()
+  await expect(tree).toBeFocused()
+  await expect(page.getByRole("status", { name: "Selected path" })).toHaveText("Brand / Assets / " + name)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 
   const { violations } = await new AxeBuilder({ page })

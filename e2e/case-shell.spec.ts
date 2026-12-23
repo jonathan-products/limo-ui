@@ -9,7 +9,7 @@ test.beforeEach(async ({ context }) => {
 test("returning to Cases restores keyboard position on the launch card", async ({ page }) => {
   await page.setViewportSize({ width: 845, height: 420 })
   await page.goto("/#/cases")
-  for (const name of ["ChatGPT", "Stack AI"]) {
+  for (const name of ["ChatGPT", "Stack AI", "Perplexity", "v0", "Codex"]) {
     const card = page.getByRole("link", { name, exact: true })
     await card.press("Enter")
     await expect(page.getByRole("main", { name })).toBeVisible()
@@ -51,10 +51,13 @@ test("Source starts on the file, keeps long lines readable and handles rapid cha
 
 test.describe("compact shell", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
-  test("all three launches fit on screen and Source reserves space for code", async ({ page }) => {
+  test("all six launches fit on screen and Source reserves space for code", async ({ page }) => {
     await page.goto("/#/cases")
     await page.evaluate(() => document.fonts.ready)
-    const names = ["Linear", "Stack AI", "ChatGPT"]
+    const names = ["Linear", "Stack AI", "ChatGPT", "Perplexity", "v0", "Codex"]
+    const references = page.locator(".case-card .case-links a")
+    await expect(references).toHaveCount(12)
+    await expect(references.last()).toBeInViewport({ ratio: 1 })
     for (const name of names) {
       const entry = page.getByRole("link", { name, exact: true })
       await expect(entry).toBeInViewport({ ratio: 1 })

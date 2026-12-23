@@ -38,6 +38,7 @@ export interface FileTreeProps extends Pick<
   | "expandedIds"
   | "defaultExpandedIds"
   | "onExpandedChange"
+  | "onItemActivate"
 > {
   entries: readonly FileTreeEntry[]
   label?: string

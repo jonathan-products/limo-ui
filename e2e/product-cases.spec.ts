@@ -15,10 +15,16 @@ async function openCase(page: Page, name: string, id: string) {
   await page.reload()
   await expect(page.getByRole("main", { name })).toBeVisible()
   await expect(page).toHaveTitle(name + " · Limo UI")
+  const primary = id === "linear" ? "New issue" : id === "stack-ai" ? "Run workflow" : "Message"
+  await expect(
+    page.getByRole(id === "chatgpt" ? "textbox" : "button", { name: primary, exact: true }),
+  ).toBeVisible()
 }
 
 test.beforeEach(async ({ context }) => {
-  await context.route("https://api.github.com/**", (route) => route.fulfill({ json: { stargazers_count: 0 } }))
+  await context.route("https://api.github.com/**", (route) =>
+    route.fulfill({ json: { stargazers_count: 0 } }),
+  )
 })
 
 for (const [name, id, entry, component] of cases) {
@@ -69,7 +75,9 @@ for (const [name, id, entry, component] of cases) {
       await expect(page.getByRole("region", { name: "Output preview" })).toBeVisible()
     } else {
       await expect(page.getByRole("button", { name: "Regenerate response" })).toBeVisible()
-      await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("Keep this unsent palette note")
+      await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue(
+        "Keep this unsent palette note",
+      )
     }
     await page.getByRole("link", { name: "Cases", exact: true }).click()
     await expect(page).toHaveURL(/#\/cases$/)
