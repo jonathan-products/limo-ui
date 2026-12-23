@@ -372,13 +372,13 @@ test("Chinese deep link, bilingual search and locale switching preserve Linear i
   await expect(page.getByText("你发表了评论")).toBeVisible()
   await expect(page.getByText("用户自定义文本")).toBeVisible()
   await comment.fill("未发送草稿")
-  await page.getByRole("combobox", { name: "语言" }).selectOption("en")
+  await page.getByRole("combobox", { name: "网站语言", exact: true }).selectOption("en")
   await expect(page.getByRole("heading", { name: "Refine the offline sync flow" })).toBeVisible()
   await expect(page.getByText("You commented")).toBeVisible()
   await expect(page.getByText("用户自定义文本")).toBeVisible()
   await expect(page.getByRole("textbox", { name: "Comment" })).toHaveValue("未发送草稿")
   await expect(page).toHaveURL(/lang=en#\/cases\/linear$/)
-  await page.getByRole("combobox", { name: "Language" }).selectOption("zh-CN")
+  await page.getByRole("combobox", { name: "Website language", exact: true }).selectOption("zh-CN")
   await expect(page.getByRole("textbox", { name: "评论" })).toHaveValue("未发送草稿")
   for (const [width, scheme] of [
     [1440, "light"],

@@ -25,7 +25,9 @@ it("keeps dictionary keys aligned and changes the dashboard language without res
   )
   fireEvent.change(screen.getByLabelText("Reporting period"), { target: { value: "7" } })
   fireEvent.change(screen.getByLabelText("Filter orders"), { target: { value: "Pending" } })
-  fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "zh-CN" } })
+  fireEvent.change(screen.getByRole("combobox", { name: "Website language" }), {
+    target: { value: "zh-CN" },
+  })
   expect(screen.getByLabelText("报告周期")).toHaveValue("7")
   expect(screen.getByLabelText("筛选订单")).toHaveValue("Pending")
   expect(screen.getByRole("heading", { name: "店铺概览" })).toBeVisible()
@@ -49,6 +51,6 @@ it("localizes a failed build, recovers the original prompt, and preserves it whi
   expect(screen.getByRole("alert")).toHaveTextContent("试试")
   fireEvent.click(screen.getByRole("button", { name: "编辑请求" }))
   expect(input).toHaveValue("部署服务器")
-  fireEvent.change(screen.getByRole("combobox", { name: "语言" }), { target: { value: "en" } })
+  fireEvent.change(screen.getByRole("combobox", { name: "网站语言" }), { target: { value: "en" } })
   expect(screen.getByLabelText("Describe a change")).toHaveValue("部署服务器")
 })

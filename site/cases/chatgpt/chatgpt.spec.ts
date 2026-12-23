@@ -338,7 +338,7 @@ test("switches to Chinese without losing the selected conversation, draft, or co
   const code = await page.locator(".folio-result code").innerText()
   const input = page.getByRole("textbox", { name: "Message" })
   await input.fill("My unsent draft")
-  await page.getByRole("combobox", { name: "Language" }).selectOption("zh-CN")
+  await page.getByRole("combobox", { name: "Website language", exact: true }).selectOption("zh-CN")
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN")
   await expect(page.getByRole("heading", { name: "海岸配色", exact: true })).toBeVisible()
   await expect(page.getByRole("textbox", { name: "消息" })).toHaveValue("My unsent draft")
@@ -350,7 +350,7 @@ test("switches to Chinese without losing the selected conversation, draft, or co
     }),
   ).toBeVisible()
   await expect(page.getByRole("button", { name: "海岸笔记", exact: true })).toBeVisible()
-  await page.getByRole("combobox", { name: "语言" }).selectOption("en")
+  await page.getByRole("combobox", { name: "网站语言", exact: true }).selectOption("en")
   await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("My unsent draft")
   await expect(page.locator(".folio-result code")).toHaveText(code)
 })

@@ -75,9 +75,11 @@ describe("Codex case localization", () => {
     fireEvent.click(screen.getByRole("button", { name: "启动智能体" }))
     act(() => vi.advanceTimersByTime(1250))
     fireEvent.click(screen.getByRole("button", { name: "暂停" }))
-    fireEvent.change(screen.getByRole("combobox", { name: "语言" }), { target: { value: "en" } })
+    fireEvent.change(screen.getByRole("combobox", { name: "网站语言" }), { target: { value: "en" } })
     expect(screen.getByRole("button", { name: "Resume" })).toBeVisible()
-    fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "zh-CN" } })
+    fireEvent.change(screen.getByRole("combobox", { name: "Website language" }), {
+      target: { value: "zh-CN" },
+    })
     expect(screen.getByRole("button", { name: "继续" })).toBeVisible()
     fireEvent.click(screen.getByRole("button", { name: "继续" }))
     for (let i = 0; i < 2; i++) act(() => vi.advanceTimersByTime(1300))

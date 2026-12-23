@@ -24,7 +24,9 @@ it("keeps dictionary keys aligned and localizes the research workspace without d
   fireEvent.change(screen.getByRole("textbox", { name: "Research question" }), {
     target: { value: "Nori cost" },
   })
-  fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "zh-CN" } })
+  fireEvent.change(screen.getByRole("combobox", { name: "Website language" }), {
+    target: { value: "zh-CN" },
+  })
   expect(screen.getByRole("textbox", { name: "研究问题" })).toHaveValue("Nori cost")
   expect(screen.getByRole("table", { name: "工具对比" })).toHaveTextContent("Nori")
   expect(screen.getByRole("table", { name: "工具对比" })).toHaveTextContent("每月费用")
