@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   AdaptiveHeight,
   Button,
@@ -78,13 +78,14 @@ function ObservationBody({ call }: { call: Observation }) {
 
 function Timeline({ trace, choose }: { trace: Trace; choose: (id: string) => void }) {
   const [open, toggle] = useState(false)
+  const inspect = useRef<HTMLButtonElement>(null)
   return (
     <Dialog
       open={open}
       onOpenChange={toggle}
       className="lf-surface lf-timeline"
       title="Observation timeline"
-      description={trace.name + " · " + trace.id}
+      description={trace.name + " · " + trace.id + " · Press Enter on a span to inspect it."}
       trigger={
         <Button size="sm" variant="secondary">
           <ChartGantt size={16} />
@@ -92,31 +93,44 @@ function Timeline({ trace, choose }: { trace: Trace; choose: (id: string) => voi
         </Button>
       }
     >
-      <RunTrace
-        title="Execution order"
-        spans={trace.spans.map((s) => ({
-          id: s.id,
-          parentId: s.parentId,
-          name: s.name,
-          status: s.error ? "error" : "complete",
-          startMs: s.start,
-          durationMs: s.duration,
-          details: (
-            <div className="lf-trace-output">
-              <p>{s.error ?? s.output}</p>
-              <Button
-                size="sm"
-                onClick={() => {
-                  toggle(false)
-                  choose(s.id)
-                }}
-              >
-                Inspect observation
-              </Button>
-            </div>
-          ),
-        }))}
-      />
+      <div
+        onKeyDown={(event) => {
+          if (
+            event.key === "Enter" &&
+            (event.target as Element).matches(".limo-trace-row[aria-pressed=true]")
+          ) {
+            event.preventDefault()
+            inspect.current?.click()
+          }
+        }}
+      >
+        <RunTrace
+          title="Execution order"
+          spans={trace.spans.map((s) => ({
+            id: s.id,
+            parentId: s.parentId,
+            name: s.name,
+            status: s.error ? "error" : "complete",
+            startMs: s.start,
+            durationMs: s.duration,
+            details: (
+              <div className="lf-trace-output">
+                <p>{s.error ?? s.output}</p>
+                <Button
+                  ref={inspect}
+                  size="sm"
+                  onClick={() => {
+                    toggle(false)
+                    choose(s.id)
+                  }}
+                >
+                  Inspect observation
+                </Button>
+              </div>
+            ),
+          }))}
+        />
+      </div>
     </Dialog>
   )
 }
@@ -170,6 +184,37 @@ function Heading({ trace, evaluation }: { trace: Trace; evaluation?: Score }) {
     </div>
   )
 }
+function Timing({ trace, id, choose }: { trace: Trace; id: string; choose: (id: string) => void }) {
+  const [hint, setHint] = useState("")
+  const [focus, setFocus] = useState("")
+  return (
+    <div
+      className="lf-scope"
+      onFocus={(event) => setFocus(event.target.title)}
+      onBlur={() => setFocus("")}
+      onPointerOver={(event) => {
+        if (event.pointerType === "mouse") setHint((event.target as HTMLElement).title ?? "")
+      }}
+      onPointerLeave={() => setHint("")}
+    >
+      <div className="lf-row lf-scope-head">
+        <h3>Flame graph</h3>
+        <div className="lf-row lf-right">
+          <span aria-hidden className="lf-hover">
+            {hint || focus}
+          </span>
+          <Timeline trace={trace} choose={choose} />
+        </div>
+      </div>
+      <div className="lf-axis" aria-hidden>
+        {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+          <span key={f}>{seconds(f * trace.duration)}</span>
+        ))}
+      </div>
+      <TraceFlameGraph label="Observation" spans={flame(trace)} selectedId={id} onSelect={choose} />
+    </div>
+  )
+}
 export function Inspector({ trace, evaluation }: { trace: Trace; evaluation?: Score }) {
   const error = trace.spans.find((s) => s.error)
   const expensive = trace.spans.reduce((best, s) => (s.cost > best.cost ? s : best))
@@ -190,25 +235,7 @@ export function Inspector({ trace, evaluation }: { trace: Trace; evaluation?: Sc
   return (
     <div className="lf-detail">
       <Heading trace={trace} evaluation={evaluation} />
-      <div className="lf-scope">
-        <div className="lf-row lf-scope-head">
-          <h3>Flame graph</h3>
-          <div className="lf-row lf-right">
-            <Timeline trace={trace} choose={choose} />
-          </div>
-        </div>
-        <div className="lf-axis" aria-hidden>
-          {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-            <span key={f}>{seconds(f * trace.duration)}</span>
-          ))}
-        </div>
-        <TraceFlameGraph
-          label="Observation timing"
-          spans={flame(trace)}
-          selectedId={active.id}
-          onSelect={choose}
-        />
-      </div>
+      <Timing trace={trace} id={active.id} choose={choose} />
       <div className="lf-observations">
         <div className="lf-row lf-bar">
           <h3>

@@ -60,6 +60,12 @@
 .lf-scope {
   margin-block: 22px 18px;
 }
+.lf-hover {
+  font-size: 12px;
+  color: var(--limo-muted);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
 .lf-scope-head {
   margin-bottom: 10px;
 }
@@ -103,7 +109,9 @@
   --limo-flame-color: light-dark(#39b7a6, #5bdbc5);
 }
 .lf-scope .limo-flame button {
-  padding-inline: 6px;
+  padding-inline: min(6px, calc(var(--limo-flame-width) * 0.1));
+  /* A tiny bar still exposes its full title and activation area. */
+  text-indent: clamp(-24em, calc((100% - 48px) * 100), 0px);
   font-size: 12px;
   font-weight: 510;
   border: 1px solid color-mix(in srgb, var(--limo-flame-color) 42%, transparent);
@@ -123,7 +131,7 @@
 .lf-scope .limo-flame details:not([open]) {
   position: absolute;
   bottom: 0;
-  right: 0;
+  inset-inline-end: 0;
 }
 .lf-scope summary {
   cursor: pointer;
@@ -302,8 +310,26 @@
   .lf-scope {
     margin-block: 12px;
   }
+  .lf-hover {
+    font-size: 12px;
+    color: var(--limo-muted);
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
   .lf-scope-head {
     margin-bottom: 5px;
+  }
+  .lf-scope-head:has(.lf-hover:not(:empty)) h3 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .lf-scope-head:has(.lf-hover:not(:empty)) .lf-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lf-scope-head .lf-hover {
+    text-align: start;
+    line-height: 1.3;
   }
   .lf-axis {
     font-size: 10px;

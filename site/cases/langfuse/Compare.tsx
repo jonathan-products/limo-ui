@@ -81,7 +81,7 @@ export function Evaluation({
       trigger={
         <Button className="lf-primary" size="sm" aria-label="Evaluate">
           <Star size={15} fill={saved ? "currentColor" : "none"} />
-          {saved?.rating ?? "Evaluate"}
+          Evaluate
         </Button>
       }
     >
@@ -129,7 +129,7 @@ export function Evaluation({
 
 function Delta({ value, format }: { value: number; format: (n: number) => string }) {
   return (
-    <span className={value > 0 ? "lf-red" : "lf-ok"}>
+    <span className={value > 0 ? "lf-red" : value < 0 ? "lf-ok" : "lf-neutral"}>
       {value > 0 ? "+" : value < 0 ? "−" : ""}
       {format(Math.abs(value))}
     </span>
