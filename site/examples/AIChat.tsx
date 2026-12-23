@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useRef, useEffect } from "react"
 import { AIChat, AIOrb, Button, DropdownMenu, type ChatMessage } from "@limo-ui/react"
-import { ChevronDown, Sparkles } from "lucide-react"
+import { ArrowDownToLine, ChevronDown, Sparkles } from "lucide-react"
 
 const sampleUpdates = createContext(0)
 
@@ -54,6 +54,7 @@ export default function Example() {
   const [mode, setMode] = useState("Auto")
   const [loading, setLoading] = useState(false)
   const [sample, setSample] = useState(false)
+  const [showScrollToBottom, setShowScrollToBottom] = useState(true)
   const [updates, setUpdates] = useState(0)
   const sampleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -107,6 +108,7 @@ export default function Example() {
           </>
         }
         allowAttachments
+        showScrollToBottom={showScrollToBottom}
         loading={loading}
         onSend={send}
         onStop={() => {
@@ -127,9 +129,21 @@ export default function Example() {
               onSelect={setMode}
             />
             {sample && (
-              <Button autoFocus size="sm" variant="ghost" onClick={streamSampleReply}>
-                Stream sample reply
-              </Button>
+              <>
+                <Button autoFocus size="sm" variant="ghost" onClick={streamSampleReply}>
+                  Stream sample reply
+                </Button>
+                <Button
+                  size="sm"
+                  variant={showScrollToBottom ? "secondary" : "ghost"}
+                  iconOnly
+                  aria-label="Show jump button"
+                  aria-pressed={showScrollToBottom}
+                  onClick={() => setShowScrollToBottom((visible) => !visible)}
+                >
+                  <ArrowDownToLine size={14} aria-hidden="true" />
+                </Button>
+              </>
             )}
           </>
         }

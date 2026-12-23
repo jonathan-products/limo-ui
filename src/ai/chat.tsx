@@ -169,6 +169,8 @@ export interface AIChatProps extends ChatComposerProps {
   error?: ReactNode
   onRetry?: () => void
   conversationLabel?: string
+  /** Show the jump-to-latest control when reading earlier messages. Defaults to true. */
+  showScrollToBottom?: boolean
   scrollToBottomLabel?: string
   newOutputLabel?: string
 }
@@ -178,6 +180,7 @@ export function AIChat({
   error,
   onRetry,
   conversationLabel = "Conversation",
+  showScrollToBottom = true,
   scrollToBottomLabel = "Jump to latest",
   newOutputLabel = "New output",
   className,
@@ -185,7 +188,7 @@ export function AIChat({
 }: AIChatProps) {
   const loading = Boolean(composer.loading)
   const visible = messages.length > 0 || loading
-  const { log, content, control, state, onScroll, jump, noteScrollIntent } = useChatTail(
+  const { log, content, setControl, state, onScroll, jump, noteScrollIntent } = useChatTail(
     messages,
     loading,
     visible,
@@ -230,12 +233,12 @@ export function AIChat({
                 </span>
               )}
             </div>
-            {state !== "pinned" && (
+            {showScrollToBottom && state !== "pinned" && (
               <Button
                 size="sm"
                 variant="secondary"
                 className="limo-chat-jump"
-                ref={control}
+                ref={setControl}
                 aria-label={
                   state === "unseen" ? scrollToBottomLabel + ", " + newOutputLabel : scrollToBottomLabel
                 }

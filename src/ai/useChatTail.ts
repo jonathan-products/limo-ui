@@ -39,14 +39,28 @@ export function useChatTail(messages: readonly ChatMessage[], loading: boolean, 
   const mode = useRef<TailMode>("pinned")
   const [state, setState] = useState<TailMode>("pinned")
 
-  const changeMode = useCallback((next: TailMode) => {
-    if (mode.current === next) return
-    if (next === "pinned" && control.current?.ownerDocument.activeElement === control.current) {
-      log.current?.focus({ preventScroll: true })
-    }
-    mode.current = next
-    setState(next)
+  const returnControlFocus = useCallback(() => {
+    const button = control.current
+    if (button?.ownerDocument.activeElement === button) log.current?.focus({ preventScroll: true })
   }, [])
+
+  const setControl = useCallback(
+    (button: HTMLButtonElement | null) => {
+      if (!button) returnControlFocus()
+      control.current = button
+    },
+    [returnControlFocus],
+  )
+
+  const changeMode = useCallback(
+    (next: TailMode) => {
+      if (mode.current === next) return
+      if (next === "pinned") returnControlFocus()
+      mode.current = next
+      setState(next)
+    },
+    [returnControlFocus],
+  )
 
   const pin = useCallback(
     (behavior: ScrollBehavior = "instant") => {
@@ -165,5 +179,5 @@ export function useChatTail(messages: readonly ChatMessage[], loading: boolean, 
     pin(reduce ? "instant" : "smooth")
   }
 
-  return { log, content, control, state, onScroll, jump, noteScrollIntent }
+  return { log, content, setControl, state, onScroll, jump, noteScrollIntent }
 }
