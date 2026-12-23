@@ -1,0 +1,298 @@
+.limo-drawer.case-source {
+  width: min(100%, 1040px);
+  padding: 0;
+  gap: 0;
+  transition-timing-function: var(--limo-ease);
+}
+.case-source .limo-surface-header {
+  align-items: center;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--limo-border);
+}
+.case-source .limo-overlay-close {
+  margin: 0;
+}
+.case-source .limo-overlay-title {
+  font-size: 16px;
+}
+.case-source .limo-surface-layout > :has(> .case-reader) {
+  flex: 1;
+  min-height: 0;
+}
+.case-reader {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) 211px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.case-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  background: var(--stage);
+  padding-top: 6px;
+  min-height: 0;
+}
+.case-editor > p {
+  grid-column: 1 / -1;
+  padding: 20px;
+  align-self: start;
+}
+.case-tools,
+.case-file,
+.case-tools button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.case-file {
+  position: relative;
+  margin-inline-start: 10px;
+  width: fit-content;
+  max-width: calc(100% - 10px);
+}
+.case-file svg {
+  position: absolute;
+  inset-inline-end: 8px;
+  pointer-events: none;
+}
+.case-file select,
+.case-tools button {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 9px;
+  height: 34px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--limo-fg);
+}
+.case-file select {
+  min-width: 0;
+  background: var(--limo-surface);
+  border: 1px solid var(--limo-border);
+  padding-inline-end: 29px;
+  appearance: none;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.case-tools {
+  padding-inline-end: 10px;
+}
+.case-tools button[aria-pressed="true"] {
+  background: var(--limo-hover);
+  color: var(--limo-accent);
+}
+.case-tools .copy {
+  transition: none;
+  width: 103px;
+  line-height: 1.2;
+}
+.case-tools .copy[data-copy-error] {
+  padding-inline: 2px;
+  font-size: 12px;
+}
+.case-tools .copy[data-copy-error] svg {
+  display: none;
+}
+.case-tools .copy:active {
+  transform: none;
+}
+.case-tools .copy svg {
+  flex-shrink: 0;
+}
+.case-tools .copy span {
+  white-space: normal;
+}
+.case-editor :is(button, select, pre):focus-visible,
+.case-references a:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+.case-editor pre {
+  grid-column: 1 / -1;
+  align-self: stretch;
+  margin: 0;
+  padding: 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font:
+    13px/1.7 "Geist Mono Variable",
+    monospace;
+  tab-size: 2;
+  background: var(--limo-bg);
+  border-top: 1px solid var(--limo-border);
+}
+.case-editor pre[data-wrap="true"] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.case-editor pre[data-wrap="true"] [data-token="string"] {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+.case-editor [data-token="string"] {
+  color: light-dark(#0c6a55, #88d8bd);
+}
+.case-editor [data-token="keyword"] {
+  color: light-dark(#6341ab, #c5abff);
+}
+.case-expand {
+  display: none;
+}
+.case-references {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-inline-start: 1px solid var(--limo-border);
+  padding: 16px 8px 8px;
+}
+.case-references h3 {
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.case-references h3 span {
+  margin-inline-start: 4px;
+  font-weight: 400;
+  color: var(--limo-muted);
+  font-variant-numeric: tabular-nums;
+}
+.case-references p {
+  margin: 3px 0 12px;
+  font-size: 12px;
+  color: var(--limo-muted);
+}
+.case-references :is(h3, p) {
+  padding-inline: 9px;
+}
+.case-references .case-links {
+  display: grid;
+  gap: 1px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.case-references .case-links a {
+  justify-content: space-between;
+  font-size: 13px;
+  min-height: 24px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .case-tools button:hover {
+    background: var(--limo-hover);
+  }
+}
+@media (pointer: coarse) {
+  .case-source .limo-overlay-close,
+  .case-file select,
+  .case-tools button,
+  .case-references .case-links a {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+  .case-references .case-links a {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 760px) {
+  .case-reader {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(120px, 1fr) clamp(120px, 25dvh, 200px);
+  }
+  .case-reader:has(.case-expand[aria-expanded="true"]) {
+    grid-template-rows: minmax(120px, 1fr) clamp(120px, 54dvh, calc(100% - 120px));
+  }
+  .case-expand {
+    position: absolute;
+    inset-inline-end: 10px;
+    top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    min-height: 44px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--limo-accent);
+  }
+  .case-references :is(h3, p) {
+    padding-inline-end: 82px;
+  }
+  .case-references {
+    border-inline: 0;
+    border-top: 1px solid var(--limo-border);
+    padding-top: 10px;
+  }
+  .case-references .case-links {
+    grid-template-columns: repeat(auto-fit, minmax(min(156px, 100%), 1fr));
+  }
+  .case-references p {
+    margin: 0 0 4px;
+  }
+  .case-editor pre {
+    font-size: 12px;
+    padding: 14px;
+  }
+  .case-source .limo-surface-header {
+    padding: 4px 12px;
+  }
+  .case-tools {
+    padding-inline-end: 6px;
+    gap: 2px;
+  }
+}
+@media (max-width: 345px) {
+  .case-tools .copy {
+    width: 96px;
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  .case-file select {
+    padding-inline: 4px 21px;
+  }
+  .case-file svg {
+    inset-inline-end: 4px;
+  }
+}
+@media (forced-colors: active) {
+  .case-tools button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .case-reader {
+    transition: grid-template-rows var(--limo-duration) var(--limo-ease);
+  }
+}
+@media (max-width: 760px) and (max-height: 330px) {
+  .case-reader {
+    min-height: 260px;
+  }
+}
+
+@media (max-width: 285px) {
+  .case-editor {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .case-file,
+  .case-tools {
+    grid-column: 1 / -1;
+  }
+  .case-file {
+    width: calc(100% - 20px);
+  }
+  .case-file select {
+    width: 100%;
+  }
+  .case-tools {
+    justify-content: end;
+  }
+}
