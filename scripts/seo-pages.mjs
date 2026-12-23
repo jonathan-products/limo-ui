@@ -15,14 +15,18 @@ const pages = [
     ['perplexity','Quarry: research workspace','Review a simulated research report and inspect its fictional sources.','Compare the example tools and open citations to examine the source records.','PerplexityCase'],
     ['v0','Northstar: UI builder','Edit a fictional dashboard through a local prompt and restore a version.','Describe a dashboard, adjust its design and compare or restore versions.','V0Case'],
     ['codex','Patchwork: code review workspace','Review a simulated patch, attach comments and approve or reject changes.','Open a task, inspect the proposed diff and choose a review decision.','CodexCase'],
+    ['multica','Tandem: agent team handoff','Assign fictional work to agents and inspect retries and review decisions.','Assign TD-214 to Mica, pause the running task, then connect lab-03 and inspect attempts in Run log.','MulticaCase'],
+    ['orca','Harbor: parallel agent worktrees','Compare simulated worktrees, checks and review without running Git or shell commands.','Create a task with a simulated failure, retry the check and inspect Trace. The earlier failure remains in the timeline.','OrcaCase'],
+    ['langfuse','Lumen: agent trace observability','Investigate a fictional slow trace and compare simulated costs and evaluations.','Open tr_8e4c, choose Inspect error, then compare it with tr_71bf and evaluate the run.','LangfuseCase'],
   ].map(([id,title,description,step,component])=>({path:'guides/cases/'+id,title,description,demo:'cases/'+id,source:'site/cases/'+id+'/README.md',intro:description+' This independently designed example uses fictional data and runs locally, without a model, account or API key.',steps:[step,'Open Source in the workspace to inspect the example and the Limo UI components it uses.','Changes are held in memory; reloading resets the simulation.'],code:`// Site example, not a package export. From site/cases/:\nimport { ${component} } from "./${id}"`}))
 ]
 const registry = await readFile('site/cases/registry.ts', 'utf8')
 const catalog = await readFile('site/catalog.ts', 'utf8')
+const projects = await readFile('site/cases/projects.ts', 'utf8')
 for (const p of pages) {
  if (p.demo.startsWith('cases/')) {
   const id = p.demo.slice('cases/'.length)
-  if (!registry.includes(`id: "${id}"`) || !registry.includes(`import("./${id}/`))
+  if (!projects.includes(`id: "${id}"`) || !registry.includes(`import("./${id}/`))
    throw new Error(`Case is not registered with an implementation: ${id}`)
  }
  if (p.demo.startsWith('components/') && !catalog.includes(`"${p.demo.slice('components/'.length)}"`))
@@ -40,10 +44,13 @@ const translations = [
  ['Folio：配色对话工作台','通过本地对话生成配色，并复制 CSS 或 JSON。','Folio 是受 ChatGPT 启发的配色示例。回复与配色来自本地数据，不调用模型。',['输入配色需求并查看流式回复。','停止或重新生成回复，检查工具信息和配色预览。','复制 CSS 或 JSON；刷新页面会恢复示例会话。']],
  ['Quarry：研究工作台','比较虚构工具并查看报告中的引用和来源。','Quarry 是受 Perplexity 启发的研究示例。价格、来源和结论均为虚构数据，本地模拟不检索网页。',['运行示例研究并比较工具。','打开引用，检查对应的虚构来源记录。','使用“源码”了解 ResearchProgress 和引用组件的实现。']],
  ['Northstar：界面构建工作台','通过本地提示编辑虚构仪表盘并恢复版本。','Northstar 受 v0 和 Lovable 启发，使用本地规则更新虚构仪表盘，不执行任意代码或调用模型。',['发送示例提示创建仪表盘。','调整 design.json，比较预览和版本。','恢复先前版本；刷新页面会重置内存中的更改。']],
- ['Patchwork：代码审查工作台','审阅模拟补丁、添加评论并批准或拒绝修改。','Patchwork 受 GitHub 和 Codex 启发。文件、任务与检查均为内存中的模拟，不连接仓库或执行代码。',['打开任务并查看“变更”中的差异。','选择代码行添加评论，然后审阅并批准或拒绝补丁。','查看“运行历史”；重置任务可恢复原始内容。']]
+ ['Patchwork：代码审查工作台','审阅模拟补丁、添加评论并批准或拒绝修改。','Patchwork 受 GitHub 和 Codex 启发。文件、任务与检查均为内存中的模拟，不连接仓库或执行代码。',['打开任务并查看“变更”中的差异。','选择代码行添加评论，然后审阅并批准或拒绝补丁。','查看“运行历史”；重置任务可恢复原始内容。']],
+ ['Tandem：智能体协作工作台','分配虚构任务、检查重试并评审工作结果。','Tandem 受 Multica 启发，智能体和运行环境均为本地模拟，不访问仓库或执行外部任务。',['把 TD-214 分配给 Mica，暂停正在运行的任务。','连接 lab-03，在“智能体”和“运行记录”中比较尝试；TD-207 的重试保留先前失败。','检查 TD-208 的计划修订并评审。刷新页面会重置数据。']],
+ ['Harbor：并行工作树','比较模拟工作树、检查和审查结果，不执行 Git 或 shell 命令。','Harbor 受 Orca 启发，所有工作树和代理均为虚构；不会访问网络服务或运行真实命令。',['比较自行车预览中的“原版”与“补丁”。','新建模拟失败任务，选择“重试检查”，再查看“轨迹”中的先前失败。','终端只接受 status、files、check 和 help；刷新会重置会话。']],
+ ['Lumen：智能体运行观测','检查虚构慢速追踪、模拟成本与评测。','Lumen 受 Langfuse 启发，使用本地虚构数据；时间、token 用量和费用均为模拟。',['按延迟或成本排序，打开 tr_8e4c 并选择“定位错误”。','选择“最高成本”检查另一项模型费用，再与 tr_71bf 比较。','为运行记录评分并添加可选备注；评价只在当前访问期间保留。']],
 ]
 if (translations.length !== pages.length) throw new Error('Missing translation')
-const categories = [['Components',0,2],['Installation',2,3],['Product cases',3,9]]
+const categories = [['Components',0,2],['Installation',2,3],['Product cases',3,12]]
 const css = `:root{color-scheme:light dark;--bg:#f7f7f5;--ink:#202127;--muted:#606571;--panel:#fff;--line:#dfe1e5;--accent:#4b59a7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}header,main,footer{width:min(100% - 40px,1080px);margin:auto}header{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:25px 0;border-bottom:1px solid var(--line)}header a:first-child{font-size:1.1rem;font-weight:750;letter-spacing:-.04em}a{color:var(--accent);text-underline-offset:3px}main{padding:48px 0 72px}h1{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.045em;line-height:1.1;max-width:20ch}h2{margin-top:2.5rem;letter-spacing:-.025em}p,li{max-width:70ch}p{color:var(--muted)}.lead{font-size:1.15rem}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0}.actions a{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 15px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:12px 0}.card h3{margin:0}.card p{margin:.3rem 0 0}pre{overflow:auto;background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:12px}footer{border-top:1px solid var(--line);padding:24px 0 40px}@media(prefers-color-scheme:dark){:root{--bg:#17181c;--ink:#eeeef2;--muted:#b2b5c0;--panel:#222329;--line:#393b44;--accent:#b6c2ff}}`
 const url=(p,zh)=>`${origin}/${zh?'zh-cn/':''}${p}/`
 const alternates=p=>`<link rel="alternate" hreflang="en" href="${url(p,false)}"><link rel="alternate" hreflang="zh-CN" href="${url(p,true)}"><link rel="alternate" hreflang="x-default" href="${url(p,false)}">`

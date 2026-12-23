@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 test('bilingual static guides expose real, reciprocal pages', async () => {
  const xml=await readFile('site-dist/sitemap.xml','utf8')
  const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
- assert.equal(urls.length,20); assert.equal(new Set(urls).size,20); for (const id of ['multica','orca','langfuse']) assert.ok(!xml.includes(`/cases/${id}/`))
+ assert.equal(urls.length,26); assert.equal(new Set(urls).size,26); for (const id of ['multica','orca','langfuse']) { assert.ok(urls.includes(`https://limoui.com/guides/cases/${id}/`)); assert.ok(urls.includes(`https://limoui.com/zh-cn/guides/cases/${id}/`)) }
  const robots=await readFile('site-dist/robots.txt','utf8'); assert.match(robots,/Sitemap: https:\/\/limoui\.com\/sitemap\.xml/)
  const proof=await readFile('site-dist/google1b11c698b36f2707.html'); assert.equal(proof.length,53); assert.equal(createHash('sha256').update(proof).digest('hex'),'70977a498fe52819eee0934119beccaed5e0f71acf2bd9bd9cfd0a029cd7398f'); assert.ok(!xml.includes('google1b11c698b36f2707.html'))
  const titles=new Set()
