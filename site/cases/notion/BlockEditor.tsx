@@ -206,7 +206,15 @@ export function BlockEditor(props: Props) {
         variant="ghost"
         data-thread={comments.length > 0 || undefined}
         data-open={(comments.length && !resolved) || undefined}
-        aria-label={note}
+        aria-label={
+          comments.length
+            ? note +
+              " · " +
+              comments.length +
+              " " +
+              (comments.length === 1 ? w.commentUnit : w.commentUnits)
+            : note
+        }
         title={note}
         onClick={() => action("comment")}
       >
@@ -220,13 +228,11 @@ export function BlockEditor(props: Props) {
             onCheckedChange={(done) => change({ task: { ...task, done } })}
             label={<span>{taskName(task, w)}</span>}
           />
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-label={w.editTask + " " + (index + 1)}
-            onClick={() => action("task")}
-          >
-            <b>{task.owner[0]}</b>
+          <Button size="sm" variant="ghost" onClick={() => action("task")}>
+            <span className="fn-task-action">
+              {w.editTask} {index + 1} ·{" "}
+            </span>
+            <b aria-hidden="true">{task.owner[0]}</b>
             {task.owner}
           </Button>
         </div>

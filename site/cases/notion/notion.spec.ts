@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 const integrated = process.env.NOTION_INTEGRATED === "1"
 async function open(page: Page, locale = "en") {
@@ -48,7 +49,7 @@ test("keeps threads with blocks, protects drafts and restores checkpoints", asyn
   const reply = page.getByRole("textbox", { name: "Add a comment…" })
   await expect(reply).toBeFocused()
   await reply.fill("Check with the crew")
-  await button(page, "Discuss block 3").click()
+  await button(page, "Discuss block 3 · 2 comments").click()
   await expect(reply).toHaveValue("")
   await block(page, 1).press("Alt+ArrowDown")
   await expect(block(page, 2)).toBeFocused()
@@ -94,11 +95,11 @@ test("moves an assigned task between positions and keeps the checked state acros
   await modal.getByRole("combobox").click()
   await page.getByRole("option", { name: "Eli Park" }).click()
   await button(page, "Save task").click()
-  await expect(button(page, "Edit task 3")).toHaveText("EEli Park")
+  await expect(button(page, "Edit task 3 · Eli Park")).toHaveText("Edit task 3 · EEli Park")
   const task = page.getByRole("checkbox", { name: "Listen for wind" })
   await task.click()
   await choose(page, "Block actions 3", "Move up")
-  await expect(button(page, "Edit task 2")).toBeVisible()
+  await expect(button(page, "Edit task 2 · Eli Park")).toBeVisible()
   await page.getByRole("treeitem", { name: "Access guide" }).click()
   await expect(task).toHaveCount(0)
   await page.locator(".fn-task").filter({ hasText: "Listen for wind" }).click()
@@ -119,17 +120,17 @@ test.describe("touch", () => {
       await button(page, "AI 改写").tap()
       await fits(page)
       await button(page, "接受 建议改写").tap()
-      await button(page, "讨论").tap()
+      await button(page, "讨论 · 1 条未解决讨论").tap()
       await page.getByRole("textbox", { name: "添加评论…" }).fill("保留原声")
       await button(page, "解决").tap()
       await button(page, "重新打开").tap()
       await fits(page)
       if (width < 1140) {
         await page.keyboard.press("Escape")
-        await expect(button(page, "讨论")).toBeFocused()
+        await expect(button(page, "讨论 · 1 条未解决讨论")).toBeFocused()
       }
       await page.locator(".site-language select").selectOption("en")
-      await button(page, "Discussion").tap()
+      await button(page, "Discussion · 1 open thread").tap()
       await expect(page.getByRole("textbox", { name: "Add a comment…" })).toHaveValue("保留原声")
       if (width < 1140) {
         await page.setViewportSize({ width: 1440, height: 900 })
@@ -161,13 +162,13 @@ test("formats selected prose, restores focus and keeps task templates bilingual"
   await expect(page.getByRole("dialog")).toContainText("A self-guided")
   await page.keyboard.press("Escape")
   await expect(button(page, "Block actions 1")).toBeFocused()
-  await button(page, "Edit task 6").click()
+  await button(page, "Edit task 6 · Eli Park").click()
   await page.getByRole("combobox", { name: "Assignee" }).click()
   await page.getByRole("option", { name: "Mira Chen" }).click()
   await button(page, "Save task").click()
   await page.locator(".site-language select").selectOption("zh-CN")
   await expect(page.getByRole("checkbox", { name: "录制末班渡轮的汽笛声" })).toBeVisible()
-  await expect(button(page, "编辑任务 6")).toContainText("Mira Chen")
+  await expect(button(page, "编辑任务 6 · Mira Chen")).toContainText("Mira Chen")
 })
 test("interrupts a preview, then finishes and dismisses with reduced motion", async ({ page }) => {
   await open(page)
@@ -244,3 +245,39 @@ test("keeps long content, inline markup and task details readable on a 320px vie
   await page.keyboard.press("Escape")
   await expect(button(page, "Team wiki")).toBeFocused()
 })
+
+for (const locale of ["en", "zh-CN"] as const) {
+  test("visible counts and assignees have keyboard-accessible names in " + locale, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open(page, locale)
+    const zh = locale === "zh-CN"
+    const report = await new AxeBuilder({ page })
+      .include(".fn-case")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze()
+    expect.soft(report.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
+    const toolbar = page.locator(".fn-controls button").filter({ hasText: /^1$/ })
+    const notes = page.locator(".fn-comment[data-thread=true]")
+    const owner = page.locator(".fn-linked button").filter({ hasText: "Eli Park" })
+    await expect
+      .soft(toolbar)
+      .toHaveAccessibleName(zh ? "讨论 · 1 条未解决讨论" : "Discussion · 1 open thread")
+    await expect
+      .soft(notes)
+      .toHaveAccessibleName(zh ? "评论段落 3 · 2 条评论" : "Discuss block 3 · 2 comments")
+    await expect
+      .soft(owner)
+      .toHaveAccessibleName(zh ? "编辑任务 6 · Eli Park" : "Edit task 6 · Eli Park", { timeout: 500 })
+    const reply = page.getByRole("textbox", { name: zh ? "添加评论…" : "Add a comment…" })
+    await toolbar.press("Enter")
+    await expect(reply).toBeFocused()
+    await notes.press("Space")
+    await expect(reply).toBeFocused()
+    await owner.press("Enter")
+    const modal = page.getByRole("dialog", { name: zh ? "编辑任务" : "Edit task", exact: true })
+    await expect(modal).toBeVisible()
+    await expect(modal.getByRole("combobox")).toContainText("Eli Park")
+    await page.keyboard.press("Escape")
+    await expect(owner).toBeFocused()
+  })
+}

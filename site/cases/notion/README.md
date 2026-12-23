@@ -11,7 +11,7 @@ Seabird Studio is preparing an audio walk. A producer wants the first ferry horn
 
 Each of the three fixed wiki pages has an independent in-memory snapshot, one saved checkpoint and up to 80 undo steps. Consecutive text inputs in a focus session form one step. Comments and tasks follow stable block IDs. Unsent comment drafts are separate from document history. Fixture copy follows the site language. User text and accepted replacements keep the language in which they were written. Closing the case or reloading resets the session. There is no account, persistence, networked collaboration, external model or API. AI suggestions use localized sample edits and simple text rules for other input. No real information should be entered.
 
-## Integration handoff
+## Site registration
 
 The default component reads the existing site locale provider. It also accepts the optional locale supplied by CaseWorkspace. NotionCase.tsx imports its own CSS. No library exports or global CSS are needed.
 
@@ -27,7 +27,7 @@ The default component reads the existing site locale provider. It also accepts t
 }
 ```
 
-Move the Notion item from the roadmap to the live directory during integration. Use the original harbor scene and waves motif for its tile. Add explicit source patterns and an entry to the shared registry during integration.
+The directory lists Fieldnotes under Data & collaboration. Source exposes the editor, cover, discussion and local document model.
 
 ```ts
 "./notion/{NotionCase,BlockEditor,Discussion,Cover}.tsx",
@@ -54,11 +54,11 @@ Run from the repository root with dependencies and Chromium installed.
 ```sh
 npm run typecheck
 node_modules/.bin/vitest run --config site/cases/notion/vitest.config.ts --maxWorkers=1 --coverage
-node_modules/.bin/playwright test -c site/cases/notion/playwright.config.ts --workers=1
+NOTION_INTEGRATED=1 node_modules/.bin/playwright test -c site/cases/notion/playwright.config.ts --workers=1
 npm run dev -- --host 127.0.0.1 --port 46871 --strictPort
 ```
 
-Open [English](http://127.0.0.1:46871/site/cases/notion/preview.html?lang=en) or [简体中文](http://127.0.0.1:46871/site/cases/notion/preview.html?lang=zh-CN). The standalone preview follows the system theme. Once registered, use Cases → Notion. To check an already running integrated preview, prepend `NOTION_PREVIEW=1 NOTION_PORT=46872 NOTION_INTEGRATED=1` to the Playwright command, adjusting the port to match. This also exercises the localized source link in a separate tab and a neighboring case.
+Open [English](http://127.0.0.1:46871/site/cases/notion/preview.html?lang=en) or [简体中文](http://127.0.0.1:46871/site/cases/notion/preview.html?lang=zh-CN). The standalone preview follows the system theme. For the full site use [Cases → Notion](http://127.0.0.1:46871/#/cases/notion). To check an already running integrated preview, prepend `NOTION_PREVIEW=1 NOTION_PORT=46872 NOTION_INTEGRATED=1` to the Playwright command, adjusting the port to match. This also exercises the localized source link in a separate tab and a neighboring case.
 
 ### Visual and interaction checks
 

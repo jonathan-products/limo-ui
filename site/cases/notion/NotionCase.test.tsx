@@ -2,8 +2,10 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { expect, it } from "vitest"
 import { NotionCase } from "./NotionCase"
 import { words } from "./words"
-const button = (name: string) => screen.getByRole("button", { name })
-const click = (name: string) => fireEvent.click(button(name))
+const button = (name: string | RegExp) => screen.getByRole("button", { name })
+const click = (name: string | RegExp) => fireEvent.click(button(name))
+// JSDOM joins inline text around the avatar without the space rendered by Chromium.
+const editTask = /^Edit task 6 ·\s*Eli Park$/
 const box = (name: string) => screen.getByRole("textbox", { name })
 function edit(name: string, text: string) {
   const block = box(name)
@@ -25,7 +27,7 @@ it("keeps comments with a moved block and protects newer text from a stale sugge
   click("Redo")
   fireEvent.keyDown(box("Block 3"), { altKey: true, key: "ArrowDown" })
   expect(box("Block 4")).toHaveTextContent("Hear the gulls.")
-  expect(button("Discuss block 4")).toHaveTextContent("2")
+  expect(button("Discuss block 4 · 2 comments")).toHaveTextContent("2")
 })
 const type = (label: string, value: string) => fireEvent.change(box(label), { target: { value } })
 it("localizes both dictionaries", () => {
@@ -44,16 +46,16 @@ it("focuses the current discussion, keeps drafts apart, resolves and reopens", a
   click("Resolve")
   expect(screen.queryByRole("textbox", { name: words.en.reply })).toBeNull()
   click("Reopen")
-  click("Discuss block 3")
+  click("Discuss block 3 · 2 comments")
   ui.rerender(<NotionCase locale="zh-CN" />)
   expect(box(words["zh-CN"].reply)).toHaveValue("Keep this")
   click("发布")
   expect(screen.getByText("Keep this")).toBeVisible()
-  click("定位到正文")
+  click("定位到正文 · " + words["zh-CN"].route)
 })
 it("preserves the translation key when saving a task unchanged", async () => {
   const ui = render(<NotionCase />)
-  click("Edit task 6")
+  click(editTask)
   const form = await screen.findByRole("dialog")
   expect(within(form).getByRole("textbox")).toHaveValue(words.en.record)
   click("Save task")
@@ -63,13 +65,13 @@ it("preserves the translation key when saving a task unchanged", async () => {
 })
 it("edits and unlinks tasks and follows cross-page links", async () => {
   render(<NotionCase />)
-  click("Edit task 6")
+  click(editTask)
   type(words.en.name, "Reshoot")
   click("Save task")
   const task = screen.getByRole("checkbox", { name: "Reshoot" })
   fireEvent.click(task)
   expect(task).toBeChecked()
-  click("Edit task 6")
+  click(editTask)
   click("Unlink task")
   expect(screen.queryByRole("checkbox", { name: "Reshoot" })).toBeNull()
   fireEvent.click(screen.getByText(words.en.edit, { selector: "button span" }))
@@ -100,7 +102,7 @@ it("inserts blocks, recovers from empty suggestions and discards without replaci
 })
 it("shows the source of a linked task and navigates across open and resolved threads", async () => {
   render(<NotionCase />)
-  click("Edit task 6")
+  click(editTask)
   const panel = await screen.findByRole("dialog")
   expect(panel).toHaveTextContent(words.en.deck)
   click("Cancel")
@@ -110,7 +112,7 @@ it("shows the source of a linked task and navigates across open and resolved thr
   click("Post")
   click("Resolve")
   click("Next thread")
-  expect(button("Discuss block 3")).toHaveTextContent("2")
+  expect(button("Discuss block 3 · 2 comments")).toHaveTextContent("2")
   expect(screen.getByText(words.en.q)).toBeVisible()
   click("Previous thread")
   expect(screen.getByText("Time the walk")).toBeVisible()

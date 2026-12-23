@@ -15,6 +15,7 @@ interface Props {
 }
 export function Discussion({ block, index, w, draft, onDraft, change, jump, navigate }: Props) {
   const { comments, resolved } = block
+  const quote = plain(block, w) || w.write
   const entries = comments.map(({ id, key, body, author }) => ({
     id,
     body: key ? w[key] : body,
@@ -55,9 +56,15 @@ export function Discussion({ block, index, w, draft, onDraft, change, jump, navi
           </Button>
         )}
       </div>
-      <button type="button" className="fn-quote" aria-label={w.jump} title={w.jump} onClick={jump}>
+      <button
+        type="button"
+        className="fn-quote"
+        aria-label={w.jump + " · " + quote}
+        title={w.jump}
+        onClick={jump}
+      >
         <LocateFixed aria-hidden size={15} />
-        <span>{plain(block, w) || w.write}</span>
+        <span>{quote}</span>
       </button>
       <CommentThread
         label={w.threads}

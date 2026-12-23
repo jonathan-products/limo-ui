@@ -172,7 +172,13 @@ function PageBar({
         ]}
         onSelect={(key) => version(key as Action)}
       />
-      <Button aria-label={w.discussion} title={w.discussion} size="sm" variant="ghost" onClick={open}>
+      <Button
+        aria-label={w.discussion + " · " + count + " " + (count === 1 ? w.openThread : w.openThreads)}
+        title={w.discussion}
+        size="sm"
+        variant="ghost"
+        onClick={open}
+      >
         <MessagesSquare />
         {count}
       </Button>
