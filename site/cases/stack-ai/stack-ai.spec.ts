@@ -36,6 +36,26 @@ test("adds a source, edits, connects, runs, fails and retries locally", async ({
   await page.screenshot({ path: test.info().outputPath("results.png"), fullPage: true })
 })
 
+test("stopping preserves completed outputs and prevents later steps from advancing", async ({ page }) => {
+  await page.clock.install()
+  await button(page, "Run workflow").click()
+  const trace = page.getByRole("region", { name: "Run trace" })
+  for (let i = 0; i < 4; i++) await page.clock.runFor(400)
+  const output = page.getByRole("region", { name: "Output preview" })
+  await expect(output).toContainText("Weekly brief")
+  await button(page, "Stop run").click()
+  await expect(page.getByText("Run stopped", { exact: true })).toBeVisible()
+  await page.clock.runFor(2000)
+  await expect(trace.getByRole("button", { name: /Complete$/ })).toHaveCount(4)
+  await expect(trace.getByRole("button", { name: "Review queue Pending" })).toBeVisible()
+  await expect(output).toContainText("Weekly brief")
+  await expect(output).not.toContainText("Review queue")
+
+  await button(page, "Run workflow").click()
+  await expect(output).toHaveCount(0)
+  await expect(trace.getByRole("button", { name: /Complete$/ })).toHaveCount(0)
+})
+
 test("drag keeps edges attached and arrow keys keep focus in view", async ({ page }) => {
   const card = button(page, "Customer notes")
   const edge = page.locator("[data-edge]").first()

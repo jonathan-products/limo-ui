@@ -18,7 +18,7 @@ After installing Playwright Chromium, run `LIMO_TEST_LIVE=1 npm run e2e` to chec
 
 ## Product cases
 
-Open **Cases** from the home page, library sidebar or mobile navigation. Search for “examples” with ⌘K or Ctrl+K. Choose a workspace, then open **Source** to inspect its React, data and CSS files or follow a component link to its interactive reference. Escape closes the drawer and keeps your work in place. Leaving or reloading the page resets the simulation. The desktop and mobile views use the same fictional data. They need no accounts, network services or model keys.
+Open **Cases** from the home page, library sidebar or mobile navigation. Search for “examples” with ⌘K or Ctrl+K. Choose a workspace, then open **Source** to inspect its React, data and CSS files or open a component reference in a new tab while keeping the workspace open. Escape closes the drawer. Leaving or reloading the workspace page resets the simulation. The desktop and mobile views use the same fictional data. They need no accounts, network services or model keys.
 
 | Example and guide | Named export | Local route | Try this |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Each folder exports a view with no required props. The shell owns the main landm
 
 Open [Workflow Surface](../site/examples/WorkflowSurface.tsx) in Components or select **Playground → Compare → Workflow Surface**. Each preset has independent edits. The existing [Workflow Canvas](../site/examples/WorkflowCanvas.tsx) uses percentage positions and a built-in connection picker. Use `WorkflowSurface` for custom node cards, pixel coordinates and application-controlled selection.
 
-- Pass `nodes` with stable IDs, accessible labels, optional non-interactive `content` and unscaled top-left coordinates. Pass `edges` as `{ from, to }` pairs. Use `nodeSize` for shared dimensions, `orientation` for port placement and a scrolling parent for overflow.
+- Pass `nodes` with stable IDs, accessible labels, optional non-interactive `content` and unscaled top-left coordinates. Each axis has an 18 CSS pixel minimum inset for ports and focus outlines. Pass `edges` as `{ from, to }` pairs. Use `nodeSize` for shared dimensions, `orientation` for port placement and a scrolling parent for overflow.
 - Keep `selectedId` and `sourceId` in the parent. Respond to `onSelect`, `onNodeMove` and `onSourceChange`. Validate destinations in `onConnect`. Clear the source after accepting a link or keep it active to explain a rejected connection. Input and output flags control port visibility. Dragging, arrow keys and Escape work without a workflow engine.
 - `AdaptiveHeight` measures its children and animates the outer height. Use `className` on the shell or `contentClassName` on the measured box. The [inspector](../site/cases/stack-ai/Inspector.tsx) uses this for changing settings and results.
 - `useRowSelection(listRef, selector, selectedId, rows)` positions one decorative marker behind the matching row. Use a positioned parent and stable row IDs. Keep focus and selection on the real controls as in the [issue list](../site/cases/linear/IssueList.tsx). Import both helpers and the stylesheet through the package entry points.

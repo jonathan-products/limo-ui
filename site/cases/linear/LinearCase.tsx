@@ -110,7 +110,7 @@ export function LinearCase() {
       return
     if (event.key === "Escape" && current) close()
     else if (event.key === "/") {
-      if (selection && !search.current?.getClientRects().length) {
+      if (!search.current?.getClientRects().length) {
         previous.current = null
         focus.current = "row"
         select(null)

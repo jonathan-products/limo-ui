@@ -106,6 +106,7 @@ export interface Run {
   index: number
   error?: string
   timedOut?: boolean
+  stopped?: boolean
 }
 
 export function begin(graph: Graph): Run {
@@ -136,7 +137,7 @@ export function advance(run: Run): Run {
 export function status(run: Run | undefined, id: string): TraceSpan["status"] | "idle" {
   if (!run) return "idle"
   if (run.outputs[id] !== undefined) return "complete"
-  if (run.order[run.index]?.id !== id) return "pending"
+  if (run.stopped || run.order[run.index]?.id !== id) return "pending"
   return run.error ? "error" : "running"
 }
 

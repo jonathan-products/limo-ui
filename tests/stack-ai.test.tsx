@@ -76,6 +76,21 @@ it("cancels without a late update and explains invalid dependencies", async () =
   expect(screen.getByRole("alert")).toHaveTextContent("Connect an input")
 })
 
+it("retains completed trace steps after stopping and starts a fresh run", async () => {
+  render(<StackAICase />)
+  vi.useFakeTimers()
+  click("Run workflow")
+  await act(async () => vi.advanceTimersByTime(400))
+  click("Stop run")
+  expect(screen.getByText("Run stopped", { exact: true })).toBeVisible()
+  const trace = within(screen.getByRole("region", { name: "Run trace" }))
+  await finish()
+  expect(trace.getByRole("button", { name: "Customer notes Complete" })).toBeVisible()
+  expect(trace.getByRole("button", { name: "Usage report Pending" })).toBeVisible()
+  click("Run workflow")
+  expect(trace.queryByRole("button", { name: /Complete$/ })).toBeNull()
+})
+
 it("rejects self, duplicate and reversed input connections, and restores the outgoing port on Escape", () => {
   render(<StackAICase />)
   const port = button("Connect from Customer notes")

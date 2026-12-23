@@ -6,14 +6,14 @@ import { CodeBlock } from "../CodeBlock"
 import { available, priorities, projects, type Implementation, type Project } from "./registry"
 import { Illustration } from "./Illustration"
 
-function ComponentLinks({ ids }: { ids: readonly string[] }) {
+function ComponentLinks({ ids, newTab = false }: { ids: readonly string[]; newTab?: boolean }) {
   return (
     <div className="case-links">
       {ids.map((id) => {
         const item = catalog.find((entry) => entry.id === id)
         if (!item) throw new Error("Unknown case component: " + id)
         return (
-          <a key={id} href={item.url}>
+          <a key={id} href={item.url} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener" : undefined}>
             {item.title}
             <ArrowUpRight size={13} aria-hidden />
           </a>
@@ -119,7 +119,8 @@ function CaseSource({ files, components }: Implementation) {
       }
     >
       <h3>Limo UI components</h3>
-      <ComponentLinks ids={components} />
+      <p>Component references open in a new tab.</p>
+      <ComponentLinks ids={components} newTab />
       {files.length > 1 && (
         <select
           aria-label="Source file"

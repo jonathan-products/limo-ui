@@ -522,8 +522,8 @@
   .relay-workspace[data-details="true"] {
     grid-template-columns: minmax(0, 1fr);
   }
-  .relay-workspace[data-open="false"] .relay-detail,
-  .relay-workspace[data-open="true"] .relay-list {
+  .relay-workspace[data-open="false"] .relay-detail:not(:focus-within),
+  .relay-workspace:is([data-open="true"], :has(.relay-detail:focus-within)) .relay-list {
     display: none;
   }
   .relay-detail {

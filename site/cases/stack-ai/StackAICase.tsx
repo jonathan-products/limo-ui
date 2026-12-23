@@ -22,7 +22,7 @@ function useWorkflow() {
   const [selected, setSelected] = useState("digest")
   const [panel, show] = useState("setup")
   const serial = useRef(initial.nodes.length)
-  const running = !!run && !run.error && run.index < run.order.length
+  const running = !!run && !run.stopped && !run.error && run.index < run.order.length
   const current = run?.order[run.index]
   useEffect(() => {
     if (!running || !run) return
@@ -34,7 +34,7 @@ function useWorkflow() {
           nodes: latest.nodes.map((n) => (n.id === current.id ? { ...n, fail: false } : n)),
         }))
       }
-      setRun(result)
+      setRun((latest) => (latest === run ? result : latest))
     }, tickMs)
     return () => clearTimeout(timer)
   }, [running, run, current])
@@ -53,8 +53,8 @@ function useWorkflow() {
   }
   function toggle() {
     if (running) {
-      setRun(undefined)
-      show("setup")
+      setRun((latest) => (latest ? { ...latest, stopped: true } : latest))
+      show("results")
       return
     }
     const next = begin(graph)
@@ -75,6 +75,7 @@ export function StackAICase() {
   }
   const { run, running } = state
   const Trigger = running ? Square : run?.error ? RotateCw : Play
+  const runState = running ? "running" : run?.error ? "error" : run?.stopped ? "stopped" : run ? "complete" : "idle"
   return (
     <section ref={root} className="stack-ai-case" aria-label="Workflow builder">
       <header className="sa-header sa-row">
@@ -133,14 +134,12 @@ export function StackAICase() {
       </div>
       <footer className="sa-row sa-bottom">
         <span className="sa-row" role="status">
-          <i data-state={running ? "running" : run?.error ? "error" : run ? "complete" : "idle"} />
-          {running
-            ? "Running · " + current?.label
-            : run?.error
-              ? "Run failed · " + current?.label
-              : run
-                ? "Run complete"
-                : "Ready to run"}
+          <i data-state={runState} />
+          {runState === "running" && "Running · " + current?.label}
+          {runState === "error" && "Run failed · " + current?.label}
+          {runState === "stopped" && "Run stopped"}
+          {runState === "complete" && "Run complete"}
+          {runState === "idle" && "Ready to run"}
         </span>
         <span>Drag to move · Select an arrow to connect</span>
       </footer>

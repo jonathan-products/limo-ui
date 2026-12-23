@@ -17,8 +17,8 @@ async function openCase(page: Page, name: string, id: string) {
   await expect(page).toHaveTitle(name + " · Limo UI")
 }
 
-test.beforeEach(async ({ page }) => {
-  await page.route("https://api.github.com/**", (route) => route.fulfill({ json: { stargazers_count: 0 } }))
+test.beforeEach(async ({ context }) => {
+  await context.route("https://api.github.com/**", (route) => route.fulfill({ json: { stargazers_count: 0 } }))
 })
 
 for (const [name, id, entry, component] of cases) {
@@ -42,6 +42,7 @@ for (const [name, id, entry, component] of cases) {
       await input.press("Enter")
       await page.getByRole("button", { name: "Stop response" }).click()
       await expect(page.getByRole("button", { name: "Regenerate response" })).toBeVisible()
+      await input.fill("Keep this unsent palette note")
     }
     await expect.poll(() => main.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
     const source = page.getByRole("button", { name: "Source", exact: true })
@@ -53,11 +54,23 @@ for (const [name, id, entry, component] of cases) {
     await page.keyboard.press("Escape")
     await expect(source).toBeFocused()
     await source.click()
-    await drawer.locator('a[href="#/components/' + component + '"]').click()
-    await expect(page).toHaveURL(new RegExp("#/components/" + component + "$"))
-    await expect(page.locator("main.detail")).toBeVisible()
-    await page.goBack()
-    await expect(page.getByRole("main", { name })).toBeVisible()
+    const docsLink = drawer.locator('a[href="#/components/' + component + '"]')
+    await expect(docsLink).toHaveAttribute("target", "_blank")
+    const [docs] = await Promise.all([page.waitForEvent("popup"), docsLink.click()])
+    await expect(docs).toHaveURL(new RegExp("#/components/" + component + "$"))
+    await expect(docs.locator("main.detail")).toBeVisible()
+    await docs.close()
+    await expect(page).toHaveURL(new RegExp("#/cases/" + id + "$"))
+    await page.keyboard.press("Escape")
+    await expect(source).toBeFocused()
+    if (id === "linear") {
+      await expect(page.getByRole("heading", { name: "Offline import" })).toBeVisible()
+    } else if (id === "stack-ai") {
+      await expect(page.getByRole("region", { name: "Output preview" })).toBeVisible()
+    } else {
+      await expect(page.getByRole("button", { name: "Regenerate response" })).toBeVisible()
+      await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("Keep this unsent palette note")
+    }
     await page.getByRole("link", { name: "Cases", exact: true }).click()
     await expect(page).toHaveURL(/#\/cases$/)
   })

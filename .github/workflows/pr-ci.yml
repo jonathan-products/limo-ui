@@ -41,5 +41,14 @@ jobs:
         env:
           LIMO_TEST_LIVE: "0"
         run: npm run e2e -- --workers=2
+      - name: Exercise the standalone Linear, Stack AI and ChatGPT cases
+        env:
+          LINEAR_CASE_PORT: "54921"
+          STACK_AI_PORT: "54923"
+          FOLIO_PORT: "54922"
+        run: |
+          for case_dir in linear stack-ai chatgpt; do
+            npm run e2e -- --config "site/cases/$case_dir/playwright.config.ts" --workers=1 || exit 1
+          done
       - name: Install and render the packed library in React 18.2 and 19
         run: npm run check:package

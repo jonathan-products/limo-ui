@@ -12,7 +12,7 @@ import {
 } from "react"
 import type { WorkflowEdge, WorkflowNode, WorkflowPoint } from "./workflow.js"
 
-/** Positions measure from the top left in unscaled CSS pixels. Use stable, unique ids. */
+/** Positions use unscaled CSS pixels from the top left, with a minimum of 18 pixels per axis. Use stable, unique ids. */
 export interface WorkflowSurfaceNode extends WorkflowNode {
   /** Non-interactive contents inside the button. Include visible or visually hidden label text. */
   content?: ReactNode

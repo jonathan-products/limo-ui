@@ -39,7 +39,10 @@ it("keeps the running example mounted while exploring source and component docs"
   const source = screen.getByRole("button", { name: "Source" })
   await user.click(source)
   const drawer = within(await screen.findByRole("dialog", { name: "Source code" }))
-  expect(drawer.getByRole("link", { name: "Input" })).toHaveAttribute("href", "#/components/Input")
+  const docsLink = drawer.getByRole("link", { name: "Input" })
+  expect(docsLink).toHaveAttribute("href", "#/components/Input")
+  expect(docsLink).toHaveAttribute("target", "_blank")
+  expect(docsLink).toHaveAttribute("rel", "noopener")
   await waitFor(() =>
     expect(document.querySelector("code")).toHaveTextContent('import { Input } from "@limo-ui/react"'),
   )
@@ -49,7 +52,4 @@ it("keeps the running example mounted while exploring source and component docs"
   await user.keyboard("{Escape}")
   await waitFor(() => expect(source).toHaveFocus())
   expect(input).toHaveValue("draft")
-  await user.click(source)
-  await user.click(await screen.findByRole("link", { name: "Input" }))
-  expect(await screen.findByRole("heading", { level: 1, name: "Input" })).toBeVisible()
 })

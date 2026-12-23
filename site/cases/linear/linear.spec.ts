@@ -97,6 +97,21 @@ test("keyboard creation returns focus on cancel and reveals a new issue", async 
   await expect(page.getByRole("button", { name: /RLY-129/ })).toBeInViewport()
 })
 
+test("keeps a focused comment draft when the default preview becomes compact", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const comment = page.getByRole("textbox", { name: "Comment" })
+  await comment.fill("Unsaved comment")
+  await page.setViewportSize({ width: 360, height: 780 })
+  await expect(comment).toBeFocused()
+  await expect(comment).toHaveValue("Unsaved comment")
+  await expect(comment).toBeInViewport()
+  await page.getByRole("button", { name: "Close details" }).click()
+  const row = page.getByRole("button", { name: /RLY-128/ })
+  await expect(row).toBeFocused()
+  await row.press("Enter")
+  await expect(comment).toHaveValue("Unsaved comment")
+})
+
 test.describe("compact", () => {
   test.use({
     hasTouch: true,

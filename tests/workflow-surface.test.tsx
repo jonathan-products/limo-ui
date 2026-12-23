@@ -86,6 +86,16 @@ it("uses controlled selection, card content and port focus independently", () =>
   expect(move).toHaveBeenCalledExactlyOnceWith("b", { x: 230, y: 96 })
 })
 
+it("keeps positions and keyboard movement within the documented port inset", () => {
+  const move = vi.fn()
+  const nearEdge = { ...nodes[0], x: 0, y: 24 }
+  render(<WorkflowSurface nodes={[nearEdge]} edges={[]} onNodeMove={move} />)
+  const card = screen.getByRole("button", { name: "Collect" })
+  expect(card.parentElement).toHaveStyle({ left: "18px", top: "24px" })
+  fireEvent.keyDown(card, { key: "ArrowUp" })
+  expect(move).toHaveBeenCalledExactlyOnceWith("a", { x: 18, y: 18 })
+})
+
 it("handles an empty graph, stale edges and read-only nodes", () => {
   const { rerender } = render(<WorkflowSurface nodes={[]} edges={edges} label="Steps" />)
   expect(screen.getByRole("group", { name: "Steps" })).toBeVisible()
