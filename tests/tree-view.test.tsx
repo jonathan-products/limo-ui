@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
-import { TreeView, type TreeViewItem } from "@limo-ui/react"
+import { LimoLocaleProvider, TreeView, type TreeViewItem } from "@limo-ui/react"
 
 const items = [
   {
@@ -172,4 +172,16 @@ describe("TreeView", () => {
     rerender(<TreeView label="Project outline" items={items.slice(0, 2)} />)
     expect(tree).toHaveAttribute("aria-activedescendant", item("Planning").id)
   })
+})
+
+it("localizes empty-tree status without altering caller label", () => {
+  const { rerender } = render(<TreeView label="Raw outline" items={[]} />)
+  expect(screen.getByRole("status")).toHaveTextContent("No items")
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <TreeView label="Raw outline" items={[]} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("tree", { name: "Raw outline" })).toBeVisible()
+  expect(screen.getByRole("status")).toHaveTextContent("暂无项目")
 })
