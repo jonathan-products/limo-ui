@@ -32,13 +32,13 @@ if (new Set(pages.map(p => p.path)).size !== pages.length) throw new Error('Dupl
 for (const p of pages) await readFile(p.source)
 const esc = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const translations = [
- ['AI Chat React 对话组件','使用 Limo UI AIChat 构建对话界面，体验本地示例的流式更新与阅读位置保护。','AIChat 将对话记录与输入框组合在一起。消息和回复由应用提供，组件本身不会连接模型。',['打开交互示例，选择 Load sample conversation 加载示例对话。','向上阅读，再选择 Stream sample reply；新内容到达时，阅读位置保持不变。','选择 Jump to latest 返回最新内容。示例更新在本地模拟。']],
- ['AI Task React 任务组件','使用 Limo UI AITask 展示任务步骤，并体验本地暂停与恢复。','AITask 展示步骤状态与可展开详情；进度、暂停、恢复和重试由宿主应用控制。',['打开任务示例，展开步骤查看详情。','选择 Pause task，再选择 Resume task，启动本地计时示例。','全部完成后可选择 Restart。此计时器不代表后端任务协议。']],
+ ['AI Chat React 对话组件','使用 Limo UI AIChat 构建对话界面，体验本地示例的流式更新与阅读位置保护。','AIChat 将对话记录与输入框组合在一起。消息和回复由应用提供，组件本身不会连接模型。',['打开交互示例，选择“加载示例对话”。','向上阅读，再选择“流式生成示例回复”；新内容到达时，阅读位置保持不变。','选择“跳至最新消息” 返回最新内容。示例更新在本地模拟。']],
+ ['AI Task React 任务组件','使用 Limo UI AITask 展示任务步骤，并体验本地暂停与恢复。','AITask 展示步骤状态与可展开详情；进度、暂停、恢复和重试由宿主应用控制。',['打开任务示例，展开步骤查看详情。','选择“暂停任务”，再选择“继续任务”，启动本地计时示例。','全部完成后可选择“重新启动任务”。此计时器不代表后端任务协议。']],
  ['安装 Limo UI React 预览版','构建本地软件包并将 Limo UI React 组件用于应用。','Limo UI 目前处于设计预览阶段。请先构建本地软件包，再安装到 React 18.2 或 19 项目。',['使用 Node.js 24 和 npm，克隆仓库并安装依赖。','构建并打包，然后在应用中安装生成的 tarball，并导入一次样式表。','本示例使用本地包，不假设已发布到 npm。']],
- ['Relay：问题跟踪工作台','筛选虚构的问题、分配负责人并查看讨论。','Relay 是受 Linear 启发的独立示例。人员、项目和问题均为虚构，改动保存在内存中。',['打开问题，查看详情和活动记录。','筛选或排序列表，选择多项后批量分配，再使用撤销。','打开 Source 查看实现和使用的组件；重新加载会重置数据。']],
- ['Feedback digest：工作流编辑器','连接输入和 AI 步骤，测试超时并查看本地运行轨迹。','这是受 Stack AI 启发的工作流示例；执行结果由本地模拟器生成，无需模型或密钥。',['连接输入节点，选择 AI 步骤并开启 Fail next attempt。','选择 Test step 模拟超时，再用 Retry 重试失败步骤。','查看 Run trace，然后用 Run workflow 启动独立的完整运行。']],
+ ['Relay：问题跟踪工作台','筛选虚构的问题、分配负责人并查看讨论。','Relay 是受 Linear 启发的独立示例。人员、项目和问题均为虚构，改动保存在内存中。',['打开问题，查看详情和活动记录。','筛选或排序列表，选择多项后批量分配，再使用撤销。','打开“源码” 查看实现和使用的组件；重新加载会重置数据。']],
+ ['Feedback digest：工作流编辑器','连接输入和 AI 步骤，测试超时并查看本地运行轨迹。','这是受 Stack AI 启发的工作流示例；执行结果由本地模拟器生成，无需模型或密钥。',['连接输入节点，选择 AI 步骤并开启“下次运行失败”。','选择“测试步骤”模拟超时，再用“重试”重试失败步骤。','查看“运行轨迹”，然后用“运行工作流” 启动独立的完整运行。']],
  ['Folio：配色对话工作台','通过本地对话生成配色，并复制 CSS 或 JSON。','Folio 是受 ChatGPT 启发的配色示例。回复与配色来自本地数据，不调用模型。',['输入配色需求并查看流式回复。','停止或重新生成回复，检查工具信息和配色预览。','复制 CSS 或 JSON；刷新页面会恢复示例会话。']],
- ['Quarry：研究工作台','比较虚构工具并查看报告中的引用和来源。','Quarry 是受 Perplexity 启发的研究示例。价格、来源和结论均为虚构数据，本地模拟不检索网页。',['运行示例研究并比较工具。','打开引用，检查对应的虚构来源记录。','使用 Source 了解 ResearchProgress 和引用组件的实现。']],
+ ['Quarry：研究工作台','比较虚构工具并查看报告中的引用和来源。','Quarry 是受 Perplexity 启发的研究示例。价格、来源和结论均为虚构数据，本地模拟不检索网页。',['运行示例研究并比较工具。','打开引用，检查对应的虚构来源记录。','使用“源码” 了解 ResearchProgress 和引用组件的实现。']],
  ['Northstar：界面构建工作台','通过本地提示编辑虚构仪表盘并恢复版本。','Northstar 受 v0 和 Lovable 启发，使用本地规则更新虚构仪表盘，不执行任意代码或调用模型。',['发送示例提示创建仪表盘。','调整 design.json，比较预览和版本。','恢复先前版本；刷新页面会重置内存中的更改。']],
  ['Patchwork：代码审查工作台','审阅模拟补丁、添加评论并批准或拒绝修改。','Patchwork 受 GitHub 和 Codex 启发。文件、任务与检查均为内存中的模拟，不连接仓库或执行代码。',['打开任务并查看 Changes 中的差异。','选择代码行添加评论，然后审阅并批准或拒绝补丁。','查看 Run history；重置任务可恢复原始内容。']]
 ]
@@ -49,7 +49,7 @@ const url=(p,zh)=>`${origin}/${zh?'zh-cn/':''}${p}/`
 const alternates=p=>`<link rel="alternate" hreflang="en" href="${url(p,false)}"><link rel="alternate" hreflang="zh-CN" href="${url(p,true)}"><link rel="alternate" hreflang="x-default" href="${url(p,false)}">`
 async function emit(path,zh,title,description,body) {
  const actual=(zh?'zh-cn/':'')+path
- const html=`<!doctype html><html lang="${zh?'zh-CN':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/limo.svg"><title>${esc(title)} | Limo UI</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url(path,zh)}">${alternates(path)}<style>${css}</style></head><body><header><a href="/">Limo UI</a><nav aria-label="Language"><a hreflang="${zh?'en':'zh-CN'}" href="/${zh?'':'zh-cn/'}${path}/">${zh?'English':'简体中文'}</a></nav></header>${body}<footer><a href="/${zh?'zh-cn/':''}guides/">${zh?'所有指南':'All guides'}</a> · <a href="/">Limo UI</a></footer></body></html>`
+ const html=`<!doctype html><html lang="${zh?'zh-CN':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/limo.svg"><title>${esc(title)} | Limo UI</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url(path,zh)}">${alternates(path)}<style>${css}</style></head><body><header><a href="${zh?'/?lang=zh-CN':'/'}">Limo UI</a><nav aria-label="Language"><a hreflang="${zh?'en':'zh-CN'}" href="/${zh?'':'zh-cn/'}${path}/">${zh?'English':'简体中文'}</a></nav></header>${body}<footer><a href="/${zh?'zh-cn/':''}guides/">${zh?'所有指南':'All guides'}</a> · <a href="${zh?'/?lang=zh-CN':'/'}">Limo UI</a></footer></body></html>`
  const dir=join('site-dist',actual); await mkdir(dir,{recursive:true}); await writeFile(join(dir,'index.html'),html)
 }
 for(const zh of [false,true]) {
@@ -58,7 +58,7 @@ for(const zh of [false,true]) {
  for(let i=0;i<pages.length;i++){
   const p=pages[i], tr=translations[i], title=zh?tr[0]:p.title, description=zh?tr[1]:p.description, intro=zh?tr[2]:p.intro, steps=zh?tr[3]:p.steps
   const boundary=p.path.startsWith('guides/cases/') ? (zh?'这是站点源码中的示意片段，案例视图不是 npm 包的公开导出。请查看完整源码。':'This is a site source excerpt; case views are not npm package exports. See the full source.') : (zh?'这是集成示意片段，应用需提供所引用的变量和回调。请查看完整示例。':'This integration excerpt uses variables and callbacks supplied by your application. See the full example.')
-  const body=`<main><a href="/${zh?'zh-cn/':''}guides/">← ${zh?'所有指南':'All guides'}</a><h1>${esc(title)}</h1><p class="lead">${esc(intro)}</p><div class="actions"><a href="/#/${p.demo}">${zh?'打开交互示例':'Open interactive demo'}</a><a href="https://github.com/jonathan-products/limo-ui/blob/main/${p.source}">${zh?'查看完整源码':'View full source'}</a></div><h2>${zh?'动手体验':'Try it'}</h2><ol>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><h2>${p.path==='guides/installation'?(zh?'构建软件包':'Build the package'):(zh?'集成示例':'Integration excerpt')}</h2>${p.path==='guides/installation'?'':`<p>${boundary}</p>`}<pre><code>${esc(p.code)}</code></pre><p>${zh?'API 在稳定版本发布前可能变化。':'APIs may change before a stable release.'}</p></main>`
+  const body=`<main><a href="/${zh?'zh-cn/':''}guides/">← ${zh?'所有指南':'All guides'}</a><h1>${esc(title)}</h1><p class="lead">${esc(intro)}</p><div class="actions"><a href="/${zh?'?lang=zh-CN':''}#/${p.demo}">${zh?'打开交互示例':'Open interactive demo'}</a><a href="https://github.com/jonathan-products/limo-ui/blob/main/${p.source}">${zh?'查看完整源码':'View full source'}</a></div><h2>${zh?'动手体验':'Try it'}</h2><ol>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><h2>${p.path==='guides/installation'?(zh?'构建软件包':'Build the package'):(zh?'集成示例':'Integration excerpt')}</h2>${p.path==='guides/installation'?'':`<p>${boundary}</p>`}<pre><code>${esc(p.code)}</code></pre><p>${zh?'API 在稳定版本发布前可能变化。':'APIs may change before a stable release.'}</p></main>`
   await emit(p.path,zh,title,description,body)
  }
 }

@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 test('bilingual static guides expose real, reciprocal pages', async () => {
  const xml=await readFile('site-dist/sitemap.xml','utf8')
  const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
- assert.equal(urls.length,20); assert.equal(new Set(urls).size,20)
+ assert.equal(urls.length,20); assert.equal(new Set(urls).size,20); for (const id of ['multica','orca','langfuse']) assert.ok(!xml.includes(`/cases/${id}/`))
  const robots=await readFile('site-dist/robots.txt','utf8'); assert.match(robots,/Sitemap: https:\/\/limoui\.com\/sitemap\.xml/)
  const proof=await readFile('site-dist/google1b11c698b36f2707.html'); assert.equal(proof.length,53); assert.equal(createHash('sha256').update(proof).digest('hex'),'70977a498fe52819eee0934119beccaed5e0f71acf2bd9bd9cfd0a029cd7398f'); assert.ok(!xml.includes('google1b11c698b36f2707.html'))
  const titles=new Set()
@@ -20,9 +20,9 @@ test('bilingual static guides expose real, reciprocal pages', async () => {
   assert.ok(html.includes(`<html lang="${zh?'zh-CN':'en'}">`));assert.match(html,/<h1>[^<]+<\/h1>/)
   const title=html.match(/<title>([^<]+)<\/title>/)?.[1];assert.ok(title&&!titles.has(title));titles.add(title)
   assert.match(html,/<meta name="description" content="[^"]+">/)
-  if(zh) assert.match(html,/[\u4e00-\u9fff]{4}/)
+  if(zh) { assert.match(html,/[\u4e00-\u9fff]{4}/); assert.match(html,/href="\/\?lang=zh-CN"/) }
   if(enPath!='/guides/') {
-   assert.match(html,/<ol>.+<\/ol>/);assert.match(html,/href="\/#\/(components|cases|docs)\//)
+   assert.match(html,/<ol>.+<\/ol>/);assert.match(html,zh ? /href="\/\?lang=zh-CN#\/(components|cases|docs)\// : /href="\/#\/(components|cases|docs)\//)
    const source=html.match(/href="https:\/\/github\.com\/jonathan-products\/limo-ui\/blob\/main\/([^"]+)"/);assert.ok(source);assert.ok((await stat(source[1])).isFile())
   }
   for(const [,href] of html.matchAll(/href="(\/(?:zh-cn\/)?guides\/[^"]*)"/g)) assert.ok((await stat(join('site-dist',href,'index.html'))).isFile())
