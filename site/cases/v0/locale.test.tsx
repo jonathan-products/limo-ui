@@ -44,7 +44,7 @@ it("localizes a failed build, recovers the original prompt, and preserves it whi
   )
   const input = screen.getByLabelText("描述修改")
   fireEvent.change(input, { target: { value: "部署服务器" } })
-  fireEvent.click(screen.getByRole("button", { name: "Send message" }))
+  fireEvent.click(screen.getByRole("button", { name: "发送消息" }))
   act(() => vi.advanceTimersByTime(1000))
   expect(screen.getByRole("alert")).toHaveTextContent("试试")
   fireEvent.click(screen.getByRole("button", { name: "编辑请求" }))
