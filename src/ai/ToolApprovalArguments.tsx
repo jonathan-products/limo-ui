@@ -85,6 +85,46 @@ function sameField(left: ToolApprovalArgument, right: ToolApprovalArgument) {
     left.validate === right.validate
   )
 }
+
+// Match the current fields to the validation snapshot without assigning one
+// old row to multiple new rows. Original object identity wins, including
+// duplicate names; otherwise match translated clones by their field contract.
+function matchValidationFields(
+  previous: readonly ToolApprovalArgument[],
+  current: readonly ToolApprovalArgument[],
+) {
+  const matched = new Map<number, number>()
+  const used = new Set<number>()
+  function match(predicate: (oldIndex: number, index: number) => boolean) {
+    current.forEach((_, index) => {
+      if (matched.has(index)) return
+      const oldIndex = previous.findIndex(
+        (_, candidate) => !used.has(candidate) && predicate(candidate, index),
+      )
+      if (oldIndex < 0) return
+      used.add(oldIndex)
+      matched.set(index, oldIndex)
+    })
+  }
+  match((oldIndex, index) => previous[oldIndex] === current[index])
+  // Identical cloned duplicates have no intrinsic identity; preserve occurrence
+  // order only when the remaining counts agree. Never reuse an ambiguous error
+  // for a surviving clone when another indistinguishable field was removed.
+  const remainingOld = previous
+    .map((field, index) => ({ field, index }))
+    .filter(({ index }) => !used.has(index))
+  const remainingCurrent = current
+    .map((field, index) => ({ field, index }))
+    .filter(({ index }) => !matched.has(index))
+  match(
+    (oldIndex, index) =>
+      sameField(previous[oldIndex], current[index]) &&
+      remainingOld.filter(({ field }) => sameField(field, current[index])).length ===
+        remainingCurrent.filter(({ field }) => sameField(field, current[index])).length,
+  )
+  return matched
+}
+
 function hostError(message?: string): ValidationError | undefined {
   return message ? { message } : undefined
 }
@@ -147,34 +187,79 @@ function fieldError(field: ToolApprovalArgument, draft: DraftValue): ValidationE
 
 export function useApprovalArguments(fields: readonly ToolApprovalArgument[]) {
   const [edits, setEdits] = useState<ReadonlyMap<string, DraftEdit>>(() => new Map())
-  const [validation, setValidation] = useState<{ errors: Errors; focus?: number }>(() => ({
+  const [validation, setValidation] = useState<{
+    errors: Errors
+    fields: readonly ToolApprovalArgument[]
+    focus?: number
+  }>(() => ({
     errors: new Map(),
+    fields: [],
   }))
   const values = fields.map((field) => draftValue(field, edits))
   const dirty = fields.some((field, index) => edited(field, values[index]))
 
+  const matched = matchValidationFields(validation.fields, fields)
+
   function errorAt(index: number): ValidationError | undefined {
-    const previous = validation.errors.get(index)
+    const oldIndex = matched.get(index)
+    const previous = oldIndex === undefined ? undefined : validation.errors.get(oldIndex)
     const field = fields[index]
-    return previous && field && sameField(previous.field, field) && Object.is(previous.draft, values[index])
-      ? previous.error
-      : undefined
+    if (
+      !previous ||
+      !field ||
+      !sameField(previous.field, field) ||
+      !Object.is(previous.draft, values[index])
+    )
+      return undefined
+    if (
+      "key" in previous.error &&
+      previous.error.key === "unique" &&
+      fields.filter((candidate) => candidate.name === field.name).length < 2
+    )
+      return undefined
+    return previous.error
   }
+
+  const focusIndex =
+    validation.focus === undefined
+      ? -1
+      : fields.findIndex(
+          (_, index) => matched.get(index) === validation.focus && errorAt(index) !== undefined,
+        )
+
+  // Permanently remove obsolete validation records, so replacing a field's
+  // actual contract and later restoring it cannot resurrect an old error.
+  useEffect(() => {
+    const valid = new Set(
+      [...matched].filter(([index]) => errorAt(index) !== undefined).map(([, oldIndex]) => oldIndex),
+    )
+    if (validation.errors.size === valid.size) return
+    setValidation((previous) =>
+      previous !== validation
+        ? previous
+        : {
+            ...previous,
+            errors: new Map([...previous.errors].filter(([index]) => valid.has(index))),
+            focus: previous.focus !== undefined && valid.has(previous.focus) ? previous.focus : undefined,
+          },
+    )
+  }, [validation, matched, fields, values])
 
   function change(index: number, value: DraftValue) {
     const field = fields[index]
     const { name, type, value: original } = field
     setEdits((previous) => new Map(previous).set(name, { type, original, value }))
-    setValidation(({ errors }) => {
+    setValidation(({ errors, fields: originalFields }) => {
       const next = new Map(errors)
-      next.delete(index)
-      return { errors: next }
+      const oldIndex = matched.get(index)
+      if (oldIndex !== undefined) next.delete(oldIndex)
+      return { errors: next, fields: originalFields }
     })
   }
 
   function reset() {
     setEdits(new Map())
-    setValidation({ errors: new Map() })
+    setValidation({ errors: new Map(), fields: [] })
   }
 
   function prepare(): ArgumentSubmission | false {
@@ -189,12 +274,12 @@ export function useApprovalArguments(fields: readonly ToolApprovalArgument[]) {
       entries.set(field.name, field.type === "number" ? numberValue(draft) : draft)
     })
     const focus = errors.keys().next().value
-    setValidation({ errors, focus })
+    setValidation({ errors, fields: [...fields], focus })
     if (errors.size) return false
     return { arguments: Object.freeze(Object.fromEntries(entries)), edited: dirty }
   }
 
-  return { values, dirty, validation, errorAt, change, reset, prepare }
+  return { values, dirty, validation, errorAt, focusIndex, change, reset, prepare }
 }
 
 function preventImplicitSubmit(event: KeyboardEvent<HTMLInputElement>) {
@@ -343,10 +428,7 @@ export function ToolApprovalArgumentFields({
 }) {
   const id = useId()
   const title = useRef<HTMLDivElement>(null)
-  const focus =
-    editor.validation.focus !== undefined && editor.errorAt(editor.validation.focus)
-      ? editor.validation.focus
-      : -1
+  const focus = editor.focusIndex
   useEffect(() => {
     if (!readOnly && focus >= 0) title.current?.ownerDocument.getElementById(id + "-" + focus)?.focus()
   }, [editor.validation, focus, id, readOnly])
