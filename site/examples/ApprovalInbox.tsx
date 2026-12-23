@@ -68,13 +68,37 @@ export default function Example() {
     if (request.id === "brief")
       return {
         ...request,
-        // Search currently indexes these raw request strings. Do not change
-        // them on locale switch while a query or unsaved approval can be active.
+        tool: copy.brief,
+        summary: copy.summaryBrief,
+        searchAliases: [
+          messages.en.brief,
+          messages.en.summaryBrief,
+          messages["zh-CN"].brief,
+          messages["zh-CN"].summaryBrief,
+        ],
         details: copy.details,
         arguments: request.arguments?.map((argument) => ({
           ...argument,
           label: argument.name === "audience" ? copy.audience : copy.appendix,
         })),
+      }
+    if (request.id === "archive")
+      return {
+        ...request,
+        tool: copy.archive,
+        summary: copy.summaryArchive,
+        searchAliases: [
+          messages.en.archive,
+          messages.en.summaryArchive,
+          messages["zh-CN"].archive,
+          messages["zh-CN"].summaryArchive,
+        ],
+      }
+    if (request.id === "vendor")
+      return {
+        ...request,
+        tool: copy.vendor,
+        searchAliases: [messages.en.vendor, messages["zh-CN"].vendor],
       }
     return request
   })
