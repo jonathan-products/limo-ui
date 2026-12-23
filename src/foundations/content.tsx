@@ -18,6 +18,11 @@ export interface AvatarGroupProps extends ComponentPropsWithoutRef<"div"> {
   size?: ControlSize
   label?: string
 }
+const avatarGroupMessages = {
+  en: { people: "People", more: (names: string[]) => `${names.length} more: ${names.join(", ")}` },
+  "zh-CN": { people: "人员", more: (names: string[]) => `另有 ${names.length} 人：${names.join("、")}` },
+} satisfies Record<LimoLocale, { people: string; more: (names: string[]) => string }>
+
 export function AvatarGroup({
   avatars,
   max = 4,
@@ -33,7 +38,7 @@ export function AvatarGroup({
     <div
       {...props}
       role="group"
-      aria-label={label ?? (locale === "zh-CN" ? "人员" : "People")}
+      aria-label={label ?? avatarGroupMessages[locale].people}
       className={clsx("limo-avatar-group", className)}
     >
       {avatars.slice(0, limit).map(({ name, fallback, src }, index) => (
@@ -43,11 +48,7 @@ export function AvatarGroup({
         <Avatar
           size={size}
           fallback={`+${overflow.length}`}
-          alt={
-            locale === "zh-CN"
-              ? `另有 ${overflow.length} 人：${overflow.map(({ name }) => name).join("、")}`
-              : `${overflow.length} more: ${overflow.map(({ name }) => name).join(", ")}`
-          }
+          alt={avatarGroupMessages[locale].more(overflow.map(({ name }) => name))}
         />
       )}
     </div>

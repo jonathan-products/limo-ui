@@ -104,8 +104,8 @@
     },
     {
       "id": "APIKeyManager",
-      "status": "partial",
-      "remaining": "src/integrations/credentials.tsx + actions.tsx: status/create/revoke/confirm/errors fixed English",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -158,8 +158,8 @@
     },
     {
       "id": "AgentSchedules",
-      "status": "partial",
-      "remaining": "src/ai/operations.tsx: empty state No schedules fixed English; nonempty demo migrated",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -200,15 +200,15 @@
     },
     {
       "id": "ApprovalInbox",
-      "status": "partial",
-      "remaining": "src/ai/ApprovalInbox.tsx: fixed-English filters, status, labels, and search currently indexes display tool/summary strings; deliberately retain canonical search text to preserve selected request and unsaved approval draft. Add locale messages and optional bilingual search aliases before translating fixture display titles.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static",
       "technicalException": "Actual argument values and risk/status IDs are canonical payload data, not translations."
     },
     {
       "id": "AreaChart",
-      "status": "partial",
-      "remaining": "src/applications/report-charts.tsx: View values, headings, plot/table accessibility, tooltip labels, label-as-key inspection",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -237,20 +237,21 @@
     },
     {
       "id": "AudioRecorder",
-      "status": "partial",
-      "remaining": "src/media/voice.tsx + playback.tsx: recorder/permissions/error states and native audio fallback",
-      "sourceLocalization": "static"
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
+      "sourceLocalization": "static",
+      "technicalException": "Native browser/OS media controls, caller captions, and actual media values remain browser/caller owned."
     },
     {
       "id": "AudioTrim",
-      "status": "partial",
-      "remaining": "src/media/playback.tsx: start/end, preview controls, errors",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "AuditLog",
-      "status": "partial",
-      "remaining": "src/integrations/directory.tsx: search/category controls; category names preserved (filter identity=display string) to retain selection",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static",
       "technicalException": "Audit category IDs/filter values remain stable; display names can be localized independently."
     },
@@ -269,8 +270,8 @@
     },
     {
       "id": "AvatarGroup",
-      "status": "partial",
-      "remaining": "src/foundations/content.tsx: overflow accessible more label",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -287,8 +288,8 @@
     },
     {
       "id": "BarChart",
-      "status": "partial",
-      "remaining": "src/applications/report-charts.tsx: shared values/table/plot accessibility, label-as-key inspection",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -311,8 +312,8 @@
     },
     {
       "id": "BulkActionBar",
-      "status": "partial",
-      "remaining": "src/applications/data-views.tsx: fixed Clear selection",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -341,8 +342,8 @@
     },
     {
       "id": "Carousel",
-      "status": "partial",
-      "remaining": "src/media/images.tsx: prev/next, empty, role description",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -353,8 +354,8 @@
     },
     {
       "id": "ChapterScrubber",
-      "status": "partial",
-      "remaining": "src/media/playback.tsx: Chapters ARIA and range valueText 'of'",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -377,14 +378,14 @@
     },
     {
       "id": "CheckoutSummary",
-      "status": "partial",
-      "remaining": "src/commerce/checkout.tsx: Order summary, Total, Checkout summary label and empty",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "ClarificationRequest",
-      "status": "partial",
-      "remaining": "src/ai/clarification-batch.tsx: raw question text is draft identity and changing resets unsaved answers; preserve raw question + translated description; stock Optional/Other/Answer/submit",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static",
       "technicalException": "Raw question identity, choice IDs and submitted answers must not change with locale; display prompt needs distinct localized render label."
     },
@@ -433,14 +434,14 @@
     },
     {
       "id": "CombinedChart",
-      "status": "partial",
-      "remaining": "src/applications/report-charts.tsx: shared values/table/plot accessibility/comparison labels, label-as-key inspection",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "Combobox",
-      "status": "partial",
-      "remaining": "src/foundations/selection.tsx: fixed Show options aria-label",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -457,8 +458,8 @@
     },
     {
       "id": "ConnectedAccounts",
-      "status": "partial",
-      "remaining": "src/integrations/credentials.tsx + actions.tsx: status/connect/dialog/feedback fixed English",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -469,8 +470,8 @@
     },
     {
       "id": "ContextBreakdown",
-      "status": "partial",
-      "remaining": "src/ai/operations.tsx stock context usage, tokens, table headers; locale numeric formatting",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -511,8 +512,8 @@
     },
     {
       "id": "CostBreakdown",
-      "status": "partial",
-      "remaining": "src/ai/operations.tsx stock Cost breakdown, Item, Cost, Total and formatting",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -589,8 +590,8 @@
     },
     {
       "id": "DonutChart",
-      "status": "partial",
-      "remaining": "src/applications/report-charts.tsx stock accessible expandable data table (View values, headers, no data)",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -637,8 +638,8 @@
     },
     {
       "id": "EvaluationResults",
-      "status": "partial",
-      "remaining": "src/ai/operations.tsx stock passed/failed/skipped status, Show failed cases only, empty state",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -667,8 +668,8 @@
     },
     {
       "id": "FileDropzone",
-      "status": "partial",
-      "remaining": "src/workflows/FileDropzone.tsx stock picker, selected files, rejection errors and remove labels",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -685,8 +686,8 @@
     },
     {
       "id": "FilterBuilder",
-      "status": "partial",
-      "remaining": "src/applications/data-views.tsx stock operator labels, numbered filter accessible labels and missing field fallback",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -715,8 +716,8 @@
     },
     {
       "id": "FunnelChart",
-      "status": "partial",
-      "remaining": "src/applications/report-charts.tsx stock accessible expandable data table (View values, headers, no data)",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -751,8 +752,8 @@
     },
     {
       "id": "Heatmap",
-      "status": "partial",
-      "remaining": "src/applications/reporting.tsx stock Period table header, unavailable cells, empty state",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -781,20 +782,20 @@
     },
     {
       "id": "ImageCropper",
-      "status": "partial",
-      "remaining": "src/media/images.tsx — zoom/position/apply/error",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "ImageGalleryPicker",
-      "status": "partial",
-      "remaining": "src/media/images.tsx — No images empty state only, not reachable in populated sample",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "ImageLightbox",
-      "status": "partial",
-      "remaining": "src/media/images.tsx — carousel previous/next/navigation aria",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -829,15 +830,15 @@
     },
     {
       "id": "IntegrationDirectory",
-      "status": "partial",
-      "remaining": "src/integrations/directory.tsx: fixed-English labels, status/actions; category strings are used as stable filter IDs (canonical data retained to preserve selection). Separate category ID and localized label plus bilingual search aliases to finish.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static",
       "technicalException": "Category values are stable filter IDs; locale-aware display labels must be separate."
     },
     {
       "id": "InvoiceHistory",
-      "status": "partial",
-      "remaining": "src/commerce/checkout.tsx — invoice status/filter/table/download/empty",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -868,8 +869,8 @@
     },
     {
       "id": "LineChart",
-      "status": "partial",
-      "remaining": "src/applications/report-charts.tsx — plot/table aria, View values, item/value/empty",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -898,8 +899,8 @@
     },
     {
       "id": "LiveTranscript",
-      "status": "partial",
-      "remaining": "src/media/voice.tsx — No speech yet empty state only (sample starts with one line)",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -910,15 +911,17 @@
     },
     {
       "id": "MCPServerSetup",
-      "status": "partial",
-      "remaining": "src/integrations/editors.tsx — form labels/validation/action/state; initial editable server name stays user content during switch",
-      "sourceLocalization": "static"
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
+      "sourceLocalization": "static",
+      "technicalException": "Existing editable input values remain user-owned on locale switch; display controls and labels localized."
     },
     {
       "id": "MediaPlayer",
-      "status": "partial",
-      "remaining": "src/media/playback.tsx — Download fallback link; native controls browser-owned",
-      "sourceLocalization": "static"
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
+      "sourceLocalization": "static",
+      "technicalException": "Native browser/OS media controls, caller captions, and actual media values remain browser/caller owned."
     },
     {
       "id": "MeetingScheduler",
@@ -928,8 +931,8 @@
     },
     {
       "id": "MemoryManager",
-      "status": "partial",
-      "remaining": "src/ai/operations.tsx — Find memories, Remove/confirmation/empty",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -982,14 +985,14 @@
     },
     {
       "id": "ModelTraffic",
-      "status": "partial",
-      "remaining": "src/ai/operations.tsx — table's Model/Requests/Errors headings",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "MultiSelect",
-      "status": "partial",
-      "remaining": "src/foundations/selection.tsx — Show options aria; own remove and empty labels done, controlled IDs for switch",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1024,14 +1027,14 @@
     },
     {
       "id": "OfflineBanner",
-      "status": "partial",
-      "remaining": "src/applications/guidance.tsx — Try again",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "OnboardingChecklist",
-      "status": "partial",
-      "remaining": "src/applications/guidance.tsx — Setup progress and completion count",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1042,8 +1045,8 @@
     },
     {
       "id": "OrderTracking",
-      "status": "partial",
-      "remaining": "src/commerce/subscriptions.tsx — delivery status, tracking updates, milestone statuses",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1066,20 +1069,20 @@
     },
     {
       "id": "PasswordRecovery",
-      "status": "partial",
-      "remaining": "No customizable demo chrome; accounts.tsx has Recover password, Send recovery link, Email, success/failure in English.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "stock-only-or-neutral"
     },
     {
       "id": "PaymentMethodPicker",
-      "status": "partial",
-      "remaining": "checkout.tsx still renders ending in before masked digits and No saved payment methods.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "PermissionMatrix",
-      "status": "partial",
-      "remaining": "accounts.tsx table header Permission and locked accessibility labels remain English.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1096,8 +1099,8 @@
     },
     {
       "id": "PlanComparison",
-      "status": "partial",
-      "remaining": "plans.tsx renders boolean Included / Not included plus Feature / empty state.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1114,21 +1117,22 @@
     },
     {
       "id": "PricingTable",
-      "status": "partial",
-      "remaining": "plans.tsx uses Billing interval, Monthly/Yearly, Current plan, Choose plan, billing suffixes.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "ProductTour",
-      "status": "partial",
-      "remaining": "guidance.tsx Step n of m and Previous/Next/Done; all step content and trigger now translated.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "ProfileSettings",
-      "status": "partial",
-      "remaining": "accounts.tsx fields, Save profile and form validation/status still stock English; initial bio localized only on fresh mount, existing user text unchanged.",
-      "sourceLocalization": "static"
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
+      "sourceLocalization": "static",
+      "technicalException": "Existing editable input values remain user-owned on locale switch; display controls and labels localized."
     },
     {
       "id": "Progress",
@@ -1156,8 +1160,8 @@
     },
     {
       "id": "PullToRefresh",
-      "status": "partial",
-      "remaining": "guidance-gestures.tsx has Pull to refresh/Release to refresh and failed message.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1168,14 +1172,14 @@
     },
     {
       "id": "RadarChart",
-      "status": "partial",
-      "remaining": "report-charts.tsx has View values, Item, Value and plot/values accessible suffixes.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "RadialChart",
-      "status": "partial",
-      "remaining": "report-charts.tsx has View values, Item, Value and plot/values accessible suffixes.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1192,8 +1196,8 @@
     },
     {
       "id": "RateLimitNotice",
-      "status": "partial",
-      "remaining": "operations.tsx Retry after / Retry remain English.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1204,8 +1208,8 @@
     },
     {
       "id": "RegionMap",
-      "status": "partial",
-      "remaining": "report-charts.tsx includes map/values accessibility labels, View values, Item and Value.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1246,8 +1250,8 @@
     },
     {
       "id": "RetentionCohortTable",
-      "status": "partial",
-      "remaining": "reporting.tsx renders Cohort/Size and Unavailable / No data available.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1270,20 +1274,20 @@
     },
     {
       "id": "SankeyChart",
-      "status": "partial",
-      "remaining": "SankeyChart.tsx renders Nodes/Flows/Flow values, incoming/outgoing, no-selection and empty prompts.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "SavedViews",
-      "status": "partial",
-      "remaining": "data-views.tsx renders Choose a view / Remove view / New view name / Save; named fixture views switch, user-created names retain values.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "ScatterChart",
-      "status": "partial",
-      "remaining": "report-charts.tsx renders View values, Item/Value, plot/values accessible suffixes.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1324,14 +1328,14 @@
     },
     {
       "id": "SessionTimeoutWarning",
-      "status": "partial",
-      "remaining": "No customizable demo text; guidance.tsx Session expiring/expired, remaining time, Stay signed in and retry error.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "stock-only-or-neutral"
     },
     {
       "id": "ShareDialog",
-      "status": "partial",
-      "remaining": "accounts.tsx stock Share [resource] title, Copy link, Invite by email, Access level, send invitation, form status. Demo roles/trigger and resource translated.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1343,13 +1347,13 @@
     {
       "id": "SignIn",
       "status": "partial",
-      "remaining": "accounts.tsx Sign in, Email, Password, Forgot password and success plus PasswordField visibility label stock; failure provided in both languages.",
+      "remaining": "PasswordField visibility control still pending in inputs.tsx (next wave).",
       "sourceLocalization": "static"
     },
     {
       "id": "SignUp",
       "status": "partial",
-      "remaining": "accounts.tsx Create account, Email/Password/Name and validation/status stock; terms/failure now bilingual.",
+      "remaining": "PasswordField visibility control still pending in inputs.tsx (next wave).",
       "sourceLocalization": "static"
     },
     {
@@ -1403,8 +1407,8 @@
     },
     {
       "id": "Sparkline",
-      "status": "partial",
-      "remaining": "src/applications/report-charts.tsx: shared chart plot/readout disclosure/table headings and empty status.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1445,15 +1449,15 @@
     },
     {
       "id": "StructuredOutputViewer",
-      "status": "partial",
-      "remaining": "src/ai/artifacts-structured.tsx: built-in fallback and truncation UI labels [Unavailable], [Circular], [Depth limit], more entries need opt-in locale. Original JSON and technical types remain exact.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static",
-      "technicalException": "Raw JSON keys, enum values, primitive values and technical Array/Object type names are data and must not be translated."
+      "technicalException": "Original JSON data, keys, code and technical values intentionally remain unchanged; synthetic unavailable notes localized."
     },
     {
       "id": "SubscriptionManagement",
-      "status": "partial",
-      "remaining": "src/commerce/subscriptions.tsx: subscription region/status and confirmation chrome.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1494,8 +1498,8 @@
     },
     {
       "id": "TeamAccess",
-      "status": "partial",
-      "remaining": "src/patterns/index.tsx: Invite, No members yet, Role for member (stock). Canonical role values preserved via inverse mapping.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1530,8 +1534,8 @@
     },
     {
       "id": "TimeZonePicker",
-      "status": "partial",
-      "remaining": "src/foundations/selection.tsx: nested Combobox Show options accessible label; actual IANA zone IDs are deliberately unchanged.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1585,8 +1589,8 @@
     },
     {
       "id": "TraceFlameGraph",
-      "status": "partial",
-      "remaining": "src/ai/trace-flame.tsx: built-in no trace spans, span table disclosure/column labels.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1609,21 +1613,21 @@
     },
     {
       "id": "TwoFactorSetup",
-      "status": "partial",
-      "remaining": "No demo-owned UI prose: setupKey/code are exact credentials in synthetic fixture and remain unchanged. src/applications/accounts.tsx stock labels, instructions, verify result/error remain English.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "stock-only-or-neutral",
       "technicalException": "Synthetic setup key and verification code are literal credential fixtures, not prose."
     },
     {
       "id": "UndoableAction",
-      "status": "partial",
-      "remaining": "src/applications/guidance.tsx: built-in apply/undo failure messages (not triggered by successful local callbacks).",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "UnsavedChangesPrompt",
-      "status": "partial",
-      "remaining": "src/applications/guidance.tsx: confirmation title/description/keep editing action.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1634,8 +1638,8 @@
     },
     {
       "id": "UsageBudget",
-      "status": "partial",
-      "remaining": "src/ai/operations.tsx: remaining/over budget labels.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1658,26 +1662,27 @@
     },
     {
       "id": "VoiceConversation",
-      "status": "partial",
-      "remaining": "src/media/voice.tsx: Start/End conversation built-in actions.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "WaterfallChart",
-      "status": "partial",
-      "remaining": "src/applications/report-charts.tsx: shared chart plot/readout disclosure/table headings and empty status.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "WaveformPlayer",
-      "status": "partial",
-      "remaining": "src/media/playback.tsx: seek/audio accessible labels and 'of' duration readout; native audio UI uses browser locale.",
-      "sourceLocalization": "static"
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
+      "sourceLocalization": "static",
+      "technicalException": "Native browser/OS media controls, caller captions, and actual media values remain browser/caller owned."
     },
     {
       "id": "WebhookEditor",
-      "status": "partial",
-      "remaining": "src/integrations/editors.tsx: name/URL/event labels, validation and save feedback; webhook config names, URLs and event IDs retain actual payload semantics.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
