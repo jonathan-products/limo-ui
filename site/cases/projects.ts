@@ -137,6 +137,33 @@ export const projects = [
     summary: "Edit rows, test a query and preview access by role.",
     summaryZh: "编辑记录、调试查询，并按角色预览行级访问权限。",
   },
+  {
+    id: "sentry",
+    group: "engineering",
+    name: "Sentry",
+    category: "Error monitoring",
+    categoryZh: "异常监控",
+    summary: "Trace a checkout error, compare releases and reopen a regression.",
+    summaryZh: "追踪结算异常，对比发布版本并处理回归。",
+  },
+  {
+    id: "posthog",
+    group: "data",
+    name: "PostHog",
+    category: "Product analytics",
+    categoryZh: "产品分析",
+    summary: "Compare podcast creator drop-off and retention by cohort.",
+    summaryZh: "定位播客创作者的流失环节，对比分群转化与留存。",
+  },
+  {
+    id: "airtable",
+    group: "data",
+    name: "Airtable",
+    category: "Editorial planning",
+    categoryZh: "内容排期",
+    summary: "Plan stories, save filtered views and move assignments from grid to board.",
+    summaryZh: "排期稿件、保存筛选视图，在表格与看板间协同分派。",
+  },
 ] as const satisfies readonly {
   id: string
   group: Group

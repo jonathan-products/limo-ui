@@ -27,7 +27,8 @@ test("drills into lost creators and recovers from an empty segment", async ({ pa
   await pick(p, "Device", "Mobile")
   await pick(p, "Plan", "Studio")
   await expect(p.locator(".it-empty")).toContainText("No creators match")
-  await p.locator(".it-empty button").click()
+  await p.locator(".it-empty button").press("Enter")
+  await expect(p.getByRole("combobox", { name: "Device" })).toBeFocused()
   await expect(p.locator(".it-metrics")).toContainText("1,047")
 })
 test("keeps the same cohort selected after a language change", async ({ page: p }) => {
@@ -250,4 +251,11 @@ test("interrupts rate transitions and respects reduced motion", async ({ page: p
   await expect(relative).toBeChecked()
   expect(await fill.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s")
   expect(await fill.evaluate((el) => el.clientHeight)).toBeGreaterThan(start)
+})
+
+test("ending comparison restores keyboard focus to the date range", async ({ page: p }) => {
+  await enter(p)
+  await b(p, "End comparison").press("Enter")
+  await expect(p.locator(".it-reference")).toHaveCount(0)
+  await expect(p.locator(".it-controls > button").first()).toBeFocused()
 })

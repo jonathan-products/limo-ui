@@ -40,7 +40,7 @@ function Dates({ lab }: { lab: Lab }) {
       title={t.dates}
       description={s.reference ? t.replace : t.dateNote}
       trigger={
-        <Button variant="secondary" size="sm">
+        <Button ref={lab.dates} variant="secondary" size="sm">
           <CalendarDays size={15} />
           {range(s.query, locale)}
           <ChevronDown size={14} />
@@ -143,6 +143,7 @@ export function Filters({ lab }: { lab: Lab }) {
     <div className="it-controls">
       <Dates lab={lab} />
       <Button
+        ref={lab.toggleFilters}
         className="it-filter-toggle"
         variant="secondary"
         size="sm"
@@ -158,6 +159,7 @@ export function Filters({ lab }: { lab: Lab }) {
           {(["device", "channel", "plan"] as Facet[]).map((dim) => (
             <Select
               key={dim}
+              ref={dim === "device" ? lab.devices : undefined}
               className={"it-facet-" + dim}
               aria-label={t[dim]}
               size="sm"
@@ -186,7 +188,7 @@ export function Filters({ lab }: { lab: Lab }) {
             iconOnly
             aria-label={t.reset}
             title={t.reset}
-            onClick={() => filter(initial)}
+            onClick={lab.resetFilters}
             disabled={Object.entries(initial).every(([k, v]) => s.query[k as keyof Query] === v)}
           >
             <RotateCcw size={14} />

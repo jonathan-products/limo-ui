@@ -38,9 +38,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run test:maintenance
       - run: npm run coverage -- --maxWorkers=2
-      - name: Enforce coverage for the twelve case-local Vitest suites
+      - name: Enforce coverage for the fifteen case-local Vitest suites
         run: |
-          for case_dir in perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase; do
+          for case_dir in perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable; do
             npm run coverage -- --config "site/cases/$case_dir/vitest.config.ts" --maxWorkers=2 || exit 1
           done
       - name: Verify the generated roadmap
@@ -80,8 +80,8 @@ jobs:
           git show -s --format='tree=%T' >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
       - run: ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Exercise all fifteen case Playwright suites
-        # Leave PATCHWORK_PORT, LUMEN_PORT, SWITCHYARD_PORT and GROVE_PORT unset.
+      - name: Exercise all eighteen case Playwright suites
+        # Leave PATCHWORK_PORT, LUMEN_PORT, SWITCHYARD_PORT, GROVE_PORT and ATLAS_PORT unset.
         # Setting any one tells its suite to attach to a server that already exists.
         env:
           LINEAR_CASE_PORT: "54921"
@@ -98,8 +98,11 @@ jobs:
           DIFY_INTEGRATED: "1"
           DIFY_PORT: "54930"
           BOREAL_PORT: "54931"
+          SENTRY_INTEGRATED: "1"
+          SENTRY_PORT: "54932"
+          INLET_PORT: "54933"
         run: |
-          for case_dir in linear stack-ai chatgpt perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase; do
+          for case_dir in linear stack-ai chatgpt perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable; do
             npm run e2e -- --config "site/cases/$case_dir/playwright.config.ts" --workers=1 || exit 1
           done
 

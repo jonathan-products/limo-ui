@@ -12,7 +12,7 @@ import * as library from "@limo-ui/react"
 import { available } from "../site/cases/registry"
 import { catalog } from "../site/catalog"
 
-it("enables exactly the reviewed workspaces with portable, matching source and component links", async () => {
+it("enables exactly the reviewed workspaces and public helpers", () => {
   expect(available.map(({ url }) => url)).toEqual([
     "#/cases/linear",
     "#/cases/stack-ai",
@@ -29,10 +29,17 @@ it("enables exactly the reviewed workspaces with portable, matching source and c
     "#/cases/dify",
     "#/cases/openrouter",
     "#/cases/supabase",
+    "#/cases/sentry",
+    "#/cases/posthog",
+    "#/cases/airtable",
   ])
   expect(library).toHaveProperty("AdaptiveHeight")
   expect(library).toHaveProperty("useRowSelection")
-  for (const { id, loadView, components, files } of available) {
+})
+
+it.each(available)(
+  "matches $id source files and public component links",
+  async ({ id, loadView, components, files }) => {
     const paths = files.map(({ path }) => path)
     expect(new Set(paths).size).toBe(paths.length)
     expect(paths.every((path) => !/preview|fixture|\.spec\.|playwright|test\./i.test(path))).toBe(true)
@@ -44,6 +51,8 @@ it("enables exactly the reviewed workspaces with portable, matching source and c
         ["n8n", "switchyard.css"],
         ["openrouter", "boreal.css"],
         ["supabase", "grove.css"],
+        ["posthog", "inlet.css"],
+        ["airtable", "atlas.css"],
       ]).get(id) ?? id + ".css"
     expect(paths).toContain(stylesheet)
     const imports = new Set<string>()
@@ -74,5 +83,5 @@ it("enables exactly the reviewed workspaces with portable, matching source and c
       }
     }
     expect([...components].sort()).toEqual([...imports].sort())
-  }
-})
+  },
+)

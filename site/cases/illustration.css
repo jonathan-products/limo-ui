@@ -79,3 +79,12 @@
 .case-art[data-project="supabase"] {
   color: light-dark(#086746, #63dcb0);
 }
+.case-art[data-project="sentry"] {
+  color: light-dark(#ba344c, #ff99a4);
+}
+.case-art[data-project="posthog"] {
+  color: light-dark(#394dc6, #aab6ff);
+}
+.case-art[data-project="airtable"] {
+  color: light-dark(#6544b5, #c6b0ff);
+}

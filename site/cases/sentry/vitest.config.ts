@@ -10,7 +10,7 @@ export default defineConfig((env) => {
       include: ["site/cases/sentry/*.test.tsx"],
       coverage: {
         ...root.test?.coverage,
-        include: ["site/cases/sentry/{telemetry,fixtures,words,SentryCase,Investigation,Impact}.{ts,tsx}"],
+        include: ["site/cases/sentry/{telemetry,events,words,SentryCase,Investigation,Impact}.{ts,tsx}"],
         reportsDirectory: "coverage/sentry",
       },
     },

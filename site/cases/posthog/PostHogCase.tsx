@@ -35,6 +35,14 @@ function useReport(locale: Locale) {
   const [nav, openNav] = useState(false)
   const [selection, show] = useState<Selection | null>(null)
   const scroll = useRef<HTMLDivElement>(null)
+  const dates = useRef<HTMLButtonElement>(null)
+  const devices = useRef<HTMLButtonElement>(null)
+  const toggleFilters = useRef<HTMLButtonElement>(null)
+  function resetFilters() {
+    filter(initial)
+    const target = devices.current?.getClientRects().length ? devices.current : toggleFilters.current
+    target?.focus()
+  }
   const origin = useRef<HTMLElement | null>(null)
   const update = (patch: Partial<Settings>) => set((old) => ({ ...old, ...patch }))
   const filter = (patch: Partial<Query>) => set((old) => ({ ...old, query: { ...old.query, ...patch } }))
@@ -65,6 +73,10 @@ function useReport(locale: Locale) {
     nav,
     openNav,
     scroll,
+    dates,
+    devices,
+    toggleFilters,
+    resetFilters,
     origin,
     selection,
     show,
@@ -142,21 +154,28 @@ function Comparison({ lab }: { lab: Lab }) {
       <span>{range(other, locale)}</span>
       {s.reference && <span>{filters(other, t)}</span>}
       {!baseline?.counts[0] && <span>{t.noBase}</span>}
-      <button onClick={() => update({ reference: null, mode: "off" })} aria-label={t.unpin} title={t.unpin}>
+      <button
+        onClick={() => {
+          update({ reference: null, mode: "off" })
+          lab.dates.current?.focus()
+        }}
+        aria-label={t.unpin}
+        title={t.unpin}
+      >
         ×
       </button>
     </div>
   )
 }
 function Report({ lab }: { lab: Lab }) {
-  const { t, s, current, baseline, label, locale, inspect, filter } = lab
+  const { t, s, current, baseline, label, locale, inspect, resetFilters } = lab
   if (!current.counts[0])
     return (
       <div className="it-empty" role="status">
         <SearchX size={29} />
         <h3>{t.noData}</h3>
         <p>{t.empty}</p>
-        <Button variant="secondary" onClick={() => filter(initial)}>
+        <Button variant="secondary" onClick={resetFilters}>
           {t.reset}
         </Button>
       </div>

@@ -269,3 +269,14 @@ test("narrow long records, forced colors and translated draft integrity", async 
   await expect(page.locator(".at-board")).toContainText("W".repeat(80))
   await fits(page)
 })
+
+test("accepting an untouched translation leaves the story and undo history unchanged", async ({ page }) => {
+  await language(page, "zh-CN")
+  await btn(page, "编辑 最后一座灯塔").press("Enter")
+  await language(page, "en")
+  const editor = page.getByRole("textbox", { name: "The last lighthouse" })
+  expect.soft(await editor.inputValue()).toBe("The last lighthouse")
+  await editor.press("Enter")
+  await expect(btn(page, "Undo")).toBeDisabled()
+  await expect(btn(page, "Edit The last lighthouse")).toBeFocused()
+})

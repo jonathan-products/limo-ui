@@ -9,7 +9,7 @@ import {
   type LogEntry,
 } from "@limo-ui/react"
 import { Braces, FileCode2, Fingerprint, Globe, Lightbulb, Tag, UserRound } from "lucide-react"
-import { versions, type Sample, type Frame } from "./fixtures"
+import { versions, type Sample, type Frame } from "./events"
 import { scoped, signature, stamp, users } from "./telemetry"
 import type { Desk } from "./Impact"
 import type { Words } from "./words"
@@ -160,7 +160,7 @@ function Releases({ state, t, range, event, release, filterRelease }: Evidence) 
               {users(data)} {t.visitors}
             </span>
             <Button
-              aria-label={t.inspect + " " + v}
+              aria-label={v === release ? t.versions : t.inspect + " " + v}
               size="sm"
               variant={v === release ? "accent" : "secondary"}
               disabled={!data.length}

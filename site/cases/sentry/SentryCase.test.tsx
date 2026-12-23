@@ -52,8 +52,8 @@ it("clears stale evidence in an empty query and opens a distinct group with iden
 })
 it("shows a stable sort, real interval counts, sample paging and closed groups", () => {
   render(<SentryCase />)
-  click("Sort issues")
-  expect(button("Sort issues")).toHaveTextContent("Last seen")
+  click("Most events · Sort issues")
+  expect(button("Last seen · Sort issues")).toHaveTextContent("Last seen")
   click("Event volume")
   const marks = screen.getAllByRole("button", { name: /–/ })
   fireEvent.click(marks[2])

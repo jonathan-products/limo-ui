@@ -4,9 +4,9 @@ A fictional podcast studio investigates where new creators stop before publishin
 
 The [product overview](https://posthog.com/product-analytics), [ordered funnels](https://posthog.com/docs/product-analytics/funnels), [retention](https://posthog.com/docs/product-analytics/retention), and [cohort documentation](https://posthog.com/docs/data/cohorts) informed the workflows. Inlet has original visuals, events, filters and sample results. It implements a focused subset of those concepts.
 
-## Integration handoff
+## Site registration
 
-Use the existing Cases shell and its locale provider. Add the project to the data group, remove its roadmap entry, and supply gallery illustrations at integration. No public API changes are needed.
+Use the existing Cases shell and its locale provider. Open `#/cases/posthog` in Data & collaboration. No public API changes are needed.
 
 ```ts
 const project = {
@@ -15,7 +15,7 @@ const project = {
   name: "PostHog",
   category: "Product analytics",
   categoryZh: "产品分析",
-  summary: "Find where podcast creators drop off, then compare activation and retention by cohort.",
+  summary: "Compare podcast creator drop-off and retention by cohort.",
   summaryZh: "定位播客创作者的流失环节，对比分群转化与留存。",
 }
 const implementation = {

@@ -33,6 +33,9 @@ const siteRoutes = [
   ["dify", "#/cases/dify"],
   ["openrouter", "#/cases/openrouter"],
   ["supabase", "#/cases/supabase"],
+  ["sentry", "#/cases/sentry"],
+  ["posthog", "#/cases/posthog"],
+  ["airtable", "#/cases/airtable"],
 ]
 const rows = []
 const browser = await chromium.launch({ headless: true })

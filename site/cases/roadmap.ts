@@ -19,31 +19,8 @@ export type Proposal = {
 
 export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = [
   {
-    group: "engineering",
-    items: [
-      {
-        name: "Sentry",
-        summary: "Triage an exception and trace the events that preceded it.",
-        summaryZh: "分诊异常，回溯出错前的事件。",
-        related: ["ErrorSummary", "LogExplorer"],
-      },
-    ],
-  },
-  {
     group: "data",
     items: [
-      {
-        name: "PostHog",
-        summary: "Compare two periods and track where customers drop out or return.",
-        summaryZh: "对比两个时段，定位用户流失或回访的环节。",
-        related: ["DateRangeComparison", "FunnelChart", "RetentionCohortTable"],
-      },
-      {
-        name: "Airtable",
-        summary: "Filter a table, edit records in bulk and save the view for later.",
-        summaryZh: "筛选表格、批量编辑记录，保存视图供下次使用。",
-        related: ["DataGrid", "FilterBuilder", "SavedViews"],
-      },
       {
         name: "Notion",
         summary: "Organize a project brief and resolve comments in context.",

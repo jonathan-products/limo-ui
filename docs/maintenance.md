@@ -75,7 +75,7 @@ Once the checks land, removing a gate is a change requiring explicit review.
    and lines each require 80%. The maintenance suite enforces 80% for lines,
    branches and functions separately from the library.
    For each of `perplexity`, `v0`, `codex`, `multica`, `orca`, `langfuse`,
-   `opencode`, `cursor`, `n8n`, `dify`, `openrouter` and `supabase`, run
+   `opencode`, `cursor`, `n8n`, `dify`, `openrouter`, `supabase`, `sentry`, `posthog` and `airtable`, run
    `npm run coverage -- --config site/cases/<folder>/vitest.config.ts --maxWorkers=2`.
    Each suite enforces the same four 80% thresholds independently. The root
    suite includes the Stack AI and ChatGPT locale tests via `tests/case-locale.test.ts`.
@@ -90,18 +90,18 @@ Once the checks land, removing a gate is a change requiring explicit review.
    `npm run e2e -- --config site/cases/<folder>/playwright.config.ts --workers=1`
    for each of `linear`, `stack-ai`, `chatgpt`, `perplexity`, `v0`, `codex`,
    `multica`, `orca`, `langfuse`, `opencode`, `cursor`, `n8n`, `dify`,
-   `openrouter` and `supabase`. Set `MULTICA_INTEGRATED=1`,
-   `OPENCODE_INTEGRATED=1` and `DIFY_INTEGRATED=1` for gallery entry.
-   Cursor, n8n, OpenRouter and Supabase already open the site.
+   `openrouter`, `supabase`, `sentry`, `posthog` and `airtable`. Set `MULTICA_INTEGRATED=1`,
+   `OPENCODE_INTEGRATED=1`, `DIFY_INTEGRATED=1` and `SENTRY_INTEGRATED=1` for gallery entry.
+   Cursor, n8n, OpenRouter, Supabase, PostHog and Airtable already open the site.
    Leave `PATCHWORK_ISOLATED`, `LUMEN_ISOLATED` and `ORCA_LOCALE_ISOLATED`
    unset for integrated locale checks.
-   Leave `PATCHWORK_PORT`, `LUMEN_PORT`, `SWITCHYARD_PORT` and `GROVE_PORT`
-   unset so Codex, Langfuse, n8n and Supabase start their own servers on
-   57572, 57672, 57881 and 57961 respectively. Set those ports only when
+   Leave `PATCHWORK_PORT`, `LUMEN_PORT`, `SWITCHYARD_PORT`, `GROVE_PORT` and `ATLAS_PORT`
+   unset so Codex, Langfuse, n8n, Supabase and Airtable start their own servers on
+   57572, 57672, 57881, 57961 and 57967 respectively. Set those ports only when
    targeting existing servers. CI assigns `OPENCODE_PORT=54928`,
-   `PARCEL_PORT=54929`, `DIFY_PORT=54930` and `BOREAL_PORT=54931`.
-   Leave `OPENCODE_PREVIEW`, `PARCEL_LOCAL_HOST`, `DIFY_PREVIEW` and
-   `BOREAL_LOCAL_HOST` unset so these suites start fresh servers.
+   `PARCEL_PORT=54929`, `DIFY_PORT=54930`, `BOREAL_PORT=54931`, `SENTRY_PORT=54932` and `INLET_PORT=54933`.
+   Leave `OPENCODE_PREVIEW`, `PARCEL_LOCAL_HOST`, `DIFY_PREVIEW`,
+   `BOREAL_LOCAL_HOST`, `SENTRY_PREVIEW` and `INLET_LOCAL_HOST` unset so these suites start fresh servers.
    For dev entry changes also start a
    private Vite server and run `npm run check:dev` with the matching `LIMO_PORT`.
 4. Run `npm run check:package`. Confirm any new public symbols, declarations

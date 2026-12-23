@@ -1,4 +1,4 @@
-import { fixtures, issues, now, sample, versions, type Sample, type Issue, type Release } from "./fixtures"
+import { fixtures, issues, now, sample, versions, type Sample, type Issue, type Release } from "./events"
 export { now }
 const spans = { "1h": 3600000, "24h": 86400000, "7d": 604800000 }
 export type RangeKey = keyof typeof spans

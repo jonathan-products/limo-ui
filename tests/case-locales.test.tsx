@@ -66,8 +66,13 @@ it("keeps group, query, results and native focus while switching case languages"
   expect(card).toHaveAttribute("href", "#/cases/codex")
   expect(screen.getByRole("button", { name: "智能体与工程" })).toBeVisible()
   await user.click(screen.getByRole("button", { name: "清空搜索" }))
+  expect(screen.getByRole("link", { name: "Sentry" })).toHaveAttribute("href", "#/cases/sentry")
+  expect(screen.queryByRole("heading", { name: "案例路线图" })).toBeNull()
+  const filter = screen.getByRole("combobox", { name: "按类别筛选" })
+  await user.selectOptions(filter, "data")
   expect(screen.getByRole("heading", { name: "案例路线图" })).toBeVisible()
-  expect(screen.getAllByText("已规划")).toHaveLength(1)
+  expect(screen.getAllByText("已规划")).toHaveLength(2)
+  await user.selectOptions(filter, "engineering")
   await user.type(input, "Calendly")
   expect(screen.getByText("没有匹配的案例")).toBeVisible()
   await user.click(screen.getByRole("button", { name: "重置筛选" }))
@@ -81,6 +86,7 @@ it.each([
   ["multica", "Search issues", "搜索任务"],
   ["orca", "Ask agent", "询问智能体"],
   ["langfuse", "Search traces", "搜索追踪"],
+  ["sentry", "Search issues", "搜索问题"],
 ])("keeps the %s input and focus across locale changes on a direct route", async (id, en, zh) => {
   history.replaceState(null, "", "/?lang=en#/cases/" + id)
   render(<App />)

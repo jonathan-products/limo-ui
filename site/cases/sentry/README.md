@@ -19,7 +19,7 @@ Reference material includes the official [issue details and interface](https://d
 - In the first pass, a release drill-down could switch to the last issue selected before filtering. The final drill-down retains the visible group. The mobile chart now expands on demand, with a separate interval picker and values table. Check mobile stack visibility and keyboard focus on repair and reopen when updating layout.
 - Shared design review handoff — tabs keep their active marker, frame accordions allow immediate reversal, and the chart follows its own height. In reduced motion the same controls, status, values and focus remain available. Escape closes the selector. Issue selection focuses the detail pane.
 
-## Registration for the integrating owner
+## Site registration
 
 ```ts
 {
@@ -37,11 +37,11 @@ Use the named `SentryCase` export from `./sentry/SentryCase`. Locale defaults to
 
 ```text
 ./sentry/{SentryCase,Impact,Investigation}.tsx
-./sentry/{telemetry,words,fixtures}.ts
+./sentry/{telemetry,words,events}.ts
 ./sentry/{sentry,evidence}.css
 ```
 
-Catalog references are `LogExplorer`, `ErrorSummary`, `BarChart`, `ActivityTimeline`, `Button`, `EmptyState`, `SearchField`, `Select`, `Accordion`, `Segmented` and `Tabs`. The existing `AdaptiveHeight` helper handles the plot. No package changes are required. Register the listing, supply the gallery illustration and remove the Sentry roadmap proposal in the integration change.
+Catalog references are `LogExplorer`, `ErrorSummary`, `BarChart`, `ActivityTimeline`, `Button`, `EmptyState`, `SearchField`, `Select`, `Accordion`, `Segmented` and `Tabs`. The existing `AdaptiveHeight` helper handles the plot. No package changes are required. The gallery opens `#/cases/sentry`. The events module provides the runtime sample generator and stack frames.
 
 ## Run locally
 

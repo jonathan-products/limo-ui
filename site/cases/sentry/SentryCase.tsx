@@ -26,7 +26,7 @@ import {
   type Workspace,
   type Action,
 } from "./telemetry"
-import { versions } from "./fixtures"
+import { versions } from "./events"
 import { Impact } from "./Impact"
 import { words, type Words } from "./words"
 import "./sentry.css"
@@ -202,6 +202,7 @@ export function SentryCase({ locale }: { locale?: Locale }) {
     change("24h", "all")
     select("BOX-184")
     setList(false)
+    requestAnimationFrame(() => details.current?.focus({ preventScroll: true }))
   }
   function act(a: Action) {
     dispatch(a)
@@ -243,7 +244,7 @@ export function SentryCase({ locale }: { locale?: Locale }) {
               <Button
                 variant="ghost"
                 size="sm"
-                aria-label={t.sort}
+                aria-label={(recent ? t.recent : t.volume) + " · " + t.sort}
                 aria-pressed={recent}
                 onClick={() => setRecent(!recent)}
               >

@@ -1,7 +1,7 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { AdaptiveHeight, BarChart, Button, EmptyState, Select } from "@limo-ui/react"
 import { ChevronDown, ChevronLeft, ChevronRight, Hash, Users, Layers, TrendingUp, X } from "lucide-react"
-import { versions, type Sample } from "./fixtures"
+import { versions, type Sample } from "./events"
 import {
   bins,
   scoped,
@@ -77,6 +77,8 @@ export function Impact(props: Desk) {
   const { group, t, state, range, release } = props
   const { events, issue } = group
   const [selection, set] = useState<{ scope: string; id?: string; bucket?: number }>({ scope: "" })
+  const interval = useRef<HTMLButtonElement>(null)
+  const expand = useRef<HTMLButtonElement>(null)
   const [expanded, setExpanded] = useState(false)
   const scope = range + release + events[0].id
   const selected = selection.scope === scope ? selection : { scope }
@@ -109,6 +111,7 @@ export function Impact(props: Desk) {
             size="sm"
             variant="ghost"
             className="fl-expand"
+            ref={expand}
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
@@ -127,6 +130,7 @@ export function Impact(props: Desk) {
             <div className="fl-interval">
               <Select
                 size="sm"
+                ref={interval}
                 aria-label={t.interval}
                 value={bucket?.id ?? "all"}
                 options={[
@@ -161,7 +165,15 @@ export function Impact(props: Desk) {
       {bucket && (
         <div className="fl-row fl-bucket">
           {bucket.label} UTC · {bucket.value}
-          <Button size="sm" variant="ghost" onClick={() => set({ scope })}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              set({ scope })
+              const target = interval.current?.getClientRects().length ? interval.current : expand.current
+              target?.focus()
+            }}
+          >
             <X size={13} />
             {t.resetBucket}
           </Button>

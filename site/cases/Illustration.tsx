@@ -1,6 +1,9 @@
 import "./illustration.css"
 import {
   ArrowUp,
+  ChartColumnDecreasing,
+  TriangleAlert,
+  Kanban,
   FileSearch,
   Globe,
   LockKeyhole,
@@ -33,6 +36,7 @@ import {
   Sparkles,
   TextCursorInput,
 } from "lucide-react"
+import { Incident, Conversion, Editorial } from "./WorkspaceArt"
 import type { Project } from "./registry"
 
 // Keep these thumbnail labels independent of the case's full issue history.
@@ -664,6 +668,9 @@ function Policies() {
 }
 
 const art = {
+  sentry: Incident,
+  posthog: Conversion,
+  airtable: Editorial,
   dify: Retrieval,
   openrouter: Fallback,
   supabase: Policies,
@@ -681,6 +688,9 @@ const art = {
   codex: Patch,
 }
 const compact = {
+  sentry: TriangleAlert,
+  posthog: ChartColumnDecreasing,
+  airtable: Kanban,
   dify: FileSearch,
   openrouter: Waypoints,
   supabase: Table2,

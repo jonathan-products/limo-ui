@@ -39,9 +39,7 @@ in UTC. Native input prompts can follow the browser's language.
 
 The entry exports `AirtableCase({ locale?: Locale })` with the site's
 `useLocale()` fallback. The site supplies the existing Limo locale provider.
-The route is `#/cases/airtable`. Use an original thumbnail showing an editorial
-grid with colored stages. Replace the corresponding data roadmap proposal
-during shared integration. No package exports or global styles are needed.
+The route is `#/cases/airtable`. The gallery opens Atlas under Data & collaboration. No package exports or global styles are needed.
 
 ```ts
 // projects.ts
@@ -68,8 +66,7 @@ airtable: {
 ```
 
 The source drawer should open on AirtableCase.tsx and show eight runtime files.
-Use these commands from the repository root. The last command needs gallery
-registration. To target a running local preview with the proposed registrations
+Use these commands from the repository root. To target a running local preview
 use `ATLAS_PORT` with its loopback port.
 
 ```sh
