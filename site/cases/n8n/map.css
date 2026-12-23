@@ -7,8 +7,8 @@
 }
 .sw-map {
   overflow: auto;
-  max-height: clamp(268px, 34cqh, 360px);
-  min-height: clamp(268px, 34cqh, 360px);
+  max-height: clamp(268px, 32cqh, 320px);
+  min-height: clamp(268px, 32cqh, 320px);
   overscroll-behavior-inline: contain;
 }
 .sw-map:not([hidden]) {
@@ -22,11 +22,17 @@
   margin: auto;
 }
 .sw-map .limo-workflow-surface > svg > path {
-  stroke: light-dark(#b9bbc2, #5e6068);
-  stroke-width: 2;
+  stroke: light-dark(#acafb9, #636670);
+  stroke-width: 1.75;
+  stroke-dasharray: 4 4;
 }
-.sw-map .limo-workflow-surface > svg > path[data-active] {
-  stroke: var(--sw-accent);
+.sw-map[data-cursor="2"] .limo-workflow-surface > svg > path:nth-child(-n + 1),
+.sw-map[data-cursor="3"] .limo-workflow-surface > svg > path:nth-child(-n + 2),
+.sw-map[data-cursor="4"] .limo-workflow-surface > svg > path:nth-child(-n + 3),
+.sw-map[data-cursor="5"] .limo-workflow-surface > svg > path:nth-child(-n + 4),
+.sw-map[data-cursor="6"] .limo-workflow-surface > svg > path:nth-child(-n + 5) {
+  stroke: var(--sw-green);
+  stroke-dasharray: none;
 }
 .sw-map .limo-workflow-inlet {
   background: var(--sw-base);
@@ -49,10 +55,14 @@
   border-color: var(--sw-red);
 }
 .sw-map .sw-node[aria-pressed="true"] {
-  border-color: var(--sw-accent);
+  border-color: var(--sw-muted);
   box-shadow:
-    0 0 0 1px var(--sw-accent),
-    0 0 0 6px color-mix(in srgb, var(--sw-accent) 14%, transparent);
+    0 0 0 1px var(--sw-base),
+    0 0 0 3px light-dark(#6a78ac, #9ba6dc),
+    0 0 0 7px light-dark(#7286c21a, #a7b1f024);
+}
+.sw-map .sw-node.sw-failed[aria-pressed="true"] {
+  border-color: var(--sw-red);
 }
 .sw-node i {
   display: grid;
@@ -130,4 +140,30 @@
 }
 .sw-path[data-closed="true"] .sw-tools {
   bottom: 5px;
+}
+
+.sw-map[data-small="true"] .sw-node {
+  border-radius: 10px;
+  padding: 0;
+}
+.sw-map[data-small="true"] .sw-symbol {
+  width: 21px;
+  height: 21px;
+}
+.sw-map[data-small="true"] .sw-node i svg {
+  width: 13px;
+  height: 13px;
+}
+.sw-map[data-small="true"] .sw-caption {
+  font-size: 11px;
+  top: calc(100% + 7px);
+}
+.sw-map[data-small="true"] .sw-caption small {
+  font-size: 10px;
+}
+.sw-map .sw-running {
+  border-color: light-dark(#255acb, #9cb8ff);
+}
+.sw-map .sw-node:focus-visible {
+  outline-offset: 6px;
 }

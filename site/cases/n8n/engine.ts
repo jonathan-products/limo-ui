@@ -84,6 +84,13 @@ export function result(run: Run, step: Step) {
   const error = failed ? check(run.items, run.path).error : -1
   return { status, rows, error, output: ran && !failed ? rows.length : 0 } as const
 }
+export function receipt(run: Run, item: Order) {
+  if (run.status === "stopped") return "discarded"
+  if (run.status !== "success") return "pending"
+  return run.inserted.includes(item.id) ? "inserted" : "duplicate"
+}
+export const queue = (item: Order) => (item.tier === "standard" ? "fulfillment" : "dispatch")
+
 export function payload(run: Run, step: Step, item: Order, side: "input" | "output") {
   if (step === "trigger" || (step === "normalize" && side === "input")) return item
   const mapped = {
@@ -96,11 +103,11 @@ export function payload(run: Run, step: Step, item: Order, side: "input" | "outp
   if (step === "validate" && run.status === "failed") return null
   const checked = { ...mapped, valid: validZip(mapped.postalCode ?? undefined) }
   if (step === "validate" || (step === "route" && side === "input")) return checked
-  const routed = { ...checked, queue: item.tier === "standard" ? "fulfillment" : "dispatch" }
+  const routed = { ...checked, queue: queue(item) }
   if (step === "route" || side === "input") return routed
   return {
     ...routed,
-    write: run.status !== "success" ? "pending" : run.inserted.includes(item.id) ? "inserted" : "duplicate",
+    write: receipt(run, item),
   }
 }
 

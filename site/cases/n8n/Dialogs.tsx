@@ -14,7 +14,14 @@ import {
 } from "./engine"
 import { type Copy } from "./copy"
 
-type Props = { t: Copy; state: State; run: Run; busy: boolean; start: (request: Start) => void }
+type Props = {
+  heading: React.RefObject<HTMLHeadingElement | null>
+  t: Copy
+  state: State
+  run: Run
+  busy: boolean
+  start: (request: Start) => void
+}
 function Samples({ value, choose, t }: { value: Sample; choose: (s: Sample) => void; t: Copy }) {
   return (
     <select value={value} onChange={(e) => choose(e.target.value as Sample)} aria-label={t.sample}>
@@ -25,12 +32,13 @@ function Samples({ value, choose, t }: { value: Sample; choose: (s: Sample) => v
   )
 }
 
-export function Trigger({ t, start, busy, state }: Props) {
+export function Trigger({ t, start, busy, state, heading }: Props) {
   const [open, toggle] = useState(false)
   const [source, select] = useState<Sample>("batch")
   return (
     <Dialog
       className="sw-overlay"
+      finalFocus={busy ? heading : undefined}
       title={t.testTrigger}
       closeLabel={t.close}
       description={t.triggerHelp}
@@ -66,13 +74,14 @@ export function Trigger({ t, start, busy, state }: Props) {
   )
 }
 
-export function Retry({ t, run, state, busy, start }: Props) {
+export function Retry({ t, run, state, busy, start, heading }: Props) {
   const [open, toggle] = useState(false)
   const [original, choose] = useState(false)
   const label = run.status === "success" ? t.replay : t.retry
   return (
     <Dialog
       className="sw-overlay"
+      finalFocus={busy ? heading : undefined}
       title={label + " · " + run.id}
       closeLabel={t.close}
       description={t.retryHelp}
@@ -197,10 +206,13 @@ export function Editor({ t, run, state, busy, save }: EditorProps) {
               {item.id} · {t.item(items.indexOf(item) + 1, items.length)}
             </strong>
             <code>
-              address.postalCode <b>{item.address.postalCode ?? "null"}</b>
+              address.postalCode{" "}
+              <b data-state={!item.address.postalCode ? "failed" : undefined}>
+                {item.address.postalCode ?? "null"}
+              </b>
             </code>
             <code>
-              shipping.zip <b>{item.shipping.zip}</b>
+              shipping.zip <b data-state="success">{item.shipping.zip}</b>
             </code>
             <code>
               shipping.region <b>{item.shipping.region}</b>
@@ -227,6 +239,7 @@ export function Editor({ t, run, state, busy, save }: EditorProps) {
           )}
         </div>
         <div role="status">
+          {!tested && item && <p>{t.tryStep}</p>}
           {tested && (
             <strong data-state={valid ? "success" : "failed"}>
               {trial.valid} / {items.length} {t.tested} · {t.zero}

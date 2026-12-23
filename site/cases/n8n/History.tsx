@@ -57,9 +57,9 @@ export function History({ t, runs, active, choose, compact }: Props) {
     <section className="sw-history" aria-label={t.history}>
       <div className="sw-filters">
         {!compact && (
-          <h3>
+          <h2>
             {t.history} <span>{matched.length}</span>
-          </h3>
+          </h2>
         )}
         <SearchField
           ref={field}

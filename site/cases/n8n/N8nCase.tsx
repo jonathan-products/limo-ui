@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { Button } from "@limo-ui/react"
 import { ArrowUpRight, ChevronRight, GitFork, Square, Timer } from "lucide-react"
 import { useLocale, type Locale } from "../../i18n"
 import {
   advance,
   begin,
+  result,
   initial,
   steps,
   sample,
@@ -25,10 +26,11 @@ import "./map.css"
 import "./switchyard.css"
 
 function useCompact() {
-  const [compact, set] = useState(() => window.matchMedia("(max-width: 900px)").matches)
+  const [compact, set] = useState(false)
   useEffect(() => {
     const query = window.matchMedia("(max-width: 900px)")
     const update = () => set(query.matches)
+    update()
     query.addEventListener("change", update)
     return () => query.removeEventListener("change", update)
   }, [])
@@ -46,11 +48,13 @@ function Summary({
   t,
   choose,
   locale,
+  heading,
 }: {
   run: Run
   t: Copy
   choose: (id: string) => void
   locale: Locale
+  heading: React.RefObject<HTMLHeadingElement | null>
 }) {
   const date = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(
     run.time,
@@ -58,7 +62,9 @@ function Summary({
   return (
     <div className="sw-summary">
       <div className="sw-row">
-        <h2>{run.id}</h2>
+        <h2 ref={heading} tabIndex={-1}>
+          {run.id}
+        </h2>
         <strong role="status" data-state={run.status}>
           <StatusIcon status={run.status} />
           {t[run.status]}
@@ -116,7 +122,15 @@ export function N8nCase({ locale: override }: { locale?: Locale } = {}) {
     set(next)
     choose(next.history[0].id)
   }
-  const props = { state, run, t, busy, start }
+  const heading = useRef<HTMLHeadingElement>(null)
+  const details = useRef<HTMLHeadingElement>(null)
+  const [jump, locate] = useState(0)
+  const issue = result(run, "validate").error
+  const props = { state, run, t, busy, start, heading }
+  function navigate(id: string) {
+    choose(id)
+    heading.current?.focus()
+  }
   const history = <History compact={compact} runs={state.history} active={active} choose={choose} t={t} />
   return (
     <div className="sw-case" lang={locale}>
@@ -136,21 +150,29 @@ export function N8nCase({ locale: override }: { locale?: Locale } = {}) {
       {!compact && history}
       <div className="sw-main">
         <div className="sw-head">
-          <Summary run={run} t={t} choose={choose} locale={locale} />
+          <Summary run={run} t={t} choose={navigate} locale={locale} heading={heading} />
           <div className="sw-row sw-actions">
             {busy ? (
               active === latest.id ? (
-                <Button size="sm" variant="secondary" onClick={() => set(stop)}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    set(stop)
+                    heading.current?.focus()
+                  }}
+                >
                   <Square size={12} />
                   {t.stop}
                 </Button>
               ) : (
-                <Button size="sm" variant="secondary" onClick={() => choose(latest.id)}>
+                <Button size="sm" variant="secondary" onClick={() => navigate(latest.id)}>
                   {t.back} · {latest.id}
                 </Button>
               )
-            ) : (
-              <>
+            ) : null}
+            <div hidden={busy}>
+              <div className="sw-row">
                 <Retry {...props} />
                 <Editor
                   {...props}
@@ -158,9 +180,29 @@ export function N8nCase({ locale: override }: { locale?: Locale } = {}) {
                     set(save(state, draft.pinned ? run.items : sample(draft.source), draft.path))
                   }
                 />
-              </>
-            )}
+              </div>
+            </div>
           </div>
+          {issue >= 0 && (
+            <button
+              type="button"
+              className="sw-issue"
+              title={t.focusError}
+              onClick={() => {
+                pick("validate")
+                locate(jump + 1)
+                requestAnimationFrame(() => details.current?.focus())
+              }}
+            >
+              <StatusIcon status="failed" /> {t.issue} · #{issue + 1} {run.items[issue].id}
+              <ArrowUpRight size={14} />
+            </button>
+          )}
+          {busy && active === latest.id && (
+            <div className="sw-progress" role="status">
+              {latest.cursor + 1} / {steps.length} · {t[steps[latest.cursor]]} · {t.queued}
+            </div>
+          )}
           {state.version !== run.version && run.status === "failed" && (
             <div className="sw-notice" role="status">
               {t.savedNext} v{state.version} · {state.path}
@@ -175,7 +217,15 @@ export function N8nCase({ locale: override }: { locale?: Locale } = {}) {
           {run.status === "stopped" && <div className="sw-notice">{t.zero}</div>}
         </div>
         <RunMap run={run} t={t} selected={step} select={(s) => pick(s, itemId)} />
-        <RecordPanel key={run.id + step} t={t} run={run} step={step} itemId={itemId} pick={pick} />
+        <RecordPanel
+          details={details}
+          key={run.id + step + jump}
+          t={t}
+          run={run}
+          step={step}
+          itemId={itemId}
+          pick={pick}
+        />
       </div>
     </div>
   )

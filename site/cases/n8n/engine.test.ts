@@ -1,5 +1,6 @@
 import { expect, it } from "vitest"
-import { initial, begin, advance, stop, result, check, save, sample, type State } from "./engine"
+import { copy } from "./copy"
+import { payload, initial, begin, advance, stop, result, check, save, sample, type State } from "./engine"
 function finish(s: State) {
   return Array.from({ length: 8 }).reduce<State>((state) => advance(state, state.history[0].id), s)
 }
@@ -59,4 +60,36 @@ it("guards stale ticks and separates a zero-item branch from a stopped or empty 
   expect(empty.history[0].status).toBe("empty")
   expect(result(empty.history[0], "normalize").status).toBe("skipped")
   expect(empty.ledger).toEqual(complete.ledger)
+})
+
+it("localizes the same complete set of messages", () => {
+  expect(Object.keys(copy.en).sort()).toEqual(Object.keys(copy["zh-CN"]).sort())
+  expect(Object.values(copy["zh-CN"]).every(Boolean)).toBe(true)
+  expect(Object.keys(copy["zh-CN"].delivery)).toEqual(Object.keys(copy.en.delivery))
+  expect(Object.keys(copy["zh-CN"].narrow)).toEqual(Object.keys(copy.en.narrow))
+  expect(copy["zh-CN"].item(7, 12)).toContain("7")
+  expect(copy.en.count(1)).toBe("1 item")
+})
+it("records output for each stage without fabricating released data", () => {
+  const complete = initial.history[1]
+  const item = complete.items[0]
+  expect(payload(complete, "normalize", item, "input")).toEqual(item)
+  expect(payload(complete, "normalize", item, "output")).toMatchObject({ postalCode: "97204" })
+  expect(payload(complete, "validate", item, "output")).toMatchObject({ valid: true })
+  expect(payload(complete, "standard", item, "input")).toMatchObject({ queue: "fulfillment" })
+  expect(payload(complete, "priority", complete.items[1], "input")).toMatchObject({ queue: "dispatch" })
+  const replay = finish(begin(initial, { source: complete, original: true })).history[0]
+  expect(payload(replay, "standard", item, "output")).toMatchObject({ write: "duplicate" })
+  expect(payload(initial.history[0], "validate", initial.history[0].items[6], "output")).toBeNull()
+})
+it("marks a staged queue receipt as discarded when stopped before the second branch", () => {
+  const start = begin(initial, { sample: "standard" })
+  const pending = Array.from({ length: 5 }).reduce<State>((s) => advance(s, s.history[0].id), start)
+  const source = pending.history[0]
+  expect(payload(source, "standard", source.items[0], "output")).toMatchObject({ write: "pending" })
+  const canceled = stop(pending)
+  expect(payload(canceled.history[0], "standard", source.items[0], "output")).toMatchObject({
+    write: "discarded",
+  })
+  expect(canceled.ledger).toEqual(initial.ledger)
 })
