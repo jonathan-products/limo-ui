@@ -58,3 +58,13 @@ describe("index", () => {
     expect(search([d], "!!!", settings, 3).hits).toHaveLength(0)
   })
 })
+it("matches repeated passages one to one across a prefix and explains rank movement", () => {
+  const d = source(words.en, "returns")
+  const run = (text: string) => search([indexDoc({ ...d, text })], "orbit", settings, 1)
+  const before = run("orbit 1\n\norbit 1")
+  const after = run("orbit 0\n\norbit 1\n\norbit 1")
+  const result = compare(before, after)
+  expect(result.map((r) => r.kind)).toEqual(["added", "updated", "updated"])
+  expect(result[1].before).toBe(before.hits[0])
+  expect(result[2].before).toBe(before.hits[1])
+})

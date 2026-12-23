@@ -10,7 +10,7 @@ import {
   Textarea,
 } from "@limo-ui/react"
 import { ArrowLeft, Check, Database, Layers3, RotateCcw } from "lucide-react"
-import { source, split, validate, type Draft } from "./indexing"
+import { source, split, terms, validate, type Draft } from "./indexing"
 import { draft, type Control } from "./workspace"
 
 function ChunkSettings({
@@ -74,7 +74,7 @@ function ChunkSettings({
   )
 }
 export function Editor({ state, t, dispatch }: Control) {
-  const input = draft(state, t)
+  const input = draft(state)
   const { id } = input
   const prev = state.docs.find((doc) => doc.id === id)
   const active = state.job?.input.id === id
@@ -91,7 +91,7 @@ export function Editor({ state, t, dispatch }: Control) {
           <ArrowLeft size={14} />
           {t.back}
         </Button>
-        <h2>{prev ? t.edit : t.newTitle}</h2>
+
         <div className="pf-fields">
           <Field
             label={t.name}
@@ -107,7 +107,7 @@ export function Editor({ state, t, dispatch }: Control) {
           <Field label={t.body} error={issue === "missingText" ? t.missingText : undefined}>
             <Textarea
               disabled={active}
-              rows={5}
+              rows={7}
               value={input.text}
               maxLength={5000}
               placeholder={t.paste}
@@ -138,10 +138,13 @@ export function Editor({ state, t, dispatch }: Control) {
             >
               {t.clear}
             </Button>
-            <small>{Array.from(input.text).length} / 5000</small>
+            <small>{input.text.length} / 5000</small>
           </div>
         </div>
         <ChunkSettings {...{ t, input, set, locked: active }} />
+        {dirty && prev && !prev.failure && <small>{t.old}</small>}
+      </section>
+      <div className="pf-footer">
         <AdaptiveHeight>
           {(active || error) && (
             <DocumentIndexingStatus
@@ -159,15 +162,35 @@ export function Editor({ state, t, dispatch }: Control) {
           )}
         </AdaptiveHeight>
         <div className="pf-row pf-submit">
+          <small>
+            {chunks.length} {chunks.length === 1 ? t.oneChunk : t.count}
+          </small>
           {dirty && !active && (
-            <Button size="sm" variant="secondary" onClick={() => dispatch({ type: "discard" })}>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="pf-reset"
+              title={t.reset}
+              aria-label={t.reset}
+              onClick={() => dispatch({ type: "discard" })}
+            >
               <RotateCcw size={14} />
-              {t.reset}
+              <span>{t.reset}</span>
             </Button>
           )}
           {active ? (
             <Button variant="secondary" onClick={() => dispatch({ type: "cancel" })}>
               {t.cancel}
+            </Button>
+          ) : state.saved === id ? (
+            <Button
+              variant="accent"
+              onClick={() => {
+                dispatch({ type: "test" })
+                dispatch({ type: "open", id: null })
+              }}
+            >
+              {terms(state.query).length ? t.testIndex : t.backResults}
             </Button>
           ) : (
             <Button
@@ -180,8 +203,7 @@ export function Editor({ state, t, dispatch }: Control) {
             </Button>
           )}
         </div>
-        {prev && !prev.failure && <small>{t.old}</small>}
-      </section>
+      </div>
       <section className="pf-output" aria-label={t.preview}>
         <div className="pf-row pf-title">
           <Layers3 size={18} />

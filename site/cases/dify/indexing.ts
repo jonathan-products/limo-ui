@@ -6,7 +6,7 @@ export type Draft = typeof defaults & { name: string; text: string; id: string; 
 export type Chunk = { text: string; start: number; end: number }
 export type Failure = "tooMany" | "notText"
 export type Document = Draft & { chunks: Chunk[]; postings: Map<string, number[]>; failure?: Failure }
-const ids = ["returns", "orders", "shipping", "refunds", "broken"] as const
+export const ids = ["returns", "orders", "shipping", "refunds", "broken"] as const
 export function source(t: Words, id: (typeof ids)[number] | "new"): Draft {
   const text = {
     returns: t.returnsText,
@@ -32,9 +32,11 @@ export function split(text: string, { size, overlap, separator }: typeof default
   if (!Number.isInteger(size) || !Number.isInteger(overlap) || size <= overlap || overlap < 0) return []
   const pattern =
     separator === "line" ? /[^\n]+/gu : separator === "paragraph" ? /[^\n]+(?:\n[^\n]+)*/gu : /[^]+/gu
+  let units = 0
   return Array.from(text.matchAll(pattern)).flatMap((match) => {
     const chars = Array.from(match[0])
-    const offset = Array.from(text.slice(0, match.index)).length
+    const offset = match.index! - units
+    units += match[0].length - chars.length
     const count = 1 + Math.ceil(Math.max(0, chars.length - size) / (size - overlap))
     return Array.from({ length: count }, (_, i) => {
       const start = i * (size - overlap)
@@ -80,7 +82,10 @@ export function terms(text: string) {
 }
 export function indexDoc(input: Draft): Document {
   const chunks = split(input.text, input)
-  const entries = chunks.flatMap((chunk, index) => terms(chunk.text).map((term) => ({ term, index })))
+  const entries =
+    chunks.length > 40
+      ? []
+      : chunks.flatMap((chunk, index) => terms(chunk.text).map((term) => ({ term, index })))
   const postings = new Map<string, number[]>()
   for (const { term, index } of entries) postings.set(term, [...(postings.get(term) ?? []), index])
   const failure = chunks.length > 40 ? "tooMany" : !entries.length ? "notText" : undefined
@@ -135,30 +140,48 @@ export function search(docs: Document[], input: string, options: Options, id: nu
 export type Run = ReturnType<typeof search>
 export function compare(a: Run, b: Run) {
   if (a.query !== b.query) return []
-  const key = (h: Hit) => h.doc.id + "/" + h.chunk.start
-  const keys = new Set([...b.hits, ...a.hits].map(key))
-  return Array.from(keys, (k) => {
-    const before = a.hits.find((h) => key(h) === k)
-    const after = b.hits.find((h) => key(h) === k)
-    const kind = !before
-      ? "added"
-      : !after
-        ? "removed"
-        : before.score !== after.score || before.chunk.text !== after.chunk.text
-          ? "updated"
-          : "same"
-    return { before, after, kind } as const
+  const matches = new Map<Hit, Hit>()
+  const remaining = new Set(a.hits)
+  // Reserve unchanged passages before pairing edits at the old offset.
+  for (const field of ["text", "start"] as const) {
+    for (const after of b.hits) {
+      if (matches.has(after)) continue
+      const before = [...remaining].find(
+        (h) => h.doc.id === after.doc.id && h.chunk[field] === after.chunk[field],
+      )
+      if (before) {
+        matches.set(after, before)
+        remaining.delete(before)
+      }
+    }
+  }
+  const paired = b.hits.map((after, rank) => {
+    const before = matches.get(after)
+    const changed =
+      before &&
+      (before.score !== after.score ||
+        before.chunk.text !== after.chunk.text ||
+        a.hits.indexOf(before) !== rank)
+    return { before, after, kind: !before ? "added" : changed ? "updated" : "same" } as const
   })
+  return [
+    ...paired,
+    ...[...remaining].map((before) => ({ before, after: undefined, kind: "removed" }) as const),
+  ]
 }
 export function highlight(hit: Hit) {
-  const tokens = [...hit.exact, ...hit.related.map((x) => x.to)]
+  const synonyms = hit.related.map((x) => x.to)
   const text = hit.chunk.text
   const spans = Array.from(text.matchAll(pattern))
   return spans.flatMap((m, i) => {
     const end = m.index! + m[0].length
     return [
       { text: text.slice(i ? spans[i - 1].index! + spans[i - 1][0].length : 0, m.index), active: false },
-      { text: m[0], active: tokens.includes(m[0].toLowerCase()) },
+      {
+        text: m[0],
+        active: hit.exact.includes(m[0].toLowerCase()) || synonyms.includes(m[0].toLowerCase()),
+        synonym: synonyms.includes(m[0].toLowerCase()),
+      },
       { text: i === spans.length - 1 ? text.slice(end) : "", active: false },
     ]
   })

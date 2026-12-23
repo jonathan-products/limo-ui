@@ -1,24 +1,53 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from "react"
+import { useEffect, useReducer, useRef, useState } from "react"
 import { Button, Drawer, KnowledgeBaseBrowser, Segmented } from "@limo-ui/react"
-import { BookOpen, Boxes, ChevronRight, Database, Layers, PanelLeft, Plus, ScanSearch } from "lucide-react"
+import {
+  AlertTriangle,
+  BookOpen,
+  Boxes,
+  ChevronRight,
+  Database,
+  Layers,
+  PanelLeft,
+  Plus,
+  ScanSearch,
+} from "lucide-react"
 import { useLocale, type Locale } from "../../i18n"
 import { words } from "./words"
+import { ids } from "./indexing"
 import { initial, reducer, type Control } from "./workspace"
 import { Results } from "./Results"
 import { Retrieval } from "./Retrieval"
 import { Editor } from "./Editor"
 import "./dify.css"
+import "./responsive.css"
 
 function Library({ state, t, dispatch }: Control) {
   const open = (id: string | null) => dispatch({ type: "open", id })
+  const failed = state.docs.find((d) => d.failure || state.errors[d.id])
   const docs = state.docs.map((doc) => {
     const indexing = state.job?.input.id === doc.id
-    const status = indexing ? t.progress : doc.failure ? t.failed : state.drafts[doc.id] ? t.draft : t.ready
+    const origin = ids.find((id) => id === doc.id)
+    const status = indexing
+      ? t.progress
+      : doc.failure || state.errors[doc.id]
+        ? t.failed
+        : state.drafts[doc.id]
+          ? t.draft
+          : t.ready
     return {
       id: doc.id,
       title: doc.name,
+      searchAliases: origin ? [words.en[origin], words["zh-CN"][origin]] : undefined,
       description:
-        status + (doc.failure ? "" : " · " + doc.chunks.length + " " + t.count + " · v" + doc.revision),
+        status +
+        (doc.failure
+          ? ""
+          : " · " +
+            doc.chunks.length +
+            " " +
+            (doc.chunks.length === 1 ? t.oneChunk : t.count) +
+            " · v" +
+            doc.revision),
     }
   })
   return (
@@ -52,6 +81,12 @@ function Library({ state, t, dispatch }: Control) {
         <Plus size={15} />
         {t.add}
       </Button>
+      {failed && (
+        <Button size="sm" className="pf-failure" variant="ghost" onClick={() => open(failed.id)}>
+          <AlertTriangle size={14} />
+          {t.repair}
+        </Button>
+      )}
       <div className="pf-note">
         <div className="pf-row">
           <Database size={14} />
@@ -68,13 +103,8 @@ export function DifyCase({ locale }: { locale?: Locale }) {
   const site = useLocale()
   const lang = locale ?? site.locale
   const t = words[lang]
-  const base = useMemo(() => initial(t), [t])
-  const [edited, update] = useReducer(
-    (state: Control["state"] | null, action: Parameters<Control["dispatch"]>[0]) =>
-      reducer(state ?? base, action),
-    null,
-  )
-  const state = edited ?? base
+  const [state, update] = useReducer(reducer, t, initial)
+  const failedId = Object.keys(state.errors).find((id) => state.errors[id] && id !== state.editor)
   const [menu, showMenu] = useState(false)
   const [pane, setPane] = useState("output")
   const results = useRef<HTMLElement>(null)
@@ -128,7 +158,17 @@ export function DifyCase({ locale }: { locale?: Locale }) {
             <h1 tabIndex={-1} ref={title}>
               {editor ? (state.editor === "new" ? t.newTitle : t.edit) : t.test}
             </h1>
-            {state.job ? (
+            {!state.job && failedId ? (
+              <Button
+                size="sm"
+                className="pf-failure"
+                variant="ghost"
+                onClick={() => dispatch({ type: "open", id: failedId })}
+              >
+                <AlertTriangle size={14} />
+                {t.failure}
+              </Button>
+            ) : state.job ? (
               <Button
                 size="sm"
                 variant="secondary"
@@ -154,7 +194,7 @@ export function DifyCase({ locale }: { locale?: Locale }) {
             ]}
           />
           {editor ? (
-            <Editor key={state.editor} {...control} />
+            <Editor key={state.editorKey} {...control} />
           ) : (
             <div className="pf-layout">
               <Retrieval {...control} focusResults={focusResults} />

@@ -8,7 +8,15 @@ import type { Words } from "./words"
 function Marker({ hit }: { hit: Hit }) {
   return (
     <p className="pf-snippet">
-      {highlight(hit).map((part, i) => (part.active ? <mark key={i}>{part.text}</mark> : part.text))}
+      {highlight(hit).map((part, i) =>
+        part.active ? (
+          <mark key={i} data-related={part.synonym}>
+            {part.text}
+          </mark>
+        ) : (
+          part.text
+        ),
+      )}
     </p>
   )
 }
@@ -32,7 +40,7 @@ function Cards({
   run: Run
   t: Words
   inspect: (data: Inspect) => void
-  retry: () => void
+  retry?: () => void
 }) {
   if (!run.hits.length)
     return (
@@ -40,7 +48,7 @@ function Cards({
         title={t.none}
         description={run.total ? t.below : t.emptyHint}
         action={
-          run.total ? (
+          run.total && retry ? (
             <Button size="sm" onClick={retry}>
               {t.relax}
             </Button>
@@ -111,9 +119,18 @@ function Breakdown({ t, hit, run, view }: { t: Words; hit: Hit; run: Run; view: 
       </code>
       <p>{t.formula}</p>
       <h3>{t.filters}</h3>
-      <div className="pf-stage">
-        {t.candidates} {run.total} → {t.qualified} {run.qualified} → {t.returned} {run.hits.length}
-      </div>
+      <dl className="pf-stage">
+        {[
+          [t.candidates, run.total],
+          [t.qualified, run.qualified],
+          [t.returned, run.hits.length],
+        ].map(([label, count]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{count}</dd>
+          </div>
+        ))}
+      </dl>
       <h3>{t.source}</h3>
       {hit.doc.chunks.slice(Math.max(0, hit.index - 1), hit.index + 2).map((chunk) => (
         <div key={chunk.start} className="pf-source" data-target={chunk === hit.chunk}>
@@ -165,12 +182,13 @@ function Comparison({
       {!rows.length && <p>{t.noDiff}</p>}
       {rows.map(({ before, after, kind }, i) => {
         const match = (after ?? before)!
+        const delta = before && after ? after.score - before.score : 0
         return (
           <article key={i} className="pf-hit">
             <div className="pf-row">
               <strong>{match.doc.name}</strong>
               <span className="pf-delta" data-kind={kind}>
-                {t[kind]}
+                {delta ? (delta > 0 ? "+" : "") + delta + " " + t.points : t[kind]}
               </span>
             </div>
             <div className="pf-pair">
@@ -178,7 +196,7 @@ function Comparison({
                 h ? (
                   <div key={j}>
                     <small>
-                      v{h.doc.revision} · {t.part} {h.index + 1}
+                      #{(j ? run : prior).hits.indexOf(h) + 1} · v{h.doc.revision} · {t.part} {h.index + 1}
                     </small>
                     <Button
                       size="sm"
@@ -211,8 +229,8 @@ export function Results({ state, t, dispatch, focus }: Control & { focus: RefObj
     <section tabIndex={-1} ref={focus} className="pf-output" aria-label={t.results}>
       <div className="pf-row pf-title">
         <ListOrdered size={19} />
-        <h2>{t.results}</h2>
-        <b>{run.hits.length}</b>
+        <h2>{state.comparison ? t.compareTitle : t.results}</h2>
+        {!state.comparison && <b>{run.hits.length}</b>}
         <Button
           size="sm"
           variant="secondary"
@@ -220,7 +238,7 @@ export function Results({ state, t, dispatch, focus }: Control & { focus: RefObj
           onClick={() => dispatch({ type: "compare", value: !state.comparison })}
         >
           <GitCompareArrows size={15} />
-          {state.comparison ? t.results : t.compare}
+          {state.comparison ? t.backResults : t.compare}
         </Button>
       </div>
       <div className="pf-summary">
@@ -229,6 +247,7 @@ export function Results({ state, t, dispatch, focus }: Control & { focus: RefObj
         <Param run={run} t={t} />
       </div>
       <AdaptiveHeight>
+        {state.corpus !== t && <p className="pf-notice">{t.sourceHint}</p>}
         {run.docs !== state.docs && (
           <p role="status" className="pf-notice">
             {t.changed}
@@ -244,7 +263,11 @@ export function Results({ state, t, dispatch, focus }: Control & { focus: RefObj
         ) : (
           <Cards
             {...{ t, run, inspect }}
-            retry={() => dispatch({ type: "test", options: { ...run.options, threshold: 0 } })}
+            retry={
+              stale || run.docs !== state.docs
+                ? undefined
+                : () => dispatch({ type: "test", options: { ...run.options, threshold: 0 } })
+            }
           />
         )}
       </AdaptiveHeight>

@@ -602,134 +602,65 @@
 .pf-chunk strong {
   color: var(--pf-accent);
 }
-@container pagefold (width<1150px) {
-  .pf-work {
-    grid-template-columns: 215px minmax(0, 1fr);
-  }
-  .pf-layout {
-    grid-template-columns: 310px minmax(0, 1fr);
-  }
-  .pf-output,
-  .pf-form {
-    padding: 17px;
-  }
-  .pf-library {
-    padding-inline: 10px;
-  }
-  .pf-summary span {
-    margin-inline-start: 0;
-  }
+.pf-case .pf-failure,
+.pf-drawer .pf-failure {
+  color: light-dark(#a43826, #ffa993);
+  white-space: normal;
+  height: auto;
+  min-height: 32px;
 }
-@container pagefold (width<950px) {
-  .pf-work {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .pf-work > aside {
-    display: none;
-  }
-  .pf-main .pf-nav {
-    display: inline-flex;
-  }
-  .pf-head {
-    padding-inline: 10px;
-  }
+.pf-snippet mark[data-related="true"] {
+  text-decoration: underline dashed;
+  text-underline-offset: 3px;
 }
-@container pagefold (width<720px) {
-  .pf-main {
-    grid-template-rows: 50px auto minmax(0, 1fr);
-  }
-  .pf-main .pf-panes {
-    display: flex;
-    width: auto;
-    margin: 4px 12px 9px;
-  }
-  .pf-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .pf-work[data-pane="form"] .pf-output,
-  .pf-work[data-pane="output"] .pf-form,
-  .pf-head > span {
-    display: none;
-  }
-  .pf-form,
-  .pf-output {
-    padding: 14px 12px 24px;
-  }
-  .pf-form {
-    border-top: 1px solid var(--pf-line);
-    border-inline-end: 0;
-  }
-  .pf-head {
-    border: 0;
-    padding-inline: 6px;
-    gap: 5px;
-  }
-  .pf-head h1,
-  .pf-title h2 {
-    font-size: 15px;
-  }
-  .pf-title button {
-    font-size: 12px;
-    padding-inline: 7px;
-  }
-  .pf-head small {
-    font-size: 11px;
-    padding-inline-end: 6px;
-  }
-  .pf-hit {
-    padding: 14px 12px 6px;
-  }
-  .pf-snippet {
-    font-size: 13px;
-    line-height: 1.6;
-  }
-  .pf-hit-meta small {
-    font-size: 11px;
-  }
-  .pf-pair {
-    gap: 6px;
-  }
-  .pf-pair > div {
-    padding: 4px 6px;
-  }
-  .pf-summary {
-    padding-block: 7px 14px;
-  }
-  .pf-summary span {
-    flex-basis: 100%;
-    margin-inline: 22px;
-  }
-  .pf-score > span {
-    width: 28px;
-  }
-  .pf-editor h2 {
-    margin-block: 6px;
-  }
+.pf-history button.limo-button {
+  height: auto;
+  text-align: start;
+  padding-block: 6px;
 }
-@media (pointer: coarse) {
-  :is(.pf-case, .pf-drawer) .limo-button,
-  .pf-drawer .limo-overlay-close,
-  .pf-case .limo-segmented > .limo-check-label,
-  .pf-case .limo-slider-control {
-    min-height: 44px;
-    min-width: 44px;
-  }
-  :is(.pf-case, .pf-drawer) :is(.limo-input[data-size], .limo-textarea) {
-    font-size: 16px;
-    min-height: 44px;
-  }
-  .pf-editor .limo-textarea {
-    min-height: 132px;
-  }
-  .pf-drawer .limo-surface-header {
-    align-items: center;
-  }
+.pf-history button span small {
+  display: block;
+  font-variant-numeric: tabular-nums;
 }
-@media (forced-colors: active) {
-  .pf-snippet mark {
-    outline: 1px solid Highlight;
-  }
-  .pf-case [aria-pressed="true"] {
-    outline: 2px solid Highlight;
-  }
+.pf-delta {
+  flex: none;
+}
+.pf-editor {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.pf-editor .pf-output {
+  grid-area: 1/2/3/3;
+}
+.pf-editor .pf-form > .limo-button {
+  margin-bottom: 14px;
+}
+.pf-editor .pf-form > small {
+  display: block;
+  margin-top: 14px;
+}
+.pf-footer {
+  padding-inline: clamp(12px, 1.8cqw, 32px);
+  border-top: 1px solid var(--pf-line);
+  border-inline-end: 1px solid var(--pf-line);
+  overflow: auto;
+  max-height: 38cqh;
+}
+.pf-submit small {
+  margin-inline-end: auto;
+}
+.pf-footer .pf-reset {
+  padding-inline: 8px;
+}
+.pf-footer .pf-reset span {
+  display: none;
+}
+.pf-footer .pf-submit > button {
+  font-size: 13px;
+}
+.pf-editor .limo-textarea {
+  line-height: 20px;
+  height: 162px;
+}
+.pf-breakdown .pf-stage > div {
+  margin-block: 3px;
 }

@@ -152,8 +152,16 @@ export function Retrieval(props: Control & { focusResults: () => void }) {
             }}
           >
             <span>#{run.id}</span>
-            <span>{run.query}</span>
-            <small>{run.hits.length}</small>
+            <span>
+              {run.query}
+              <small>
+                {run.options.hybrid ? t.hybrid + " " + run.options.weight + "%" : t.keyword} · K{" "}
+                {run.options.limit} · ≥ {run.options.threshold}%
+              </small>
+            </span>
+            <small>
+              {run.hits.length} {run.hits.length === 1 ? t.hit : t.hits}
+            </small>
           </Button>
         ))}
       </div>

@@ -1,5 +1,6 @@
 import {
   indexDoc,
+  terms,
   library,
   source,
   settings,
@@ -14,10 +15,12 @@ import {
 import type { Words } from "./words"
 type Pending = { input: Draft; serial: number; progress: number }
 export interface State {
+  corpus: Words
   docs: Document[]
   drafts: Record<string, Draft>
   errors: Record<string, Failure | undefined>
   editor: string | null
+  editorKey: number
   saved?: string
   job?: Pending
   serial: number
@@ -32,10 +35,12 @@ export function initial(t: Words): State {
   const baseline = search(docs, t.query, { ...settings, hybrid: false }, 1)
   const current = search(docs, t.query, settings, 2)
   return {
+    corpus: t,
     docs,
     drafts: {},
     errors: {},
     editor: null,
+    editorKey: 0,
     serial: 0,
     options: settings,
     query: t.query,
@@ -56,9 +61,9 @@ export type Action =
   | { type: "options"; options: Options }
   | { type: "compare"; value: boolean }
 export type Control = { state: State; t: Words; dispatch: (a: Action) => void }
-export function draft(state: State, t: Words) {
+export function draft(state: State) {
   const id = state.editor!
-  return state.drafts[id] ?? state.docs.find((d) => d.id === id) ?? source(t, "new")
+  return state.drafts[id] ?? state.docs.find((d) => d.id === id) ?? source(state.corpus, "new")
 }
 function tick(state: State, serial: number): State {
   const { job } = state
@@ -83,7 +88,7 @@ function tick(state: State, serial: number): State {
 export function reducer(state: State, a: Action): State {
   switch (a.type) {
     case "open":
-      return { ...state, editor: a.id }
+      return { ...state, editor: a.id, editorKey: state.editorKey + Number(a.id !== state.editor) }
     case "update":
       return { ...state, saved: undefined, drafts: { ...state.drafts, [a.input.id]: a.input } }
     case "discard": {
@@ -94,7 +99,13 @@ export function reducer(state: State, a: Action): State {
     case "start": {
       if (state.job || validate(a.input, state.docs)) return state
       const serial = state.serial + 1
-      return { ...state, serial, saved: undefined, job: { input: a.input, serial, progress: 0 } }
+      return {
+        ...state,
+        serial,
+        drafts: { ...state.drafts, [a.input.id]: a.input },
+        saved: undefined,
+        job: { input: a.input, serial, progress: 0 },
+      }
     }
     case "tick":
       return tick(state, a.serial)
@@ -109,6 +120,7 @@ export function reducer(state: State, a: Action): State {
     case "restore":
       return { ...state, options: a.run.options, query: a.run.query, current: a.run.id, comparison: false }
     case "test": {
+      if (!terms(state.query).length) return state
       const options = a.options ?? state.options
       const current = state.runs[0].id + 1
       const run = search(state.docs, state.query, options, current)
