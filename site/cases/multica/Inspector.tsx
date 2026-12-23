@@ -1,5 +1,5 @@
-import { brief, issueTitle, say, statement, type Locale } from "./words"
-import { PlanTable, WorkSteps, StageTimes } from "./RunDetails"
+import { brief, issueTitle, say, stageLabels, statement, type Locale } from "./words"
+import { PlanTable, WorkSteps } from "./RunDetails"
 import type { Issue } from "./dispatch"
 import { useLayoutEffect, useRef, type RefObject } from "react"
 import {
@@ -164,20 +164,21 @@ function Execution({
           )}
         </>
       )}
-      {locale === "zh-CN" ? (
-        <StageTimes key={"times" + id} steps={steps} run={run} />
-      ) : (
-        <RunTrace
-          key={"trace" + id}
-          title={"Run " + id + " · Work time"}
-          spans={steps.map((s, i) => ({
-            ...s,
-            name: stages[i],
-            startMs: i * 10000,
-            durationMs: Math.min(10, Math.max(0, run.ticks - i * 10)) * 1000,
-          }))}
-        />
-      )}
+      <RunTrace
+        key={"trace" + id}
+        title={t("Run") + " " + id + " · " + t("Work time")}
+        labels={locale === "zh-CN" ? stageLabels : undefined}
+        spans={steps.map((s, i) => ({
+          ...s,
+          name: t(stages[i]),
+          keywords: [
+            stages[i] + " " + s.status,
+            say("zh-CN", stages[i]) + " " + stageLabels.status[s.status],
+          ],
+          startMs: i * 10000,
+          durationMs: Math.min(10, Math.max(0, run.ticks - i * 10)) * 1000,
+        }))}
+      />
     </>
   )
 }

@@ -44,16 +44,16 @@ Only model calls incur costs. Totals are summed in integer microdollars.
 The entry exports `LangfuseCase`. The runtime sources for the case viewer are
 `LangfuseCase.tsx`, `Inspector.tsx`, `Compare.tsx`, `model.ts`, `langfuse.css`
 `inspector.css`, `copy.ts`, `compare-copy.ts` and `scenarios.ts`. The controls reuse Limo UI.
-No network credentials, data export, hosted models or new public APIs are needed.
+This demo runs locally without credentials, data export or hosted models.
 
 ```sh
 npm run coverage -- --config site/cases/langfuse/vitest.config.ts
-LUMEN_ISOLATED=1 npm run e2e -- --config site/cases/langfuse/playwright.config.ts
+npm run e2e -- --config site/cases/langfuse/playwright.config.ts
 ```
 
 Run `npm run dev` and visit `/site/cases/langfuse/preview.html` for the isolated
-preview. Once the shared registry includes `langfuse`, omit `LUMEN_ISOLATED`
-to run the same tests via the Cases gallery. Set `LUMEN_PORT` to reuse a
+preview. Tests enter through the Cases gallery by default, with a standalone
+preview for the bilingual prop test. Set `LUMEN_ISOLATED=1` for a preview-only run. Set `LUMEN_PORT` to reuse a
 running local server.
 
 ## Languages
@@ -73,6 +73,7 @@ to the locale prop. The isolated Playwright suite always runs the switch test.
 These existing controls accept an optional partial `labels` object.
 Omitted keys keep the original English. `copy.ts` and `compare-copy.ts`
 contain full examples. No extra component import is needed.
+Set `TraceSpan.keywords` to an optional list of search-only aliases to keep timeline matches stable across languages.
 
 | Control         | Override                                                                                                                                                                         |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

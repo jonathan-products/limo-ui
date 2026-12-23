@@ -9,6 +9,7 @@ const startup = async (p: Page) => {
   await p.goto("/")
   if (p.viewportSize()!.width < 840) await b(p, "Open navigation").click()
   await p.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Cases" }).click()
+  await expect(p.getByRole("heading", { level: 1, name: "Cases" })).toBeVisible()
   await p.getByRole("link", { name: "Orca", exact: true }).click()
   await expect(p).toHaveURL(/#\/cases\/orca$/)
   await expect(b(p, "Run again")).toBeVisible()
@@ -111,6 +112,16 @@ test("drag, keyboard resize, compact trace and power-user split", async ({ page:
 test("desktop light and dark controls meet automated WCAG checks", async ({ page: p }) => {
   for (const mode of ["light", "dark"]) {
     if (mode === "dark") await b(p, "Switch to dark theme").click()
+    await expect(p.locator("html")).toHaveAttribute("data-limo-theme", mode)
+    // Sample the selected palette after its controls finish changing colours.
+    await p.locator(".oc-ide").evaluate((root) =>
+      Promise.allSettled(
+        root
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation instanceof CSSTransition)
+          .map((animation) => animation.finished),
+      ),
+    )
     const result = await new AxeBuilder({ page: p })
       .include(".oc-ide")
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

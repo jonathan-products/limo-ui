@@ -1,5 +1,5 @@
-import type { Copy } from "./copy"
-import { useRef, useState } from "react"
+import { copy, type Copy } from "./copy"
+import { useLayoutEffect, useRef, useState } from "react"
 import {
   AdaptiveHeight,
   Button,
@@ -25,6 +25,7 @@ import {
   ChartGantt,
 } from "lucide-react"
 import { flame, type Trace, type Observation } from "./model"
+import { localizedTraces } from "./scenarios"
 import { money, number, seconds, type Score } from "./Compare"
 
 const icons = { Agent: Bot, Model: Cpu, Tool: Wrench, Span: Boxes }
@@ -84,6 +85,16 @@ function ObservationBody({ t, call }: { t: Copy; call: Observation }) {
   )
 }
 
+function timelineKeywords(traceId: string, spanId: string) {
+  return (["en", "zh-CN"] as const).flatMap((locale) => {
+    const row = localizedTraces(locale).find((trace) => trace.id === traceId)
+    const span = row?.spans.find((item) => item.id === spanId)
+    if (!span) return []
+    const status = copy[locale].timeline.status[span.error ? "error" : "complete"]
+    return [span.name + " " + status]
+  })
+}
+
 function Timeline({ t, trace, choose }: { t: Copy; trace: Trace; choose: (id: string) => void }) {
   const [open, toggle] = useState(false)
   const inspect = useRef<HTMLButtonElement>(null)
@@ -120,6 +131,7 @@ function Timeline({ t, trace, choose }: { t: Copy; trace: Trace; choose: (id: st
             id: s.id,
             parentId: s.parentId,
             name: s.name,
+            keywords: timelineKeywords(trace.id, s.id),
             status: s.error ? "error" : "complete",
             startMs: s.start,
             durationMs: s.duration,
@@ -205,23 +217,29 @@ function Timing({
   id: string
   choose: (id: string) => void
 }) {
+  const [hover, setHover] = useState<HTMLElement | null>(null)
+  const [focus, setFocus] = useState<HTMLElement | null>(null)
   const [hint, setHint] = useState("")
-  const [focus, setFocus] = useState("")
+  // The graph updates the same button's title when the host switches languages.
+  useLayoutEffect(() => {
+    setHint(hover?.title || focus?.title || "")
+  }, [hover, focus, trace])
   return (
     <div
       className="lf-scope"
-      onFocus={(event) => setFocus(event.target.title)}
-      onBlur={() => setFocus("")}
+      onFocus={(event) => setFocus(event.target)}
+      onBlur={() => setFocus(null)}
       onPointerOver={(event) => {
-        if (event.pointerType === "mouse") setHint((event.target as HTMLElement).title ?? "")
+        if (event.pointerType === "mouse")
+          setHover(event.target instanceof HTMLElement ? event.target : null)
       }}
-      onPointerLeave={() => setHint("")}
+      onPointerLeave={() => setHover(null)}
     >
       <div className="lf-row lf-scope-head">
         <h3>{t.graph}</h3>
         <div className="lf-row lf-right">
           <span aria-hidden className="lf-hover">
-            {hint || focus}
+            {hint}
           </span>
           <Timeline t={t} trace={trace} choose={choose} />
         </div>

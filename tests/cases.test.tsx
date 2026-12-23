@@ -45,8 +45,8 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
     for (const [group, names] of Object.entries({
       "Creation & productivity": ["ChatGPT", "v0"],
       "Data & collaboration": ["Linear"],
-      "AI workflows": ["Stack AI", "Perplexity"],
-      "Agents & engineering": ["Codex"],
+      "AI workflows": ["Stack AI", "Perplexity", "Langfuse"],
+      "Agents & engineering": ["Codex", "Multica", "Orca"],
     })) {
       const section = within(main.getByRole("region", { name: group }))
       expect(
@@ -65,16 +65,13 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
   },
 )
 
-it("keeps the development queue and planned scenarios separate from real case links", async () => {
-  history.replaceState(null, "", "/#/cases/orca")
+it("keeps the remaining planned scenarios separate from real case links", async () => {
+  history.replaceState(null, "", "/#/cases/opencode")
   render(<App />)
   const roadmap = await screen.findByRole("region", { name: "Case roadmap" })
   const rows = within(roadmap).getAllByRole("listitem")
   expect(rows.map((row) => within(row).getByRole("heading", { level: 3 }).textContent).sort()).toEqual(
     [
-      "Multica",
-      "Orca",
-      "Langfuse",
       "OpenCode",
       "Cursor",
       "n8n",
@@ -98,8 +95,8 @@ it("keeps the development queue and planned scenarios separate from real case li
     rows
       .filter((row) => row.textContent?.includes("In development"))
       .map((row) => within(row).getByRole("heading").textContent),
-  ).toEqual(["Multica", "Orca", "Langfuse"])
+  ).toEqual([])
   expect(roadmap.querySelector('a[href^="#/cases/"]')).toBeNull()
   for (const row of rows) expect(within(row).getAllByRole("link").length).toBeGreaterThanOrEqual(2)
-  expect(screen.getByRole("main").querySelectorAll('a[href^="#/cases/"]')).toHaveLength(6)
+  expect(screen.getByRole("main").querySelectorAll('a[href^="#/cases/"]')).toHaveLength(9)
 })

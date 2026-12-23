@@ -3,8 +3,8 @@ import { useState, useEffect, useRef } from "react"
 import { MotionConfig } from "motion/react"
 import { Search, Sun, Moon, Menu } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
-import { featuredCopy, type CaseLocale } from "./cases/projects"
-import { Cases, CaseWorkspace, available } from "./cases"
+import { featuredCopy, projects, type CaseLocale } from "./cases/projects"
+import { CaseRoute } from "./cases/Route"
 import { catalog } from "./catalog"
 import { Gallery, Detail, useGallery } from "./Gallery"
 import { useTheme, TokenStudio } from "./theme"
@@ -85,11 +85,11 @@ const searchItems = [
           ? ["examples", "products"]
           : [],
   })),
-  ...available.map((entry) => ({
-    id: entry.url,
+  ...projects.map((entry) => ({
+    id: "#/cases/" + entry.id,
     label: entry.name,
     group: "Cases",
-    keywords: [entry.category, entry.summary],
+    keywords: [entry.category, entry.categoryZh, entry.summary, entry.summaryZh],
   })),
   ...catalog.map((c) => ({
     id: c.url,
@@ -109,7 +109,7 @@ export function App({ locale = "en" }: { locale?: CaseLocale } = {}) {
   const theme = useTheme()
   const gallery = useGallery()
   const item = catalog.find((c) => c.id === id)
-  const activeCase = available.find((entry) => entry.url === hash)
+  const activeCase = projects.find((entry) => "#/cases/" + entry.id === hash)
   const workspace = Object.hasOwn(pageLabels, route)
   const pageLabel = pageLabels[route] ?? ""
   useEffect(() => {
@@ -150,7 +150,7 @@ export function App({ locale = "en" }: { locale?: CaseLocale } = {}) {
     return (
       <MotionConfig reducedMotion="user">
         <style>{theme.css}</style>
-        <CaseWorkspace key={activeCase.id} entry={activeCase} theme={theme} />
+        <CaseRoute locale={locale} key={activeCase.id} project={activeCase} theme={theme} />
       </MotionConfig>
     )
   }
@@ -259,7 +259,7 @@ export function App({ locale = "en" }: { locale?: CaseLocale } = {}) {
             <Gallery g={gallery} theme={theme} />
           )
         ) : route === "cases" ? (
-          <Cases locale={locale} returnTo={returnTo} filters={filters} onSections={setCaseSections} />
+          <CaseRoute locale={locale} returnTo={returnTo} filters={filters} onSections={setCaseSections} />
         ) : route === "tokens" ? (
           <TokenStudio theme={theme} />
         ) : route === "docs" ? (

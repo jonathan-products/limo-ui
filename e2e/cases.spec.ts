@@ -48,7 +48,7 @@ test.describe("compact cases", () => {
     await page.getByRole("button", { name: "Page navigation" }).tap()
     await page.getByRole("button", { name: "Case roadmap" }).tap()
     await expect(page.getByRole("heading", { name: "Case roadmap" })).toBeInViewport()
-    await expect(page.locator("#case-roadmap h3")).toHaveCount(20)
+    await expect(page.locator("#case-roadmap h3")).toHaveCount(17)
     for (const name of ["Airtable", "PostHog", "Calendly"])
       await expect(page.locator("#case-roadmap").getByRole("heading", { name })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)

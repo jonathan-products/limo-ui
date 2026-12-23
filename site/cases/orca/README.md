@@ -65,8 +65,12 @@ outside the site registry and production entry points. The source drawer needs
 `copy.ts`, `runtimeCopy.ts` and `ticketCopy.ts` in addition to the runtime,
 views and styles.
 
+RunTrace uses localized status, count, filter, timing and detail labels.
+Bilingual search keywords keep the same query and selected step visible when
+switching languages, including the result of each earlier attempt.
+
 The host library currently owns the unconfigurable English table headings of
-DiffViewer, the built-in status, filter and detail labels of RunTrace and
-AgentNetwork, and internal AIChat speaker and submit labels. Their translation
+DiffViewer, the built-in status, filter and detail labels of AgentNetwork,
+and internal AIChat speaker and submit labels. Their translation
 requires a shared library API. This case supplies localized text through the
 available props.

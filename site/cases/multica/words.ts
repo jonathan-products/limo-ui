@@ -1,3 +1,4 @@
+import type { RunTraceProps } from "@limo-ui/react"
 import { initial, type Issue } from "./dispatch"
 
 export type Locale = "en" | "zh-CN"
@@ -134,6 +135,19 @@ export function say(locale: Locale, text: string) {
   const table = dictionary[locale]
   return Object.hasOwn(table, text) ? table[text] : text
 }
+export const stageLabels = {
+  status: { pending: zh.pending, running: zh.running, complete: zh.complete, error: zh.error },
+  count: (total, visible) =>
+    !visible ? zh["No matching stages"] : (visible === total ? total : visible + " / " + total) + " 个阶段",
+  filter: zh["Filter spans"],
+  elapsed: "用时",
+  spans: "运行阶段",
+  details: "阶段详情",
+  start: "开始",
+  duration: "耗时",
+  timing: (start, duration) => "开始于 " + start + "，耗时 " + duration,
+} satisfies RunTraceProps["labels"]
+
 export function issueTitle(locale: Locale, issue: Issue) {
   return issue.id > initial.issues[0].id ? issue.title : say(locale, issue.title)
 }

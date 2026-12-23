@@ -50,7 +50,7 @@ it("keeps group, query, results and native focus while switching case languages"
   expect(screen.getByRole("button", { name: "智能体与工程" })).toBeVisible()
   await user.click(screen.getByRole("button", { name: "清空搜索" }))
   expect(screen.getByRole("heading", { name: "案例路线图" })).toBeVisible()
-  expect(screen.getAllByText("开发中").length).toBeGreaterThan(0)
+  expect(screen.getAllByText("已规划")).toHaveLength(3)
   await user.type(input, "Calendly")
   expect(screen.getByText("没有匹配的案例")).toBeVisible()
   await user.click(screen.getByRole("button", { name: "重置筛选" }))
@@ -58,4 +58,22 @@ it("keeps group, query, results and native focus while switching case languages"
   rerender(<App />)
   expect(screen.getByRole("combobox", { name: "Filter by group" })).toHaveValue("")
   expect(screen.getByRole("link", { name: "Codex" })).toHaveAttribute("href", "#/cases/codex")
+})
+
+it.each([
+  ["multica", "Search issues", "搜索任务"],
+  ["orca", "Ask agent", "询问智能体"],
+  ["langfuse", "Search traces", "搜索追踪"],
+])("keeps the %s input and focus across locale changes on a direct route", async (id, en, zh) => {
+  history.replaceState(null, "", "/#/cases/" + id)
+  const { rerender } = render(<App />)
+  const input = await screen.findByLabelText(en)
+  await userEvent.setup().type(input, "TD")
+  rerender(<App locale="zh-CN" />)
+  expect(screen.getByLabelText(zh)).toBe(input)
+  expect(input).toHaveFocus()
+  expect(input).toHaveValue("TD")
+  rerender(<App locale="en" />)
+  expect(screen.getByLabelText(en)).toBe(input)
+  expect(input).toHaveValue("TD")
 })

@@ -197,9 +197,9 @@ test("board and active drawer have no serious accessibility violations", async (
   }
 })
 
-if (process.env.MULTICA_INTEGRATED !== "1") {
+test.describe("Standalone locale changes", () => {
   test("language changes preserve an open draft and the paused execution", async ({ page }) => {
-    await enter(page)
+    await page.goto("/site/cases/multica/preview.html")
     const change = async (hash: string) =>
       page.evaluate((value) => {
         location.hash = value
@@ -259,4 +259,4 @@ if (process.env.MULTICA_INTEGRATED !== "1") {
       await button(page, "连接 lab-03").click()
       await expect(button(page, "暂停任务")).toBeVisible()
     })
-}
+})

@@ -52,3 +52,12 @@
   fill: var(--limo-muted);
   font-size: 9px;
 }
+.case-art[data-project="multica"] {
+  color: light-dark(#9f4887, #efa2d5);
+}
+.case-art[data-project="orca"] {
+  color: light-dark(#3e58ba, #9abaff);
+}
+.case-art[data-project="langfuse"] {
+  color: light-dark(#086c62, #6fd3bd);
+}

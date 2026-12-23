@@ -7,6 +7,25 @@ const spans = [
   { id: "child", parentId: "root", name: "Lookup", startMs: 25, durationMs: 1200, status: "error" },
   { id: "other", name: "Write", startMs: 1750, durationMs: 25, status: "running" },
 ] as const
+
+it("matches optional aliases without displaying them or merging unrelated keywords", () => {
+  const localized = spans.map((span) =>
+    span.id === "child" ? { ...span, keywords: ["查询失败", "Fetch error"] as const } : span,
+  )
+  const { rerender } = render(<RunTrace title="Run" spans={localized} />)
+  const field = screen.getByRole("searchbox")
+  fireEvent.change(field, { target: { value: "  FETCH Error  " } })
+  expect(screen.getByRole("status")).toHaveTextContent("2 of 3 spans")
+  expect(screen.getByRole("button", { name: "Query Complete" })).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Lookup Error" })).toBeInTheDocument()
+  expect(screen.queryByText(/查询失败/)).toBeNull()
+  fireEvent.change(field, { target: { value: "失败 fetch" } })
+  expect(screen.getByRole("status")).toHaveTextContent("No spans match")
+  fireEvent.change(field, { target: { value: "查询失败" } })
+  expect(screen.getByRole("status")).toHaveTextContent("2 of 3 spans")
+  rerender(<RunTrace title="Run" spans={spans} />)
+  expect(screen.getByRole("status")).toHaveTextContent("No spans match")
+})
 const runLabels: RunTraceProps["labels"] = {
   status: { error: "失败", complete: "完成" },
   count: (total, visible) => (total ? `显示 ${visible} / ${total}` : "尚无记录"),

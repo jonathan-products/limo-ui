@@ -1,6 +1,9 @@
 import "./illustration.css"
 import {
   ArrowUp,
+  Users,
+  GitBranch,
+  Activity,
   BookOpen,
   FileDiff,
   PanelsTopLeft,
@@ -240,7 +243,135 @@ function Patch() {
   )
 }
 
+function Dispatch() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="11" />
+      <Users x={32} y={34} width={14} height={14} />
+      <text x="52" y="45" fontWeight="600">
+        Tandem
+      </text>
+      <path d="M18 57H302M112 57V176M207 57V176" stroke="var(--limo-border)" />
+      {["Mica", "Echo", "Nova"].map((name, i) => (
+        <g key={name} transform={`translate(${28 + i * 94} 72)`}>
+          <circle r="4" cx="4" cy="-3" fill={["#1eaf84", "#e29a36", "#7273dd"][i]} />
+          <text x="14" fontWeight={550}>
+            {name}
+          </text>
+          {[0, 1].map((row) =>
+            i === 1 && row ? null : (
+              <g key={row} transform={`translate(0 ${8 + row * 45})`}>
+                <rect
+                  width="76"
+                  height="40"
+                  rx="5"
+                  stroke="var(--limo-border)"
+                  fill="currentColor"
+                  fillOpacity={i === 1 ? ".16" : ".04"}
+                />
+                <text x="7" y="15" className="secondary">
+                  TD-{214 - i * 2 - row}
+                </text>
+                <rect
+                  x="7"
+                  y="24"
+                  rx="2"
+                  width={56 - 8 * i + row * 6}
+                  height="4"
+                  fill="currentColor"
+                  opacity=".52"
+                />
+              </g>
+            ),
+          )}
+        </g>
+      ))}
+    </>
+  )
+}
+function Worktrees() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="11" />
+      <path d="M18 55H302M122 55V176" stroke="var(--limo-border)" />
+      <GitBranch x={31} y={33} width={14} height={14} />
+      <text x="51" y="44" fontWeight="600">
+        Harbor
+      </text>
+      {["feat/fare", "fix/route-2", "main"].map((name, i) => (
+        <g key={name} transform={`translate(29 ${75 + i * 31})`}>
+          {i === 0 && (
+            <rect x="-5" y="-13" width="92" height="25" rx="5" fill="currentColor" opacity=".15" />
+          )}
+          <circle r="3.4" cx="6" cy="-2" fill={["#1aab77", "#e49c4c", "#8e94a0"][i]} />
+          <text x="17" y="2">
+            {name}
+          </text>
+        </g>
+      ))}
+      <text x="137" y="76" fontWeight="600">
+        fare.ts
+      </text>
+      <rect x="133" y="86" width="159" height="22" fill="#cb4c56" opacity=".15" />
+      <rect x="133" y="108" width="159" height="22" fill="#209869" opacity=".16" />
+      <text x="140" y="100">
+        − return fare
+      </text>
+      <text x="140" y="122">
+        + return fare + bike
+      </text>
+      <Check x={136} y={142} width={14} height={14} />
+      <text x="154" y="153">
+        tests/fare.test.ts
+      </text>
+    </>
+  )
+}
+function Traces() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="11" />
+      <Activity x={31} y={33} width={14} height={14} />
+      <text x="51" y="44" fontWeight="600">
+        tr_8e4c
+      </text>
+      <text x="281" textAnchor="end" y="44" className="secondary">
+        5,000 ms
+      </text>
+      {[0, 1, 2, 3].map((i) => (
+        <path key={i} d={`M${37 + i * 82} 59v101`} stroke="var(--limo-border)" strokeDasharray="3 3" />
+      ))}
+      {(
+        [
+          [35, 249, "atlas-core"],
+          [42, 69, "search"],
+          [113, 153, "ferry.lookup"],
+          [120, 45, "JSON"],
+          [269, 16, ""],
+        ] as const
+      ).map(([x, w, label], i) => (
+        <g key={x} transform={`translate(${x} ${61 + [0, 1, 1, 2, 1][i] * 33})`}>
+          <rect
+            width={w}
+            height="26"
+            rx="5"
+            fill={i === 2 ? "#e85d48" : "currentColor"}
+            opacity={i === 2 ? ".34" : ".18"}
+          />
+          <rect x="1" y="4" width="3" height="18" rx="1.5" fill={i === 2 ? "#e85d48" : "currentColor"} />
+          <text x="10" y="16">
+            {label}
+          </text>
+        </g>
+      ))}
+    </>
+  )
+}
+
 const art = {
+  multica: Dispatch,
+  orca: Worktrees,
+  langfuse: Traces,
   linear: Issues,
   "stack-ai": Flow,
   chatgpt: Palette,
@@ -249,6 +380,9 @@ const art = {
   codex: Patch,
 }
 const compact = {
+  multica: Users,
+  orca: GitBranch,
+  langfuse: Activity,
   linear: ListChecks,
   "stack-ai": Workflow,
   chatgpt: PaletteIcon,

@@ -10,6 +10,9 @@ const workspaces = [
   ["perplexity", "textbox", "Research question"],
   ["v0", "button", "Export CSV"],
   ["codex", "button", "Review & apply"],
+  ["multica", "button", "New issue"],
+  ["orca", "button", "Run again"],
+  ["langfuse", "searchbox", "Search traces"],
 ] as const
 
 async function checkProjectFiles(page: Page) {

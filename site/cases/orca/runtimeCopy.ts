@@ -1,3 +1,5 @@
+import type { RunTraceProps } from "@limo-ui/react"
+
 export type Locale = "en" | "zh-CN"
 
 const en = {
@@ -97,3 +99,24 @@ const zh = {
 export type RuntimeCopy = typeof en
 const copies = { en, "zh-CN": zh }
 export const runtimeCopy = (locale: Locale = "en"): RuntimeCopy => copies[locale]
+
+export const traceLabels = {
+  status: {
+    pending: "待执行",
+    running: zh.phase.Running,
+    complete: zh.phase.Complete,
+    error: zh.phase.Failed,
+  },
+  count: (total, visible) => {
+    if (!total) return "尚未记录步骤"
+    if (!visible) return "没有匹配的步骤"
+    return (visible === total ? total : visible + " / " + total) + " 个步骤"
+  },
+  filter: "筛选步骤",
+  elapsed: "用时",
+  spans: "运行步骤",
+  details: "步骤详情",
+  start: "开始",
+  duration: "耗时",
+  timing: (start, duration) => "开始于 " + start + "，耗时 " + duration,
+} satisfies RunTraceProps["labels"]

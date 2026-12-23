@@ -15,12 +15,11 @@ test("search intersects the group and keeps the filtered launch in view when ret
   await expect(search(page)).toBeVisible({ timeout: 1500 })
   await group(page).selectOption("engineering")
   await search(page).fill("  run TRACE ")
-  await expect(page.locator(".case-card h3")).toHaveText(["Codex"])
-  await expect(page.locator(".case-card").getByRole("link", { name: "Run Trace" })).toHaveAttribute(
-    "href",
-    "#/components/RunTrace",
-    { timeout: 1400 },
-  )
+  await expect(page.locator(".case-card h3")).toHaveText(["Codex", "Multica", "Orca"])
+  const traceLinks = page.locator(".case-card").getByRole("link", { name: "Run Trace" })
+  await expect(traceLinks).toHaveCount(3)
+  for (const link of await traceLinks.all())
+    await expect(link).toHaveAttribute("href", "#/components/RunTrace", { timeout: 1400 })
   await expect(launch(page, "ChatGPT")).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Creation & productivity" })).toHaveCount(0)
   await launch(page, "Codex").press("Enter")
@@ -46,17 +45,23 @@ test("planning data loads with the directory and never creates a case route", as
   })
   const proposals = async () =>
     (await Promise.all(assets)).some(
-      (text) => text.includes("Orca") && text.includes("Multica") && text.includes("Langfuse"),
+      (text) => text.includes("OpenCode") && text.includes("Granola") && text.includes("Calendly"),
     )
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   expect(await proposals()).toBe(false)
+  for (const entry of ["MulticaCase.tsx", "OrcaCase.tsx", "LangfuseCase.tsx"]) {
+    expect(
+      (await Promise.all(assets)).some((text) => text.includes(entry)),
+      entry,
+    ).toBe(false)
+  }
   expect((await Promise.all(assets)).some((text) => text.includes("Queue edits on the device"))).toBe(false)
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Cases" }).click()
   await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
   await expect(launch(page, "Linear")).toBeVisible()
   expect(await proposals()).toBe(true)
-  for (const path of ["orca", "langfuse", "multica"]) {
+  for (const path of ["opencode", "granola", "calendly"]) {
     await page.goto("/#/cases/" + path)
     await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
     await expect(page.locator('main a[href="#/cases/' + path + '"]')).toHaveCount(0)
@@ -89,13 +94,13 @@ test.describe("touch search", () => {
     await expect(launch(page, "Meeting Scheduler")).toBeVisible()
     await search(page).press("Escape")
     await expect(search(page)).toBeFocused()
-    await expect(page.locator(".case-card")).toHaveCount(6)
+    await expect(page.locator(".case-card")).toHaveCount(9)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   })
 
   test("returns from a roadmap component to the exact documentation link", async ({ page }) => {
     await page.goto("/#/cases")
-    await page.getByRole("button", { name: "20 upcoming" }).tap()
+    await page.getByRole("button", { name: "17 upcoming" }).tap()
     const reference = page.locator("#case-roadmap a").last()
     const href = await reference.getAttribute("href")
     await reference.tap()

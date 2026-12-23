@@ -55,6 +55,33 @@ export const projects = [
     categoryZh: "代码审查",
     summaryZh: "审查补丁、添加评论，批准或拒绝改动。",
   },
+  {
+    id: "multica",
+    group: "engineering",
+    name: "Multica",
+    category: "Agent collaboration",
+    summary: "Assign tasks, hand work between agents and review the results.",
+    categoryZh: "智能体协作",
+    summaryZh: "分派团队任务，跨智能体交接并审阅交付成果。",
+  },
+  {
+    id: "orca",
+    group: "engineering",
+    name: "Orca",
+    category: "Parallel coding agents",
+    summary: "Run tasks in separate worktrees, inspect diffs and resume after a disconnect.",
+    categoryZh: "并行编程智能体",
+    summaryZh: "在独立工作树中并行运行编程任务，检查代码差异，并在断线后恢复进度。",
+  },
+  {
+    id: "langfuse",
+    group: "workflow",
+    name: "Langfuse",
+    category: "Agent observability",
+    summary: "Trace slow calls and model costs, compare runs and rate a response.",
+    categoryZh: "智能体可观测性",
+    summaryZh: "追踪慢调用与高成本模型，对比两次运行并评测回复。",
+  },
 ] as const satisfies readonly {
   id: string
   group: Group

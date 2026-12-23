@@ -1,5 +1,4 @@
-import { Accordion, Button, Progress, SearchField, Table, type TaskStep } from "@limo-ui/react"
-import { useState } from "react"
+import { Accordion, Button, Progress, Table, type TaskStep } from "@limo-ui/react"
 import { Pause, Play, RotateCcw } from "lucide-react"
 import type { Run, Issue, Desk } from "./dispatch"
 import { brief, issueTitle, say, statement } from "./words"
@@ -89,53 +88,6 @@ export function WorkSteps({ run, steps, host, pause, resume, retry }: TaskProps)
           content: s.details,
         }))}
       />
-    </div>
-  )
-}
-
-export function StageTimes({ run, steps }: { run: Run; steps: TaskStep[] }) {
-  const [filter, setFilter] = useState("")
-  const matches = steps.filter((s) => String(s.label).includes(filter.trim()))
-  return (
-    <div className="td-steps">
-      <strong>
-        {t("Run")} {run.id} · {t("Work time")}
-      </strong>
-      <SearchField
-        clearLabel={t("Clear search")}
-        aria-label={t("Filter spans")}
-        placeholder={t("Filter spans")}
-        value={filter}
-        onValueChange={setFilter}
-      />
-      {matches.length ? (
-        <Accordion
-          headingLevel={3}
-          items={matches.map((s) => {
-            const start = Number(s.id) * 10
-            const duration = Math.min(10, Math.max(0, run.ticks - start))
-            return {
-              value: s.id,
-              label: (
-                <span className="td-line">
-                  {s.label}
-                  <small>{duration}s</small>
-                </span>
-              ),
-              content: (
-                <>
-                  <div>
-                    {t(s.status)} · {start}s – {start + duration}s
-                  </div>
-                  {s.details}
-                </>
-              ),
-            }
-          })}
-        />
-      ) : (
-        <span role="status">{t("No matching stages")}</span>
-      )}
     </div>
   )
 }

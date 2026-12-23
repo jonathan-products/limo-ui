@@ -22,20 +22,6 @@ export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = 
     group: "engineering",
     items: [
       {
-        name: "Multica",
-        building: true,
-        summary: "Assign an issue to an agent and follow the handoff through review.",
-        summaryZh: "把问题分配给智能体，跟进任务交接与审查。",
-        related: ["AssigneePicker", "AgentHandoffCard"],
-      },
-      {
-        name: "Orca",
-        building: true,
-        summary: "Run parallel coding tasks and reconnect an interrupted session.",
-        summaryZh: "并行运行编码任务，重新连接中断的会话。",
-        related: ["BackgroundTaskQueue", "LogExplorer"],
-      },
-      {
         name: "OpenCode",
         summary: "Plan a terminal session and approve individual tool calls.",
         summaryZh: "规划终端会话，逐项审批工具调用。",
@@ -58,13 +44,6 @@ export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = 
   {
     group: "workflow",
     items: [
-      {
-        name: "Langfuse",
-        building: true,
-        summary: "Inspect a trace and score the response against a reference.",
-        summaryZh: "检查调用链，对照参考答案为回复评分。",
-        related: ["TraceFlameGraph", "EvaluationResults"],
-      },
       {
         name: "n8n",
         summary: "Connect a webhook to a workflow and replay a failed step.",

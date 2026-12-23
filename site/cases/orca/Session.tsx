@@ -1,4 +1,5 @@
 import { copy } from "./copy"
+import { traceLabels } from "./runtimeCopy"
 import { AIChat, Button, ResizablePanels, RunTrace, type ChatMessage } from "@limo-ui/react"
 import {
   Activity,
@@ -215,7 +216,17 @@ function Trace({ task: t, online, locale }: Controller) {
   return (
     <div className="oc-trace">
       <p>{activity(t, online, locale)}</p>
-      <RunTrace title={copy[locale].run + " · " + t.branch} spans={spansFor(t, locale)} />
+      <RunTrace
+        title={copy[locale].run + " · " + t.branch}
+        labels={locale === "zh-CN" ? traceLabels : undefined}
+        spans={spansFor(t, locale).map((span, i) => ({
+          ...span,
+          keywords: [
+            t.spans[i].name + " " + span.status,
+            t.spans[i].zh.name + " " + traceLabels.status[span.status],
+          ],
+        }))}
+      />
     </div>
   )
 }

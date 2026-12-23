@@ -14,6 +14,8 @@ export interface TraceSpan {
   id: string
   parentId?: string
   name: string
+  /** Search-only aliases, for example localized names and statuses. */
+  keywords?: readonly string[]
   /** Milliseconds from the start of the run. */
   startMs: number
   durationMs: number
@@ -118,7 +120,8 @@ function filterSpans(rows: readonly SpanRow[], query: string, statuses: NonNulla
     if (
       visible.has(span.id) ||
       (span.name + " " + statusLabels[span.status]).toLowerCase().includes(term) ||
-      (translated && (span.name + " " + translated).toLowerCase().includes(term))
+      (translated && (span.name + " " + translated).toLowerCase().includes(term)) ||
+      span.keywords?.some((keyword) => keyword.toLowerCase().includes(term))
     ) {
       visible.add(span.id)
       if (parent) visible.add(parent.id)

@@ -1,11 +1,11 @@
 import type { ComponentType } from "react"
 
-import { projects } from "./projects"
+import { projects, type CaseLocale } from "./projects"
 export { projects }
 
 export type Project = (typeof projects)[number]
 export type Implementation = {
-  loadView: () => Promise<ComponentType>
+  loadView: () => Promise<ComponentType<{ locale?: CaseLocale }>>
   files: readonly [SourceFile, ...SourceFile[]]
   components: readonly [string, ...string[]]
 }
@@ -32,6 +32,15 @@ const sources = import.meta.glob<string>(
     "./codex/{CodexCase,Agent,Review}.tsx",
     "./codex/model.ts",
     "./codex/{codex,review}.css",
+    "./multica/{MulticaCase,Board,Inspector,RunDetails,Team}.tsx",
+    "./multica/{dispatch,teamWords,words}.ts",
+    "./multica/{multica,team}.css",
+    "./orca/{OrcaCase,Session,Worktrees,CommandTerminal,Inspection}.tsx",
+    "./orca/{copy,runtime,runtimeCopy,ticketCopy}.ts",
+    "./orca/{orca,terminal,inspection}.css",
+    "./langfuse/{LangfuseCase,Inspector,Compare}.tsx",
+    "./langfuse/{model,scenarios,copy,compare-copy}.ts",
+    "./langfuse/{langfuse,inspector}.css",
   ],
   { query: "?raw", import: "default" },
 )
@@ -49,6 +58,75 @@ function files(id: Project["id"], entry: string): Implementation["files"] {
 }
 
 const implementations: Record<Project["id"], Implementation> = {
+  multica: {
+    loadView: async () => (await import("./multica/MulticaCase")).MulticaCase,
+    files: files("multica", "MulticaCase.tsx"),
+    components: [
+      "KanbanBoard",
+      "AgentNetwork",
+      "AITask",
+      "Accordion",
+      "ActivityTimeline",
+      "AppShell",
+      "Button",
+      "Collapsible",
+      "Dialog",
+      "DiffViewer",
+      "Drawer",
+      "EmptyState",
+      "Field",
+      "Input",
+      "Progress",
+      "RunTrace",
+      "SearchField",
+      "Segmented",
+      "Select",
+      "Table",
+      "Tabs",
+    ],
+  },
+  orca: {
+    loadView: async () => (await import("./orca/OrcaCase")).OrcaCase,
+    files: files("orca", "OrcaCase.tsx"),
+    components: [
+      "DockablePanel",
+      "DiffViewer",
+      "AIChat",
+      "AgentNetwork",
+      "Button",
+      "Dialog",
+      "Drawer",
+      "FileTree",
+      "Input",
+      "ResizablePanels",
+      "RunTrace",
+      "SearchField",
+      "Segmented",
+      "Select",
+      "Switch",
+    ],
+  },
+  langfuse: {
+    loadView: async () => (await import("./langfuse/LangfuseCase")).LangfuseCase,
+    files: files("langfuse", "LangfuseCase.tsx"),
+    components: [
+      "TraceFlameGraph",
+      "RunTrace",
+      "BarChart",
+      "Button",
+      "CodeBlock",
+      "DataGrid",
+      "Dialog",
+      "Drawer",
+      "FilterBuilder",
+      "MetricCard",
+      "SearchField",
+      "Segmented",
+      "Select",
+      "Textarea",
+      "TreeView",
+    ],
+  },
   linear: {
     loadView: async () => (await import("./linear/LinearCase")).LinearCase,
     files: files("linear", "LinearCase.tsx"),

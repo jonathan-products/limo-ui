@@ -1,47 +1,13 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type RefObject,
-} from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
 import { ArrowLeft, ChevronDown, ChevronsUpDown, Code2, Moon, Sun, WrapText } from "lucide-react"
 import { Button, Drawer } from "@limo-ui/react"
 import { CodeText, CopyButton } from "../CodeBlock"
-import { available, type Implementation } from "./registry"
+import type { available, Implementation, Project } from "./registry"
 import { ComponentLinks } from "./ComponentLinks"
-import { featuredCopy } from "./projects"
-import type { DirectoryProps } from "./Directory"
+import type { CaseLocale } from "./projects"
+import "./source.css"
 
 type CaseEntry = (typeof available)[number]
-const Directory = lazy(() =>
-  import("./Directory").catch(() => ({
-    default: ({ locale = "en" }: DirectoryProps) => (
-      <main className="page">
-        <h1>{featuredCopy[locale].cases}</h1>
-        <p role="alert">{featuredCopy[locale].failed}</p>
-        <Button onClick={() => location.reload()}>{featuredCopy[locale].reload}</Button>
-      </main>
-    ),
-  })),
-)
-
-export function Cases(props: DirectoryProps) {
-  return (
-    <Suspense
-      fallback={
-        <main className="page">
-          <p role="status">{featuredCopy[props.locale ?? "en"].loading}</p>
-        </main>
-      }
-    >
-      <Directory {...props} />
-    </Suspense>
-  )
-}
 
 type ReadingPositions = Record<string, { top: number; left: number }>
 
@@ -179,11 +145,20 @@ function CaseSource({ files, components }: Implementation) {
   )
 }
 
-function WorkspaceContent({ name, loadView }: Pick<CaseEntry, "name" | "loadView">) {
-  const [view, setView] = useState<{ View: ComponentType } | null>()
+function WorkspaceContent({
+  name,
+  implementation,
+  locale,
+}: {
+  name: string
+  implementation: Implementation | null | undefined
+  locale: CaseLocale
+}) {
+  const [view, setView] = useState<{ View: Awaited<ReturnType<Implementation["loadView"]>> } | null>()
   useEffect(() => {
+    if (!implementation) return
     let current = true
-    loadView().then(
+    implementation.loadView().then(
       (View) => {
         if (current) setView({ View })
       },
@@ -194,15 +169,15 @@ function WorkspaceContent({ name, loadView }: Pick<CaseEntry, "name" | "loadView
     return () => {
       current = false
     }
-  }, [loadView])
+  }, [implementation])
 
-  if (view === undefined)
+  if (view === undefined && implementation !== null)
     return (
       <div className="case-message" role="status">
         Loading {name}…
       </div>
     )
-  if (view === null)
+  if (!view)
     return (
       <div className="case-message">
         <span role="alert">Could not load {name}.</span>
@@ -211,16 +186,36 @@ function WorkspaceContent({ name, loadView }: Pick<CaseEntry, "name" | "loadView
         </Button>
       </div>
     )
-  return <view.View />
+  return <view.View locale={locale} />
 }
 
 export function CaseWorkspace({
+  locale = "en",
   entry,
   theme,
 }: {
-  entry: CaseEntry
+  locale?: CaseLocale
+  entry: Project | CaseEntry
   theme: { dark: boolean; toggle: () => void }
 }) {
+  const [implementation, setImplementation] = useState<Implementation | null | undefined>(
+    "loadView" in entry ? entry : undefined,
+  )
+  useEffect(() => {
+    if ("loadView" in entry) return
+    let current = true
+    import("./registry").then(
+      ({ available }) => {
+        if (current) setImplementation(available.find((item) => item.id === entry.id) ?? null)
+      },
+      () => {
+        if (current) setImplementation(null)
+      },
+    )
+    return () => {
+      current = false
+    }
+  }, [entry])
   const Title = entry.id === "chatgpt" ? "span" : "h1"
   return (
     <div className="case-workspace">
@@ -236,10 +231,16 @@ export function CaseWorkspace({
         >
           {theme.dark ? <Sun size={18} /> : <Moon size={18} />}
         </button>
-        <CaseSource {...entry} />
+        {implementation ? (
+          <CaseSource {...implementation} />
+        ) : (
+          <button className="site-btn" disabled>
+            <Code2 size={15} /> Source
+          </button>
+        )}
       </header>
       <main aria-label={entry.name}>
-        <WorkspaceContent name={entry.name} loadView={entry.loadView} />
+        <WorkspaceContent locale={locale} name={entry.name} implementation={implementation} />
       </main>
     </div>
   )
