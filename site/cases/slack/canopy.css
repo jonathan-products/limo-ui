@@ -1,4 +1,13 @@
 @import "./stream.css";
+:where(.cp-app, .cp-nav, .cp-searchdialog, .cp-emojis, .cp-people) :where(button:not([class*="limo-"])) {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  padding: 0;
+}
 .cp-app,
 .cp-navdrawer,
 .cp-searchdialog,
@@ -48,6 +57,9 @@
 }
 :is(.cp-app, .cp-nav, .cp-searchdialog) :is(h2, h3, p) {
   margin: 0;
+}
+.cp-connection[data-offline="true"] {
+  color: #ffc5ae;
 }
 .cp-top,
 .cp-bar,
@@ -495,4 +507,15 @@
   .cp-app button[aria-pressed="true"] {
     outline: 1px solid Highlight;
   }
+}
+.cp-search kbd::before {
+  content: attr(data-shortcut);
+}
+.cp-nav [data-count]::before {
+  content: attr(data-count);
+}
+.cp-channel-title:focus-visible {
+  outline: 2px solid var(--limo-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }

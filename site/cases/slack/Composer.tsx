@@ -11,6 +11,7 @@ export function Composer({ d, id }: { d: Desk; id: string }) {
   const draft = s.drafts[id] ?? ""
   const failed = s.failed[id]
   const label = id === d.channel ? t.message + " " + title(id) : t.reply
+  const retry = useRef<HTMLButtonElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
   function change(value: string) {
     dispatch({ type: "draft", key: id, value })
@@ -30,12 +31,15 @@ export function Composer({ d, id }: { d: Desk; id: string }) {
       <AdaptiveHeight>
         {failed ? (
           <div className="cp-failure" role="alert">
-            <b>{t.failed}</b> · {failed}
+            <b>{t.failed}</b> · <span>{failed}</span>
+            {draft.trim() && <p>{t.warning}</p>}
             <div>
               <Button
                 size="sm"
                 variant="secondary"
+                ref={retry}
                 onClick={() => {
+                  wrap.current?.querySelector("textarea")?.focus()
                   d.disconnect(false)
                   dispatch({ type: "retry", key: id })
                   d.point({ id: "post-" + s.messages.length, focus: false })
@@ -47,7 +51,10 @@ export function Composer({ d, id }: { d: Desk; id: string }) {
                 size="sm"
                 variant="ghost"
                 aria-label={t.discardNote}
-                onClick={() => dispatch({ type: "discard", key: id })}
+                onClick={() => {
+                  dispatch({ type: "discard", key: id })
+                  wrap.current?.querySelector("textarea")?.focus()
+                }}
               >
                 {t.discard}
               </Button>
@@ -69,6 +76,7 @@ export function Composer({ d, id }: { d: Desk; id: string }) {
         onSend={(body) => {
           if (failed) {
             keepDraft.current = true
+            requestAnimationFrame(() => retry.current?.focus())
             return
           }
           dispatch({ type: "send", key: id, body, offline })
@@ -90,7 +98,7 @@ export function Composer({ d, id }: { d: Desk; id: string }) {
             >
               <ListTodo size={18} />
             </button>
-            <small>{failed ? t.warning : t.sendHint}</small>
+            {!failed && <small>{t.sendHint}</small>}
           </>
         }
       />

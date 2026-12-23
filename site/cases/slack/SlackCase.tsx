@@ -39,6 +39,7 @@ function useDesk(locale: Locale) {
   const current = channels.find((c) => c.id === channel)!
   const posts = s.messages.filter((m) => m.channel === channel && !m.parent)
   const open = (id: string) => {
+    origin.current = null
     select(id)
     menu(false)
     setSection(null)
@@ -46,6 +47,7 @@ function useDesk(locale: Locale) {
     point(null)
   }
   const view = (section: Section) => {
+    origin.current = null
     menu(false)
     setSection(section)
     setPanel(null)
@@ -61,16 +63,18 @@ function useDesk(locale: Locale) {
     })
   }
   const thread = (key: string, trigger: HTMLElement) => {
-    origin.current = trigger
+    if (!trigger.closest(".cp-panel")) origin.current = trigger
     setPanel({ type: "thread", key })
     point(null)
   }
   const recap = (key: string, trigger?: HTMLElement) => {
-    if (trigger) origin.current = trigger
+    if (trigger && !trigger.closest(".cp-panel")) origin.current = trigger
+    point(null)
     update((all) => ({ ...all, [key]: summary(scope(s.messages, key), all[key]) }))
     setPanel({ type: "summary", key })
   }
   const jump = (m: Message) => {
+    origin.current = null
     select(m.channel)
     find(false)
     setSection(null)
@@ -181,15 +185,20 @@ function Top({ d }: { d: Desk }) {
       <div className="cp-brand">
         <MountainSnow size={24} />
         <strong>Canopy</strong>
-        <span>{t.team}</span>
+        <span>{t.demo}</span>
       </div>
-      <button ref={d.searchButton} className="cp-search" onClick={() => d.find(true)} aria-label={t.search}>
+      <button
+        ref={d.searchButton}
+        className="cp-search"
+        onClick={() => d.find(true)}
+        aria-keyshortcuts="Meta+k Control+k"
+      >
         <Search size={16} />
         <span>{t.search}</span>
-        <kbd>⌘ K</kbd>
+        <kbd aria-hidden data-shortcut="⌘ K" />
       </button>
-      <div className="cp-connection" title={t.networkHelp}>
-        <span>{d.offline ? t.offline : t.demo}</span>
+      <div className="cp-connection" data-offline={d.offline} title={t.networkHelp}>
+        <span>{t.network}</span>
         <Switch checked={d.offline} onCheckedChange={d.disconnect} aria-label={t.network} />
       </div>
       <SearchDialog d={d} />
@@ -239,7 +248,15 @@ function Channel({ d }: { d: Desk }) {
         {split >= 0 && (
           <div className="cp-new">
             <span>{t.first}</span>
-            <button onClick={() => d.dispatch({ type: "read", channel, first: "" })}>
+            <button
+              onClick={(e) => {
+                e.currentTarget
+                  .closest(".cp-channel")
+                  ?.querySelector<HTMLElement>(".cp-channel-title")
+                  ?.focus()
+                d.dispatch({ type: "read", channel, first: "" })
+              }}
+            >
               <CheckCheck size={14} />
               {t.read}
             </button>
@@ -258,7 +275,7 @@ function PanelView({ d }: { d: Desk }) {
   useLayoutEffect(() => {
     if (!first.current && panel && !d.target) ref.current?.focus()
     first.current = false
-  }, [panel])
+  }, [panel?.type, panel?.key])
   if (!panel) return null
   const thread = panel.type === "thread"
   const list = scope(s.messages, panel.key)

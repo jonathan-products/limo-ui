@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { Bookmark, ChevronRight, Hash, Inbox, MessagesSquare, PencilLine, X } from "lucide-react"
 import { Dialog, SearchField } from "@limo-ui/react"
 import { channels, team, type Message } from "./fixtures"
@@ -8,7 +8,8 @@ import { title, type Desk, type Section } from "./SlackCase"
 
 function groups(d: Desk) {
   const { messages, saved, drafts, failed } = d.s
-  const threads = messages.filter((m) => messages.some((r) => r.parent === m.id))
+  const parents = new Set(messages.map((m) => m.parent))
+  const threads = messages.filter((m) => parents.has(m.id))
   const later = saved.map((id) => messages.find((m) => m.id === id)!).reverse()
   const pending = [...new Set([...Object.keys(drafts), ...Object.keys(failed)])].filter(
     (id) => drafts[id]?.trim() || failed[id],
@@ -30,12 +31,12 @@ export function Sidebar({ d }: { d: Desk }) {
           <button
             key={key}
             onClick={() => d.view(key)}
-            aria-label={t[key]}
+            aria-description={String(lists[key].length)}
             aria-pressed={d.section === key}
           >
             <Icon size={17} />
             {t[key]}
-            {!!lists[key].length && <small>{lists[key].length}</small>}
+            {!!lists[key].length && <small aria-hidden data-count={lists[key].length} />}
           </button>
         )
       })}
@@ -47,12 +48,13 @@ export function Sidebar({ d }: { d: Desk }) {
             .map((c) => {
               const list = s.messages.filter((m) => m.channel === c.id && !m.parent)
               const split = list.findIndex((m) => m.id === s.first[c.id])
-              const count = split < 0 ? 0 : list.length - split
+              const count = split < 0 ? 0 : list.slice(split).filter((m) => m.author !== 4).length
               const name = c.person == null ? c.id : team[c.person]
               return (
                 <button
                   key={c.id}
                   aria-label={t.open + " " + name}
+                  aria-description={count ? count + " " + t.unread : undefined}
                   aria-pressed={!d.section && channel === c.id}
                   data-new={!!count}
                   onClick={() => d.open(c.id)}
@@ -62,7 +64,7 @@ export function Sidebar({ d }: { d: Desk }) {
                   {lists.drafts.some((key) => channelOf(s.messages, key) === c.id) && (
                     <PencilLine size={13} aria-label={t.draft} />
                   )}
-                  {count > 0 && <b aria-label={count + " " + t.unread}>{count}</b>}
+                  {count > 0 && <b aria-hidden data-count={count} />}
                 </button>
               )
             })}
@@ -149,6 +151,19 @@ export function SearchDialog({ d }: { d: Desk }) {
   const { s, t, locale, search, find } = d
   const [query, change] = useState("")
   const input = useRef<HTMLInputElement>(null)
+  // Base UI restores focus after the exit transition. Resolve the new destination
+  // while the results are closing, even when the message is in another channel.
+  const destination = useRef<HTMLElement | null>(null)
+  const previous = useRef(d.target)
+  useLayoutEffect(() => {
+    if (search) {
+      destination.current = d.searchButton.current
+      previous.current = d.target
+    } else if (d.target?.focus && previous.current !== d.target)
+      destination.current =
+        d.root.current?.querySelector<HTMLElement>('[data-post="' + d.target.id + '"]') ??
+        d.searchButton.current
+  }, [search, d.target, d.searchButton, d.root])
   const results = s.messages.filter((m) =>
     [team[m.author], title(m.channel), translate(m.body, locale)]
       .join(" ")
@@ -162,7 +177,7 @@ export function SearchDialog({ d }: { d: Desk }) {
       className="cp-searchdialog"
       title={t.search}
       initialFocus={input}
-      finalFocus={d.searchButton}
+      finalFocus={destination}
     >
       <SearchField
         aria-label={t.searchHelp}
@@ -171,6 +186,9 @@ export function SearchDialog({ d }: { d: Desk }) {
         onValueChange={change}
         ref={input}
         clearLabel={t.clear}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && query) event.stopPropagation()
+        }}
       />
       <div className="cp-results">
         {results.map((m) => (

@@ -66,8 +66,7 @@ function Art({ d }: { d: Desk }) {
       trigger={
         <button className="cp-cover" aria-label={d.t.proof}>
           <Cover />
-          <span>
-            {d.t.file}
+          <span data-label={d.t.file} aria-hidden>
             <ZoomIn size={14} />
           </span>
         </button>
@@ -122,12 +121,15 @@ function Actions({ m, d, nested }: { m: Message; d: Desk; nested: boolean }) {
       ) : (
         <MessageActions copyText={translate(m.body, d.locale)} />
       )}
-      {!nested && (
+      {!nested && m.author !== 4 && (
         <button
           className="cp-icon"
           aria-label={t.mark}
           title={t.mark}
-          onClick={() => dispatch({ type: "read", channel: m.channel, first: m.id })}
+          onClick={() => {
+            dispatch({ type: "read", channel: m.channel, first: m.id })
+            d.point({ id: m.id, focus: true })
+          }}
         >
           <Mail size={16} />
         </button>
@@ -145,14 +147,14 @@ function Content({ m, d, nested }: { m: Message; d: Desk; nested: boolean }) {
   return (
     <div
       className="cp-message"
-      tabIndex={-1}
+      tabIndex={d.target?.focus && d.target.id === m.id ? 0 : -1}
       data-post={nested && !m.parent ? "parent-" + m.id : m.id}
       data-active={selected}
       data-saved={saved}
       data-jump={d.target?.id === m.id}
     >
       <Face id={m.author} />
-      <Actions d={d} m={m} nested={nested} />
+
       <p>
         {translate(m.body, locale)
           .split(/(#print-check|@(?:Mae Sato|Idris Bell|Jo Marin|Leo Yu))/g)
@@ -175,20 +177,23 @@ function Content({ m, d, nested }: { m: Message; d: Desk; nested: boolean }) {
           {t.proof}
         </span>
       )}
-      {!!reactions.length && (
-        <div className="cp-reactions">
-          {reactions.map((icon) => (
-            <button
-              key={icon}
-              aria-pressed={mine.includes(icon)}
-              onClick={() => dispatch({ type: "react", id: m.id, icon })}
-            >
-              <span>{icon}</span>
-              {(m.reactions?.[icon] ?? 0) + Number(mine.includes(icon))}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="cp-tools">
+        <Actions d={d} m={m} nested={nested} />
+        {!!reactions.length && (
+          <div className="cp-reactions">
+            {reactions.map((icon) => (
+              <button
+                key={icon}
+                aria-pressed={mine.includes(icon)}
+                onClick={() => dispatch({ type: "react", id: m.id, icon })}
+              >
+                <span>{icon}</span>
+                {(m.reactions?.[icon] ?? 0) + Number(mine.includes(icon))}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {!!replies.length && (
         <button className="cp-replies" onClick={(e) => d.thread(m.id, e.currentTarget)}>
           <span>

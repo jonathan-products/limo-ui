@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Checkbox, CopyButton, Textarea } from "@limo-ui/react"
 import { ArrowUpRight, RefreshCw, RotateCcw, Sparkles } from "lucide-react"
 import { scope, translate, type Row } from "./model"
@@ -37,7 +38,7 @@ function Line({ d, row, index, id }: { d: Desk; row: Row; index: number; id: str
             onClick={() => d.jump(m)}
             aria-label={t.source + " · " + team[m.author] + " " + m.time}
           >
-            {team[m.author]} · {m.time}
+            {team[m.author]} <i aria-hidden /> {m.time}
             <ArrowUpRight size={14} />
           </button>
           {row.text !== undefined && (
@@ -45,7 +46,10 @@ function Line({ d, row, index, id }: { d: Desk; row: Row; index: number; id: str
               className="cp-icon"
               aria-label={t.restore + " " + label}
               title={t.restore}
-              onClick={() => patch({ text: undefined })}
+              onClick={(e) => {
+                e.currentTarget.closest(".cp-line")?.querySelector("textarea")?.focus()
+                patch({ text: undefined })
+              }}
             >
               <RotateCcw size={13} />
             </button>
@@ -57,6 +61,7 @@ function Line({ d, row, index, id }: { d: Desk; row: Row; index: number; id: str
 }
 export function Recap({ d, id }: { d: Desk; id: string }) {
   const { t, s, locale } = d
+  const [checked, confirm] = useState(false)
   const rows = d.recaps[id]
   const tasks = rows.filter((row) => row.task)
   const changed = rows.length < scope(s.messages, id).length
@@ -89,7 +94,19 @@ export function Recap({ d, id }: { d: Desk; id: string }) {
         </section>
       ))}
       <div className="cp-recap-tools">
-        <button className="cp-generate" aria-label={t.refresh} onClick={() => d.recap(id)}>
+        {checked && !changed && (
+          <small role="status">
+            {t.ready} · {rows.length} {t.count}
+          </small>
+        )}
+        <button
+          className="cp-generate"
+          aria-label={t.refresh}
+          onClick={() => {
+            d.recap(id)
+            confirm(true)
+          }}
+        >
           <RefreshCw size={14} />
           {t.refresh}
         </button>

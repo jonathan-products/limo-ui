@@ -169,7 +169,7 @@
 .cp-replies > span {
   display: flex;
 }
-.cp-replies .cp-face {
+.cp-app .cp-replies .cp-face {
   width: 24px;
   height: 24px;
   border-radius: 7px;
@@ -187,7 +187,7 @@
   display: block;
   position: relative;
   max-width: 100%;
-  width: 334px;
+  width: min(334px, 100%);
   overflow: hidden;
   margin-top: 9px;
   border-radius: 9px;
@@ -287,7 +287,7 @@
 .cp-note svg {
   flex-shrink: 0;
 }
-.cp-recap h3 {
+.cp-app .cp-recap h3 {
   font-size: 15px;
   margin-top: 16px;
   font-weight: 600;
@@ -320,7 +320,7 @@
   min-height: 28px;
   max-height: 9rem;
   font: inherit;
-  resize: vertical;
+  resize: none;
   padding: 3px 5px;
   border-radius: 6px;
 }
@@ -382,14 +382,12 @@
     height: 33px;
     width: 33px;
   }
-  .cp-compose {
-    padding: 8px 12px 12px;
-  }
+
   .cp-compose .limo-composer small {
     display: none;
   }
   .cp-actions {
-    top: 0;
+    top: -5px;
     inset-inline-end: 7px;
   }
   .cp-recap {
@@ -413,14 +411,17 @@
     min-width: 36px;
     height: 34px;
   }
-  .cp-message {
+  .cp-tools {
     display: flex;
-    flex-direction: column;
-    align-items: start;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    margin-top: 5px;
   }
-  .cp-cover {
-    align-self: stretch;
+  .cp-tools .cp-reactions {
+    margin: 0;
   }
+
   .cp-nav button,
   .cp-replies,
   .cp-reactions button {
@@ -438,4 +439,50 @@
   .cp-actions {
     transition: none;
   }
+}
+.cp-feed .limo-prompt-stack,
+.cp-feed .limo-collaboration-stream,
+.cp-feed .limo-collaboration-list,
+.cp-feed .limo-collaboration-list > li,
+.cp-feed .limo-collaboration-list > li > div {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cp-failure > span {
+  display: inline-block;
+  max-width: 100%;
+  max-height: 60px;
+  overflow: auto;
+  vertical-align: top;
+}
+.cp-failure > p {
+  margin-block: 4px;
+  font-weight: 550;
+}
+.cp-app .cp-empty h3 {
+  margin: 8px 0;
+}
+.cp-app .cp-recap section + section {
+  margin-top: 18px;
+}
+@container canopy (max-width:760px) {
+  .cp-compose {
+    padding: 8px 12px 12px;
+  }
+  .cp-connection {
+    font-size: 11px;
+  }
+}
+.cp-cover span::before {
+  content: attr(data-label);
+}
+.cp-source i {
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 100%;
+}
+.cp-recap-tools small {
+  flex-basis: 100%;
+  color: var(--cp-green);
 }
