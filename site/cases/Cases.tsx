@@ -13,7 +13,7 @@ import {
 import { Button, Drawer } from "@limo-ui/react"
 import { catalog } from "../catalog"
 import { CodeText, CopyButton } from "../CodeBlock"
-import { available, priorities, type Implementation } from "./registry"
+import { available, caseGroups, priorities, type Implementation } from "./registry"
 import { Illustration } from "./Illustration"
 
 function ComponentLinks({ ids, newTab = false }: { ids: readonly string[]; newTab?: boolean }) {
@@ -46,12 +46,12 @@ function CaseCard({ project }: { project: CaseEntry }) {
       <Illustration id={project.id} />
       <div className="case-copy">
         <div className="case-meta">{project.category}</div>
-        <h2>
+        <h3>
           <a id={"launch-" + project.id} href={project.url}>
             {project.name}
             <ArrowRight size={17} aria-hidden />
           </a>
-        </h2>
+        </h3>
         <p>{project.summary}</p>
       </div>
       <ComponentLinks ids={project.components.slice(0, 2)} />
@@ -68,15 +68,26 @@ export function Cases({ returnTo }: { returnTo?: string }) {
   }, [returnTo])
   return (
     <main className="page cases">
-      <section tabIndex={-1} id="case-collection" aria-labelledby="case-title">
-        <h1 id="case-title">Cases</h1>
-        <p className="subtitle">Explore three local workspaces and the Limo UI code behind them.</p>
-        <div className="case-grid">
-          {available.map((project) => (
-            <CaseCard key={project.id} project={project} />
-          ))}
-        </div>
-      </section>
+      <h1>Cases</h1>
+      <p className="subtitle">Local examples inspired by real products.</p>
+      {caseGroups.map(({ id, title }) => (
+        <section
+          key={id}
+          className="case-group"
+          tabIndex={-1}
+          id={"case-" + id}
+          aria-labelledby={"group-" + id}
+        >
+          <h2 id={"group-" + id}>{title}</h2>
+          <div className="case-grid">
+            {available
+              .filter((project) => project.group === id)
+              .map((project) => (
+                <CaseCard key={project.id} project={project} />
+              ))}
+          </div>
+        </section>
+      ))}
       <section tabIndex={-1} id="case-roadmap" aria-labelledby="case-roadmap-title">
         <h2 id="case-roadmap-title">Case roadmap</h2>
         <p>Planned examples, ranked by component reuse and the new workflows they introduce.</p>

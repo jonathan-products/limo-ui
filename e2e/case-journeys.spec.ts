@@ -152,3 +152,33 @@ test("cancelling Create after leaving bulk mode returns to the persistent select
   await page.keyboard.press("Escape")
   await expect(toggle).toBeFocused()
 })
+
+for (const [name, slug, field] of [
+  ["Perplexity", "perplexity", "Research question"],
+  ["v0", "v0", "Describe a change"],
+  ["Codex", "codex", "Search tasks"],
+] as const) {
+  test(`${name} deep links and shortcuts keep the active case in charge`, async ({ page }) => {
+    await page.goto("/")
+    await page.keyboard.press("Control+k")
+    const search = page.getByPlaceholder("Search components…")
+    await search.fill(name)
+    await page.getByRole("option", { name, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp("#/cases/" + slug + "$"))
+    await page.reload()
+    await expect(page).toHaveTitle(name + " · Limo UI")
+    const input = page.getByLabel(field, { exact: true })
+    await input.fill("Keep my draft")
+    await page.keyboard.press("Meta+k")
+    await expect(search).toHaveCount(0)
+    await expect(input).toBeFocused()
+    await button(page, "Source").click()
+    await page.keyboard.press("Control+k")
+    await expect(page.getByRole("dialog")).toHaveCount(1)
+    await page.keyboard.press("Escape")
+    await expect(button(page, "Source")).toBeFocused()
+    await expect(input).toHaveValue("Keep my draft")
+    await page.getByRole("link", { name: "Cases", exact: true }).click()
+    await expect(page.getByRole("link", { name, exact: true })).toBeFocused()
+  })
+}

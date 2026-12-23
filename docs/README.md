@@ -20,15 +20,24 @@ After installing Playwright Chromium, run `LIMO_TEST_LIVE=1 npm run e2e` to chec
 
 Open **Cases** from the home page, library sidebar or mobile navigation. Search for “examples” with ⌘K or Ctrl+K. Choose a workspace, then open **Source** to inspect its React, data and CSS files or open a component reference in a new tab while keeping the workspace open. The file picker gets focus first. Toggle **Wrap lines** or use **Copy code** for the full file. On narrow screens, **Expand** gives the component links more space. Escape returns to Source. Reopening the drawer restores the selected file, wrapping choice and scroll position for each file. Leaving or reloading the workspace page resets the simulation. The desktop and mobile views use the same fictional data. They need no accounts, network services or model keys.
 
+The collection groups **Research & creation** (ChatGPT, Perplexity and v0) and **Engineering & automation** (Linear, Stack AI and Codex). These are original, product-inspired examples with local simulations. Research uses a fixed set of records. Dashboard edits change validated settings. Code review updates an in-memory file tree and simulates checks.
+
 | Example and guide | Named export | Local route | Try this |
 | --- | --- | --- | --- |
 | [Linear · Relay](../site/cases/linear/README.md) | `LinearCase` | [#/cases/linear](http://127.0.0.1:5188/#/cases/linear) | Filter and sort issues, run a command on a row, then select, assign and undo a batch. |
 | [Stack AI · Feedback digest](../site/cases/stack-ai/README.md) | `StackAICase` | [#/cases/stack-ai](http://127.0.0.1:5188/#/cases/stack-ai) | Wire a node, test a single step, retry a timeout, then stop and restart a full run. |
 | [ChatGPT · Folio](../site/cases/chatgpt/README.md) | `ChatGPTCase` | [#/cases/chatgpt](http://127.0.0.1:5188/#/cases/chatgpt) | Import local swatches, inspect the tool notes and compare the preview with CSS or JSON. |
+| [Perplexity · Quarry](../site/cases/perplexity/README.md) | `PerplexityCase` | [#/cases/perplexity](http://127.0.0.1:5188/#/cases/perplexity) | Compare monthly costs per seat and for the whole team. Inspect a table citation, switch threads and return to the original claim. |
+| [v0 · Northstar](../site/cases/v0/README.md) | `V0Case` | [#/cases/v0](http://127.0.0.1:5188/#/cases/v0) | Request violet bars, compare versions, restore an earlier one and edit design.json. Download a CSV for the displayed period. |
+| [Codex · Patchwork](../site/cases/codex/README.md) | `CodexCase` | [#/cases/codex](http://127.0.0.1:5188/#/cases/codex) | Add a line comment, reject the patch and compare the original files. Revise, approve and inspect the local working tree. |
 
 On the site, ⌘K or Ctrl+K finds workspaces. Inside Relay it opens issue commands and inside Folio it searches conversations. The shortcut leaves the workflow editor and Source drawer alone. Escape closes a dialog and returns focus to the trigger. The Cases link returns to the launch card.
 
 The Source drawer links each example to the controls it uses. Try [Command Palette](https://limoui.com/#/components/CommandPalette) and [Checkbox](https://limoui.com/#/components/Checkbox) for Relay, [Workflow Surface](https://limoui.com/#/components/WorkflowSurface) and [Run Trace](https://limoui.com/#/components/RunTrace) for Feedback digest, and [Tool Call Inspector](https://limoui.com/#/components/ToolCallInspector) and [Code Block](https://limoui.com/#/components/CodeBlock) for Folio. These workspaces use existing public APIs. The simulation and fictional data stay in the site.
+
+Quarry connects [Inline Citation](https://limoui.com/#/components/InlineCitation) with [Source List](https://limoui.com/#/components/SourceList). Northstar pairs [Chat Composer](https://limoui.com/#/components/ChatComposer) with [Artifact Panel](https://limoui.com/#/components/ArtifactPanel) and [Artifact Version History](https://limoui.com/#/components/ArtifactVersionHistory). Patchwork combines [Diff Viewer](https://limoui.com/#/components/DiffViewer) and [Tool Approval](https://limoui.com/#/components/ToolApproval).
+
+[File Tree](../site/examples/FileTree.tsx) exposes `onItemActivate?: (id: string) => void`. Each click, tap or keyboard activation calls it, even when that item is already selected. Use `onSelectedChange` to track a changed selection and its path. Patchwork uses activation to reopen the current file from its mobile drawer. Disclosure controls expand and collapse folders independently.
 
 ### Registering a workspace
 
@@ -50,11 +59,13 @@ Open [Workflow Surface](../site/examples/WorkflowSurface.tsx) in Components or s
 
 ### Case roadmap
 
-1. **v0 / Lovable** can reuse the composer and artifact views to compare and restore design revisions.
-2. **Perplexity** adds evidence checking to the chat flow using research progress, citations and source previews.
-3. **GitHub / Codex** combines issue context, file navigation, diff review and approvals. It requires keeping file changes and review decisions consistent across several views.
+The next three proposals prioritize broad component reuse, then new analytical and scheduling workflows.
 
-Run `npm run e2e` for production routes. With the dev server stopped, run each standalone suite separately using `npm run e2e -- --config site/cases/<folder>/playwright.config.ts` with `linear`, `stack-ai` or `chatgpt` as the folder.
+1. **Airtable** combines Data Grid, Filter Builder and Saved Views for bulk updates and reusable views.
+2. **PostHog** connects Date Range Comparison, Funnel Chart and Retention Cohort Table to investigate changes in conversion and retention.
+3. **Calendly** uses Meeting Scheduler, Event Calendar and Activity Timeline to book and reschedule across time zones.
+
+See the [verification commands](maintenance.md#verification) for the production preview, single-file build and all six browser suites.
 
 ## Try the local package
 

@@ -24,13 +24,26 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
     const nav = screen.getByRole("navigation", { name: "Library navigation" })
     expect(within(nav).getByRole("link", { name: "Cases" })).toHaveAttribute("aria-current", "page")
     const main = within(screen.getByRole("main"))
-    for (const name of ["Linear", "Stack AI", "ChatGPT", "v0 / Lovable", "Perplexity", "GitHub / Codex"]) {
+    for (const name of [
+      "Linear",
+      "Stack AI",
+      "ChatGPT",
+      "v0",
+      "Perplexity",
+      "Codex",
+      "Airtable",
+      "PostHog",
+      "Calendly",
+    ]) {
       expect(main.getByRole("heading", { name })).toBeVisible()
     }
     const links = main
       .getAllByRole<HTMLAnchorElement>("link")
       .filter((link) => link.hash.startsWith("#/components/"))
-    expect(links.length).toBeGreaterThanOrEqual(12)
+    expect(links).toHaveLength(21)
+    for (const group of ["Research & creation", "Engineering & automation"]) {
+      expect(within(main.getByRole("region", { name: group })).getAllByRole("article")).toHaveLength(3)
+    }
     for (const link of links) {
       expect(catalog.find((item) => item.url === link.hash)?.title).toEqual(link.textContent)
     }

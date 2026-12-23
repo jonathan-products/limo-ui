@@ -12,9 +12,16 @@ function observeCaseAssets(page: Page) {
   })
   return async () => {
     const files = await Promise.all(requests)
-    return ["relay-case", "stack-ai-case", "folio-case", "export function LinearCase("].filter((marker) =>
-      files.some((file) => file.includes(marker)),
-    )
+    return [
+      "relay-case",
+      "stack-ai-case",
+      "folio-case",
+      "quarry-report",
+      "vb-studio",
+      "pw-case",
+      "export function LinearCase(",
+      "export function Dashboard(",
+    ].filter((marker) => files.some((file) => file.includes(marker)))
   }
 }
 
@@ -108,4 +115,19 @@ test("leaving while a workspace loads restores focus without a late mount", asyn
   await expect(message).toHaveValue("Keep this draft")
   await expect(message).toBeFocused()
   await expect(page.getByRole("button", { name: "New issue", exact: true })).toHaveCount(0)
+})
+
+test("v0 opens only the requested view and reads Dashboard source on demand", async ({ page }) => {
+  const loaded = observeCaseAssets(page)
+  await page.goto("/")
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Cases" }).click()
+  await page.getByRole("link", { name: "v0", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Export CSV" })).toBeVisible()
+  expect(await loaded()).toEqual(["vb-studio"])
+  await page.getByRole("radio", { name: "Code", exact: true }).click()
+  await expect(page.getByLabel("JSON code")).toBeVisible()
+  expect(await loaded()).toEqual(["vb-studio"])
+  await page.getByRole("treeitem", { name: "Dashboard.tsx" }).click()
+  await expect(page.getByLabel("TSX code")).toContainText("function Dashboard")
+  expect(await loaded()).toEqual(["vb-studio", "export function Dashboard("])
 })

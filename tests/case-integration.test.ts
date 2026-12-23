@@ -5,7 +5,14 @@ import { available } from "../site/cases/registry"
 import { catalog } from "../site/catalog"
 
 it("enables exactly the reviewed workspaces with portable, matching source and component links", async () => {
-  expect(available.map(({ url }) => url)).toEqual(["#/cases/linear", "#/cases/stack-ai", "#/cases/chatgpt"])
+  expect(available.map(({ url }) => url)).toEqual([
+    "#/cases/linear",
+    "#/cases/stack-ai",
+    "#/cases/chatgpt",
+    "#/cases/perplexity",
+    "#/cases/v0",
+    "#/cases/codex",
+  ])
   expect(library).toHaveProperty("AdaptiveHeight")
   expect(library).toHaveProperty("useRowSelection")
   for (const { id, loadView, components, files } of available) {
