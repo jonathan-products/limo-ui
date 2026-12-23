@@ -15,9 +15,9 @@ type Props = {
   view: (role: Role) => void
 }
 
-function CheckRow({ rows, role, draft, t }: Props) {
+function CheckRow({ rows, role, draft, team, t }: Props) {
   const [id, select] = useState("")
-  const allowed = visible(rows, role, draft)
+  const allowed = visible(rows, role, team)
   const row = allowed.find((r) => r.id === id) ?? allowed[0]
   if (!row) return <p>{t.noMatch}</p>
   const grants = roles.flatMap((roleId) => [
@@ -39,6 +39,11 @@ function CheckRow({ rows, role, draft, t }: Props) {
       <p>
         {t.owner} · {row.owner} &nbsp; / &nbsp; {t.scope} · {t[row.scope]}
       </p>
+      {!canRead(role, row, draft) && (
+        <strong role="status" className="gv-removed">
+          {t[role]} · {t.removed}
+        </strong>
+      )}
       <PermissionMatrix
         caption={t.matrix}
         roles={roles.map((id) => ({ id, label: t[id] }))}
@@ -71,7 +76,6 @@ export function Policies(props: Props) {
               type="button"
               key={String(shared)}
               aria-pressed={draft === shared}
-              aria-label={shared ? t.shared : t.strict}
               onClick={() => preview(shared)}
             >
               <span>{shared ? t.shared : t.strict}</span>
@@ -98,7 +102,7 @@ export function Policies(props: Props) {
             const before = visible(rows, id, team).length
             const after = visible(rows, id, draft).length
             return (
-              <div className="gv-impact" key={id}>
+              <div className="gv-impact" data-changed={before !== after} key={id}>
                 <strong>{t[id]}</strong>
                 <div className="gv-bars">
                   <i style={{ width: (before / rows.length) * 100 + "%" }} />
@@ -110,8 +114,9 @@ export function Policies(props: Props) {
                 <Button
                   variant="ghost"
                   size="sm"
-                  aria-label={t.simulate + " " + t[id]}
+                  aria-label={(id === role ? t.currentRole : t.simulate) + " " + t[id]}
                   disabled={draft !== team}
+                  title={draft !== team ? t.apply : undefined}
                   onClick={() => view(id)}
                 >
                   {id === role ? t.currentRole : t.simulate}
@@ -121,7 +126,7 @@ export function Policies(props: Props) {
             )
           })}
         </div>
-        <CheckRow {...props} />
+        <CheckRow key={role} {...props} />
       </div>
     </section>
   )

@@ -1,28 +1,42 @@
 import { useRef, useState, type RefObject } from "react"
 import { Button, Drawer, Input, Field, AdaptiveHeight } from "@limo-ui/react"
 import { ArrowRight, Check, LockKeyhole, ShieldAlert } from "lucide-react"
-import { canEdit, fields, invalid, members, scopes, states, type Issue, type Role } from "./store"
+import {
+  canEdit,
+  canRead,
+  roles,
+  fields,
+  invalid,
+  members,
+  scopes,
+  states,
+  type Issue,
+  type Role,
+} from "./store"
 import type { Copy } from "./copy"
 
 type Props = {
   role: Role
+  open: boolean
+  team: boolean
   t: Copy
   row: Issue
   origin: RefObject<HTMLElement | null>
   save: (row: Issue) => void
   close: () => void
 }
-export function RowEditor({ role, t, row, origin, save, close }: Props) {
+export function RowEditor({ role, open, team, t, row, origin, save, close }: Props) {
   const [draft, change] = useState(row)
   const [attempted, attempt] = useState(false)
   const title = useRef<HTMLInputElement>(null)
   const allowed = canEdit(role, row)
   const problem = invalid(draft)
-  const changed = fields.filter((key) => draft[key] !== row[key])
+  const normalized = { ...draft, title: draft.title.trim() }
+  const changed = fields.filter((key) => normalized[key] !== row[key])
   const rejected = !canEdit(role, draft)
   function submit() {
     attempt(true)
-    if (problem || rejected || !allowed) return
+    if (problem || rejected || !allowed || !changed.length) return
     save(draft)
   }
   const menu = (key: "owner" | "scope" | "status", options: readonly string[]) => (
@@ -48,7 +62,7 @@ export function RowEditor({ role, t, row, origin, save, close }: Props) {
       className="gv-overlay gv-editor"
       description={"public.issues · " + t[role]}
       closeLabel={t.close}
-      open
+      open={open}
       onOpenChange={(open) => {
         if (!open) close()
       }}
@@ -74,6 +88,12 @@ export function RowEditor({ role, t, row, origin, save, close }: Props) {
       }
     >
       <form
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing && e.target instanceof HTMLInputElement) {
+            e.preventDefault()
+            submit()
+          }
+        }}
         className="gv-form"
         onSubmit={(e) => {
           e.preventDefault()
@@ -119,7 +139,11 @@ export function RowEditor({ role, t, row, origin, save, close }: Props) {
                 <Button
                   size="sm"
                   variant="secondary"
-                  onClick={() => change({ ...draft, owner: row.owner })}
+                  type="button"
+                  onClick={() => {
+                    change({ ...draft, owner: row.owner })
+                    title.current?.focus()
+                  }}
                 >
                   {t.resetOwner}
                 </Button>
@@ -134,7 +158,7 @@ export function RowEditor({ role, t, row, origin, save, close }: Props) {
                       <div className="gv-row">
                         <del>{row[key] || "—"}</del>
                         <ArrowRight size={14} />
-                        <ins>{String(draft[key]) || "—"}</ins>
+                        <ins>{String(normalized[key]) || "—"}</ins>
                       </div>
                     </div>
                   ))
@@ -144,6 +168,35 @@ export function RowEditor({ role, t, row, origin, save, close }: Props) {
               </div>
             )}
           </AdaptiveHeight>
+        )}
+        {!rejected && (
+          <section className="gv-readers" aria-label={t.impactTitle}>
+            <strong>{t.impactTitle}</strong>
+            {roles.map((id) => {
+              const previous = !!row.id && canRead(id, row, team)
+              const next = canRead(id, draft, team)
+              const status =
+                next && !previous
+                  ? t.added
+                  : previous && !next
+                    ? t.removed
+                    : !next
+                      ? t.blocked
+                      : canEdit(id, draft)
+                        ? t.canWrite
+                        : t.canSee
+              return (
+                <div
+                  key={id}
+                  className="gv-row"
+                  data-delta={next === previous ? "none" : next ? "gain" : "loss"}
+                >
+                  {t[id]} · {status}
+                  {next ? <Check size={14} /> : <LockKeyhole size={13} />}
+                </div>
+              )
+            })}
+          </section>
         )}
       </form>
     </Drawer>

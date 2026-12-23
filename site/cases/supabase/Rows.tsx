@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { DataGrid, type DataSort, type TableColumn } from "@limo-ui/react"
-import { ArrowUpRight, Globe2, LockKeyhole, UsersRound } from "lucide-react"
-import { fields, type Issue, type FieldName } from "./store"
+import { Pencil, Eye, Globe2, LockKeyhole, UsersRound } from "lucide-react"
+import { fields, canEdit, type Role, type Issue, type FieldName } from "./store"
 import { type Copy } from "./copy"
 
 type Props = {
+  role?: Role
   t: Copy
   rows: readonly Issue[]
   fields?: readonly FieldName[]
@@ -40,7 +41,7 @@ function Value({ row, field, t }: { row: Issue; field: FieldName; t: Copy }) {
   return <span>{row[field]}</span>
 }
 
-export function Rows({ rows, t, open, fields: projection = fields, selected, sort, onSort }: Props) {
+export function Rows({ role, rows, t, open, fields: projection = fields, selected, sort, onSort }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [width, resize] = useState(960)
   useLayoutEffect(() => {
@@ -55,7 +56,16 @@ export function Rows({ rows, t, open, fields: projection = fields, selected, sor
     return () => observe.disconnect()
   }, [])
   const small = !!open && width < 690
-  const shown = small ? fields.slice(0, 3) : projection
+  const compactSql = !open && width < 530 && projection.length > 3
+  const shown = small ? fields.slice(0, 3) : compactSql ? projection.slice(0, 1) : projection
+  const hiddenSort = small && fields.find((f) => f === sort?.column && !shown.includes(f))
+  const ordered = hiddenSort
+    ? [...rows].sort(
+        (a, b) =>
+          String(a[hiddenSort]).localeCompare(String(b[hiddenSort]), "en", { numeric: true }) *
+          (sort?.direction === "descending" ? -1 : 1),
+      )
+    : rows
   const columns: TableColumn<Issue>[] = shown.map((field) => ({
     id: field,
     label: field,
@@ -63,6 +73,7 @@ export function Rows({ rows, t, open, fields: projection = fields, selected, sor
     value: (row) => (field === "id" ? Number(row.id) : row[field]),
     render: (row) => {
       if (!open) return <code>{row[field]}</code>
+      const editable = role && canEdit(role, row)
       if (field === "id")
         return (
           <button
@@ -71,10 +82,13 @@ export function Rows({ rows, t, open, fields: projection = fields, selected, sor
             aria-label={t.row + " " + row.id}
             aria-current={selected === row.id || undefined}
             data-id={row.id}
+            title={editable ? t.edit : t.readonlyHint}
+            aria-description={editable ? t.canWrite : t.readonlyHint}
+            data-write={editable}
             onClick={(e) => open(row, e.currentTarget)}
           >
             {row.id}
-            <ArrowUpRight size={13} />
+            {editable ? <Pencil size={12} /> : <Eye size={13} />}
           </button>
         )
       if (field === "title")
@@ -83,7 +97,7 @@ export function Rows({ rows, t, open, fields: projection = fields, selected, sor
             {row.title}
             {small && (
               <small>
-                {row.owner} · {t[row.scope]} · {row.points} pt
+                {row.owner} · {t[row.scope]} · {row.points} {t.compactPoint}
               </small>
             )}
           </div>
@@ -91,6 +105,21 @@ export function Rows({ rows, t, open, fields: projection = fields, selected, sor
       return <Value row={row} field={field} t={t} />
     },
   }))
+  const values: TableColumn<Issue> = {
+    id: "values",
+    label: t.results,
+    value: (r) => r.id,
+    render: (r) => (
+      <dl className="gv-values">
+        {projection.slice(1).map((key) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd>{r[key]}</dd>
+          </div>
+        ))}
+      </dl>
+    ),
+  }
   function activate(origin: HTMLElement) {
     const cell = origin.closest("td")
     const id = cell?.closest("tr")?.querySelector<HTMLButtonElement>(".gv-id")?.dataset.id
@@ -115,11 +144,16 @@ export function Rows({ rows, t, open, fields: projection = fields, selected, sor
         }
       }}
     >
+      {hiddenSort && (
+        <div className="gv-sort">
+          {t.activeSort} · {hiddenSort} {sort?.direction === "ascending" ? "↑" : "↓"}
+        </div>
+      )}
       <DataGrid
         className="gv-frame"
         label={open ? t.grid : t.results}
-        rows={rows}
-        columns={columns}
+        rows={ordered}
+        columns={compactSql ? [...columns, values] : columns}
         sort={sort}
         onSortChange={onSort}
         selectable={false}

@@ -110,6 +110,7 @@ function Sidebar({ t, page, navigate, role, team, all, view, show }: Navigation)
   )
 }
 type TableProps = Navigation & {
+  total: number
   search: string
   setSearch: (s: string) => void
   status: string
@@ -122,6 +123,7 @@ type TableProps = Navigation & {
 function TablePanel(props: TableProps) {
   const {
     t,
+    total,
     all,
     role,
     view,
@@ -189,7 +191,7 @@ function TablePanel(props: TableProps) {
         )}
       </div>
       {rows.length ? (
-        <Rows t={t} open={open} rows={rows} selected={selected} sort={sort} onSort={setSort} />
+        <Rows t={t} role={role} open={open} rows={rows} selected={selected} sort={sort} onSort={setSort} />
       ) : (
         <div className="gv-empty">
           <Table2 size={26} />
@@ -208,10 +210,9 @@ function TablePanel(props: TableProps) {
         </div>
       )}
       <div className="gv-row gv-foot" role="status">
-        <strong>{t.rows(rows.length)}</strong>
+        {rows.length !== all.length && <strong>{t.rows(rows.length)} · </strong>}
         <span>
-          {" "}
-          / {all.length} {t.visible}
+          {all.length} / {total} {t.visible}
         </span>
         <code>public.issues</code>
       </div>
@@ -233,7 +234,9 @@ export function SupabaseCase({ locale: override }: { locale?: Locale } = {}) {
   const [search, setSearch] = useState("")
   const [status, filter] = useState("")
   const [sort, setSort] = useState<DataSort | null>(null)
-  const [editor, edit] = useState<Issue>()
+  const [editor, edit] = useState<{ row: Issue; open: boolean; key: number }>()
+  const heading = useRef<HTMLHeadingElement>(null)
+  const closeEditor = () => edit((value) => (value ? { ...value, open: false } : value))
   const origin = useRef<HTMLElement | null>(null)
   const [message, notify] = useState<Message>()
   const [sql, write] = useState<string>(samples.all)
@@ -258,11 +261,16 @@ export function SupabaseCase({ locale: override }: { locale?: Locale } = {}) {
     setStore(next)
     setResult(undefined)
     notify(row.id ? "saved" : "created")
-    edit(undefined)
+    closeEditor()
   }
   function change(sql: string) {
     write(sql)
     setResult(undefined)
+  }
+  const returnTo = {
+    get current() {
+      return origin.current?.isConnected ? origin.current : heading.current
+    },
   }
   const nav = { t, page, navigate, role, team, all, view, show }
   const Icon = tabs[page]
@@ -288,6 +296,9 @@ export function SupabaseCase({ locale: override }: { locale?: Locale } = {}) {
         <label className="gv-role gv-row">
           <UserRound size={15} />
           <span>{t.role}</span>
+          <span className="gv-mobile-role" aria-hidden>
+            {t[role]} · {role === "mira" || role === "sol" ? t.member : role}
+          </span>
           <select aria-label={t.role} value={role} onChange={(e) => switchRole(e.target.value as Role)}>
             {roles.map((key) => (
               <option key={key} value={key}>
@@ -303,7 +314,9 @@ export function SupabaseCase({ locale: override }: { locale?: Locale } = {}) {
           <Icon size={17} />
           <span>public</span>
           <ChevronRight size={14} />
-          <h1>issues</h1>
+          <h1 tabIndex={-1} ref={heading}>
+            issues
+          </h1>
           <span className="gv-path">{page === "table" ? t[view] : t[page]}</span>
           <Button variant="ghost" size="sm" className="gv-rls" onClick={() => navigate("policies")}>
             <ShieldCheck size={15} />
@@ -328,6 +341,7 @@ export function SupabaseCase({ locale: override }: { locale?: Locale } = {}) {
                     setStore(undo(store, role))
                     setResult(undefined)
                     notify("reverted")
+                    heading.current?.focus()
                   }}
                 >
                   <Undo2 size={14} />
@@ -336,7 +350,15 @@ export function SupabaseCase({ locale: override }: { locale?: Locale } = {}) {
               </>
             )}
             {message && (
-              <Button variant="ghost" size="sm" aria-label={t.dismiss} onClick={() => notify(undefined)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={t.dismiss}
+                onClick={() => {
+                  notify(undefined)
+                  heading.current?.focus()
+                }}
+              >
                 <X size={15} />
               </Button>
             )}
@@ -351,10 +373,11 @@ export function SupabaseCase({ locale: override }: { locale?: Locale } = {}) {
             filter={filter}
             sort={sort}
             setSort={setSort}
-            selected={editor?.id ?? last?.after.id}
+            total={store.rows.length}
+            selected={editor?.open ? editor.row.id : last?.after.id}
             open={(row, from) => {
               origin.current = from
-              edit(row)
+              edit((prev) => ({ row, open: true, key: (prev?.key ?? 0) + 1 }))
             }}
           />
         )}
@@ -386,17 +409,21 @@ export function SupabaseCase({ locale: override }: { locale?: Locale } = {}) {
             view={(key) => {
               switchRole(key)
               show("everything")
+              heading.current?.focus()
             }}
           />
         )}
       </div>
       {editor && (
         <RowEditor
-          row={editor}
+          row={editor.row}
+          open={editor.open}
+          key={editor.key}
+          team={team}
           role={role}
           t={t}
-          origin={origin}
-          close={() => edit(undefined)}
+          origin={returnTo}
+          close={closeEditor}
           save={save}
         />
       )}

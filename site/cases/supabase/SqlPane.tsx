@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import { Button, CodeEditor } from "@limo-ui/react"
 import { AlertCircle, CheckCircle, Play, Terminal, Undo2 } from "lucide-react"
 import type { Copy } from "./copy"
@@ -66,6 +67,7 @@ function Results({ t, result, sql, run }: Props) {
 }
 export function SqlPane(props: Props) {
   const { t, sql, result, change, run } = props
+  const resultTitle = useRef<HTMLDivElement>(null)
   const examples = Object.keys(samples) as Sample[]
   return (
     <section className="gv-query">
@@ -116,7 +118,7 @@ export function SqlPane(props: Props) {
           <kbd aria-hidden="true">⌘ / Ctrl ↵</kbd>
         </Button>
       </div>
-      <div className="gv-row gv-result-head" role="status">
+      <div className="gv-row gv-result-head" ref={resultTitle} tabIndex={-1} role="status">
         <strong>{t.results}</strong>
         {result && !result.error && (
           <span className="gv-row">
@@ -126,7 +128,13 @@ export function SqlPane(props: Props) {
         )}
         <small>{t.hint}</small>
       </div>
-      <Results {...props} />
+      <Results
+        {...props}
+        run={(query) => {
+          run(query)
+          resultTitle.current?.focus()
+        }}
+      />
     </section>
   )
 }

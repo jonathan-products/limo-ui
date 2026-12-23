@@ -272,7 +272,7 @@
   padding: 11px 18px;
   border-bottom: 1px solid var(--gv-rule);
 }
-.gv-actions > .limo-search-field {
+.gv-actions > .limo-search {
   width: min(35%, 240px);
 }
 .gv-actions .limo-input {
@@ -285,7 +285,8 @@
   margin-inline-start: auto;
   color: var(--gv-muted);
 }
-.gv-mobile {
+.gv-mobile,
+.gv-mobile-role {
   display: none;
 }
 .gv-grid {
@@ -538,10 +539,39 @@
   .gv-path {
     display: none;
   }
-  .gv-role select {
-    max-width: 43vw;
-    font-size: 12px;
+  .gv-role {
+    position: relative;
   }
+  .gv-role .gv-mobile-role {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    left: 9px;
+    color: var(--gv-ink);
+    font-weight: 500;
+  }
+  .gv-role select {
+    width: 132px;
+    color: transparent;
+    font-size: 12px;
+    appearance: none;
+  }
+  .gv-role select option {
+    color: var(--gv-ink);
+  }
+  .gv-role:after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    width: 6px;
+    height: 6px;
+    border-inline-end: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    pointer-events: none;
+    margin-top: -4px;
+  }
+
   .gv-side {
     padding-inline: 8px;
   }
@@ -586,9 +616,7 @@
   .gv-grid .gv-id {
     gap: 2px;
   }
-  .gv-id svg {
-    display: none;
-  }
+
   .gv-grid .gv-status {
     font-size: 11px;
     padding-inline: 5px;
@@ -619,9 +647,7 @@
   .gv-role select {
     max-width: 138px;
   }
-  .gv-head h1 {
-    font-size: 14px;
-  }
+
   .gv-grid[data-compact="true"] .limo-data-grid :is(td, th) {
     padding-inline: 6px;
   }
@@ -633,10 +659,53 @@
   }
 }
 @media (forced-colors: active) {
+  .gv-role .gv-mobile-role,
+  .gv-role:after {
+    display: none;
+  }
+  .gv-role select {
+    color: ButtonText;
+    appearance: auto;
+  }
   .gv-side button[aria-current],
   .gv-side button[aria-pressed="true"],
   .gv-id[aria-current] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
+}
+
+.gv-grid .gv-id[data-write="false"] {
+  color: var(--gv-muted);
+}
+.gv-grid .gv-id[data-write="true"] svg {
+  color: var(--gv-green);
+}
+.gv-sort {
+  padding: 6px 12px;
+  color: var(--gv-green);
+  background: var(--gv-wash);
+  font-size: 12px;
+}
+.gv-values {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  font: 12px/1.5 var(--gv-mono);
+}
+.gv-values div {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 6px;
+}
+.gv-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.gv-values dt {
+  color: var(--gv-muted);
+}
+.gv-main :is(h1, .gv-result-head):focus-visible {
+  outline: 2px solid var(--gv-green);
+  outline-offset: -1px;
 }
