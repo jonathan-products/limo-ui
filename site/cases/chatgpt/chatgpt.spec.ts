@@ -360,11 +360,11 @@ test("Chinese suggestions generate the intended palette and local attachment err
   await page.getByRole("button", { name: "新对话", exact: true }).click()
   await expect(page.getByRole("heading", { name: "我们今天设计些什么？" })).toBeVisible()
   await page
-    .getByLabel("配色文件")
+    .getByLabel("配色文件", { exact: true })
     .setInputFiles({ name: "invalid.txt", mimeType: "text/plain", buffer: Buffer.from("none") })
   await expect(page.getByRole("alert")).toContainText("请包含六位十六进制颜色值")
   await page.getByRole("button", { name: "关闭错误提示" }).click()
-  await page.getByRole("button", { name: "暮色海报系列" }).click()
+  await page.locator(".folio-ideas").getByRole("button", { name: "暮色海报系列", exact: true }).click()
   const draft = page.getByRole("textbox", { name: "消息" })
   await expect(draft).toHaveValue("让暮色音乐会海报更有亲密氛围。")
   await draft.press("Enter")
