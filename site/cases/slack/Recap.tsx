@@ -1,0 +1,106 @@
+import { Checkbox, CopyButton, Textarea } from "@limo-ui/react"
+import { ArrowUpRight, RefreshCw, RotateCcw, Sparkles } from "lucide-react"
+import { scope, translate, type Row } from "./model"
+import { team } from "./fixtures"
+import type { Desk } from "./SlackCase"
+function Line({ d, row, index, id }: { d: Desk; row: Row; index: number; id: string }) {
+  const { t, locale, s, update } = d
+  const m = s.messages.find((m) => m.id === row.id)!
+  const text = row.text ?? translate(row.body, locale)
+  const patch = (next: Partial<Row>) =>
+    update((all) => ({
+      ...all,
+      [id]: all[id].map((item) => (item.id === row.id ? { ...item, ...next } : item)),
+    }))
+  const label = (row.task ? t.item : t.edit) + " " + (index + 1)
+  return (
+    <div className="cp-line" data-done={row.done}>
+      {row.task && (
+        <Checkbox
+          checked={row.done}
+          aria-label={(row.done ? t.doneTask : t.done) + " " + (index + 1)}
+          onCheckedChange={(done) => patch({ done })}
+        />
+      )}
+      <div>
+        <Textarea
+          aria-label={label}
+          rows={2}
+          value={text}
+          onValueChange={(value) => patch({ text: value })}
+          aria-invalid={!text.trim()}
+        />
+        {!text.trim() && <div role="alert">{t.discardEmpty}</div>}
+        <div>
+          <button
+            className="cp-source"
+            onClick={() => d.jump(m)}
+            aria-label={t.source + " · " + team[m.author] + " " + m.time}
+          >
+            {team[m.author]} · {m.time}
+            <ArrowUpRight size={14} />
+          </button>
+          {row.text !== undefined && (
+            <button
+              className="cp-icon"
+              aria-label={t.restore + " " + label}
+              title={t.restore}
+              onClick={() => patch({ text: undefined })}
+            >
+              <RotateCcw size={13} />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+export function Recap({ d, id }: { d: Desk; id: string }) {
+  const { t, s, locale } = d
+  const rows = d.recaps[id]
+  const tasks = rows.filter((row) => row.task)
+  const changed = rows.length < scope(s.messages, id).length
+  const text = rows
+    .map(
+      (row) => (row.task ? (row.done ? "[x] " : "[ ] ") : "") + (row.text ?? translate(row.body, locale)),
+    )
+    .join("\n")
+  return (
+    <div className="cp-feed cp-recap">
+      <div className="cp-note">
+        <Sparkles size={17} />
+        {t.private}
+      </div>
+      {changed && <p role="status">{t.stale}</p>}
+      {[false, true].map((task) => (
+        <section key={String(task)}>
+          <h3>
+            {task ? t.tasks : t.notes}
+            <small>
+              {task ? tasks.filter((r) => r.done).length + " / " + tasks.length + " " + t.progress : ""}
+            </small>
+          </h3>
+          {rows
+            .filter((row) => row.task === task)
+            .map((row, index) => (
+              <Line key={row.id} d={d} row={row} index={index} id={id} />
+            ))}
+          {task && !tasks.length && <p>{t.emptyTasks}</p>}
+        </section>
+      ))}
+      <div className="cp-recap-tools">
+        <button className="cp-generate" aria-label={t.refresh} onClick={() => d.recap(id)}>
+          <RefreshCw size={14} />
+          {t.refresh}
+        </button>
+        <CopyButton
+          text={text}
+          size="sm"
+          disabled={rows.some((r) => r.text !== undefined && !r.text.trim())}
+        >
+          {t.copy}
+        </CopyButton>
+      </div>
+    </div>
+  )
+}
