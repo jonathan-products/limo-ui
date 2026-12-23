@@ -1,0 +1,35 @@
+import { fireEvent, render, screen, within } from "@testing-library/react"
+import { expect, it } from "vitest"
+import { N8nCase } from "./N8nCase"
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }))
+it("links the failed record with its unmodified upstream JSON", () => {
+  render(<N8nCase />)
+  expect(screen.getByRole("heading", { name: "EX-1042" })).toBeVisible()
+  expect(screen.getByText(/Item 7 of 12/)).toBeVisible()
+  click("View source item")
+  expect(screen.getByRole("region", { name: "Item data" })).toHaveTextContent("94107")
+  click("Locate error")
+  expect(screen.getByText(/postalCode is missing/)).toBeVisible()
+})
+it("retains pinned data, field draft and selected execution across language changes", () => {
+  const view = render(<N8nCase locale="en" />)
+  click("Debug in editor")
+  click("Use shipping.zip")
+  view.rerender(<N8nCase locale="zh-CN" />)
+  const editor = within(screen.getByRole("dialog"))
+  expect(editor.getByText(/已固定/)).toBeVisible()
+  click("执行此步骤")
+  expect(editor.getByText(/12 \/ 12/)).toBeVisible()
+  click("保存为 v4")
+  click("重试")
+  expect(screen.getByRole("dialog")).toHaveTextContent("v4")
+})
+it("recovers from empty filters and switches to a successful execution", () => {
+  render(<N8nCase />)
+  const search = screen.getByRole("searchbox", { name: "Find execution" })
+  fireEvent.change(search, { target: { value: "no run" } })
+  click("Clear filters")
+  expect(search).toHaveFocus()
+  click(/EX-1041/)
+  expect(screen.getByRole("heading", { name: "EX-1041" })).toBeVisible()
+})
