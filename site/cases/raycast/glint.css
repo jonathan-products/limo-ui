@@ -1,3 +1,7 @@
+.glint,
+.glint * {
+  box-sizing: border-box;
+}
 .glint {
   --gl-sun: #fff4cb;
   --gl-range: #db8e83;
@@ -106,7 +110,7 @@
   place-self: center;
   grid-row: 2;
   width: min(740px, 95%);
-  height: min(552px, 100%);
+  height: min(566px, 100%);
   background: var(--gl-paper);
   border: 1px solid var(--gl-line);
   border-radius: 20px;
@@ -136,7 +140,7 @@
   outline: none;
   color: var(--gl-text);
 }
-.gl-top .limo-input-decoration {
+.gl-top .limo-adorned-input > .limo-input-decoration {
   width: 20px;
   height: 20px;
   inset-inline-start: 1px;
@@ -263,7 +267,8 @@
 }
 .gl-window .limo-shortcut kbd {
   font-size: 11px;
-  min-width: 20px;
+  min-width: 22px;
+  text-align: center;
   min-height: 20px;
   padding: 1px 4px;
   box-shadow: none;
@@ -367,8 +372,7 @@
   align-items: start;
   margin-bottom: 18px;
 }
-.gl-callout svg,
-.gl-task svg {
+.gl-callout svg {
   flex: none;
   color: var(--gl-accent);
 }
@@ -442,7 +446,7 @@
 @container glint (max-width:660px) {
   .gl-window {
     width: calc(100% - 20px);
-    height: min(565px, 100%);
+    height: min(640px, 100%);
     border-radius: 16px;
   }
   .gl-sky {
@@ -465,9 +469,9 @@
   }
   .gl-top .limo-adorned-input .limo-input[data-size] {
     font-size: 16px;
-    padding-inline-start: 26px;
+    padding-inline-start: 30px;
   }
-  .gl-top .limo-input-decoration {
+  .gl-top .limo-adorned-input > .limo-input-decoration {
     width: 18px;
     height: 18px;
   }
@@ -483,6 +487,9 @@
   }
   .gl-mark {
     inset-inline: 6px;
+  }
+  .gl-split > div:last-child {
+    order: -1;
   }
   .gl-split {
     grid-template-columns: 1fr;
@@ -561,4 +568,123 @@
 }
 .gl-page:dir(rtl) :is(.lucide-arrow-left, .lucide-arrow-right, .lucide-chevron-right) {
   transform: scaleX(-1);
+}
+
+.gl-page[data-screen="bind"] .gl-keyhint {
+  min-height: 40px;
+  font-size: 13px;
+  margin-block: 6px;
+}
+.gl-window:has(.gl-top input:focus-visible) .gl-mark {
+  outline: 1px solid var(--gl-line);
+}
+.gl-item [aria-selected="true"] b {
+  font-weight: 620;
+}
+.gl-split .gl-task:has([aria-checked="false"]) {
+  color: var(--gl-muted);
+}
+.gl-page .gl-task > label,
+.gl-page .gl-check > label {
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.5;
+  min-width: 0;
+  width: 100%;
+}
+.gl-page .gl-task .limo-checkbox,
+.gl-page .gl-check .limo-checkbox {
+  flex: none;
+  margin-top: 2px;
+}
+@container glint (max-width:660px) {
+  .gl-top .limo-adorned-input > .limo-input-decoration {
+    inset-inline-start: 3px;
+  }
+  .gl-content .gl-task {
+    padding: 8px 0;
+  }
+  .gl-content .gl-callout {
+    margin-bottom: 10px;
+  }
+  .gl-item [role="option"] {
+    min-height: 48px;
+  }
+  .gl-list .gl-group {
+    padding-top: 10px;
+  }
+}
+@container glint (max-height:580px) {
+  .gl-content {
+    padding: 10px 14px;
+  }
+  .gl-content .gl-callout {
+    padding: 8px 10px;
+    gap: 7px;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .gl-content .gl-callout p {
+    font-size: 12px;
+    line-height: 1.35;
+    margin: 3px 0 0;
+  }
+  .gl-split h3,
+  .gl-line h3 {
+    margin: 4px 0;
+  }
+  .gl-content .gl-task,
+  .gl-content .gl-check {
+    font-size: 13px;
+    padding: 7px 0;
+  }
+  .gl-line {
+    gap: 6px;
+  }
+  .gl-page[data-screen="bind"] .gl-line h3 {
+    font-size: 12px;
+  }
+  .gl-page[data-screen="bind"] .gl-line button {
+    font-size: 12px;
+    flex: none;
+    padding-inline: 6px;
+  }
+  .gl-page[data-screen="bind"] .gl-keyhint {
+    font-size: 12px;
+    line-height: 1.4;
+    min-height: 34px;
+  }
+  .gl-slots {
+    gap: 6px;
+    margin-block: 8px;
+  }
+  .gl-slots .limo-button {
+    height: 36px;
+  }
+  .gl-sky {
+    padding-block: 5px;
+  }
+  .gl-credit {
+    padding-block: 4px;
+  }
+  .gl-content .gl-check {
+    padding: 9px 0;
+  }
+  .gl-content [role="status"] {
+    font-size: 12px;
+  }
+  .gl-list .gl-group {
+    padding-block: 6px 3px;
+  }
+  .gl-item [role="option"] {
+    min-height: 42px;
+    padding-block: 7px;
+  }
+  .gl-top {
+    padding-block: 3px;
+  }
+  .gl-foot {
+    min-height: 48px;
+    padding-block: 4px;
+  }
 }

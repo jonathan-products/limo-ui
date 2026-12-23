@@ -62,7 +62,14 @@ function useResults(d: Desk) {
       if (el === parent.querySelector("[role=option]")) parent.scrollTop = 0
       else el.scrollIntoView?.({ block: "nearest" })
     }
+    // The first selection has no previous row to animate from.
+    const first = !mark.style.transform
+    if (first) mark.style.transition = "none"
     position()
+    if (first) {
+      mark.getBoundingClientRect()
+      mark.style.removeProperty("transition")
+    }
     if (typeof ResizeObserver === "undefined") return
     const observer = new ResizeObserver(position)
     observer.observe(parent)

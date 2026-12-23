@@ -156,3 +156,84 @@ test.describe("touch", () => {
     }
   })
 })
+test("complete short screen controls and task selection at 320×480", async ({ page: p }) => {
+  await p.setViewportSize({ width: 320, height: 480 })
+  await p.addStyleTag({
+    content:
+      ".glint,.glint button,.glint input{font-family:Arial,sans-serif!important;line-height:1.6;letter-spacing:.25px}",
+  })
+  const iconGap = await field(p).evaluate(
+    (el) =>
+      el.getBoundingClientRect().left +
+      parseFloat(getComputedStyle(el).paddingLeft) -
+      el.parentElement!.querySelector("svg")!.getBoundingClientRect().right,
+  )
+  expect.soft(iconGap).toBeGreaterThanOrEqual(6)
+  await field(p).press("Control+k")
+  await p.getByRole("dialog").getByText("Assign shortcut").click()
+  await btn(p, "Alt + 2").click()
+  await expect.soft(p.getByRole("alert")).toBeInViewport({ ratio: 1 })
+  await expect.soft(btn(p, "Alt + 9")).toBeInViewport({ ratio: 1 })
+  await expect.soft(btn(p, "Save shortcut")).toBeInViewport({ ratio: 1 })
+  await btn(p, "Back").click()
+  await field(p).press("Enter")
+  const last = p.getByRole("checkbox").last()
+  await expect(last).toBeInViewport({ ratio: 1 })
+  await last.click()
+  await btn(p, "Add 2 tasks").click()
+  await expect(p.getByRole("checkbox")).toHaveCount(3)
+  await expect(p.getByRole("checkbox").last()).toBeInViewport({ ratio: 1 })
+})
+test("interrupted highlight tracks the active descendant, resize, RTL and forced colors", async ({
+  page: p,
+}) => {
+  const input = field(p)
+  await input.press("Home")
+  const trace = await p.locator(".glint").evaluate(async (root) => {
+    const search = root.querySelector("input")!
+    const mark = root.querySelector(".gl-mark")!
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const y = () => mark.getBoundingClientRect().top
+    const move = (key: string) =>
+      search.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key, cancelable: true }))
+    const start = y()
+    const origin = root.querySelector('[aria-selected="true"]')!.getBoundingClientRect().top
+    move("ArrowDown")
+    const positions = []
+    for (let i = 0; i < 20; i++) {
+      await frame()
+      const current = y()
+      const target = root.querySelector('[aria-selected="true"]')!.getBoundingClientRect().top
+      positions.push(current)
+      if (current > start + 0.1 && current < target - 0.1) {
+        move("ArrowUp")
+        await new Promise((r) => setTimeout(r, 260))
+        return { start, origin, end: y(), positions, reversed: true }
+      }
+    }
+    return { start, origin, end: y(), positions, reversed: false }
+  })
+  expect(Math.abs(trace.start - trace.origin), JSON.stringify(trace)).toBeLessThan(1)
+  expect(trace.reversed, JSON.stringify(trace)).toBe(true)
+  expect(Math.abs(trace.start - trace.end)).toBeLessThan(1)
+  await p.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" })
+  await p.locator(".glint").evaluate((el) => el.setAttribute("dir", "rtl"))
+  await input.press("End")
+  await p.setViewportSize({ width: 320, height: 480 })
+  await expect(p.locator('.gl-list [aria-selected="true"]')).toBeInViewport({ ratio: 1 })
+  await expect
+    .poll(() =>
+      p
+        .locator(".gl-list")
+        .evaluate((el) =>
+          Math.abs(
+            el.querySelector(".gl-mark")!.getBoundingClientRect().y -
+              el.querySelector('[aria-selected="true"]')!.getBoundingClientRect().y,
+          ),
+        ),
+    )
+    .toBeLessThan(1)
+  await input.press("Enter")
+  await btn(p, "Back").click()
+  await expect(input).toBeFocused()
+})

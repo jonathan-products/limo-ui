@@ -26,12 +26,12 @@ raycast: {
 }
 ```
 
-Supply the site's `locale` without remounting. The optional prop falls back to `useLocale()`. SearchField owns the persistent combobox. The transient Actions submenu uses CommandPalette and closes after selection. AdaptiveHeight handles local error transitions and has no separate catalog link. The illustration, icons arrangement and fictional content are original to this case. No shared exports or global styles are needed.
+Supply the site's `locale` without remounting. The optional prop falls back to `useLocale()`. SearchField owns the persistent combobox. The transient Actions submenu uses CommandPalette and closes after selection. AdaptiveHeight handles local error transitions and has no separate catalog link. The illustration, layout and fictional content are original to this case. No shared exports or global styles are needed.
 
 ## Scope and interaction
 
-- Arrow keys wrap. Home and End reveal the first and last option. Enter runs it. Ctrl/Command + K opens contextual actions. Escape dismisses the menu or page, or clears the query. Alt/Option + 1–9 shortcuts are scoped to the launcher input. Assign a free number in Actions. Select a conflicting number to see the current owner. Edit fields and site controls keep their native shortcuts.
-- The AI shortcuts run deterministic text rules in memory. Extract parses TODO:, 待办： and unchecked Markdown tasks. Tidy normalizes spaces and removes repeated or blank lines. Preview is read-only. Confirm before applying. The original note is retained when extracting so switching languages cannot duplicate the same tasks.
+- Arrow keys wrap. Home and End reveal the first and last option. Enter runs it. Ctrl/Command + K opens contextual actions. Escape dismisses the menu or page, or clears the query. Alt/Option + 1–9 shortcuts are scoped to the launcher input. Choose Assign shortcut in Actions, then type or tap a free digit and save. Select a conflicting number to see the current owner. Edit fields and site controls keep their native shortcuts.
+- The AI shortcuts run deterministic text rules in memory. Extract parses TODO:, 待办： and unchecked Markdown tasks. Tidy normalizes spaces and removes repeated or blank lines. Select individual tasks in the preview. Confirm before writing. Skipped items are available on the next run. The original note is retained when extracting so switching languages cannot duplicate the same tasks.
 - The task page can undo a task change. The launcher holds the last 20 workspace snapshots. Stars, shortcut bindings and recents are managed independently. Drafts survive language changes. Cancel discards an unsaved edit. Reload resets this session.
 - The pass permission is a simulated session flag. No file indexing, native permissions, real clipboard, global keyboard listener, OS command, network service or external model is involved.
 - Design checks include short viewports with wider type, RTL, visible keyboard focus, forced colors and reduced motion. The highlighted row follows selection within a fixed list. The active descendant and command state change immediately. With reduced motion the highlight jumps directly to its target.

@@ -1,35 +1,46 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { Button, Checkbox, KeyboardShortcut, Textarea, AdaptiveHeight } from "@limo-ui/react"
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  ChevronRight,
-  ListPlus,
-  LockKeyhole,
-  Sparkles,
-  Undo2,
-} from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, ChevronRight, LockKeyhole, Sparkles, Undo2 } from "lucide-react"
 import { assigned, extract, taskList, tidy, type Id } from "./model"
 import { Tile } from "./Launcher"
 import type { Desk } from "./RaycastCase"
 
-function Page({ d, children, actions }: { d: Desk; children: ReactNode; actions?: ReactNode }) {
+function Page({
+  d,
+  children,
+  actions,
+  onDigit,
+}: {
+  d: Desk
+  children: ReactNode
+  actions?: ReactNode
+  onDigit?: (n: number) => void
+}) {
   const back = useRef<HTMLButtonElement>(null)
   const current = d.screen === "bind" || d.screen === "home" ? d.selected : d.screen
   const label = d.screen === "bind" ? d.t.bind : d.t[current]
   const body = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const first = body.current?.querySelector<HTMLElement>(
-      d.screen === "board" ? "[role=checkbox]" : "textarea,button:not(:disabled)",
+      d.screen === "board"
+        ? "[role=checkbox]"
+        : d.screen === "bind"
+          ? ".gl-slots button"
+          : "textarea,button:not(:disabled)",
     )
     ;(first ?? back.current)?.focus({ preventScroll: true })
   }, [d.screen])
   return (
     <div
       className="gl-page"
+      data-screen={d.screen}
       onKeyDown={(e) => {
-        if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+        if (e.nativeEvent.isComposing) return
+        if (onDigit && !e.metaKey && !e.ctrlKey && /^[1-9]$/.test(e.key)) {
+          e.preventDefault()
+          onDigit(Number(e.key))
+        }
+        if (e.key === "Escape") {
           e.preventDefault()
           d.home()
         }
@@ -62,13 +73,15 @@ function Review(d: Desk) {
   const text = s.data.note ?? t.initial
   const list = taskList(s.data, t)
   const pending = extract(text, list)
+  const [skipped, skip] = useState<number[]>([])
+  const selected = pending.filter((_, i) => !skipped.includes(i))
   const cleaned = tidy(text)
   const create = d.screen === "extract"
   const blocked = create ? !pending.length : cleaned === text
   function apply() {
     if (create)
       d.write(
-        { ...s.data, note: text, tasks: [...list, ...pending.map((text) => ({ text, done: false }))] },
+        { ...s.data, note: text, tasks: [...list, ...selected.map((text) => ({ text, done: false }))] },
         "created",
         "board",
       )
@@ -78,8 +91,8 @@ function Review(d: Desk) {
     <Page
       d={d}
       actions={
-        <Button size="sm" disabled={blocked} onClick={apply}>
-          {create ? t.add(pending.length) : t.apply}
+        <Button size="sm" disabled={blocked || (create && !selected.length)} onClick={apply}>
+          {create ? t.add(selected.length) : t.apply}
           <ArrowRight size={14} />
         </Button>
       }
@@ -103,10 +116,15 @@ function Review(d: Desk) {
           {blocked ? (
             <p>{create ? t.emptyTasks : t.same}</p>
           ) : create ? (
-            pending.map((task) => (
-              <div className="gl-task" key={task}>
-                <ListPlus size={17} />
-                {task}
+            pending.map((task, i) => (
+              <div className="gl-task" key={i}>
+                <Checkbox
+                  label={task}
+                  checked={!skipped.includes(i)}
+                  onCheckedChange={(include) =>
+                    skip((previous) => (include ? previous.filter((v) => v !== i) : [...previous, i]))
+                  }
+                />
               </div>
             ))
           ) : (
@@ -201,14 +219,24 @@ function Bind(d: Desk) {
   return (
     <Page
       d={d}
+      onDigit={pick}
       actions={
         <Button size="sm" disabled={!slot || conflict} onClick={() => save(slot)}>
           {t.saveKey}
         </Button>
       }
     >
-      <h3>{t[id]}</h3>
-      <p>{t.keyHint}</p>
+      <div className="gl-line">
+        <h3>{t[id]}</h3>
+        {s.keys[id] && (
+          <Button size="sm" variant="ghost" onClick={() => save(0)}>
+            {t.remove}
+          </Button>
+        )}
+      </div>
+      <p className="gl-keyhint" role={conflict ? "alert" : undefined}>
+        {conflict ? t.conflict + " · " + t[other] : t.keyHint}
+      </p>
       <div className="gl-slots">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
           <Button
@@ -222,18 +250,6 @@ function Bind(d: Desk) {
           </Button>
         ))}
       </div>
-      <AdaptiveHeight>
-        {conflict && (
-          <p role="alert">
-            {t.conflict} · {t[other]}
-          </p>
-        )}
-      </AdaptiveHeight>
-      {s.keys[id] && (
-        <Button size="sm" variant="ghost" onClick={() => save(0)}>
-          {t.remove}
-        </Button>
-      )}
     </Page>
   )
 }
