@@ -1,5 +1,9 @@
 import type { Locale } from "../../i18n"
 const en = {
+  illustration: "Illustration",
+  scenes: ["Observatory", "Canyon", "Telescope", "Radio array", "Night walk"],
+  stale: "This draft is from an earlier version. Keep it or use the current cards.",
+  keep: "Keep draft",
   brand: "Gamma-inspired · Local demo",
   outline: "Outline",
   history: "Version history",
@@ -45,8 +49,9 @@ const en = {
   invite: "Invitation",
   rewriteHint: "Local rules transform this card’s text. Accepting resets inline formatting on this card.",
   noChange: "Already brief. Try a different style.",
-  hint: "Keep the title within 64 characters and the text within 210. Both are required.",
+  hint: "Enter a title (up to 64 characters) and text (up to 210 characters and 6 lines).",
   notesHint: "Visible only in the editor.",
+  presentation: "PRESENTATION",
   heading: "NIGHT PROGRAM",
   series: "Public observatory",
   count: "Card count",
@@ -66,8 +71,7 @@ const en = {
   empty: "Enter an outline to begin.",
   length: "A title exceeds 64 characters or a body exceeds 210.",
   limit: "Use up to 12 cards.",
-  newDeck:
-    "Each # heading starts a card. Generation replaces the deck and clears notes. Undo restores the original.",
+  newDeck: "Start each card with # and a title. Replaces all cards and notes. You can undo this.",
   compare: "Changes from current",
   same: "No visible changes",
   current: "Current",
@@ -75,13 +79,17 @@ const en = {
   changes: "Revisions",
   text: "Card transcript",
   editNotes: "Edit notes",
-  draftHint: "Plain text only. No data leaves this page.",
+  draftHint: "Plain text · Local only",
   reorderHint: "Drag cards or use the arrows.",
 }
 export type Words = typeof en
 export const words = {
   en,
   "zh-CN": {
+    illustration: "插画",
+    scenes: ["天文台", "峡谷", "望远镜", "射电阵列", "夜行"],
+    stale: "这份草稿来自旧版本。可保留草稿或使用当前卡片。",
+    keep: "保留草稿",
     brand: "灵感来自 Gamma · 本地演示",
     outline: "提纲",
     history: "版本历史",
@@ -127,8 +135,9 @@ export const words = {
     invite: "邀请语",
     rewriteHint: "本地规则仅改写当前卡片的正文。应用后会重置该卡片的行内格式。",
     noChange: "内容已经很简短。请试试其他风格。",
-    hint: "标题最多 64 个字符，正文最多 210 个字符，两项均需填写。",
+    hint: "标题最多 64 个字符，正文最多 210 个字符、6 行，两项均需填写。",
     notesHint: "仅在编辑器中可见。",
+    presentation: "演示文稿",
     heading: "夜间活动",
     series: "公众天文台",
     count: "卡片数量",
@@ -156,7 +165,7 @@ export const words = {
     changes: "修订记录",
     text: "卡片文本",
     editNotes: "编辑备注",
-    draftHint: "仅使用纯文本，数据不会离开本页。",
+    draftHint: "纯文本 · 仅限本地",
     reorderHint: "拖动卡片或使用箭头排序。",
   },
 } satisfies Record<Locale, Words>

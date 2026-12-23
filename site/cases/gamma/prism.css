@@ -222,8 +222,12 @@
   border-radius: 6px;
   box-shadow: 0 0 0 1px var(--pr-border);
 }
-.pr-thumb .pr-slide {
-  border-radius: inherit;
+.pr-mini {
+  position: relative;
+  display: block;
+}
+.pr-mini .pr-slide {
+  border-radius: 6px;
   pointer-events: none;
 }
 .pr-thumb[aria-current="true"] {
@@ -585,5 +589,55 @@
   }
   .pr-bar .pr-show-trigger:hover {
     background: #4b33b0;
+  }
+}
+.pr-gallery > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.pr-gallery button {
+  overflow: hidden;
+  border-radius: 6px;
+  height: 42px;
+}
+.pr-gallery button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--pr-paper),
+    0 0 0 4px var(--pr-line);
+}
+.pr-gallery button:focus-visible {
+  outline-offset: 5px;
+}
+.pr-list .pr-thumb {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.pr-themes span::before {
+  content: "Aa";
+}
+.pr-pair[data-single="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 360px;
+  margin-inline: auto;
+}
+.pr-dialog .limo-segmented {
+  inline-size: 100%;
+}
+.pr-stale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pr-stale button {
+  flex: none;
+}
+.pr-app .pr-thumb[aria-current="true"]:focus-visible {
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pr-gallery button:hover:not([aria-pressed="true"]) {
+    box-shadow: 0 0 0 2px var(--pr-line);
   }
 }

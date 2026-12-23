@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { AgentActivityIndicator, Button, Checkbox, Dialog, Progress, Textarea } from "@limo-ui/react"
 import { ListTree, Sparkles } from "lucide-react"
 import { build, initial, outline, parse, type Line } from "./deck"
@@ -8,12 +8,17 @@ type Run = { lines: Line[]; index: number; breakAt: number }
 export function Generate({ d }: { d: Studio }) {
   const { t, deck, locale, commit, serial } = d
   const [open, set] = useState(false)
-  const [draft, write] = useState<string | null>(null)
+  const [draft, write] = useState<{ text: string; revision: number } | null>(null)
   const [attempted, validate] = useState(false)
   const [interruption, simulate] = useState(false)
   const [failed, fail] = useState(false)
   const [run, start] = useState<Run | null>(null)
-  const source = draft ?? outline(deck, locale)
+  const field = useRef<HTMLTextAreaElement>(null)
+  const stop = useRef<HTMLButtonElement>(null)
+  const retry = useRef<HTMLButtonElement>(null)
+  const running = !!run
+  const stale = !!draft && draft.revision !== d.state.id
+  const source = draft?.text ?? outline(deck, locale)
   const lines = parse(source)
   const error = typeof lines === "string" ? lines : null
   function change(next: boolean) {
@@ -26,12 +31,14 @@ export function Generate({ d }: { d: Studio }) {
     }
   }
   function edit(text: string) {
-    write(text)
+    write({ text, revision: d.state.id })
     validate(false)
     fail(false)
   }
   function generate() {
+    if (stale) return
     if (typeof lines === "string") {
+      field.current?.focus()
       validate(true)
       return
     }
@@ -39,6 +46,11 @@ export function Generate({ d }: { d: Studio }) {
     fail(false)
     simulate(false)
   }
+  useLayoutEffect(() => {
+    if (!open) return
+    const target = running ? stop : failed ? retry : field
+    target.current?.focus()
+  }, [open, running, failed, stale])
   useEffect(() => {
     if (!run) return
     const timer = window.setTimeout(() => {
@@ -62,6 +74,7 @@ export function Generate({ d }: { d: Studio }) {
     <Dialog
       className="pr-dialog pr-outline"
       title={t.create}
+      initialFocus={field}
       description={t.newDeck}
       open={open}
       onOpenChange={change}
@@ -86,7 +99,7 @@ export function Generate({ d }: { d: Studio }) {
           />
           <Progress value={(100 * run.index) / run.lines.length} aria-label={t.progress} />
           <p>{run.lines[run.index].title}</p>
-          <Button onClick={() => start(null)} variant="secondary">
+          <Button ref={stop} onClick={() => start(null)} variant="secondary">
             {t.stop}
           </Button>
         </div>
@@ -101,8 +114,18 @@ export function Generate({ d }: { d: Studio }) {
               {t.fromDeck}
             </Button>
           </div>
+          {stale && (
+            <div className="pr-stale">
+              <p role="alert">{t.stale}</p>
+              <Button size="sm" variant="secondary" onClick={() => edit(source)}>
+                {t.keep}
+              </Button>
+            </div>
+          )}
           <Textarea
-            rows={10}
+            ref={field}
+            readOnly={stale}
+            rows={8}
             aria-label={t.draft}
             value={source}
             onValueChange={edit}
@@ -121,7 +144,7 @@ export function Generate({ d }: { d: Studio }) {
             <Button variant="secondary" onClick={() => change(false)}>
               {t.cancel}
             </Button>
-            <Button onClick={generate}>
+            <Button ref={retry} disabled={stale} onClick={generate}>
               <Sparkles size={16} />
               {failed ? t.retry : t.generate}
             </Button>

@@ -40,6 +40,8 @@ export const Canvas = memo(function Canvas({ card, palette, index, locale, curre
   return (
     <span
       className="pr-slide"
+      lang={locale}
+      dir="ltr"
       data-testid={current ? "pr-current" : undefined}
       data-layout={card.layout}
       data-palette={palette}
@@ -49,7 +51,7 @@ export const Canvas = memo(function Canvas({ card, palette, index, locale, curre
       </span>
       <span className="pr-kicker">
         <Orbit />
-        {t.series}
+        {card.custom ? "Prism" : t.series}
       </span>
       <span className="pr-copy" ref={text}>
         <span className="pr-slide-title">{value(card.title, locale)}</span>
@@ -71,7 +73,7 @@ export const Canvas = memo(function Canvas({ card, palette, index, locale, curre
       <span className="pr-folio">
         <b>{String(index + 1).padStart(2, "0")}</b>
         <span />
-        {t.heading}
+        {card.custom ? t.presentation : t.heading}
       </span>
     </span>
   )

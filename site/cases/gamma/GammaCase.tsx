@@ -172,14 +172,15 @@ function Rail({ d }: { d: Studio }) {
           id: card.id,
           label: String(i + 1).padStart(2, "0"),
           description: (
-            <button
-              className="pr-thumb"
-              aria-current={card.id === deck.active}
-              aria-label={t.card + " " + (i + 1) + " · " + value(card.title, locale)}
-              onClick={() => d.select(i)}
-            >
-              {d.render(i)}
-            </button>
+            <span className="pr-mini">
+              <span aria-hidden="true">{d.render(i)}</span>
+              <button
+                className="pr-thumb"
+                aria-current={card.id === deck.active}
+                aria-label={t.card + " " + (i + 1) + " · " + value(card.title, locale)}
+                onClick={() => d.select(i)}
+              />
+            </span>
           ),
         }))}
         moveLabel={(item, dir) =>
@@ -257,14 +258,19 @@ export function GammaCase({ locale }: { locale?: Locale } = {}) {
   const d = useStudio(locale ?? site.locale)
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.isComposing || document.querySelector('[role="dialog"]')) return
+      if (
+        e.defaultPrevented ||
+        e.isComposing ||
+        document.querySelector('[role="dialog"]:not([data-ending-style]):not([data-closed])')
+      )
+        return
       if ((e.target as Element)?.closest?.("input,textarea,[contenteditable=true]")) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault()
         if (e.shiftKey) d.redo()
         else d.undo()
       }
-      if (!d.preview) return
+      if (!d.preview || e.altKey || e.ctrlKey || e.metaKey) return
       if (e.key === "Escape") d.toggle(false)
       if (e.key === "ArrowRight") d.select(d.index + 1)
       if (e.key === "ArrowLeft") d.select(d.index - 1)

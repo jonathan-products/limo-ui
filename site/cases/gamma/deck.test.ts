@@ -84,3 +84,13 @@ it("guards bounds and limits suggestions to editable content", () => {
   expect(rewrite("Y".repeat(210), "invite", "en").length).toBeLessThanOrEqual(210)
   expect(rewrite("Hi!", "concise", "en")).toBe("Hi!")
 })
+it("keeps localized example values across generation without translating user text", () => {
+  const parsed = parse(outline(initial.deck, "en"))
+  if (typeof parsed === "string") throw Error(parsed)
+  const generated = build([...parsed, { title: "My card", body: "Sample 4.8" }], 1, "dusk")
+  expect(outline(generated, "zh-CN")).toContain("星空入夜")
+  expect(outline(generated, "zh-CN")).toContain("My card")
+  expect(rewrite("Price 4.8 per item. Next.", "concise", "en")).toBe("Price 4.8 per item.")
+  expect(valid("Notes", "A\n".repeat(20))).toBe(false)
+  expect(rewrite("x".repeat(41) + "🪐" + "x".repeat(8), "concise", "en")).not.toMatch(/[\uD800-\uDBFF]…/)
+})

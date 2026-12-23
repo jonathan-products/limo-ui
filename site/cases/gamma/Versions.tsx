@@ -8,6 +8,7 @@ import { Canvas } from "./Canvas"
 function Compare({ d, version }: { d: Studio; version: Revision }) {
   const { locale, t, deck } = d
   const shown = version.deck
+  const current = version.id === d.state.id
   const changes = changeList(deck, shown, locale)
   const [index, select] = useState(
     Math.max(
@@ -18,11 +19,13 @@ function Compare({ d, version }: { d: Studio; version: Revision }) {
   const card = shown.cards[index]
   return (
     <>
-      <p>
-        {t.compare} · {changes.map((key) => t[key]).join(" · ") || t.same}
-      </p>
-      <div className="pr-pair">
-        {[deck, shown].map((data, i) => {
+      {!current && (
+        <p>
+          {t.compare} · {changes.map((key) => t[key]).join(" · ") || t.same}
+        </p>
+      )}
+      <div className="pr-pair" data-single={current}>
+        {(current ? [deck] : [deck, shown]).map((data, i) => {
           const c = i ? card : (data.cards.find((other) => other.id === card.id) ?? data.cards[index])
           return (
             <div key={i}>

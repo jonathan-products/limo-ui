@@ -10,6 +10,7 @@ import {
 } from "@limo-ui/react"
 import { Check, Pencil, SlidersHorizontal, Sparkles } from "lucide-react"
 import { plain, replace, rewrite, runs, styles, valid, value, type Style } from "./deck"
+import { Observatory } from "./Observatory"
 import type { Studio } from "./GammaCase"
 
 export function Design({ d }: { d: Studio }) {
@@ -57,7 +58,7 @@ export function Design({ d }: { d: Studio }) {
                 if (deck.palette !== palette) commit({ ...deck, palette }, "theme")
               }}
             >
-              <span aria-hidden>Aa</span>
+              <span aria-hidden />
               <b>{t[palette]}</b>
               <i aria-hidden />
               <i aria-hidden />
@@ -67,6 +68,25 @@ export function Design({ d }: { d: Studio }) {
           ))}
         </div>
         <small>{t.all}</small>
+      </div>
+      <div className="pr-option pr-gallery">
+        <h3>{t.illustration}</h3>
+        <div>
+          {t.scenes.map((name, scene) => (
+            <button
+              key={scene}
+              type="button"
+              aria-label={name}
+              title={name}
+              aria-pressed={card.scene === scene}
+              onClick={() => {
+                if (card.scene !== scene) commit(replace(deck, { scene }), "edit")
+              }}
+            >
+              <Observatory palette={deck.palette} scene={scene} />
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -79,6 +99,7 @@ export function Edit({ d, notes = false }: { d: Studio; notes?: boolean }) {
   const [note, change] = useState("")
   const [error, warn] = useState(false)
   const field = useRef<HTMLInputElement>(null)
+  const editor = useRef<HTMLDivElement>(null)
   const memo = useRef<HTMLTextAreaElement>(null)
   const invalid = !valid(title, plain(body))
   function reset(next: boolean) {
@@ -96,7 +117,8 @@ export function Edit({ d, notes = false }: { d: Studio; notes?: boolean }) {
     } else {
       if (invalid) {
         warn(true)
-        field.current?.focus()
+        if (!title.trim() || title.length > 64) field.current?.focus()
+        else editor.current?.querySelector<HTMLElement>('[role="textbox"]')?.focus()
         return
       }
       const dirtyTitle = title.trim() !== value(card.title, locale)
@@ -135,7 +157,7 @@ export function Edit({ d, notes = false }: { d: Studio; notes?: boolean }) {
             {t.title}
             <Input ref={field} value={title} onValueChange={name} />
           </label>
-          <div>
+          <div ref={editor}>
             {t.body}
             <RichTextEditor label={t.body} value={body} onValueChange={write} />
           </div>

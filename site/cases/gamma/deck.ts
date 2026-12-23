@@ -11,6 +11,7 @@ export type Card = {
   notes: Local
   layout: Layout
   scene: number
+  custom?: boolean
 }
 export type Deck = { cards: Card[]; active: string; palette: Palette }
 export type Change =
@@ -120,6 +121,7 @@ export function insert(d: Deck, serial: number, blank: boolean): Deck {
         body: t("Add a thought here.", "在这里写下你的想法。"),
         scene: index % 5,
         notes: "",
+        custom: card.custom,
         layout: "split",
       }
     : { ...card, id }
@@ -152,7 +154,11 @@ export function redo(s: State): State {
   return s.next.length ? { ...s, ...s.next[0], past: [snapshot(s), ...s.past], next: s.next.slice(1) } : s
 }
 export const valid = (title: string, body: string) =>
-  !!title.trim() && !!body.trim() && title.length <= 64 && body.length <= 210
+  !!title.trim() &&
+  !!body.trim() &&
+  title.length <= 64 &&
+  body.length <= 210 &&
+  body.split(/\r\n?|\n/).length <= 6
 export type Line = { title: string; body: string }
 export function parse(source: string): Line[] | "empty" | "format" | "length" | "limit" {
   if (!source.trim()) return "empty"
@@ -171,13 +177,22 @@ export function parse(source: string): Line[] | "empty" | "format" | "length" | 
 export function build(lines: Line[], serial: number, palette: Palette): Deck {
   if (!lines.length || lines.length > 12 || lines.some((l) => !valid(l.title, l.body)))
     throw new RangeError("Invalid outline")
-  const cards = lines.map((line, i) => ({
-    ...line,
-    id: "g" + serial + "-" + i,
-    notes: "",
-    scene: i % 5,
-    layout: layouts[i % 5],
-  }))
+  const cards = lines.map((line, i) => {
+    const match = sample.find(
+      ([title, body]) =>
+        (title.en === line.title && body.en === line.body) ||
+        (title["zh-CN"] === line.title && body["zh-CN"] === line.body),
+    )
+    return {
+      custom: !match,
+      title: match?.[0] ?? line.title,
+      body: match?.[1] ?? line.body,
+      id: "g" + serial + "-" + i,
+      notes: "",
+      scene: i % 5,
+      layout: layouts[i % 5],
+    }
+  })
   return { cards, palette, active: cards[0].id }
 }
 export function outline(d: Deck, l: Locale) {
@@ -189,14 +204,17 @@ export const styles = ["concise", "points", "invite"] as const
 export type Style = (typeof styles)[number]
 export function rewrite(body: string, style: Style, locale: Locale) {
   const text = body.trim().replace(/\s+/g, " ")
-  const sentences = text.split(/(?<=[.!?。！？])\s*/u).filter(Boolean)
+  const sentences = text.split(/(?<=[.!?])\s+|(?<=[。！？])\s*/u).filter(Boolean)
   const first = sentences[0] ?? ""
   const zh = locale === "zh-CN"
   const prefix = zh ? "一起来看看：" : "Discover the story: "
   const result =
     style === "concise"
       ? first === text && text.length > 45
-        ? text.slice(0, 42).trim() + "…"
+        ? text
+            .slice(0, 42)
+            .replace(/[\uD800-\uDBFF]$/, "")
+            .trim() + "…"
         : first
       : style === "points"
         ? sentences
@@ -217,7 +235,7 @@ export function changeList(a: Deck, b: Deck, l: Locale) {
   const shared = a.cards.filter((c) => b.cards.some((other) => other.id === c.id))
   if (shared.some((c, i) => b.cards.filter((bc) => shared.some((ac) => bc.id === ac.id))[i]?.id !== c.id))
     changes.push("move")
-  const content = (c: Card) => [value(c.title, l), runs(c, l), value(c.notes, l), c.scene]
+  const content = (c: Card) => [value(c.title, l), runs(c, l), value(c.notes, l), c.scene, !!c.custom]
   if (
     a.cards.some((card, i) => card.layout !== (b.cards.find((c) => c.id === card.id) ?? b.cards[i])?.layout)
   )

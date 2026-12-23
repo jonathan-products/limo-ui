@@ -125,3 +125,68 @@
     color: CanvasText;
   }
 }
+/* Compact editors keep a landscape thumbnail, with a larger text scale. */
+@container (min-width:270px) and (max-width:520px) {
+  .pr-page > .pr-slide .pr-slide-text {
+    font-size: calc(3.25cqw * var(--fit, 1));
+    line-height: 1.25;
+  }
+  .pr-page > .pr-slide .pr-slide-title {
+    font-size: calc(8.9cqw * var(--fit, 1));
+  }
+  .pr-page > .pr-slide .pr-kicker {
+    font-size: 2.5cqw;
+  }
+  .pr-page > .pr-slide .pr-folio {
+    font-size: 1.7cqw;
+  }
+}
+@container (aspect-ratio < 4/5) {
+  .pr-app[data-preview="true"] .pr-page {
+    width: min(100%, calc((100cqh - 60px) * 2 / 3));
+  }
+  .pr-show-slide {
+    width: min(100cqw, calc(100cqh * 2 / 3));
+    aspect-ratio: 2/3;
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-slide {
+    aspect-ratio: 2/3;
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-slide .pr-copy {
+    inset: 54% 8% 10%;
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-slide .pr-art {
+    inset: 0 0 54%;
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-slide[data-layout="inset"] .pr-art {
+    inset: 4% 9% 55%;
+    border-radius: 40cqw 40cqw 3cqw 3cqw;
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-slide[data-layout="full"] .pr-art {
+    inset: 0;
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-slide[data-layout="full"] .pr-art::after {
+    background: linear-gradient(0deg, #080824fa 0%, #080824ba 48%, transparent 88%);
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-slide-title {
+    font-size: calc(11cqw * var(--fit, 1));
+    line-height: 1.14;
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-slide-text {
+    font-size: calc(4.8cqw * var(--fit, 1));
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-kicker {
+    font-size: 3.7cqw;
+    top: 48%;
+    left: 8%;
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-kicker svg {
+    width: 5cqw;
+    height: 5cqw;
+  }
+  :is(.pr-show-slide, .pr-app[data-preview="true"] .pr-page) .pr-folio {
+    left: 8%;
+    bottom: 5%;
+    font-size: 2.75cqw;
+  }
+}
