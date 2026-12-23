@@ -10,7 +10,9 @@ export default defineConfig((env) => {
       include: ["site/cases/multica/*.test.tsx"],
       coverage: {
         ...root.test?.coverage,
-        include: ["site/cases/multica/{dispatch,MulticaCase,Board,Inspector,Team}.{ts,tsx}"],
+        include: [
+          "site/cases/multica/{dispatch,MulticaCase,Board,Inspector,Team,RunDetails,words,teamWords}.{ts,tsx}",
+        ],
         reportsDirectory: "coverage/multica",
       },
     },

@@ -10,8 +10,20 @@ function theme() {
 }
 theme()
 mode.addEventListener("change", theme)
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <MulticaCase />
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById("root")!)
+function renderPreview() {
+  const locale = location.hash === "#zh-CN" ? "zh-CN" : "en"
+  document.documentElement.lang = locale
+  document.title =
+    locale === "zh-CN"
+      ? "Tandem · 灵感来自 Multica 的团队工作区"
+      : "Tandem · Multica-inspired team workspace"
+  root.render(
+    <StrictMode>
+      <h1 className="limo-visually-hidden">{document.title}</h1>
+      <MulticaCase locale={locale} />
+    </StrictMode>,
+  )
+}
+renderPreview()
+window.addEventListener("hashchange", renderPreview)

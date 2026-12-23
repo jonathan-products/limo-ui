@@ -1,3 +1,6 @@
+import { brief, issueTitle, say, statement, type Locale } from "./words"
+import { PlanTable, WorkSteps, StageTimes } from "./RunDetails"
+import type { Issue } from "./dispatch"
 import { useLayoutEffect, useRef, type RefObject } from "react"
 import {
   AdaptiveHeight,
@@ -13,18 +16,30 @@ import { ArrowRight, FastForward, RadioTower } from "lucide-react"
 import { agentOptions, Face, State, type Workspace } from "./Board"
 import { current, keyOf, owner, profile, stages, type Desk, type Run } from "./dispatch"
 
-export function Delivery({ run }: { run: Run }) {
+export function Delivery({
+  run,
+  locale,
+  issue,
+  desk,
+}: {
+  run: Run
+  locale: Locale
+  issue: Issue
+  desk: Desk
+}) {
+  if (locale === "zh-CN") return <PlanTable issue={issue} run={run} desk={desk} />
   return <DiffViewer label={"Acceptance plan v" + run.revision} before={run.before} after={run.output!} />
 }
-function stepsFor(run: Run, desk: Desk): TaskStep[] {
+function stepsFor(run: Run, desk: Desk, locale: Locale): TaskStep[] {
+  const t = (v: string) => say(locale, v)
   const agent = profile(run.agent)
   const parent = desk.runs.find((r) => r.id === run.parent)
   const context = parent
-    ? "Continues run " + parent.id + " by " + parent.agent + " · " + parent.state
-    : "Start from the issue brief."
+    ? statement(locale, "prior", parent.agent, parent.id) + " · " + t(parent.state)
+    : t("Start from the issue brief.")
   return stages.map((label, index) => ({
     id: String(index),
-    label,
+    label: t(label),
     status:
       run.ticks >= (index + 1) * 10
         ? "complete"
@@ -35,91 +50,134 @@ function stepsFor(run: Run, desk: Desk): TaskStep[] {
             : run.state === "Running"
               ? "running"
               : "pending",
-    details: [context, agent.task, agent.check][index],
+    details: [context, t(agent.task), t(agent.check)][index],
   }))
 }
 function Execution({
+  locale,
+  issue,
   run,
   desk,
   send,
   history,
-}: { run: Run; history: boolean } & Pick<Workspace, "desk" | "send">) {
+}: { run: Run; history: boolean; issue: Issue } & Pick<Workspace, "desk" | "send" | "locale">) {
+  const t = (v: string) => say(locale, v)
   const agent = profile(run.agent)
   const offline = desk.offline.includes(run.agent)
-  const steps = stepsFor(run, desk)
+  const steps = stepsFor(run, desk, locale)
+  const parent = desk.runs.find((r) => r.id === run.parent)
   const id = run.id
   const active = !history
+  const pause = active && run.state === "Running" ? () => send({ type: "pause", run: id }) : undefined
+  const resume = active && run.state === "Paused" ? () => send({ type: "resume", run: id }) : undefined
+  const retry = active && run.state === "Failed" ? () => send({ type: "retry", run: id }) : undefined
+  const heading = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    // Recover focus when a completed, retried or reviewed action disappears.
+    if (document.activeElement === document.body) heading.current?.focus()
+  }, [id, run.state])
   return (
     <>
-      <div className="td-line">
+      <div className="td-line" tabIndex={-1} ref={heading}>
         <strong className="td-run">
           <Face name={run.agent} />
-          {run.agent} · Run {id}
+          {run.agent} · {t("Run")} {id}
         </strong>
-        <State run={run} />
+        <State locale={locale} run={run} />
       </div>
-      <AITask
-        key={id}
-        title={agent.host}
-        icon={<RadioTower size={16} />}
-        steps={steps}
-        paused={run.state === "Paused"}
-        onPause={active && run.state === "Running" ? () => send({ type: "pause", run: id }) : undefined}
-        onResume={active && run.state === "Paused" ? () => send({ type: "resume", run: id }) : undefined}
-        onRetry={active && run.state === "Failed" ? () => send({ type: "retry", run: id }) : undefined}
-      />
+      {parent && (
+        <div className="td-previous">
+          <Face name={parent.agent} />
+          <span>
+            {parent.agent} · {t("Run")} {parent.id} <ArrowRight size={12} /> {run.agent}
+          </span>
+          <span>
+            {t(parent.state)} · {parent.ticks}s
+          </span>
+        </div>
+      )}
+      {locale === "zh-CN" ? (
+        <WorkSteps
+          key={id}
+          run={run}
+          steps={steps}
+          host={agent.host}
+          pause={pause}
+          resume={resume}
+          retry={retry}
+        />
+      ) : (
+        <AITask
+          key={id}
+          title={agent.host}
+          icon={<RadioTower size={16} />}
+          steps={steps}
+          paused={run.state === "Paused"}
+          onPause={pause}
+          onResume={resume}
+          onRetry={retry}
+        />
+      )}
       {active && run.state === "Running" && (
         <div className="td-line">
           <span>
-            Step {Math.floor(run.ticks / 10) + 1} of 3 · {run.ticks}s
+            {statement(locale, "stage", Math.floor(run.ticks / 10) + 1)} · {run.ticks}s
           </span>
           <Button size="sm" variant="secondary" onClick={() => send({ type: "advance", run: id })}>
             <FastForward size={14} />
-            Next stage
+            {t("Next stage")}
           </Button>
         </div>
       )}
       {run.state === "Failed" && (
-        <p role="alert">Report fixture missing. {active && "Retry to rebuild it from local samples."}</p>
+        <p role="alert">
+          {t("Report fixture missing.")} {active && t("Retry to rebuild it from local samples.")}
+        </p>
       )}
       {run.state === "Queued" && (
         <div className="td-line">
           {offline ? (
             <>
-              <span>{agent.host} is offline.</span>
+              <span>{statement(locale, "offline", agent.host)}</span>
               <Button onClick={() => send({ type: "power", agent: run.agent })}>
-                Connect {agent.host}
+                {t("Connect")} {agent.host}
               </Button>
             </>
           ) : (
-            <span>Waiting for {run.agent} to finish the current run.</span>
+            <span>{statement(locale, "waiting", run.agent)}</span>
           )}
         </div>
       )}
       {run.output && (
         <>
-          <strong>Acceptance plan · v{run.revision}</strong>
-          <Delivery run={run} />
+          <strong>
+            {t("Acceptance plan")} · v{run.revision}
+          </strong>
+          <Delivery run={run} locale={locale} issue={issue} desk={desk} />
           {active && run.state === "Review" && (
             <div className="td-line">
               <Button variant="secondary" onClick={() => send({ type: "reject", run: id })}>
-                Reject & redo
+                {t("Reject & redo")}
               </Button>
-              <Button onClick={() => send({ type: "approve", run: id })}>Approve</Button>
+              <Button onClick={() => send({ type: "approve", run: id })}>{t("Approve")}</Button>
             </div>
           )}
         </>
       )}
-      <RunTrace
-        key={"trace" + id}
-        title={"Run " + id + " · Work time"}
-        spans={steps.map((s, i) => ({
-          ...s,
-          name: stages[i],
-          startMs: i * 10000,
-          durationMs: Math.min(10, Math.max(0, run.ticks - i * 10)) * 1000,
-        }))}
-      />
+      {locale === "zh-CN" ? (
+        <StageTimes key={"times" + id} steps={steps} run={run} />
+      ) : (
+        <RunTrace
+          key={"trace" + id}
+          title={"Run " + id + " · Work time"}
+          spans={steps.map((s, i) => ({
+            ...s,
+            name: stages[i],
+            startMs: i * 10000,
+            durationMs: Math.min(10, Math.max(0, run.ticks - i * 10)) * 1000,
+          }))}
+        />
+      )}
     </>
   )
 }
@@ -131,7 +189,8 @@ interface Props extends Workspace {
   close: () => void
   finalFocus: RefObject<HTMLElement | null>
 }
-export function Inspector({ desk, send, inspect, selected, open, close, finalFocus }: Props) {
+export function Inspector({ locale, desk, send, inspect, selected, open, close, finalFocus }: Props) {
+  const t = (v: string) => say(locale, v)
   const issue = desk.issues.find((i) => i.id === selected.issue)!
   const latest = current(desk, issue.id)
   const run = selected.run ? desk.runs.find((r) => r.id === selected.run) : latest
@@ -147,9 +206,9 @@ export function Inspector({ desk, send, inspect, selected, open, close, finalFoc
   return (
     <Drawer
       ref={drawer}
-      title={keyOf(issue.id) + " / " + issue.project}
+      title={keyOf(issue.id) + " / " + t(issue.project)}
       className="td-panel"
-      closeLabel="Close issue"
+      closeLabel={t("Close issue")}
       open={open}
       onOpenChange={(next) => {
         if (!next) close()
@@ -159,21 +218,21 @@ export function Inspector({ desk, send, inspect, selected, open, close, finalFoc
     >
       <div className="td-detail">
         <h2 ref={anchor} tabIndex={-1}>
-          {issue.title}
+          {issueTitle(locale, issue)}
         </h2>
-        <p>{issue.check}</p>
+        <p>{brief(locale, issue)}</p>
         {history ? (
           <Button variant="secondary" onClick={() => inspect(issue.id)}>
-            View current issue <ArrowRight size={14} />
+            {t("View current issue")} <ArrowRight size={14} />
           </Button>
         ) : (
           run?.state !== "Approved" && (
             <label className="td-field">
-              {run ? "Hand off to" : "Assign agent"}
+              {t(run ? "Hand off to" : "Assign agent")}
               <Select
-                aria-label="Issue agent"
+                aria-label={t("Issue agent")}
                 value={owner(desk, issue.id)}
-                options={[{ value: "Unassigned", label: "Unassigned" }, ...agentOptions]}
+                options={[{ value: "Unassigned", label: t("Unassigned") }, ...agentOptions]}
                 onValueChange={(to) => send({ type: "move", id: issue.id, to })}
               />
             </label>
@@ -181,17 +240,17 @@ export function Inspector({ desk, send, inspect, selected, open, close, finalFoc
         )}
         <AdaptiveHeight contentClassName="td-detail">
           <div role="status" className="limo-visually-hidden">
-            {run ? run.agent + " · " + run.state : "Unassigned"}
+            {run ? run.agent + " · " + t(run.state) : t("Unassigned")}
           </div>
           {run ? (
-            <Execution run={run} desk={desk} send={send} history={history} />
+            <Execution locale={locale} issue={issue} run={run} desk={desk} send={send} history={history} />
           ) : (
-            <p>Pick an agent to start a run. Offline work waits in the queue.</p>
+            <p>{t("Pick an agent to start a run. Offline work waits in the queue.")}</p>
           )}
         </AdaptiveHeight>
         {runs.length > 1 && (
           <section className="td-detail">
-            <strong>Issue history</strong>
+            <strong>{t("Issue history")}</strong>
             {runs
               .slice()
               .reverse()
@@ -204,8 +263,8 @@ export function Inspector({ desk, send, inspect, selected, open, close, finalFoc
                   onClick={() => inspect(issue.id, r.id)}
                 >
                   <Face name={r.agent} />
-                  Run {r.id} · {r.agent}
-                  <State run={r} />
+                  {t("Run")} {r.id} · {r.agent}
+                  <State locale={locale} run={r} />
                 </button>
               ))}
           </section>

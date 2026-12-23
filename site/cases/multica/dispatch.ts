@@ -49,6 +49,7 @@ export interface Run {
   state: Status
   ticks: number
   parent?: number
+  released?: "Handed off" | "Withdrawn"
   before: string
   output?: string
   revision: number
@@ -100,7 +101,7 @@ export function current(desk: Desk, id: number) {
     .slice()
     .reverse()
     .find((r) => r.issue === id)
-  return run?.state === "Withdrawn" ? undefined : run
+  return (run?.released ?? run?.state) === "Withdrawn" ? undefined : run
 }
 export const owner = (desk: Desk, id: number) => current(desk, id)?.agent ?? lanes[0]
 export const profile = (agent: string) => team.find((a) => a.name === agent)!
@@ -206,8 +207,22 @@ function assign(desk: Desk, issue: Issue, to: string) {
   const old = current(desk, issue.id)
   if (!lanes.includes(to) || to === owner(desk, issue.id) || old?.state === "Approved") return desk
   const agent = profile(to)
-  const closed = old ? update(desk, old, agent ? "Handed off" : "Withdrawn") : desk
-  return agent ? schedule(launch(closed, issue, agent.name)) : closed
+  const released = agent ? "Handed off" : "Withdrawn"
+  const closed = old
+    ? {
+        ...desk,
+        runs: desk.runs.map((r): Run =>
+          r !== old
+            ? r
+            : {
+                ...r,
+                released,
+                state: r.state === "Failed" ? r.state : released,
+              },
+        ),
+      }
+    : desk
+  return schedule(agent ? launch(closed, issue, agent.name) : closed)
 }
 
 export function reduce(desk: Desk, action: Action): Desk {

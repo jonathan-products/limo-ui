@@ -51,3 +51,26 @@ it("validates new work and ignores nonexistent destinations", () => {
   expect(move(initial, 214, "unknown")).toBe(initial)
   expect(current(create("  Screen reader pass  "), 215)?.state).toBe("Queued")
 })
+it("starts the next run immediately when the last running job is withdrawn", () => {
+  const paused = reduce(initial, { type: "pause", run: 7 })
+  const back = move(paused, 211, "Unassigned")
+  expect(current(back, 206)?.state).toBe("Running")
+})
+it("keeps the failed run and its diagnosis intact after reassignment", () => {
+  const next = move(initial, 207, "Echo")
+  expect(next.runs[4].state).toBe("Failed")
+  expect(current(next, 207)?.parent).toBe(5)
+  const back = move(initial, 207, "Unassigned")
+  expect(back.runs[4].state).toBe("Failed")
+  expect(current(back, 207)).toBeUndefined()
+})
+
+it("pairs both dictionaries and covers all seeded plans without changing identifiers", async () => {
+  const { dictionary, issueTitle, brief, say } = await import("./words")
+  expect(Object.keys(dictionary.en)).toEqual(Object.keys(dictionary["zh-CN"]))
+  for (const item of initial.issues) {
+    expect(issueTitle("zh-CN", item)).toMatch(/[一-鿿]/)
+    expect(brief("zh-CN", item)).toMatch(/[一-鿿]/)
+  }
+  expect(say("zh-CN", "Mica")).toBe("Mica")
+})

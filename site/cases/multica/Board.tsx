@@ -1,7 +1,9 @@
+import { issueTitle, say, type Locale } from "./words"
 import { type CSSProperties, type Dispatch } from "react"
 import { Button, EmptyState, KanbanBoard } from "@limo-ui/react"
 import {
   ArrowRightLeft,
+  ChevronDown,
   CheckCheck,
   CircleAlert,
   CircleDashed,
@@ -55,9 +57,10 @@ export function Face({ name }: { name: string }) {
     <span aria-hidden="true" className="td-face" style={{ backgroundImage: icons[lanes.indexOf(name)] }} />
   )
 }
-export const options = (values: string[]) => values.map((value) => ({ value, label: value }))
+export const options = (values: string[], locale: Locale) =>
+  values.map((value) => ({ value, label: say(locale, value) }))
 export const agentOptions = team.map((a) => ({ value: a.name, label: a.name + " · " + a.host }))
-export function State({ run }: { run?: Run }) {
+export function State({ run, locale }: { run?: Run; locale: Locale }) {
   const status = run?.state ?? "Ready"
   const Icon =
     status === "Running"
@@ -76,45 +79,52 @@ export function State({ run }: { run?: Run }) {
   return (
     <span className="td-state" data-status={status}>
       <Icon size={13} />
-      {status}
+      {say(locale, status)}
     </span>
   )
 }
 export interface Workspace {
+  locale: Locale
   desk: Desk
   send: Dispatch<Action>
   inspect: (issue: number, run?: number) => void
 }
-function CardBody({ desk, issue, inspect }: Pick<Workspace, "desk" | "inspect"> & { issue: Issue }) {
+function CardBody({
+  desk,
+  issue,
+  inspect,
+  locale,
+}: Pick<Workspace, "desk" | "inspect" | "locale"> & { issue: Issue }) {
+  const t = (v: string) => say(locale, v)
   const run = current(desk, issue.id)
   const parent = desk.runs.find((r) => r.id === run?.parent)
   const waiting = run?.state === "Queued"
   const hint = !run
-    ? "Choose an agent"
+    ? "Ready for dispatch"
     : run.state === "Failed"
       ? "Missing report fixture"
       : run.state === "Review"
-        ? "Acceptance plan · v" + run.revision
+        ? t("Acceptance plan") + " · v" + run.revision
         : waiting
           ? desk.offline.includes(run.agent)
-            ? profile(run.agent).host + " offline"
+            ? profile(run.agent).host + " " + t("Offline")
             : "Waiting for a slot"
           : stages[Math.floor(run.ticks / 10)]
   return (
     <button type="button" className="td-ticket" data-ticket={issue.id} onClick={() => inspect(issue.id)}>
       <span className="td-line">
         <span className="td-key">{keyOf(issue.id)}</span>
-        <State run={run} />
+        <State locale={locale} run={run} />
       </span>
-      <strong>{issue.title}</strong>
+      <strong>{issueTitle(locale, issue)}</strong>
       <span className="td-hint">
         {parent && parent.agent !== run?.agent && (
-          <span title={"From " + parent.agent}>
+          <span title={t("From") + " " + parent.agent}>
             <Face name={parent.agent} />
             <ArrowRightLeft size={12} />
           </span>
         )}
-        {hint}
+        {t(hint)}
       </span>
       {run && (run.state === "Running" || run.state === "Paused") && (
         <span aria-hidden className="td-meter">
@@ -122,32 +132,37 @@ function CardBody({ desk, issue, inspect }: Pick<Workspace, "desk" | "inspect"> 
         </span>
       )}
       <span className="td-project" data-project={issue.project}>
-        {issue.project}
+        {t(issue.project)}
+      </span>
+      <span aria-hidden className="td-move">
+        {t(run ? "Hand off" : "Assign")} <ChevronDown size={14} />
       </span>
     </button>
   )
 }
 
 export function Board({
+  locale,
   desk,
   send,
   inspect,
   issues,
   clear,
-}: Workspace & { issues: Issue[]; clear: () => void }) {
+  lane,
+}: Workspace & { issues: Issue[]; clear: () => void; lane: string }) {
   if (!issues.length)
     return (
       <EmptyState
         icon={<Inbox />}
-        title="No matching issues"
-        action={<Button onClick={clear}>Clear filters</Button>}
+        title={say(locale, "No matching issues")}
+        action={<Button onClick={clear}>{say(locale, "Clear filters")}</Button>}
       />
     )
   const columns = lanes.map((id, i) => ({
     id,
     title:
-      id +
-      (i ? " · " + profile(id).role : "") +
+      say(locale, id) +
+      (i ? " · " + say(locale, profile(id).role) : "") +
       "  (" +
       issues.filter((issue) => owner(desk, issue.id) === id).length +
       ")",
@@ -156,18 +171,19 @@ export function Board({
     id: String(issue.id),
     title: keyOf(issue.id),
     columnId: owner(desk, issue.id),
-    description: <CardBody desk={desk} issue={issue} inspect={inspect} />,
+    description: <CardBody locale={locale} desk={desk} issue={issue} inspect={inspect} />,
   }))
   return (
     <div
       className="td-board"
+      data-lane={lanes.indexOf(lane)}
       style={Object.fromEntries(icons.map((icon, i) => ["--td-icon-" + i, icon])) as CSSProperties}
     >
       <KanbanBoard
         columns={columns}
         cards={cards}
-        emptyLabel="No open issues"
-        moveLabel={(card) => "Assign " + card.title}
+        emptyLabel={say(locale, "No open issues")}
+        moveLabel={(card) => say(locale, "Assign") + " " + card.title}
         onMove={(id, to) => send({ type: "move", id: Number(id), to })}
       />
     </div>

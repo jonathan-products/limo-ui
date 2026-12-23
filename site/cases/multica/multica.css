@@ -315,7 +315,7 @@
 .td-ticket {
   display: flex;
   width: 100%;
-  min-height: 155px;
+  min-height: 168px;
   flex-direction: column;
   align-items: stretch;
   padding: 14px 15px 12px;
@@ -334,7 +334,7 @@
 }
 .td-key {
   font:
-    500 11px/1.5 ui-monospace,
+    530 12px/1.5 ui-monospace,
     monospace;
   white-space: nowrap;
 }
@@ -395,19 +395,117 @@
   color: var(--td-ink);
   font-weight: 500;
 }
-.td-board .limo-planning-select {
+/* Keep the native picker and its whole touch target over the short action label. */
+.td-board .limo-planning-select,
+.td-move {
   position: absolute;
-  bottom: 5px;
-  inset-inline-end: 9px;
-  width: 100px;
+  inset-inline-end: 6px;
+  bottom: 0;
+  min-height: 44px;
+  width: 86px;
   margin: 0;
-  border: 0;
-  background: transparent;
+}
+.td-board .limo-planning-select {
+  opacity: 0;
   cursor: pointer;
+}
+.td-move {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
   font-size: 12px;
+  font-weight: 530;
+  color: var(--td-ink);
+}
+.td-board .limo-card:has(select:focus-visible) .td-move {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -3px;
+  border-radius: 9px;
+}
+.td-board .limo-card:has(select:is(:hover, :focus-visible)) .td-move {
+  color: var(--td-accent);
+  text-decoration: underline;
+}
+.td-tools,
+.td-filter,
+.td-previous {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.td-tools .limo-select {
+  width: 142px;
+  flex: none;
+}
+.td-tools .limo-adorned-input {
+  min-width: 0;
+}
+.td-filter small {
   color: var(--limo-muted);
-  text-align: end;
-  padding: 0 3px;
+  font-size: 12px;
+}
+.td-tools .td-filter small {
+  display: none;
+}
+.td-board[data-lane="0"] section:not(:nth-child(1)),
+.td-board[data-lane="1"] section:not(:nth-child(2)),
+.td-board[data-lane="2"] section:not(:nth-child(3)),
+.td-board[data-lane="3"] section:not(:nth-child(4)) {
+  display: none;
+}
+.td-board:not([data-lane="-1"]) .limo-kanban {
+  grid-template-columns: minmax(0, 1fr);
+}
+.td-board:not([data-lane="-1"]) ul {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+}
+.td-previous {
+  background: var(--td-wash);
+  border-radius: 7px;
+  flex-wrap: wrap;
+  padding: 9px 10px;
+  font-size: 12px;
+}
+.td-previous > span:last-child {
+  margin-inline-start: auto;
+  color: var(--limo-muted);
+}
+:is(.td-case, .td-panel) .limo-diff-table td:last-child {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+:is(.td-case, .td-panel) .limo-diff-table :is(th, td) {
+  padding: 5px;
+  vertical-align: top;
+  font-size: 12px;
+}
+.td-panel .td-line:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+.td-panel .limo-task {
+  --limo-radius-xl: 13px;
+  box-shadow: var(--limo-shadow-sm);
+}
+.td-panel .limo-task-head button {
+  width: 30px;
+  height: 30px;
+  background: var(--limo-subtle);
+}
+.td-panel .td-line strong {
+  font-size: 14px;
+}
+.td-panel .td-line .td-run {
+  gap: 7px;
+}
+.td-panel .td-line .td-face {
+  width: 25px;
+  height: 25px;
+}
+.td-panel .limo-trace {
+  --limo-radius-xl: 12px;
 }
 .td-panel.limo-drawer {
   width: min(100%, 490px);
@@ -518,12 +616,17 @@
   .td-top .limo-button:last-child {
     margin-inline-start: auto;
   }
+  .td-tools .limo-select {
+    width: 119px;
+  }
   .td-head {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     margin: 16px 0;
     gap: 14px;
   }
   .td-head .limo-adorned-input {
+    width: 100%;
     max-width: none;
   }
   .td-ticket {
@@ -533,9 +636,6 @@
     padding: 0;
     border: 0;
     background: none;
-  }
-  .td-panel.limo-drawer {
-    padding: 16px;
   }
 }
 @media (pointer: coarse) {
@@ -556,14 +656,97 @@
   :is(.td-case, .td-panel) :is(.limo-input, .limo-planning-select) {
     font-size: 16px;
   }
-  .td-board .limo-planning-select {
-    bottom: 0;
-    width: 130px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .td-case .td-meter > span,
   .td-board .limo-kanban-column .limo-card {
     transition: none;
+  }
+}
+
+@media (max-width: 570px) {
+  .td-panel.limo-drawer {
+    padding: 16px;
+    gap: 12px;
+  }
+  .td-panel .td-detail {
+    gap: 12px;
+  }
+  .td-panel .td-detail h2 {
+    font-size: 19px;
+  }
+  .td-panel .limo-diff-table th:not(:last-child) {
+    font-size: 11px;
+  }
+}
+@media (pointer: coarse) {
+  .td-panel .limo-task summary,
+  .td-case .limo-tool-approval-details summary {
+    min-height: 44px;
+  }
+  .td-case .td-tools .limo-select {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .td-case .td-state,
+  .td-panel .td-state,
+  .td-nav button[aria-current] {
+    border: 1px solid currentColor;
+  }
+  .td-board .limo-card:has(select:focus-visible) .td-move {
+    outline-color: Highlight;
+  }
+}
+.td-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--td-line);
+  border-radius: 12px;
+}
+.td-steps .limo-accordion-trigger {
+  min-height: 44px;
+  font-weight: 500;
+  font-size: 13px;
+  padding-inline: 0;
+}
+.td-steps .limo-accordion-trigger .td-line {
+  flex: 1;
+}
+.td-steps small {
+  font-size: 12px;
+  color: var(--limo-muted);
+}
+.td-changes .limo-data-table {
+  table-layout: fixed;
+  width: 100%;
+}
+.td-changes .limo-data-table :is(td, th):first-child {
+  width: 34px;
+  color: var(--limo-muted);
+}
+.td-changes ins,
+.td-changes del {
+  display: block;
+  padding: 3px 5px;
+  border-radius: 4px;
+}
+.td-changes ins {
+  background: color-mix(in srgb, var(--limo-success) 10%, transparent);
+  color: var(--limo-success);
+  text-decoration: none;
+}
+.td-changes del {
+  color: var(--limo-danger);
+}
+.td-case:lang(zh-CN) .td-ticket strong,
+.td-case:lang(zh-CN) h2 {
+  letter-spacing: 0;
+}
+@container tandem (max-width:570px) {
+  .td-case:lang(zh-CN) .td-tools .limo-select {
+    width: 119px;
   }
 }
