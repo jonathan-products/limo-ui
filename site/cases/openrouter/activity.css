@@ -233,6 +233,8 @@
   flex-wrap: wrap;
 }
 .br-log-hint {
+  border-block-end: 1px solid var(--br-edge);
+  padding-block-end: 14px;
   margin: 10px 0 16px;
   line-height: 1.5;
 }
@@ -243,11 +245,11 @@
 .br-log-snapshot {
   display: grid;
   gap: 10px;
-  border-block: 1px solid var(--br-edge);
-  padding-block: 16px;
+  border-block-start: 1px solid var(--br-edge);
+  padding-block-start: 16px;
 }
 .br-log .br-log-snapshot {
-  margin-block-end: 18px;
+  margin-block-start: 18px;
 }
 .br-log-snapshot div {
   display: grid;

@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react"
 import { Button, Dialog, Input, UsageBudget } from "@limo-ui/react"
 import { Activity as Pulse, Layers, Pencil, Route, Wallet } from "lucide-react"
 import { useLocale, type Locale } from "../../i18n"
@@ -18,6 +18,7 @@ function useLab(locale: Locale) {
   const [query, setQuery] = useState("")
   const [sort, setSort] = useState<Sort>("default")
   const [panel, setPanel] = useState<"catalog" | "route" | "activity">("catalog")
+  const reveal = useRef(false)
   const [selected, select] = useState(s.records.at(-1)!.id)
   const [editing, edit] = useState(false)
   const busy = !!s.active
@@ -46,6 +47,7 @@ function useLab(locale: Locale) {
   useEffect(() => {
     if (!s.active) return
     const id = s.active.id
+    select(id)
     const handle = window.setInterval(() => send({ type: "tick", id }), 850)
     return () => window.clearInterval(handle)
   }, [s.active])
@@ -67,6 +69,12 @@ function useLab(locale: Locale) {
     setPanel,
     selected,
     select,
+    reveal,
+    inspect: (id: number) => {
+      reveal.current = true
+      select(id)
+      setPanel("activity")
+    },
     editing,
     edit,
     load,
@@ -99,13 +107,26 @@ function Budget({ lab }: { lab: Lab }) {
       title={t.budget}
       description={t.limitHelp}
       trigger={
-        <button className="br-wallet" disabled={lab.busy} aria-label={t.edit} title={t.edit}>
+        <button
+          className="br-wallet"
+          disabled={lab.busy}
+          aria-label={t.edit + " · " + t.budget + " " + money(spent) + " / " + money(config.limit)}
+          title={t.edit}
+        >
           <Wallet size={17} />
           <span>{t.budget}</span>
           <strong data-over={spent > config.limit}>
             {money(spent)} / {money(config.limit)}
           </strong>
           <Pencil size={13} />
+          <span aria-hidden className="br-balance">
+            <i
+              style={{
+                width: Math.min(100, (100 * spent) / Math.max(1, config.limit)) + "%",
+                background: spent > config.limit ? "var(--br-red)" : undefined,
+              }}
+            />
+          </span>
         </button>
       }
     >
@@ -166,9 +187,25 @@ export function OpenRouterCase({ locale }: { locale?: Locale } = {}) {
   const lab = useLab(locale ?? site.locale)
   const { t, panel, setPanel, records, busy, selected, select, load, config } = lab
   const scroll = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (scroll.current) scroll.current.scrollTop = 0
-  }, [panel, lab.item?.id])
+  const receiptId = lab.item?.id
+  useLayoutEffect(() => {
+    const root = scroll.current
+    if (!root) return
+    if (panel === "activity" && lab.reveal.current) {
+      lab.reveal.current = false
+      const details = root.querySelector<HTMLElement>(".br-log-detail")
+      details?.focus({ preventScroll: true })
+      if (
+        details &&
+        details.getBoundingClientRect().top > root.getBoundingClientRect().top + root.clientHeight / 2
+      ) {
+        details.scrollIntoView({ block: "start" })
+      } else root.scrollTop = 0
+    } else if (receiptId || panel === "activity") root.scrollTop = 0
+  }, [panel, receiptId, lab.reveal])
+  useLayoutEffect(() => {
+    if (panel !== "activity" && scroll.current) scroll.current.scrollTop = 0
+  }, [panel])
   return (
     <div className="br-app" lang={lab.locale}>
       <TopBar lab={lab} />
@@ -177,7 +214,13 @@ export function OpenRouterCase({ locale }: { locale?: Locale } = {}) {
           <div className="br-intro">
             <div>
               <h2>{panel === "activity" ? t.activity : t.title}</h2>
-              <p>{t.feeNote}</p>
+              <p>
+                <span className="br-mobile-note">
+                  {t.brand} · {t.fixture}
+                  <br />
+                </span>
+                {t.feeNote}
+              </p>
             </div>
             <Budget lab={lab} />
           </div>

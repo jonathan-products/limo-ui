@@ -82,7 +82,7 @@ function Filters({ lab }: { lab: Lab }) {
           value={query}
           onValueChange={setQuery}
           clearLabel={t.clear}
-          placeholder={t.query}
+          placeholder={t.find}
         />
         <Select
           size="sm"
@@ -100,6 +100,7 @@ function Filters({ lab }: { lab: Lab }) {
         />
       </div>
       <div className="br-filters" role="group" aria-label={t.ability}>
+        <span>{t.ability}</span>
         {abilities.map((a) => {
           const Icon = icons[a]
           return (
@@ -127,13 +128,14 @@ function Details({ lab, m }: { lab: Lab; m: Model }) {
       title={m.name}
       description={m.provider + " · " + m.abilities.map((a) => t[a]).join(" / ")}
       trigger={
-        <button className="br-name" aria-label={t.details + " " + m.name}>
+        <button className="br-name">
+          <span className="limo-visually-hidden">{t.details} </span>
           <Mark id={m.id} />
           <span>
             <strong>
               {m.name}
               <ChevronRight size={13} />
-            </strong>
+            </strong>{" "}
             <small>{m.provider}</small>
           </span>
         </button>
@@ -153,7 +155,7 @@ function Details({ lab, m }: { lab: Lab; m: Model }) {
             costs={(["input", "output"] as const).map((key) => ({
               id: key,
               label: t[key] + " × " + config[key].toLocaleString(lab.locale),
-              amount: config[key] * Math.round(m[key] * 1000),
+              amount: price(m.id, { ...config, [key === "input" ? "output" : "input"]: 0 }),
             }))}
           />
           <strong>
@@ -192,6 +194,7 @@ function Row({ lab, m }: { lab: Lab; m: Model }) {
         {m.latency} ms
       </span>
       <strong data-warning={!!reason}>
+        <small>{reason === "budget" ? t.ceiling : t.total}</small>
         {!valid ? "—" : reason === "context" ? t.badSize : money(price(m.id, config))}
       </strong>
       <button

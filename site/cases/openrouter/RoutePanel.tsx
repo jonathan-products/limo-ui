@@ -107,23 +107,23 @@ function Settings({ lab }: { lab: Lab }) {
         value={config.sort}
         onValueChange={(value) => update({ sort: value as Config["sort"] })}
       />
-      <AdaptiveHeight>
-        {queue.length ? (
-          <ol className="br-chain">
-            {queue.map((id, index) => (
-              <Candidate key={id} id={id} index={index} lab={lab} />
-            ))}
-          </ol>
-        ) : (
-          <div className="br-empty">
-            <h3>{t.noRoute}</h3>
-            <p>{t.pick}</p>
-            <Button size="sm" variant="secondary" onClick={() => update({ queue: initial.queue })}>
-              {t.resetRoute}
-            </Button>
-          </div>
-        )}
-      </AdaptiveHeight>
+
+      {queue.length ? (
+        <ol className="br-chain">
+          {queue.map((id, index) => (
+            <Candidate key={id} id={id} index={index} lab={lab} />
+          ))}
+        </ol>
+      ) : (
+        <div className="br-empty">
+          <h3>{t.noRoute}</h3>
+          <p>{t.pick}</p>
+          <Button size="sm" variant="secondary" onClick={() => update({ queue: initial.queue })}>
+            {t.resetRoute}
+          </Button>
+        </div>
+      )}
+
       <label className="br-setting">
         {t.fallback}
         <Switch checked={config.fallback} onCheckedChange={(fallback) => update({ fallback })} />
@@ -182,9 +182,9 @@ function Result({ lab, item }: { lab: Lab; item: RecordItem }) {
         {status}
       </h3>
       <p>{detail}</p>
-      <AdaptiveHeight>
-        {item.attempts.length > 0 && <Decision locale={lab.locale} item={item} />}
-      </AdaptiveHeight>
+
+      {item.attempts.length > 0 && <Decision locale={lab.locale} item={item} />}
+
       {busy ? (
         <Button variant="secondary" onClick={lab.stop}>
           <Square size={12} fill="currentColor" />
@@ -201,13 +201,7 @@ function Result({ lab, item }: { lab: Lab; item: RecordItem }) {
               {t.retry}
             </Button>
           )}
-          <Button
-            variant={ok ? "primary" : "secondary"}
-            onClick={() => {
-              lab.select(item.id)
-              lab.setPanel("activity")
-            }}
-          >
+          <Button variant={ok ? "primary" : "secondary"} onClick={() => lab.inspect(item.id)}>
             {t.view}
             <ArrowRight size={15} />
           </Button>
@@ -222,18 +216,22 @@ function Result({ lab, item }: { lab: Lab; item: RecordItem }) {
 }
 export function RoutePanel({ lab }: { lab: Lab }) {
   const panel = useRef<HTMLElement>(null)
-  const last = useRef(false)
   const active = !!lab.item
+  const wasResult = useRef(false)
   useEffect(() => {
-    if (active || last.current)
-      panel.current
-        ?.querySelector<HTMLButtonElement>(".br-result button, .br-run")
-        ?.focus({ preventScroll: true })
-    last.current = active
+    // Follow an action only when it unmounted. Never interrupt typing or a portal.
+    if ((active || wasResult.current) && document.activeElement === document.body) {
+      const target = panel.current?.querySelector<HTMLButtonElement>(".br-result button, .br-run")
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView?.({ block: "nearest" })
+    }
+    wasResult.current = active
   }, [active, lab.busy, lab.panel])
   return (
     <aside ref={panel} className="br-route" aria-label={lab.t.plan}>
-      {lab.item ? <Result lab={lab} item={lab.item} /> : <Settings lab={lab} />}
+      <AdaptiveHeight contentClassName="br-flow">
+        {lab.item ? <Result lab={lab} item={lab.item} /> : <Settings lab={lab} />}
+      </AdaptiveHeight>
     </aside>
   )
 }

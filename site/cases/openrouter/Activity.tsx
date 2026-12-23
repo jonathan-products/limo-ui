@@ -194,7 +194,6 @@ function Details({
         {t.help} <b>{money(limit)}</b>
       </p>
       <AdaptiveHeight>
-        <Snapshot item={item} locale={locale} />
         <div className="br-log-top">
           <h4>{t.decisions}</h4>
           <span>
@@ -202,6 +201,7 @@ function Details({
           </span>
         </div>
         <Decision locale={locale} item={item} />
+        <Snapshot item={item} locale={locale} />
       </AdaptiveHeight>
     </section>
   )
