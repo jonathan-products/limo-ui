@@ -52,6 +52,8 @@ jobs:
         env:
           LIMO_TEST_LIVE: "0"
         run: npm run e2e -- --workers=2
+      - name: Verify static guide pages
+        run: node --test tests/seo.test.mjs
       - name: Install and render the packed library in React 18.2 and 19
         run: npm run check:package
 

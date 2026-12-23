@@ -106,6 +106,9 @@ export default function Home() {
         </div>
       </section>
       <div className="home-more">
+        <a href={locale === "zh-CN" ? "https://limoui.com/zh-cn/guides/" : "https://limoui.com/guides/"}>
+          {t("Read component and case guides")} <ArrowRight size={16} />
+        </a>
         <a href="#/playground">
           {t("Open playground")} <ArrowRight size={16} />
         </a>
