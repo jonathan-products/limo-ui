@@ -222,10 +222,26 @@ function Row({ locale, item, chosen, open }: Selection & { chosen: boolean; open
   )
 }
 
-export function Activity({ locale, records, selected, select, ...actions }: ActivityProps) {
-  const t = activityCopy[locale]
+export function useActivityFilters() {
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<Filter>("all")
+  function reveal(item: RecordItem) {
+    if (!matches(item, filter, "")) setFilter("all")
+    if (!matches(item, "all", query)) setQuery("")
+  }
+  return { query, setQuery, filter, setFilter, reveal }
+}
+
+export function Activity({
+  locale,
+  records,
+  selected,
+  select,
+  controls,
+  ...actions
+}: ActivityProps & { controls: ReturnType<typeof useActivityFilters> }) {
+  const t = activityCopy[locale]
+  const { query, setQuery, filter, setFilter } = controls
   const detail = useRef<HTMLDivElement>(null)
   const rows = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLInputElement>(null)

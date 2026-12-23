@@ -7,7 +7,7 @@ import { parseLimit, parseTokens, reducer, startState, view, type Sort } from ".
 import { copy } from "./copy"
 import { Catalog } from "./Catalog"
 import { RoutePanel } from "./RoutePanel"
-import { Activity } from "./Activity"
+import { Activity, useActivityFilters } from "./Activity"
 import "./boreal.css"
 
 function useLab(locale: Locale) {
@@ -18,7 +18,8 @@ function useLab(locale: Locale) {
   const [query, setQuery] = useState("")
   const [sort, setSort] = useState<Sort>("default")
   const [panel, setPanel] = useState<"catalog" | "route" | "activity">("catalog")
-  const reveal = useRef(false)
+  const reveal = useRef<"receipt" | "edit" | null>(null)
+  const controls = useActivityFilters()
   const [selected, select] = useState(s.records.at(-1)!.id)
   const [editing, edit] = useState(false)
   const busy = !!s.active
@@ -40,7 +41,7 @@ function useLab(locale: Locale) {
   const load = (r: RecordItem, retry = false) => {
     const next: Config = { ...r.config, limit: config.limit, fault: retry ? "none" : r.config.fault }
     replace(next)
-    setQuery("")
+    if (!retry) reveal.current = "edit"
     setPanel("route")
     if (retry) send({ type: "begin", config: next })
   }
@@ -70,9 +71,11 @@ function useLab(locale: Locale) {
     selected,
     select,
     reveal,
-    inspect: (id: number) => {
-      reveal.current = true
-      select(id)
+    controls,
+    inspect: (item: RecordItem) => {
+      controls.reveal(item)
+      reveal.current = "receipt"
+      select(item.id)
       setPanel("activity")
     },
     editing,
@@ -191,8 +194,8 @@ export function OpenRouterCase({ locale }: { locale?: Locale } = {}) {
   useLayoutEffect(() => {
     const root = scroll.current
     if (!root) return
-    if (panel === "activity" && lab.reveal.current) {
-      lab.reveal.current = false
+    if (panel === "activity" && lab.reveal.current === "receipt") {
+      lab.reveal.current = null
       const details = root.querySelector<HTMLElement>(".br-log-detail")
       details?.focus({ preventScroll: true })
       if (
@@ -204,8 +207,16 @@ export function OpenRouterCase({ locale }: { locale?: Locale } = {}) {
     } else if (receiptId || panel === "activity") root.scrollTop = 0
   }, [panel, receiptId, lab.reveal])
   useLayoutEffect(() => {
-    if (panel !== "activity" && scroll.current) scroll.current.scrollTop = 0
-  }, [panel])
+    const root = scroll.current
+    if (!root || panel === "activity") return
+    root.scrollTop = 0
+    if (panel === "route" && lab.reveal.current === "edit") {
+      lab.reveal.current = null
+      const order = root.querySelector<HTMLElement>(".br-route-top h3")
+      order?.focus({ preventScroll: true })
+      order?.scrollIntoView?.({ block: "nearest" })
+    }
+  }, [panel, lab.reveal])
   return (
     <div className="br-app" lang={lab.locale}>
       <TopBar lab={lab} />
@@ -227,6 +238,7 @@ export function OpenRouterCase({ locale }: { locale?: Locale } = {}) {
           {panel === "activity" ? (
             <Activity
               locale={lab.locale}
+              controls={lab.controls}
               records={records}
               selected={selected}
               select={select}

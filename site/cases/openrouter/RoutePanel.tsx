@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import { AdaptiveHeight, Button, Dialog, Segmented, Select, Switch } from "@limo-ui/react"
 import {
   AlertCircle,
@@ -29,7 +29,17 @@ import {
   type RecordItem,
 } from "./engine"
 
-function Candidate({ lab, id, index }: { lab: Lab; id: ModelId; index: number }) {
+function Candidate({
+  lab,
+  id,
+  index,
+  remove,
+}: {
+  lab: Lab
+  id: ModelId
+  index: number
+  remove: () => void
+}) {
   const { config, t, update, valid } = lab
   const reason = valid && excluded(id, config, lab.spent)
   const name = model(id).name
@@ -66,10 +76,7 @@ function Candidate({ lab, id, index }: { lab: Lab; id: ModelId; index: number })
             </button>
           )
         })}
-        <button
-          aria-label={t.remove + " " + name + " · " + t.route}
-          onClick={() => update({ queue: flip(config.queue, id) })}
-        >
+        <button aria-label={t.remove + " " + name + " · " + t.route} className="br-remove" onClick={remove}>
           <X size={15} />
         </button>
       </div>
@@ -79,12 +86,28 @@ function Candidate({ lab, id, index }: { lab: Lab; id: ModelId; index: number })
 function Settings({ lab }: { lab: Lab }) {
   const { t, config, update, valid } = lab
   const queue = ordered(config)
+  const pending = useRef<number | null>(null)
+  const list = useRef<HTMLOListElement>(null)
+  const restore = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    if (pending.current === null) return
+    const next =
+      list.current?.querySelectorAll<HTMLButtonElement>(".br-remove")[
+        Math.min(pending.current, queue.length - 1)
+      ]
+    pending.current = null
+    ;(next ?? restore.current)?.focus()
+  }, [queue.length])
+  function changeQueue(next: ModelId[], index: number) {
+    pending.current = index
+    update({ queue: next })
+  }
   const first = queue.find((id, i) => (config.fallback || i === 0) && !excluded(id, config, lab.spent))
   return (
     <>
       <div className="br-route-top">
         <Route size={18} />
-        <h3>{t.plan}</h3>
+        <h3 tabIndex={-1}>{t.plan}</h3>
         <Dialog
           className="br-modal"
           title={t.help}
@@ -109,16 +132,22 @@ function Settings({ lab }: { lab: Lab }) {
       />
 
       {queue.length ? (
-        <ol className="br-chain">
+        <ol ref={list} className="br-chain">
           {queue.map((id, index) => (
-            <Candidate key={id} id={id} index={index} lab={lab} />
+            <Candidate
+              key={id}
+              id={id}
+              index={index}
+              lab={lab}
+              remove={() => changeQueue(flip(config.queue, id), index)}
+            />
           ))}
         </ol>
       ) : (
         <div className="br-empty">
           <h3>{t.noRoute}</h3>
           <p>{t.pick}</p>
-          <Button size="sm" variant="secondary" onClick={() => update({ queue: initial.queue })}>
+          <Button size="sm" variant="secondary" ref={restore} onClick={() => changeQueue(initial.queue, 0)}>
             {t.resetRoute}
           </Button>
         </div>
@@ -201,7 +230,7 @@ function Result({ lab, item }: { lab: Lab; item: RecordItem }) {
               {t.retry}
             </Button>
           )}
-          <Button variant={ok ? "primary" : "secondary"} onClick={() => lab.inspect(item.id)}>
+          <Button variant={ok ? "primary" : "secondary"} onClick={() => lab.inspect(item)}>
             {t.view}
             <ArrowRight size={15} />
           </Button>

@@ -1,9 +1,14 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import { expect, it, vi } from "vitest"
 import { LimoLocaleProvider } from "@limo-ui/react"
-import { Activity, Decision } from "./Activity"
+import { Activity as Ledger, Decision, useActivityFilters } from "./Activity"
 import { activityCopy } from "./activityCopy"
 import { initial, model, money, run, type Config } from "./engine"
+
+function Activity(props: Omit<ReturnType<typeof fixture>, "locale"> & { locale: "en" | "zh-CN" }) {
+  const controls = useActivityFilters()
+  return <Ledger {...props} controls={controls} />
+}
 
 function fixture() {
   const make = (id: number, change: Partial<Config>) => run(id, { ...initial, ...change }, 0)

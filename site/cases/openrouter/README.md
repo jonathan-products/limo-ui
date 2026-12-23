@@ -4,9 +4,9 @@ Boreal is an independent bilingual Limo UI example. Its six models, providers, p
 
 The [public catalog](https://openrouter.ai/models) informed the capability filters, model metadata and price comparison. [Routing preferences](https://openrouter.ai/docs/guides/routing/provider-selection), [model fallback](https://openrouter.ai/docs/guides/routing/model-fallbacks) and [usage accounting](https://openrouter.ai/docs/cookbook/administration/usage-accounting) informed the review workflow. The example pairs one fictional endpoint with each model. It omits load balancing across providers for the same model, streaming, discounts and provider-specific billing.
 
-## Integration handoff
+## Site registration
 
-Use the existing site locale provider. The optional locale prop defaults to useLocale().locale. Language and theme changes preserve the in-memory session, including pending work. The shared directory, roadmap, thumbnail and source registration belong to the integration change. Use a distinct thumbnail with three ranked model rows, a fallback arrow and one amount.
+Use the existing site locale provider. The optional locale prop defaults to useLocale().locale. Language and theme changes preserve the in-memory session, including pending work. Open `#/cases/openrouter` from Cases. Activity keeps its search and status when you return from Route lab. View record clears only filters that hide the receipt. Edit route focuses Routing order. Removing a model moves focus to the adjacent removal control or Restore sample route.
 
 ```ts
 // projects.ts

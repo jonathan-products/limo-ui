@@ -247,3 +247,76 @@ test("has accessible controls across the light catalog and dark usage ledger", a
     )
   }
 })
+
+test("route navigation keeps AA text contrast on the first frame in either theme", async ({ page }) => {
+  await enter(page)
+  const nav = page.locator(".br-head nav")
+  for (const theme of ["dark", "light"]) {
+    const minimum = await nav.evaluate(async (element, theme) => {
+      const ctx = document.createElement("canvas").getContext("2d")!
+      function luminance(color: string) {
+        ctx.fillStyle = color
+        ctx.fillRect(0, 0, 1, 1)
+        const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (v) => {
+          const value = v / 255
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+        })
+        return r * 0.2126 + g * 0.7152 + b * 0.0722
+      }
+      document.querySelector<HTMLButtonElement>(".case-toolbar button.micro")!.click()
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      if (document.documentElement.dataset.limoTheme !== theme) throw Error("Theme did not switch")
+      const bg = luminance(getComputedStyle(element.closest(".br-app")!).backgroundColor)
+      return Math.min(
+        ...Array.from(element.querySelectorAll("button"), (button) => {
+          const fg = luminance(getComputedStyle(button).color)
+          return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)
+        }),
+      )
+    }, theme)
+    expect(minimum).toBeGreaterThanOrEqual(4.5)
+  }
+})
+test("returns to a filtered request and reveals a new receipt outside the filter", async ({ page: p }) => {
+  await enter(p)
+  await button(p, "Activity").click()
+  const search = p.getByLabel("Search requests"),
+    status = p.getByLabel("Filter status")
+  await search.fill("#010")
+  await status.selectOption("failed")
+  await expect(p.locator(".br-log-row")).toHaveCount(1)
+  await button(p, "Route lab").click()
+  await button(p, "Activity").click()
+  expect(await search.inputValue()).toBe("#010")
+  expect(await status.inputValue()).toBe("failed")
+  await expect(p.locator(".br-log-panel")).toContainText("#010")
+  await button(p, "Route lab").click()
+  await button(p, "Run simulation").click()
+  await button(p, "View record").click()
+  await expect(p.locator(".br-log-detail")).toBeFocused()
+  await expect(p.locator(".br-log-panel")).toContainText("#014")
+})
+test("keyboard edit lands at routing order", async ({ page: p }) => {
+  await enter(p)
+  await button(p, "Activity").click()
+  await button(p, "Edit route").press("Enter")
+  const order = p.getByRole("heading", { name: "Routing order" })
+  await expect(order).toBeVisible()
+  expect(await order.evaluate((el) => el === document.activeElement)).toBe(true)
+  await expect(order).toBeInViewport()
+})
+test("keyboard removal follows the adjacent route and then restore", async ({ page: p }) => {
+  await enter(p)
+  const remove = p.locator(".br-chain").getByRole("button", { name: /^Remove / })
+  await expect(remove).toHaveCount(3)
+  for (const index of [1, 1, 0]) {
+    const count = await remove.count()
+    await remove.nth(index).press("Enter")
+    await expect(remove).toHaveCount(count - 1)
+    const next = count === 1 ? button(p, "Restore sample route") : remove.nth(Math.min(index, count - 2))
+    expect(await next.evaluate((el) => el === document.activeElement)).toBe(true)
+  }
+  await p.keyboard.press("Enter")
+  await expect(remove).toHaveCount(3)
+  await expect(remove.first()).toBeFocused()
+})

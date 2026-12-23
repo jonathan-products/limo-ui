@@ -54,8 +54,8 @@
   border: 0;
   border-radius: 7px;
   padding: 0;
+  /* Text must match the surface on the first frame of a theme change. */
   transition:
-    color var(--limo-fast),
     background-color var(--limo-fast),
     border-color var(--limo-fast);
 }
@@ -63,6 +63,7 @@
   opacity: 0.48;
   cursor: default;
 }
+.br-route-top h3:focus-visible,
 .br-app button:focus-visible {
   outline: 2px solid var(--br-blue);
   outline-offset: 2px;
