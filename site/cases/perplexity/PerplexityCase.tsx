@@ -56,13 +56,14 @@ function History({
           <Search size={15} />
           <Input
             type="search"
+            maxLength={320}
             placeholder="Search history"
             aria-label="Search history"
             value={filter}
             onValueChange={setFilter}
           />
         </div>
-        <h3>Recent research</h3>
+        <h2>Recent research</h2>
         <section ref={nav}>
           {rows.map((row) => (
             <button
@@ -70,7 +71,7 @@ function History({
               aria-current={row.id === id ? "page" : undefined}
               onClick={() => choose(row.id)}
             >
-              <span>{row.title}</span>
+              <span title={row.title}>{row.title}</span>
               {pending(row.turns.at(-1)) && (
                 <small>{row.turns.at(-1)?.paused ? "Paused" : "Running"}</small>
               )}
@@ -157,6 +158,7 @@ export function PerplexityCase() {
   const [overlay, setOverlay] = useState<"history" | "sources" | null>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const scroll = useRef<HTMLDivElement>(null)
+  const showSources = useRef<HTMLButtonElement>(null)
   const sidebar = useRef<HTMLDivElement>(null)
   const destination = useRef<HTMLElement | null>(null)
   const offsets = useRef<Record<number, number>>({})
@@ -218,13 +220,20 @@ export function PerplexityCase() {
     focus.current = "answer"
     update(keepDraft ? { ...next, draft: thread.draft } : next)
   }
-  function inspect(index: number, source: string | null, trigger: HTMLButtonElement) {
+  function claimFor(index: number, source: string | null) {
     const article = scroll.current?.querySelectorAll("article")[index]
-    const position = visibleDocs(thread.turns[index]).findIndex((d) => d.id === source)
-    const claim = article?.querySelectorAll<HTMLButtonElement>(".limo-inline-citation")
-    destination.current = article?.contains(trigger)
+    if (!source) return null
+    return (
+      Array.from(article?.querySelectorAll<HTMLElement>("[data-record]") ?? [])
+        .find((el) => el.dataset.record === source)
+        ?.querySelector("button") ?? article?.querySelector("h2")
+    )
+  }
+  function inspect(index: number, source: string | null, trigger: HTMLButtonElement) {
+    const claim = claimFor(index, source)
+    destination.current = trigger.closest("[data-record]")
       ? trigger
-      : (Array.from(claim ?? []).find((el) => el.textContent === "[" + (position + 1) + "]") ?? trigger)
+      : (claim ?? (scroll.current?.contains(trigger) ? trigger : showSources.current))
     update({ ...thread, selected: index, source })
     if (window.matchMedia("(max-width: 1099px)").matches) setOverlay("sources")
     else {
@@ -233,15 +242,33 @@ export function PerplexityCase() {
     }
   }
   function back() {
-    if (overlay) setOverlay(null)
-    else {
+    const target = destination.current
+    const claim =
+      target?.isConnected &&
+      target.closest("article") === scroll.current?.querySelectorAll("article")[thread.selected] &&
+      target.closest("[data-record]")?.getAttribute("data-record") === thread.source
+        ? target
+        : claimFor(thread.selected, thread.source)
+    destination.current = claim ?? showSources.current
+    if (overlay) {
+      claim?.scrollIntoView({ block: "center" })
+      setOverlay(null)
+    } else {
       update({ ...thread, source: null })
       destination.current?.focus()
     }
   }
+  function connectSource(index: number, source: string, trigger: HTMLButtonElement) {
+    if (!panel || window.matchMedia("(max-width: 1099px)").matches) return
+    destination.current = trigger
+    update({ ...thread, selected: index, source })
+    if (sidebar.current) sidebar.current.scrollTop = 0
+  }
   const history = <History threads={threads} id={id} choose={choose} create={create} />
   const sources = {
     documents: docs,
+    question: selected?.question,
+    preparing: pending(selected),
     active: thread.source,
     preview: (doc: { id: string }, trigger: HTMLButtonElement) => inspect(thread.selected, doc.id, trigger),
     back,
@@ -270,6 +297,7 @@ export function PerplexityCase() {
           <Button
             variant="ghost"
             size="sm"
+            ref={showSources}
             aria-label="Show sources"
             onClick={(e) => inspect(thread.selected, thread.source, e.currentTarget)}
           >
@@ -302,6 +330,13 @@ export function PerplexityCase() {
               <Report
                 key={index}
                 turn={turn}
+                change={(changes) =>
+                  update({
+                    ...thread,
+                    turns: thread.turns.map((item) => (item === turn ? { ...item, ...changes } : item)),
+                  })
+                }
+                link={(source, trigger) => connectSource(index, source, trigger)}
                 active={thread.selected === index ? thread.source : null}
                 preview={(doc, trigger) => inspect(index, doc.id, trigger)}
                 inspect={(trigger) => inspect(index, null, trigger)}
@@ -343,7 +378,7 @@ export function PerplexityCase() {
             {...sources}
             close={() => {
               setPanel(false)
-              document.querySelector<HTMLButtonElement>(".quarry header button:last-child")?.focus()
+              showSources.current?.focus()
             }}
           />
         </div>
@@ -355,7 +390,10 @@ export function PerplexityCase() {
         side="left"
         finalFocus={destination}
         onOpenChange={(open) => {
-          if (!open) setOverlay(null)
+          if (!open) {
+            destination.current?.scrollIntoView({ block: "nearest" })
+            setOverlay(null)
+          }
         }}
       >
         {overlay === "history" && history}
@@ -366,10 +404,13 @@ export function PerplexityCase() {
         open={overlay === "sources"}
         finalFocus={destination}
         onOpenChange={(open) => {
-          if (!open) setOverlay(null)
+          if (!open) {
+            destination.current?.scrollIntoView({ block: "nearest" })
+            setOverlay(null)
+          }
         }}
       >
-        <Sources {...sources} />
+        <Sources {...sources} inDrawer={overlay === "sources"} />
       </Drawer>
     </div>
   )

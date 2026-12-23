@@ -59,7 +59,7 @@ function intent(text: string) {
   if (/privacy|policy|client|confidential|upload|security|data handling|隐私|安全|客户/i.test(text))
     return "policy"
   if (/budget|rollout|adoption|预算|推广/i.test(text)) return "budget"
-  if (/cost|seat|cheapest|price|pricing|spend|费用|成本|价格/i.test(text)) return "cost"
+  if (/cost|seat|cheapest|price|pricing|spend|how much|费用|成本|价格|多少钱/i.test(text)) return "cost"
   if (/time|fastest|minutes|hours|speed|效率|时间/i.test(text)) return "time"
   if (/vote|prefer|popular|投票|偏好/i.test(text)) return "votes"
   if (/compare|comparison|\bai\b|pilot|design team|tool|recommend|比较|对比|工具|推荐/i.test(text))
@@ -83,9 +83,18 @@ export function research(question: string, scope: Scope, previous?: { names: str
     return topic === "compare" || ((topic === "budget" || topic === "cost") && source === budget)
   })
   const documents = matched.filter((item) => scope === "All sources" || scope === item.collection)
+  // A budget cap alone cannot answer a seat price question.
+  if (topic === "cost" && !documents.some((item) => item.tool)) {
+    return { question, scope, topic, names, documents: [], blocked: true }
+  }
   return { question, scope, topic, names, documents, blocked: !documents.length && !!matched.length }
 }
-export type Turn = ReturnType<typeof research> & { step: number; paused: boolean }
+export type Turn = ReturnType<typeof research> & {
+  step: number
+  paused: boolean
+  perSeat?: boolean
+  expanded?: boolean
+}
 export interface Thread {
   id: number
   title: string

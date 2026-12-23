@@ -1,4 +1,11 @@
-import { AdaptiveHeight, Button, CitationClaim, InlineCitation, ResearchProgress } from "@limo-ui/react"
+import {
+  AdaptiveHeight,
+  Button,
+  CitationClaim,
+  InlineCitation,
+  ResearchProgress,
+  Segmented,
+} from "@limo-ui/react"
 import {
   ArrowUpRight,
   BookOpen,
@@ -13,12 +20,14 @@ import {
   RotateCcw,
   SearchX,
 } from "lucide-react"
-import { useState } from "react"
+import { useLayoutEffect, useRef } from "react"
 import { pending, questions, stages, type Document, type Turn } from "./desk"
 import type { Preview } from "./Sources"
 
 interface Props {
   turn: Turn
+  change: (settings: Pick<Turn, "expanded" | "perSeat">) => void
+  link: (source: string, trigger: HTMLButtonElement) => void
   active: string | null
   preview: Preview
   inspect: (trigger: HTMLButtonElement) => void
@@ -29,15 +38,27 @@ interface Props {
   edit: () => void
   follow?: (question: string) => void
 }
-const icons = [Layers, Leaf, Feather]
-function Comparison({ docs, cite }: { docs: Document[]; cite: (doc: Document) => React.ReactNode }) {
+const icons: Record<string, typeof Layers> = { Nori: Layers, Moss: Leaf, Kite: Feather }
+const prices = [
+  { value: "team", label: "8 seats" },
+  { value: "single", label: "Per seat" },
+]
+function Comparison({
+  docs,
+  cite,
+  perSeat,
+}: {
+  docs: Document[]
+  cite: (doc: Document) => React.ReactNode
+  perSeat?: boolean
+}) {
   return (
     <div className="quarry-grid">
       <table aria-label="Tool comparison">
         <thead>
           <tr>
             <th>Tool</th>
-            <th>8 seats / mo</th>
+            <th>Cost / mo</th>
             <th>
               Time saved <small>/ wk</small>
             </th>
@@ -47,7 +68,7 @@ function Comparison({ docs, cite }: { docs: Document[]; cite: (doc: Document) =>
         <tbody>
           {docs.map((doc) => {
             const tool = doc.tool!
-            const Icon = icons[["Nori", "Moss", "Kite"].indexOf(tool.name)]
+            const Icon = icons[tool.name] ?? Layers
             return (
               <tr key={doc.id}>
                 <th scope="row">
@@ -59,9 +80,16 @@ function Comparison({ docs, cite }: { docs: Document[]; cite: (doc: Document) =>
                     {cite(doc)}
                   </span>
                 </th>
-                <td>${tool.fee * 8}</td>
+                <td>${tool.fee * (perSeat ? 1 : 8)}</td>
                 <td>{tool.minutes} min</td>
-                <td>{tool.votes}/8</td>
+                <td>
+                  <span className="quarry-votes">
+                    <span aria-hidden="true">
+                      <i style={{ width: (100 * tool.votes) / 8 + "%" }} />
+                    </span>
+                    {tool.votes}/8
+                  </span>
+                </td>
               </tr>
             )
           })}
@@ -70,22 +98,39 @@ function Comparison({ docs, cite }: { docs: Document[]; cite: (doc: Document) =>
     </div>
   )
 }
-function Findings({ turn, active, preview }: Pick<Props, "turn" | "active" | "preview">) {
+function Findings({
+  turn,
+  active,
+  preview,
+  change,
+  link,
+}: Pick<Props, "turn" | "active" | "preview" | "change" | "link">) {
   const { documents, topic } = turn
   const logs = documents.filter((d) => d.tool)
   const budget = documents.find((d) => d.id === "budget")
   const policy = documents.find((d) => d.id === "policy")
-  const first = logs[0]
-  const cheapest = [...logs].sort((a, b) => a.tool!.fee - b.tool!.fee)[0]
-  const lead = topic === "cost" || topic === "budget" ? cheapest : first
+  const byPrice = topic === "cost" || topic === "budget"
+  const lead = [...logs].sort((a, b) => {
+    if (byPrice) return a.tool!.fee - b.tool!.fee
+    if (topic === "time") return b.tool!.minutes - a.tool!.minutes
+    return b.tool!.votes - a.tool!.votes
+  })[0]
   function cite(doc: Document) {
     return (
-      <InlineCitation
-        className={active === doc.id ? "quarry-linked" : undefined}
-        source={doc}
-        index={documents.indexOf(doc) + 1}
-        onPreview={(_, trigger) => preview(doc, trigger)}
-      />
+      <span
+        data-record={doc.id}
+        onClick={(event) => {
+          const trigger = event.currentTarget.querySelector("button")
+          if (trigger?.contains(event.target as Node)) link(doc.id, trigger)
+        }}
+      >
+        <InlineCitation
+          className={active === doc.id ? "quarry-linked" : undefined}
+          source={doc}
+          index={documents.indexOf(doc) + 1}
+          onPreview={(_, trigger) => preview(doc, trigger)}
+        />
+      </span>
     )
   }
   return (
@@ -93,20 +138,31 @@ function Findings({ turn, active, preview }: Pick<Props, "turn" | "active" | "pr
       {lead && (
         <p className="quarry-lead">
           <CitationClaim>
-            <strong>{lead.title.split(" ")[0]}</strong>{" "}
-            {topic === "cost" || topic === "budget"
+            {topic === "compare" && logs.length > 1 ? "Start with " : ""}
+            <strong>{lead.tool!.name}</strong>
+            {topic === "compare" && logs.length > 1 ? ". It" : ""}{" "}
+            {byPrice
               ? `costs $${lead.tool!.fee} per seat, or $${lead.tool!.fee * 8} a month for eight seats.`
-              : `saved each designer a median of ${lead.tool!.minutes} minutes a week on ${lead.tool!.use.toLowerCase()}. It was the first choice of ${lead.tool!.votes} of the eight designers.`}{" "}
+              : `saved ${lead.tool!.minutes} minutes per designer per week on ${lead.tool!.use.toLowerCase()} (median). ${lead.tool!.votes} of 8 designers ranked it first.`}{" "}
             {cite(lead)}
           </CitationClaim>
         </p>
       )}
       {logs.length > 0 && (
         <>
-          <h3>Pilot comparison</h3>
-          <Comparison docs={logs} cite={cite} />
+          <div className="quarry-line quarry-table-head">
+            <h3>Pilot comparison</h3>
+            <Segmented
+              aria-label="Monthly cost basis"
+              value={turn.perSeat ? "single" : "team"}
+              options={prices}
+              onValueChange={(value) => change({ perSeat: value === "single" })}
+            />
+          </div>
+          <Comparison docs={logs} cite={cite} perSeat={turn.perSeat} />
           <p className="quarry-caption">
-            Monthly totals use eight seats. Time saved is the weekly median per designer.
+            {turn.perSeat ? "Monthly cost per seat." : "Monthly cost for eight seats."} Weekly savings are
+            medians per designer.
           </p>
         </>
       )}
@@ -147,9 +203,18 @@ export function Report({
   follow,
   canRetry,
   hasDraft,
+  change,
+  link,
 }: Props) {
-  const [expanded, setExpanded] = useState(false)
+  const expanded = turn.expanded ?? false
+  const summary = useRef<HTMLButtonElement>(null)
+  const wasOnPause = useRef(false)
   const running = pending(turn)
+  useLayoutEffect(() => {
+    if (!running && wasOnPause.current && document.activeElement === document.body)
+      summary.current?.focus({ preventScroll: true })
+    if (!running) wasOnPause.current = false
+  }, [running])
   const count = turn.step > 0 ? turn.documents.length : 0
   const failed = !running && !count
   const steps = stages.map((label, i) => ({
@@ -179,7 +244,13 @@ export function Report({
         {running ? (
           <span role="status">{turn.paused ? "Research paused" : "Researching…"}</span>
         ) : (
-          <Button variant="ghost" size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            ref={summary}
+            aria-expanded={expanded}
+            onClick={() => change({ expanded: !expanded })}
+          >
             {failed ? <SearchX size={15} /> : <Check size={15} />}
             {failed ? "Search details" : "Research complete"}
             <ChevronDown size={13} />
@@ -192,7 +263,17 @@ export function Report({
           </Button>
         )}
         {running && (
-          <Button size="sm" variant="secondary" onClick={pause}>
+          <Button
+            size="sm"
+            variant={turn.paused ? "accent" : "secondary"}
+            onFocus={() => {
+              wasOnPause.current = true
+            }}
+            onBlur={() => {
+              wasOnPause.current = false
+            }}
+            onClick={pause}
+          >
             {turn.paused ? <Play size={13} /> : <Pause size={13} />}
             {turn.paused ? "Resume research" : "Stop research"}
           </Button>
@@ -200,6 +281,13 @@ export function Report({
       </div>
       <AdaptiveHeight>
         {(expanded || running) && <ResearchProgress label="Research steps" steps={steps} />}
+        {running && turn.step === 2 && count > 0 && (
+          <p className="quarry-early">
+            <strong>From {turn.documents[0].title}</strong>
+            <br />
+            {turn.documents[0].excerpt}
+          </p>
+        )}
         {failed ? (
           <div className="quarry-missing" role="status">
             <SearchX size={23} />
@@ -220,7 +308,7 @@ export function Report({
             </Button>
           </div>
         ) : (
-          !running && <Findings turn={turn} active={active} preview={preview} />
+          !running && <Findings change={change} link={link} turn={turn} active={active} preview={preview} />
         )}
       </AdaptiveHeight>
       {follow && !running && (
