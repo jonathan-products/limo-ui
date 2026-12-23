@@ -1,0 +1,70 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import { expect, it, vi, afterEach } from "vitest"
+import { PerplexityCase } from "./PerplexityCase"
+const button = (name: string | RegExp) => screen.getByRole("button", { name })
+const ask = () => screen.getByRole("textbox", { name: "Research question" })
+const click = (name: string | RegExp) => fireEvent.click(button(name))
+function submit(text: string) {
+  fireEvent.change(ask(), { target: { value: text } })
+  fireEvent.keyDown(ask(), { key: "Enter" })
+}
+function advance(count = 4) {
+  for (let i = 0; i < count; i++) act(() => vi.advanceTimersByTime(1300))
+}
+afterEach(() => vi.useRealTimers())
+it("keeps each answer tied to its own extracts, even when a citation number repeats", () => {
+  render(<PerplexityCase />)
+  expect(screen.getByRole("table")).toHaveTextContent("Nori")
+  click(/^Data handling/)
+  expect(button(/Citation 1:/)).toHaveAccessibleName(/Data handling/)
+  expect(screen.queryByRole("table")).toBeNull()
+  click(/^AI tools/)
+  expect(screen.getAllByRole("button", { name: /Citation 1:/ })[0]).toHaveAccessibleName(/Nori/)
+})
+it("pauses a running search, preserves its draft across history, then completes once", () => {
+  vi.useFakeTimers()
+  render(<PerplexityCase />)
+  submit("Cost per seat")
+  advance(1)
+  click("Stop research")
+  fireEvent.change(ask(), { target: { value: "next idea" } })
+  click(/^Data handling rules$/)
+  advance()
+  click(/^AI tools/)
+  expect(ask()).toHaveValue("next idea")
+  expect(screen.getByText("1 of 3 complete")).toBeVisible()
+  click("Resume research")
+  advance()
+  expect(screen.getAllByRole("heading", { name: "Cost per seat" })).toHaveLength(1)
+  expect(screen.getAllByRole("table")).toHaveLength(2)
+})
+it("does not invent evidence for unknown questions, and offers recovery", () => {
+  vi.useFakeTimers()
+  render(<PerplexityCase />)
+  click("New research")
+  expect(button("Start research")).toBeDisabled()
+  submit("Ocean currents")
+  advance()
+  expect(screen.getByText("No matching evidence")).toBeVisible()
+  expect(screen.queryByText(/Nori pilot/)).toBeNull()
+  click("Edit question")
+  expect(ask()).toHaveFocus()
+  expect(ask()).toHaveValue("Ocean currents")
+})
+it("narrows history without losing the active report", () => {
+  render(<PerplexityCase />)
+  const nav = within(screen.getByRole("navigation", { name: "Research history" }))
+  fireEvent.change(nav.getByRole("searchbox"), { target: { value: "absent" } })
+  expect(nav.getByText("No matching threads")).toBeVisible()
+  expect(screen.getByRole("table")).toBeVisible()
+})
+
+it("keeps an unsent draft while exploring a suggested question", () => {
+  vi.useFakeTimers()
+  render(<PerplexityCase />)
+  fireEvent.change(ask(), { target: { value: "My next question" } })
+  click("What will eight seats cost?")
+  expect(ask()).toHaveValue("My next question")
+  advance()
+  expect(screen.getAllByRole("table")).toHaveLength(2)
+})
