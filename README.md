@@ -18,7 +18,7 @@ Built with TypeScript, Base UI, and plain CSS.
 [![TypeScript](https://img.shields.io/badge/TypeScript-typed-3178c6?logo=typescript&logoColor=white)](src/index.ts)
 [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 
-**[Playground](https://limoui.com/)** &nbsp;·&nbsp; **[Components](https://limoui.com/#/components)** &nbsp;·&nbsp; **[Design tokens](https://limoui.com/#/tokens)** &nbsp;·&nbsp; **[Docs](https://limoui.com/#/docs)** &nbsp;·&nbsp; **[Roadmap](docs/roadmap.md)**
+**[Playground](https://limoui.com/)** &nbsp;·&nbsp; **[Components](https://limoui.com/#/components)** &nbsp;·&nbsp; **[Cases](https://limoui.com/#/cases)** &nbsp;·&nbsp; **[Design tokens](https://limoui.com/#/tokens)** &nbsp;·&nbsp; **[Docs](https://limoui.com/#/docs)** &nbsp;·&nbsp; **[Roadmap](docs/roadmap.md)**
 
 <br>
 
@@ -37,6 +37,8 @@ Open [AI Chat](https://limoui.com/#/components/AIChat) and select **Load sample 
 
 Also try [AI Task](https://limoui.com/#/components/AITask): use the **Pause task** and **Resume task** controls to pause and start the local timed demo.
 
+In the [Stack AI case](https://limoui.com/#/cases/stack-ai), fail a step, retry it, and inspect the run trace. No API key.
+
 ## Is Limo UI for you?
 
 If you build React apps, you probably make the same small decisions in several places. How should a menu open near the bottom of the screen? What happens to a form when the next step is twice as tall? Should a focus ring move the text?
@@ -47,6 +49,8 @@ Limo UI gives those decisions a shared home.
 - **Try the interaction.** Open the role picker in [Team Access](site/examples/TeamAccess.tsx), then try the [standalone Select](site/examples/Select.tsx). They share a popup, keyboard controls, and a checkmark for the current value.
 - **Change the feel.** Compare three presets, resize a preview, or tune spacing, corners, shadows, color, and motion independently. Copy the resulting CSS from the Tokens page.
 - **Bring your own data.** The [chat](site/examples/AIChat.tsx) and [task](site/examples/AITask.tsx) demos run locally. Your application controls messages, files, progress, cancellation, and permissions.
+
+Open [Cases](https://limoui.com/#/cases) to try a complete issue tracker, workflow builder or palette assistant. Each links to the controls it uses. See [source and local setup](docs/README.md#product-cases).
 
 This is a design preview. The [roadmap](docs/roadmap.md) distinguishes working examples from proposed components and patterns. APIs may change before a stable release.
 

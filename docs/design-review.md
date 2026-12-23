@@ -30,6 +30,14 @@ Try Soft with Bouncy under **Customize → Motion feel** to separate the respons
 | Team Access     | Change roles, add a long email and shrink the preview.                                                               | Names yield space to controls. Read-only roles stay fixed. No invitation is sent.                              |
 | Animated Text   | Replay the phrase. Hover over the control and use Tab to return.                                                     | The label changes without moving the button. The accessible text stays stable.                                 |
 
+## Product cases
+
+Open Cases from the main menu or search for “examples”. Check the component links independently from the case title. Unavailable projects show their status without an active launch target. Use the section shortcut and Tab into the first roadmap link on a short screen. The illustrations stay still in both motion modes.
+
+In Relay, reverse the issue selection and retain each comment draft. In Feedback digest, open the inspector on a narrow screen and return to the selected card. In Folio, interrupt generation and check that a subsequent reply keeps the composer and scroll position usable. Check the same actions with reduced motion, including immediate focus return.
+
+Keep a draft open and choose Source. The drawer enters from the right over the mounted workflow. Switch files without moving the underlying workspace. Escape returns focus to Source and preserves the draft. Reverse the transition before it settles. With reduced motion, verify immediate open and close, visible focus and the same code and component links.
+
 ## Acceptance checklist
 
 - [ ] Choose the geometry, density and motion feel independently.
@@ -282,6 +290,7 @@ Use the [motion rules](../AGENTS.md) for changes to the package and previews. Ea
 | `RichTextEditor`          | Enter multiline text or apply formatting.                         | Keep the caret and range live while the surrounding surface follows new lines.                                                                      |
 | `CodeEditor`              | Type, indent, resize or scroll.                                   | Keep the gutter synchronized with the native viewport. Do not ease the caret or a manual resize.                                                    |
 | `WorkflowCanvas`          | Drag, use arrows or select a connection target.                   | Follow the pointer directly and fit the connection controls and list below the canvas.                                                              |
+| `WorkflowSurface`         | Drag a card, use arrows, then pick a port and destination.       | Keep the focused card visible. Curves follow movement and reversal directly. Escape returns to the port. Reduced motion skips the selection fade.      |
 | `JsonTreeEditor`          | Toggle nested values, edit a subtree or submit invalid JSON.      | Keep summaries anchored in the scroller. Fit the error without clearing the draft.                                                                  |
 | `SignaturePad`            | Draw a stroke or change to typed input.                           | Track the stroke directly and adjust the surrounding height when input modes change.                                                                |
 | `IntegrationDirectory`    | Filter integrations and open settings.                            | Keep the search field and category controls in place while the matching list resizes.                                                               |

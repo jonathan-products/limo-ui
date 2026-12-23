@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react"
 import { clsx } from "clsx"
 
-type AdaptiveHeightProps = {
+export type AdaptiveHeightProps = {
   children: ReactNode
   className?: string
   contentClassName?: string

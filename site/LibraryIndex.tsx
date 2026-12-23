@@ -9,10 +9,15 @@ import {
   FlaskConical,
   Map,
   Layers3,
+  PanelsTopLeft,
 } from "lucide-react"
 import { catalog, categories } from "./catalog"
 
 const sections: Record<string, readonly [string, string][]> = {
+  cases: [
+    ["case-collection", "Product examples"],
+    ["case-roadmap", "Case roadmap"],
+  ],
   docs: [
     ["manual-installation", "Manual installation"],
     ["customize-theme", "Customize the theme"],
@@ -58,10 +63,11 @@ export default function LibraryIndex({
       const nav = index.current
       const selected = nav?.querySelector<HTMLElement>('a[aria-current="page"]')
       if (!nav || !selected) return
-      const bounds = nav.getBoundingClientRect()
+      const scroller = getComputedStyle(nav).overflowY === "visible" ? (nav.parentElement ?? nav) : nav
+      const bounds = scroller.getBoundingClientRect()
       const item = selected.getBoundingClientRect()
       if (item.top < bounds.top || item.bottom > bounds.bottom) {
-        nav.scrollTop += item.top - bounds.top - 12
+        scroller.scrollTop += item.top - bounds.top - 12
       }
     })
     return () => cancelAnimationFrame(frame)
@@ -107,6 +113,13 @@ export default function LibraryIndex({
               onClick={() => setMobileOpen(false)}
             >
               <Layers3 size={16} /> Components
+            </a>
+            <a
+              href="#/cases"
+              aria-current={route === "cases" ? "page" : undefined}
+              onClick={() => setMobileOpen(false)}
+            >
+              <PanelsTopLeft size={16} /> Cases
             </a>
             <a
               href="#/docs/installation"
@@ -196,7 +209,11 @@ export default function LibraryIndex({
               key={id}
               onClick={() => {
                 setMobileOpen(false)
-                requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }))
+                requestAnimationFrame(() => {
+                  const target = document.getElementById(id)
+                  target?.focus({ preventScroll: true })
+                  target?.scrollIntoView({ block: "start" })
+                })
               }}
             >
               {label}

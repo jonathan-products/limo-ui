@@ -1,0 +1,424 @@
+.folio-case {
+  --folio-width: 720px;
+  --folio-gutter: clamp(16px, 4vw, 40px);
+  display: flex;
+  container-type: inline-size;
+  height: var(--folio-height, 100dvh);
+  background: var(--limo-bg);
+  color: var(--limo-fg);
+  font: 400 14px/1.5 var(--limo-font);
+  -webkit-font-smoothing: antialiased;
+}
+.folio-side {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: clamp(232px, 20%, 290px);
+  padding: 0 14px;
+  background: color-mix(in srgb, var(--limo-subtle) 60%, var(--limo-bg));
+  border-inline-end: 1px solid var(--limo-border);
+}
+.folio-name,
+.folio-profile,
+.folio-header,
+.folio-byline,
+.folio-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.folio-name {
+  height: 72px;
+  flex: none;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  padding-inline: 7px;
+}
+.folio-mark {
+  color: var(--limo-success);
+  flex: none;
+}
+.folio-profile {
+  border-block-start: 1px solid var(--limo-border);
+  margin-block-start: auto;
+  padding: 16px 6px;
+  font-weight: 510;
+}
+.folio-profile > span {
+  display: grid;
+  place-items: center;
+  background: #c5ded7;
+  color: #25463e;
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+  font-size: 12px;
+  font-weight: 600;
+}
+:is(.folio-side, .folio-drawer) .folio-new {
+  width: 100%;
+  justify-content: start;
+  gap: 10px;
+  flex: none;
+  height: 39px;
+  margin-block-end: 24px;
+}
+:is(.folio-side, .folio-drawer) .limo-prompt-stack {
+  gap: 14px;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.folio-side .limo-history-results {
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 4px;
+  margin-inline: -4px;
+  margin-block-end: 12px;
+}
+:is(.folio-side, .folio-drawer) .limo-field-label {
+  color: var(--limo-muted);
+  font-size: 12px;
+}
+:is(.folio-side, .folio-drawer) .limo-conversation-history {
+  gap: 2px;
+}
+:is(.folio-side, .folio-drawer) .limo-conversation-history::before {
+  background: var(--limo-hover);
+  border: none;
+}
+:is(.folio-side, .folio-drawer) .limo-conversation-history .limo-button {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 11px;
+  justify-content: start;
+  font-size: 14px;
+  font-weight: 420;
+}
+:is(.folio-side, .folio-drawer) .limo-conversation-history [aria-current] {
+  font-weight: 600;
+}
+.folio-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.folio-header {
+  padding: 0 24px;
+  min-height: 62px;
+}
+.folio-header > button {
+  display: none;
+}
+.folio-header h1 {
+  font-size: 16px;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+  margin: 0;
+  margin-inline: 0 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.folio-header .limo-copy-action {
+  flex: none;
+}
+.folio-note {
+  font-size: 12px;
+  color: var(--limo-muted);
+  text-align: center;
+  padding: 10px 0 max(12px, env(safe-area-inset-bottom));
+}
+/* Give the log the remaining viewport. Only the composer needs natural height. */
+.folio-main .limo-chat {
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+.folio-main .limo-history {
+  flex: 1 1 0;
+  min-height: 0;
+  transition: none;
+}
+.folio-main :is(.limo-history-content, .limo-chat-viewport, .limo-chat-log) {
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+}
+.folio-main .limo-history-content {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.folio-main .limo-chat-log {
+  outline-offset: -3px;
+}
+.folio-main :is(.limo-chat-messages, .limo-composer, .limo-thinking) {
+  width: min(var(--folio-width), 100% - 2 * var(--folio-gutter));
+  margin-inline: auto;
+}
+.folio-main .limo-chat-messages {
+  gap: 25px;
+  font-size: 16px;
+  line-height: 1.6;
+  padding-block: 20px 10px;
+}
+.folio-main .limo-message[data-role="user"] {
+  padding: 10px 17px;
+  border-radius: 20px;
+  font-size: 15px;
+}
+.folio-reply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  white-space: normal;
+}
+.folio-reply p {
+  margin: 0;
+}
+.folio-byline {
+  font-size: 15px;
+  font-weight: 610;
+}
+.folio-byline .folio-tools {
+  font-weight: 450;
+  color: var(--limo-muted);
+  gap: 5px;
+}
+.folio-colors {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 5px 3px;
+}
+.folio-colors .limo-button {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  height: auto;
+  width: 100%;
+  gap: 1px;
+  border: 0;
+  padding: 0 0 5px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.folio-colors .limo-button > span:not(.folio-paint) {
+  padding-inline: 3px;
+}
+.folio-colors .limo-button > span[dir] {
+  font:
+    400 12px/1.4 "Geist Mono Variable",
+    monospace;
+  color: var(--limo-muted);
+}
+.folio-paint {
+  width: 100%;
+  height: clamp(64px, 10dvh, 108px);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px #00000009;
+  margin-bottom: 7px;
+  forced-color-adjust: none;
+}
+.folio-reply .limo-app-code {
+  background: color-mix(in srgb, var(--limo-subtle) 68%, var(--limo-bg));
+  direction: ltr;
+}
+.folio-reply figcaption {
+  padding: 5px 10px 5px 16px;
+}
+.folio-reply pre {
+  padding: 12px 16px;
+  font-family: "Geist Mono Variable", monospace;
+  line-height: 1.45;
+}
+.folio-actions,
+.folio-actions .limo-prompt-actions {
+  gap: 2px;
+}
+.folio-actions {
+  margin-inline-start: -6px;
+  flex-wrap: wrap;
+}
+.folio-actions .limo-button:not([aria-pressed="true"]) {
+  color: var(--limo-muted);
+}
+.folio-actions .limo-button[aria-pressed="true"] {
+  background: var(--limo-subtle);
+  text-decoration: underline;
+}
+.folio-main .limo-composer {
+  padding: 12px;
+  flex: none;
+  border-color: var(--limo-control-border);
+  --limo-panel-shadow: 0 3px 16px #0000000a;
+}
+.folio-main .limo-composer:focus-within {
+  border-color: var(--limo-ring);
+}
+.folio-main .limo-composer textarea {
+  font-size: 16px;
+  min-height: 2.5em;
+  max-height: min(20dvh, 8em);
+}
+.folio-main .limo-composer-row button:not(.limo-send) {
+  border: 1px solid var(--limo-border);
+  border-radius: 20px;
+  font-size: 13px;
+  gap: 6px;
+  padding: 6px 10px;
+}
+.folio-welcome {
+  margin: auto;
+  padding: 20px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.folio-welcome h2,
+.folio-welcome p {
+  margin: 0;
+}
+.folio-welcome p {
+  color: var(--limo-muted);
+  margin-block-end: 12px;
+}
+.folio-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+@container (max-width: 760px) {
+  .folio-side,
+  .folio-header .limo-button span {
+    display: none;
+  }
+  .folio-header > button {
+    display: inline-flex;
+  }
+  .folio-header {
+    padding-inline: 8px;
+    min-height: 52px;
+  }
+  .folio-header h1 {
+    text-align: center;
+    flex: 1;
+    font-size: 15px;
+  }
+  .folio-main .limo-chat-messages {
+    padding-block-start: 10px;
+    gap: 18px;
+  }
+}
+@container (max-width: 470px) {
+  .folio-colors {
+    gap: 3px;
+  }
+  .folio-colors .limo-button {
+    font-size: 11px;
+  }
+  .folio-colors .limo-button > span[dir] {
+    font-size: clamp(10px, 3cqw, 12px);
+    letter-spacing: -0.035em;
+  }
+  .folio-main .limo-chat-messages {
+    font-size: 15px;
+  }
+  .folio-main .limo-composer-row {
+    gap: 4px;
+  }
+  .folio-main .limo-composer-row button:not(.limo-send) {
+    padding: 6px 8px;
+  }
+}
+
+@container (max-width: 290px) {
+  .folio-colors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .folio-main .limo-composer {
+    padding: 8px;
+  }
+  .folio-main .limo-composer-row button:not(.limo-send) {
+    padding-inline: 6px;
+  }
+  .folio-main .limo-composer-row button:not(.limo-send) svg:first-child {
+    display: none;
+  }
+}
+
+/* Keep feedback outside the flow, including failed clipboard writes. */
+.folio-case .limo-copy-action {
+  position: relative;
+}
+.folio-case .limo-copy-action > [aria-live]:not(:empty) {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  background: var(--limo-primary);
+  color: var(--limo-on-primary);
+  padding: 3px 7px;
+  border-radius: 6px;
+  font: 500 12px/1.4 var(--limo-font);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
+  animation: folio-feedback 2s step-end forwards;
+}
+.folio-header .limo-copy-action > [aria-live]:not(:empty) {
+  inset-block: 100% auto;
+  inset-inline: auto 0;
+}
+.folio-case figcaption .limo-copy-action > [aria-live]:not(:empty),
+.folio-colors .limo-copy-action:last-child > [aria-live]:not(:empty) {
+  inset-inline: auto 0;
+}
+@keyframes folio-feedback {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-height: 790px) {
+  .folio-main .limo-chat-messages {
+    padding-block: 6px;
+    gap: 13px;
+  }
+  .folio-reply {
+    gap: 9px;
+  }
+  .folio-paint {
+    height: 56px;
+  }
+  .folio-reply pre {
+    padding-block: 8px;
+    line-height: 1.35;
+  }
+  .folio-main .limo-composer textarea {
+    min-height: 2em;
+  }
+  .folio-header {
+    min-height: 50px;
+  }
+  .folio-note {
+    padding-block: 6px max(8px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 540px) {
+  .folio-side {
+    overflow-y: auto;
+  }
+  .folio-side .limo-prompt-stack {
+    min-height: 150px;
+  }
+}
+@media (forced-colors: active) {
+  :is(.folio-side, .folio-drawer) .limo-conversation-history [aria-current] {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
+}

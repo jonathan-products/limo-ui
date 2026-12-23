@@ -73,6 +73,10 @@ const demos = [
     hint: "Replay the text reveal. Hover or focus the button to roll its label.",
   },
 ]
+const comparisonDemos = [
+  ...demos,
+  { name: "Workflow Surface", id: "WorkflowSurface", hint: "Move a card and connect Draft to Publish." },
+]
 const Sync = createContext<boolean | undefined>(undefined)
 type Demo = (typeof demos)[number]
 type Preset = (typeof presets)[number]
@@ -323,7 +327,7 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
                 {sample.name} <ChevronDown className="limo-menu-chevron" size={15} />
               </button>
             }
-            items={demos.map((d) => ({
+            items={comparisonDemos.map((d) => ({
               id: d.id,
               label: d.name,
               onSelect: () => {
