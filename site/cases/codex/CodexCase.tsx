@@ -128,12 +128,6 @@ function TaskRow({
 }
 function Sidebar({ all, issue, choose, jump }: SidebarProps) {
   const [query, setQuery] = useState("")
-  // FileTree forwards TreeView activation, including the already selected file.
-  const activation = {
-    onItemActivate: (id: string) => {
-      if (issue.files.some((file) => file.path === id)) jump(id)
-    },
-  }
   const matches = issues.filter((item) =>
     ("#" + item.id + " " + item.title + " " + item.branch)
       .toLowerCase()
@@ -187,7 +181,9 @@ function Sidebar({ all, issue, choose, jump }: SidebarProps) {
             kind: "directory",
             children: [{ id: path, name: path.split("/")[1], kind: "file" }],
           }))}
-          {...activation}
+          onItemActivate={(id) => {
+            if (issue.files.some((file) => file.path === id)) jump(id)
+          }}
         />
       </div>
       <footer>

@@ -15,7 +15,7 @@ Patchwork is an independent GitHub / Codex-inspired review workspace. The store,
 
 Import `CodexCase` from `./cases/codex`. Give the host a definite height and load Limo styles and the Geist fonts. The site owns theme and navigation. Include `CodexCase.tsx`, `Agent.tsx`, `Review.tsx`, `model.ts`, `codex.css` and `review.css` in the Source drawer. There is no new public component.
 
-Patchwork uses FileTree, DiffViewer, ToolApproval, RunTrace, AdaptiveHeight, Button, Dialog, Drawer, SearchField, Segmented and Textarea. The tree forwards the TreeView activation callback for repeated selection. The case reads the rendered diff's two number cells and code to anchor notes. Color highlighting uses browser text ranges where supported. Plain code remains selectable without highlighting. Fixtures have one contiguous changed block per file.
+Patchwork uses FileTree, DiffViewer, ToolApproval, RunTrace, AdaptiveHeight, Button, Dialog, Drawer, SearchField, Segmented and Textarea. FileTree’s onItemActivate reopens the current file even when the selected ID stays the same. The case reads the rendered diff's two number cells and code to anchor notes. Color highlighting uses browser text ranges where supported. Plain code remains selectable without highlighting. Fixtures have one contiguous changed block per file.
 
 ## Interaction review
 

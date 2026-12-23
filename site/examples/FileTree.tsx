@@ -27,6 +27,7 @@ const entries = [
 ] as const satisfies readonly FileTreeEntry[]
 
 export default function Example() {
+  const [activations, setActivations] = useState(0)
   const [selection, setSelection] = useState<FileTreeSelection>()
 
   return (
@@ -35,8 +36,10 @@ export default function Example() {
         label="Design files"
         entries={entries}
         defaultExpandedIds={["brand"]}
+        onItemActivate={() => setActivations((count) => count + 1)}
         onSelectedChange={(_, next) => setSelection(next)}
       />
+      <small>Item activations: {activations}</small>
       {selection && (
         <output aria-label="Selected path" style={{ overflowWrap: "anywhere" }}>
           {selection.path.join(" / ")}

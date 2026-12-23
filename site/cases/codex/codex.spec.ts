@@ -85,6 +85,10 @@ test("switch between paused and running tasks and retry failed checks", async ({
 })
 test("change selection by keyboard in the task file tree", async ({ page }) => {
   const tree = page.getByRole("tree", { name: "Task files" })
+  await button(page, "Switch to dark theme").click()
+  const selectedRow = tree.locator(".limo-tree-row[data-selected]")
+  // The persistent selection marker must remain visible through the row.
+  await expect(selectedRow).toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
   await tree.focus()
   await tree.press("End")
   await tree.press("Enter")
