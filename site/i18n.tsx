@@ -124,7 +124,7 @@ export function LanguageControl() {
     <label className="site-language">
       <Globe size={16} aria-hidden />
       <select
-        aria-label={t("Language")}
+        aria-label={t("Website language")}
         value={locale}
         onChange={(event) => setLocale(event.currentTarget.value as Locale)}
       >

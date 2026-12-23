@@ -1,6 +1,7 @@
 // The English strings are stable source keys for shared site chrome. Use semantic keys for case-local dictionaries.
 const zh = {
   Language: "语言",
+  "Website language": "网站语言",
   Home: "首页",
   Components: "组件",
   Cases: "案例",

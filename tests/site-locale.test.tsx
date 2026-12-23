@@ -55,9 +55,11 @@ describe("site locale", () => {
     expect(screen.getByRole("heading", { name: "Cases" })).toBeVisible()
     const input = screen.getByRole("textbox")
     fireEvent.change(input, { target: { value: "edited" } })
-    fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "zh-CN" } })
+    fireEvent.change(screen.getByRole("combobox", { name: "Website language" }), {
+      target: { value: "zh-CN" },
+    })
     expect(screen.getByRole("heading", { name: "案例" })).toBeVisible()
-    expect(screen.getByRole("combobox", { name: "语言" })).toBeVisible()
+    expect(screen.getByRole("combobox", { name: "网站语言" })).toBeVisible()
     expect(screen.getByRole("textbox")).toBe(input)
     expect(input).toHaveValue("edited")
     expect(location.hash).toBe("#/cases/linear")
@@ -107,7 +109,9 @@ it("keeps selected language and draft when URL history changes are blocked", () 
     )
     const input = screen.getByRole("textbox")
     fireEvent.change(input, { target: { value: "edited" } })
-    fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "zh-CN" } })
+    fireEvent.change(screen.getByRole("combobox", { name: "Website language" }), {
+      target: { value: "zh-CN" },
+    })
     expect(screen.getByRole("heading", { name: "案例" })).toBeVisible()
     fireEvent(window, new PopStateEvent("popstate"))
     expect(screen.getByRole("heading", { name: "案例" })).toBeVisible()

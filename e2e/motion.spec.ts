@@ -4,7 +4,7 @@ const shadow = (field: Locator) => field.evaluate((node) => getComputedStyle(nod
 
 test("the gallery role picker uses the same Select popup as Language", async ({ page }) => {
   await page.goto("/#/components/Select")
-  const language = page.getByRole("combobox", { name: "Language" })
+  const language = page.getByRole("combobox", { name: "Language", exact: true })
   // Base UI can retain a hidden list for typeahead after the trigger receives focus.
   const popup = page.locator(".limo-select-popup:visible")
   const panelStyle = () =>
