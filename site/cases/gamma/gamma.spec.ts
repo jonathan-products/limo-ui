@@ -98,6 +98,18 @@ test("keeps the recovery actions, single version and portrait show readable", as
   )
   expect.soft(pad).toBeGreaterThan(12)
   await p.keyboard.press("Escape")
+  await button(p, "Rewrite card").click()
+  const options = await p
+    .locator(".pr-dialog .limo-segmented-label > span")
+    .evaluateAll((labels) =>
+      labels.map(
+        (el) =>
+          el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1 &&
+          el.scrollWidth <= el.clientWidth + 1,
+      ),
+    )
+  expect.soft(options).toEqual([true, true, true])
+  await p.keyboard.press("Escape")
   await button(p, "Version history").click()
   await expect.soft(p.locator(".pr-history .pr-slide")).toHaveCount(1, { timeout: 800 })
   await p.keyboard.press("Escape")
@@ -135,6 +147,10 @@ test("checks the editor for accessibility across themes", async ({ page: p }) =>
   await enter(p)
   for (const theme of ["light", "dark"]) {
     if (theme === "dark") await p.locator(".case-toolbar button.micro").click()
+    const interpolation = await button(p, "Rewrite card").evaluate(
+      (el) => getComputedStyle(el).transitionProperty,
+    )
+    expect.soft(interpolation).not.toMatch(/color|all/)
     const { violations } = await new AxeBuilder({ page: p })
       .include(".pr-app")
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

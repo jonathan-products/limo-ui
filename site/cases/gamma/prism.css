@@ -36,10 +36,8 @@
 }
 .pr-app button:not(.limo-button) {
   cursor: pointer;
-  transition:
-    color var(--limo-fast),
-    background-color var(--limo-fast),
-    box-shadow var(--limo-fast);
+  /* Keep text and surface contrast stable through a host theme change. */
+  transition: box-shadow var(--limo-fast);
 }
 .pr-app button:disabled {
   opacity: 0.42;
@@ -622,7 +620,7 @@
   max-width: 360px;
   margin-inline: auto;
 }
-.pr-dialog .limo-segmented {
+.pr-dialog .limo-radio-group.limo-segmented {
   inline-size: 100%;
 }
 .pr-stale {

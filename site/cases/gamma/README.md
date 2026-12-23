@@ -67,12 +67,13 @@ Follow the ridge to see Saturn.
 
 ## Visual and interaction checks
 
-| First pass                                                                                    | Revised behavior                                                                                                                                          |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The 320 px show used a 16:9 strip with 7.36 px body text.                                     | Preview and presentation switch to portrait composition on tall stages. The sample uses at least 14 px at 320 px. Landscape slides retain their geometry. |
-| An interrupted run replaced the focused button. A canceled draft could supersede later edits. | Focus moves to Stop, Retry or the draft. Drafts from prior revisions require a decision before generation.                                                |
-| Initial history repeated the same thumbnail.                                                  | Current-only history uses one larger preview. Older revisions show paired previews and a change summary.                                                  |
-| Illustrations were tied to card position on generation.                                       | A five-image picker allows changing the current illustration while preserving the theme and other cards.                                                  |
+| First pass                                                                                                | Revised behavior                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The 320 px show used a 16:9 strip with 7.36 px body text.                                                 | Preview and presentation switch to portrait composition on tall stages. The sample uses at least 14 px at 320 px. Landscape slides retain their geometry. |
+| An interrupted run replaced the focused button. A canceled draft could supersede later edits.             | Focus moves to Stop, Retry or the draft. Drafts from prior revisions require a decision before generation.                                                |
+| Initial history repeated the same thumbnail.                                                              | Current-only history uses one larger preview. Older revisions show paired previews and a change summary.                                                  |
+| Illustrations were tied to card position on generation.                                                   | A five-image picker allows changing the current illustration while preserving the theme and other cards.                                                  |
+| The English rewrite labels wrapped on narrow phones. Theme interpolation briefly reduced button contrast. | The control spans the dialog. Text and background switch together while focus and selection retain their own indicators.                                  |
 
 The stage anchors the artwork as cards change. The thumbnail rail becomes a horizontal scroller on phones. SortableList handles order changes, Dialog handles opening and dismissal, and Segmented tracks the chosen rewrite style. Reduced motion removes slide fades and button transitions. Keyboard focus remains visible independently of the selected item.
 
