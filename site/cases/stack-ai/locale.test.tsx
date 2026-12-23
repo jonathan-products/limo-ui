@@ -45,6 +45,6 @@ describe("Stack AI localization", () => {
     expect(screen.getByLabelText("节点名称")).toBe(name)
     expect(name).toHaveValue("My authored label")
     expect(screen.getByLabelText("提示词")).toHaveValue("本周主要发现：\n{{input}}")
-    expect(screen.getByRole("button", { name: "客户反馈", exact: true })).toBeVisible()
+    expect(screen.getByRole("button", { name: /^客户反馈$/ })).toBeVisible()
   })
 })

@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { useId, useState, type ReactNode } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
@@ -7,6 +9,40 @@ import { Checkbox, Select } from "../controls/choices.js"
 import { Field, Input } from "../controls/fields.js"
 import { Fieldset } from "../foundations/form.js"
 import { SearchField } from "../foundations/inputs.js"
+
+const en = {
+  model: "Model",
+  selectModel: "Select a model",
+  suggestions: "Prompt suggestions",
+  search: "Search prompts",
+  searchPlaceholder: "Title, topic or text",
+  clearSearch: "Clear search",
+  usePrompt: "Use prompt",
+  noMatch: "No prompts match.",
+  noSaved: "No saved prompts.",
+  preview: "Prompt preview",
+  noOptions: "No options available.",
+  context: "Context sources",
+  tools: "Tools",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    model: "模型",
+    selectModel: "选择模型",
+    suggestions: "提示词建议",
+    search: "搜索提示词",
+    searchPlaceholder: "标题、主题或文本",
+    clearSearch: "清除搜索",
+    usePrompt: "使用提示词",
+    noMatch: "未找到匹配提示词。",
+    noSaved: "暂无已保存提示词。",
+    preview: "提示词预览",
+    noOptions: "暂无可用选项。",
+    context: "上下文来源",
+    tools: "工具",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface ModelOption {
   id: string
@@ -23,12 +59,14 @@ export interface ModelPickerProps {
   onValueChange?: (modelId: string) => void
 }
 
-export function ModelPicker({ models, label = "Model", ...props }: ModelPickerProps) {
+export function ModelPicker({ models, label, ...props }: ModelPickerProps) {
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
   return (
-    <Field label={label}>
+    <Field label={label ?? m.model}>
       <Select
         {...props}
-        placeholder="Select a model"
+        placeholder={m.selectModel}
         options={models.map(({ id, label: name, provider, disabled }) => ({
           value: id,
           label: provider ? name + " · " + provider : name,
@@ -52,15 +90,13 @@ export interface PromptSuggestionsProps {
   onSelect: (prompt: string, id: string) => void
 }
 
-export function PromptSuggestions({
-  suggestions,
-  label = "Prompt suggestions",
-  onSelect,
-}: PromptSuggestionsProps) {
+export function PromptSuggestions({ suggestions, label, onSelect }: PromptSuggestionsProps) {
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
   if (!suggestions.length) return null
   return (
     <AdaptiveHeight>
-      <div role="group" aria-label={label} className="limo-prompt-actions">
+      <div role="group" aria-label={label ?? m.suggestions} className="limo-prompt-actions">
         {suggestions.map((item) => (
           <Button
             key={item.id}
@@ -91,6 +127,8 @@ export interface PromptLibraryProps {
 }
 
 export function PromptLibrary({ prompts, onUse, defaultSelection }: PromptLibraryProps) {
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
   const [query, setQuery] = useState("")
   const [selection, setSelection] = useState(defaultSelection)
   const search = query.trim().toLowerCase()
@@ -100,8 +138,13 @@ export function PromptLibrary({ prompts, onUse, defaultSelection }: PromptLibrar
   const active = visible.find((item) => item.id === selection) ?? visible[0]
   return (
     <div className="limo-prompt-stack">
-      <Field label="Search prompts">
-        <SearchField value={query} onValueChange={setQuery} placeholder="Title, topic or text" />
+      <Field label={m.search}>
+        <SearchField
+          value={query}
+          onValueChange={setQuery}
+          placeholder={m.searchPlaceholder}
+          clearLabel={m.clearSearch}
+        />
       </Field>
       <AdaptiveHeight className="limo-prompt-results" contentClassName="limo-prompt-stack">
         {active ? (
@@ -127,11 +170,11 @@ export function PromptLibrary({ prompts, onUse, defaultSelection }: PromptLibrar
               <pre className="limo-prompt-preview">{active.prompt}</pre>
             </AdaptiveHeight>
             <Button size="sm" onClick={() => onUse(active.prompt, active.id)}>
-              Use prompt
+              {m.usePrompt}
             </Button>
           </>
         ) : (
-          <div role="status">{query.trim() ? "No prompts match." : "No saved prompts."}</div>
+          <div role="status">{query.trim() ? m.noMatch : m.noSaved}</div>
         )}
       </AdaptiveHeight>
     </div>
@@ -162,6 +205,8 @@ export function PromptVariables({
   defaultValue = {},
   onChange,
 }: PromptVariablesProps) {
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
   const [local, setLocal] = useState(defaultValue)
   const values = value ?? local
   const keys = [...new Set(Array.from(template.matchAll(variablePattern), (match) => match[1]))]
@@ -182,7 +227,7 @@ export function PromptVariables({
         </Field>
       ))}
       <AdaptiveHeight className="limo-prompt-preview-frame">
-        <pre className="limo-prompt-preview" aria-label="Prompt preview">
+        <pre className="limo-prompt-preview" aria-label={m.preview}>
           {fillTemplate(template, values)}
         </pre>
       </AdaptiveHeight>
@@ -205,6 +250,8 @@ interface SourceSelectionProps {
 }
 
 function SourceSelection({ options, value, onValueChange, label }: SourceSelectionProps) {
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
   const baseId = useId()
   return (
     <Fieldset legend={label} className="limo-source-picker">
@@ -236,7 +283,7 @@ function SourceSelection({ options, value, onValueChange, label }: SourceSelecti
             })}
           </ul>
         ) : (
-          <div role="status">No options available.</div>
+          <div role="status">{m.noOptions}</div>
         )}
       </AdaptiveHeight>
     </Fieldset>
@@ -244,14 +291,16 @@ function SourceSelection({ options, value, onValueChange, label }: SourceSelecti
 }
 
 export type ContextPickerProps = SourceSelectionProps
-export function ContextPicker({ label = "Context sources", ...props }: ContextPickerProps) {
-  return <SourceSelection {...props} label={label} />
+export function ContextPicker({ label, ...props }: ContextPickerProps) {
+  const { locale } = useLimoLocale()
+  return <SourceSelection {...props} label={label ?? messages[locale].context} />
 }
 
 export interface ToolSelectorProps extends Omit<SourceSelectionProps, "options"> {
   tools: readonly SelectableSource[]
 }
 
-export function ToolSelector({ tools, label = "Tools", ...props }: ToolSelectorProps) {
-  return <SourceSelection {...props} label={label} options={tools} />
+export function ToolSelector({ tools, label, ...props }: ToolSelectorProps) {
+  const { locale } = useLimoLocale()
+  return <SourceSelection {...props} label={label ?? messages[locale].tools} options={tools} />
 }

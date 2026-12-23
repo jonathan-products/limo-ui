@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react"
 import { clsx } from "clsx"
@@ -68,14 +70,45 @@ type ApprovalState =
       arguments?: ToolApprovalArguments
       edited?: boolean
     }
-  | { phase: "error"; message: string }
+  | { phase: "error"; message?: string }
 
-const riskLabels: Record<ToolApprovalRisk, string> = {
+const approvalCopyEn = {
   low: "Low risk",
   medium: "Medium risk",
   high: "High risk",
+  error: "Unable to submit the decision. Try again.",
+  approvedEdits: "Request approved with edits",
+  approved: "Request approved",
+  rejected: "Request rejected",
+  submittingReject: "Submitting rejection…",
+  submittingEdited: "Submitting edited approval…",
+  submitting: "Submitting approval…",
+  awaiting: "Awaiting decision",
+  details: "Review details",
+  reject: "Reject",
+  approveEdits: "Approve edits",
+  approve: "Approve",
 }
-const defaultError = "Unable to submit the decision. Try again."
+const approvalCopy = {
+  en: approvalCopyEn,
+  "zh-CN": {
+    low: "低风险",
+    medium: "中风险",
+    high: "高风险",
+    error: "无法提交决定，请重试。",
+    approvedEdits: "请求已批准（含修改）",
+    approved: "请求已批准",
+    rejected: "请求已拒绝",
+    submittingReject: "正在提交拒绝…",
+    submittingEdited: "正在提交含修改的批准…",
+    submitting: "正在提交批准…",
+    awaiting: "等待决定",
+    details: "审查详情",
+    reject: "拒绝",
+    approveEdits: "批准修改",
+    approve: "批准",
+  },
+} satisfies Record<"en" | "zh-CN", Record<keyof typeof approvalCopyEn, string>>
 
 function useApprovalDecision({
   request,
@@ -118,7 +151,7 @@ function useApprovalDecision({
     }
     setState({ phase: "submitting", decision, ...snapshot })
 
-    let error: string | undefined
+    let error: { message?: string } | undefined
     try {
       const outcome = await onDecision({
         requestId: request.id,
@@ -126,14 +159,14 @@ function useApprovalDecision({
         signal: controller.signal,
         ...snapshot,
       })
-      if (outcome) error = outcome.error || defaultError
+      if (outcome) error = { message: outcome.error || undefined }
     } catch {
-      error = defaultError
+      error = {}
     }
     if (controller.signal.aborted) return
     if (error) {
       active.current = null
-      setState({ phase: "error", message: error })
+      setState({ phase: "error", message: error.message })
       return
     }
     active.current = "resolved"
@@ -143,14 +176,19 @@ function useApprovalDecision({
   return { state, submit }
 }
 
-function statusText(state: ApprovalState, decision?: ToolApprovalDecision, edited?: boolean) {
-  if (decision === "approve") return edited ? "Request approved with edits" : "Request approved"
-  if (decision === "reject") return "Request rejected"
+function statusText(
+  copy: typeof approvalCopyEn,
+  state: ApprovalState,
+  decision?: ToolApprovalDecision,
+  edited?: boolean,
+) {
+  if (decision === "approve") return edited ? copy.approvedEdits : copy.approved
+  if (decision === "reject") return copy.rejected
   if (state.phase === "submitting") {
-    if (state.decision === "reject") return "Submitting rejection…"
-    return state.edited ? "Submitting edited approval…" : "Submitting approval…"
+    if (state.decision === "reject") return copy.submittingReject
+    return state.edited ? copy.submittingEdited : copy.submitting
   }
-  return state.phase === "error" ? "" : "Awaiting decision"
+  return state.phase === "error" ? "" : copy.awaiting
 }
 
 export function ToolApproval(props: ToolApprovalProps) {
@@ -171,6 +209,8 @@ function useFocusOnRemoval(heading: RefObject<HTMLHeadingElement | null>) {
 }
 
 function ApprovalCard(props: ToolApprovalProps) {
+  const { locale } = useLimoLocale()
+  const copy = approvalCopy[locale]
   const { request, disabled, className, resolvedDecision, resolvedArguments, resolvedEdited } = props
   const heading = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
@@ -185,7 +225,7 @@ function ApprovalCard(props: ToolApprovalProps) {
     decision === "approve" ? (resolvedDecision ? resolvedArguments : resolved?.arguments) : undefined
   const edited = resolvedDecision ? resolvedEdited : resolved?.edited
   const working = state.phase === "submitting"
-  const error = !decision && state.phase === "error" ? state.message : undefined
+  const error = !decision && state.phase === "error" ? state.message || copy.error : undefined
 
   return (
     <section className={clsx("limo-tool-approval", className)} aria-labelledby={titleId}>
@@ -196,7 +236,7 @@ function ApprovalCard(props: ToolApprovalProps) {
             {request.tool}
           </h2>
           <span className="limo-tool-approval-risk" data-risk={request.risk}>
-            {riskLabels[request.risk]}
+            {copy[request.risk]}
           </span>
         </header>
         {request.summary && <p className="limo-tool-approval-summary">{request.summary}</p>}
@@ -214,14 +254,14 @@ function ApprovalCard(props: ToolApprovalProps) {
         {request.details != null && (
           <details className="limo-tool-approval-details">
             <summary>
-              <ChevronDown size={14} aria-hidden /> Review details
+              <ChevronDown size={14} aria-hidden /> {copy.details}
             </summary>
             <div>{request.details}</div>
           </details>
         )}
         <div className="limo-tool-approval-footer">
           <p className="limo-tool-approval-status" role="status" data-decision={decision}>
-            {statusText(state, decision, edited)}
+            {statusText(copy, state, decision, edited)}
           </p>
           {error && (
             <p className="limo-tool-approval-error" role="alert">
@@ -236,14 +276,14 @@ function ApprovalCard(props: ToolApprovalProps) {
                 aria-disabled={working || undefined}
                 onClick={() => void submit("reject")}
               >
-                Reject
+                {copy.reject}
               </Button>
               <Button
                 disabled={disabled}
                 aria-disabled={working || undefined}
                 onClick={() => void submit("approve", fields.length ? editor.prepare : undefined)}
               >
-                {editor.dirty ? "Approve edits" : "Approve"}
+                {editor.dirty ? copy.approveEdits : copy.approve}
               </Button>
             </div>
           )}

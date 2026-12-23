@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
+import { LimoLocaleProvider } from "../src/locale"
 import { describe, expect, it, vi } from "vitest"
 import {
   ActivityTimeline,
@@ -198,4 +199,51 @@ describe("collaboration", () => {
     expect(screen.getByText("No unread notifications")).toBeVisible()
     expect(screen.getByRole("button", { name: "Unread" })).toHaveFocus()
   })
+})
+
+it("localizes collaboration controls while preserving comment reply target and draft", async () => {
+  const user = userEvent.setup()
+  const post = vi.fn()
+  const comments = [{ id: "avery", author: "Avery", body: "Preserve this comment" }]
+  const { rerender } = render(
+    <LimoLocaleProvider locale="zh-CN">
+      <CommentThread comments={comments} onComment={post} />
+      <ActivityTimeline items={[]} />
+      <AssigneePicker people={[]} value={null} onValueChange={vi.fn()} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByText("Preserve this comment")).toBeVisible()
+  expect(screen.getByText("暂无近期动态")).toBeVisible()
+  expect(screen.getByRole("combobox", { name: "负责人" })).toBeVisible()
+  expect(screen.getByText("未分配")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "回复 Avery" }))
+  await user.type(screen.getByRole("textbox", { name: "回复 Avery" }), "draft")
+  rerender(
+    <LimoLocaleProvider locale="en">
+      <CommentThread comments={comments} onComment={post} />
+      <ActivityTimeline items={[]} />
+      <AssigneePicker people={[]} value={null} onValueChange={vi.fn()} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("textbox", { name: "Reply to Avery" })).toHaveValue("draft")
+  await user.click(screen.getByRole("button", { name: "Post reply" }))
+  expect(post).toHaveBeenCalledWith("draft", "avery")
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <CommentThread comments={[]} emptyLabel="Host empty" label="Host comments" />
+      <ActivityTimeline items={[]} emptyLabel="Host activity" />
+      <AssigneePicker
+        people={[]}
+        value={null}
+        onValueChange={vi.fn()}
+        label="Host assignee"
+        unassignedLabel="Host unassigned"
+      />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("region", { name: "Host comments" })).toBeVisible()
+  expect(screen.getByText("Host empty")).toBeVisible()
+  expect(screen.getByText("Host activity")).toBeVisible()
+  expect(screen.getByRole("combobox", { name: "Host assignee" })).toBeVisible()
+  expect(screen.getByText("Host unassigned")).toBeVisible()
 })

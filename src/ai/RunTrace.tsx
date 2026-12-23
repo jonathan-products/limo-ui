@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useRowSelection } from "../useRowSelection.js"
 
@@ -33,19 +35,58 @@ interface SpanRow {
   parent?: TraceSpan
 }
 
-const statusLabels: Record<TraceSpanStatus, string> = {
+const traceCopyEn = {
   pending: "Pending",
   running: "Running",
   complete: "Complete",
   error: "Error",
+  started: "started at ",
+  durationPrefix: "duration ",
+  child: "child of ",
+  details: "Span details",
+  start: "Start",
+  duration: "Duration",
+  parent: "Parent span",
+  empty: "No spans recorded",
+  noMatch: "No spans match",
+  filter: "Filter spans",
+  filterPlaceholder: "Filter spans…",
+  elapsed: "Elapsed",
+  spans: "Spans",
 }
+const traceCopy = {
+  en: traceCopyEn,
+  "zh-CN": {
+    pending: "待处理",
+    running: "运行中",
+    complete: "已完成",
+    error: "错误",
+    started: "开始于 ",
+    durationPrefix: "耗时 ",
+    child: "父级为 ",
+    details: "跨度详情",
+    start: "开始",
+    duration: "耗时",
+    parent: "父级跨度",
+    empty: "暂无跨度记录",
+    noMatch: "未找到匹配跨度",
+    filter: "筛选跨度",
+    filterPlaceholder: "筛选跨度…",
+    elapsed: "已用时间",
+    spans: "跨度",
+  },
+} satisfies Record<"en" | "zh-CN", Record<keyof typeof traceCopyEn, string>>
 
-const clock = new Intl.NumberFormat("en", { maximumFractionDigits: 2 })
-
-function timeLabel(ms: number) {
-  return ms >= 1000 ? clock.format(ms / 1000) + " s" : clock.format(ms) + " ms"
+const clocks = {
+  en: new Intl.NumberFormat("en", { maximumFractionDigits: 2 }),
+  "zh-CN": new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 }),
 }
-
+function timeLabel(ms: number, locale: keyof typeof traceCopy) {
+  const clock = clocks[locale]
+  return ms >= 1000
+    ? clock.format(ms / 1000) + (locale === "en" ? " s" : " 秒")
+    : clock.format(ms) + (locale === "en" ? " ms" : " 毫秒")
+}
 function elapsed(ms: number) {
   return Number.isFinite(ms) ? Math.min(Math.max(0, ms), Number.MAX_SAFE_INTEGER) : 0
 }
@@ -90,7 +131,7 @@ function orderSpans(spans: readonly TraceSpan[]) {
   return rows
 }
 
-function filterSpans(rows: readonly SpanRow[], query: string) {
+function filterSpans(rows: readonly SpanRow[], query: string, locale: keyof typeof traceCopy) {
   const term = query.toLowerCase().trim()
   if (!term) return rows
 
@@ -99,7 +140,10 @@ function filterSpans(rows: readonly SpanRow[], query: string) {
     const { span, parent } = rows[i]
     if (
       visible.has(span.id) ||
-      (span.name + " " + statusLabels[span.status]).toLowerCase().includes(term)
+      (span.name + " " + traceCopy[locale][span.status]).toLowerCase().includes(term) ||
+      (span.name + " " + traceCopy[locale === "en" ? "zh-CN" : "en"][span.status])
+        .toLowerCase()
+        .includes(term)
     ) {
       visible.add(span.id)
       if (parent) visible.add(parent.id)
@@ -122,10 +166,11 @@ function navigateSpans(event: KeyboardEvent<HTMLButtonElement>, index: number, c
 }
 
 function Status({ status }: { status: TraceSpanStatus }) {
+  const { locale } = useLimoLocale()
   return (
     <span className="limo-trace-status" data-status={status}>
       <span aria-hidden />
-      {statusLabels[status]}
+      {traceCopy[locale][status]}
     </span>
   )
 }
@@ -161,6 +206,8 @@ function SpanButton({
     },
     [onFocusedRemoval],
   )
+  const { locale } = useLimoLocale()
+  const copy = traceCopy[locale]
   const { span, depth, parent } = row
   const scale = range || 1
   const barStyle = {
@@ -168,10 +215,10 @@ function SpanButton({
     "--limo-trace-width": (span.durationMs / scale) * 100 + "%",
   } as CSSProperties
   const summary = [
-    "started at " + timeLabel(span.startMs),
-    "duration " + timeLabel(span.durationMs),
-    ...(parent ? ["child of " + parent.name] : []),
-  ].join(", ")
+    copy.started + timeLabel(span.startMs, locale),
+    copy.durationPrefix + timeLabel(span.durationMs, locale),
+    ...(parent ? [copy.child + parent.name] : []),
+  ].join(locale === "en" ? ", " : "，")
 
   return (
     <button
@@ -207,22 +254,24 @@ function SpanButton({
 }
 
 function SpanDetails({ id, row: { span, parent } }: { id: string; row: SpanRow }) {
+  const { locale } = useLimoLocale()
+  const copy = traceCopy[locale]
   return (
-    <section id={id} aria-label="Span details" className="limo-trace-details">
+    <section id={id} aria-label={copy.details} className="limo-trace-details">
       <strong>{span.name}</strong>
       <Status status={span.status} />
       <dl>
         <div>
-          <dt>Start</dt>
-          <dd>{timeLabel(span.startMs)}</dd>
+          <dt>{copy.start}</dt>
+          <dd>{timeLabel(span.startMs, locale)}</dd>
         </div>
         <div>
-          <dt>Duration</dt>
-          <dd>{timeLabel(span.durationMs)}</dd>
+          <dt>{copy.duration}</dt>
+          <dd>{timeLabel(span.durationMs, locale)}</dd>
         </div>
         {parent && (
           <div>
-            <dt>Parent span</dt>
+            <dt>{copy.parent}</dt>
             <dd>{parent.name}</dd>
           </div>
         )}
@@ -232,14 +281,18 @@ function SpanDetails({ id, row: { span, parent } }: { id: string; row: SpanRow }
   )
 }
 
-function spanCount(total: number, visible: number) {
-  if (!total) return "No spans recorded"
-  if (!visible) return "No spans match"
+function spanCount(total: number, visible: number, locale: keyof typeof traceCopy) {
+  const copy = traceCopy[locale]
+  if (!total) return copy.empty
+  if (!visible) return copy.noMatch
+  if (locale === "zh-CN") return total === visible ? total + " 个跨度" : visible + " / " + total + " 个跨度"
   if (total !== visible) return visible + " of " + total + " spans"
   return total === 1 ? "1 span" : total + " spans"
 }
 
 export function RunTrace({ title, spans, className }: RunTraceProps) {
+  const { locale } = useLimoLocale()
+  const copy = traceCopy[locale]
   const id = useId()
   const inspectId = id + "-details"
   const heading = useRef<HTMLElement>(null)
@@ -257,7 +310,7 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
     })
   }, [])
   const rows = useMemo(() => orderSpans(spans), [spans])
-  const filtered = useMemo(() => filterSpans(rows, query), [rows, query])
+  const filtered = useMemo(() => filterSpans(rows, query, locale), [rows, query, locale])
   const selected = filtered.find(({ span }) => span.id === selectedId) ?? filtered[0]
   useRowSelection(list, '.limo-trace-row[aria-pressed="true"]', selected?.span.id, filtered)
   const duration = rows.reduce((max, { span }) => Math.max(max, span.startMs + span.durationMs), 0)
@@ -268,14 +321,14 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
         <strong ref={heading} id={id} tabIndex={-1}>
           {title}
         </strong>
-        <span role="status">{spanCount(rows.length, filtered.length)}</span>
+        <span role="status">{spanCount(rows.length, filtered.length, locale)}</span>
       </div>
       <AdaptiveHeight contentClassName="limo-trace-content">
         {rows.length > 0 && (
           <Input
             type="search"
-            aria-label="Filter spans"
-            placeholder="Filter spans…"
+            aria-label={copy.filter}
+            placeholder={copy.filterPlaceholder}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -284,13 +337,13 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
           <div className="limo-trace-body">
             <div>
               <div className="limo-trace-axis" aria-hidden>
-                <span>Elapsed</span>
+                <span>{copy.elapsed}</span>
                 <span className="limo-trace-ticks">
-                  <span>0 ms</span>
-                  {duration > 0 && <span>{timeLabel(duration)}</span>}
+                  <span>{timeLabel(0, locale)}</span>
+                  {duration > 0 && <span>{timeLabel(duration, locale)}</span>}
                 </span>
               </div>
-              <ol ref={list} className="limo-trace-list" role="list" aria-label="Spans">
+              <ol ref={list} className="limo-trace-list" role="list" aria-label={copy.spans}>
                 {filtered.map((row, index) => (
                   <li key={row.span.id}>
                     <SpanButton

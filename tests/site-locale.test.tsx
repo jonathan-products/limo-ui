@@ -1,4 +1,4 @@
-import { describe, expect, it, afterEach } from "vitest"
+import { describe, expect, it, afterEach, vi } from "vitest"
 import { render, screen, fireEvent, cleanup } from "@testing-library/react"
 import {
   LanguageControl,
@@ -67,4 +67,52 @@ describe("site locale", () => {
     expect(document.documentElement.lang).toBe("zh-CN")
     expect(screen.getByRole("link")).toHaveAttribute("href", "?other=keep&lang=zh-CN#/components/AIChat")
   })
+})
+
+it("keeps default English fragment-only links compatible", () => {
+  history.replaceState(null, "", "/#/cases/linear")
+  localStorage.setItem("limo-site-language", "en")
+  function Content() {
+    const { href } = useLocale()
+    return <a href={href("#/components/Input")}>Link</a>
+  }
+  render(
+    <LocaleProvider>
+      <Content />
+    </LocaleProvider>,
+  )
+  expect(screen.getByRole("link")).toHaveAttribute("href", "#/components/Input")
+})
+
+it("keeps selected language and draft when URL history changes are blocked", () => {
+  history.replaceState(null, "", "/?lang=en#/cases/linear")
+  const replace = vi.spyOn(history, "replaceState").mockImplementation(() => {
+    throw new DOMException("Unable to update file URL", "SecurityError")
+  })
+  function Content() {
+    const { t } = useLocale()
+    return (
+      <>
+        <LanguageControl />
+        <h1>{t("Cases")}</h1>
+        <input defaultValue="draft" />
+      </>
+    )
+  }
+  try {
+    render(
+      <LocaleProvider>
+        <Content />
+      </LocaleProvider>,
+    )
+    const input = screen.getByRole("textbox")
+    fireEvent.change(input, { target: { value: "edited" } })
+    fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "zh-CN" } })
+    expect(screen.getByRole("heading", { name: "案例" })).toBeVisible()
+    fireEvent(window, new PopStateEvent("popstate"))
+    expect(screen.getByRole("heading", { name: "案例" })).toBeVisible()
+    expect(input).toHaveValue("edited")
+  } finally {
+    replace.mockRestore()
+  }
 })

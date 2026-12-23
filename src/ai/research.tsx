@@ -3,6 +3,7 @@
 import { clsx } from "clsx"
 import { ArrowUpRight, BookOpen, RotateCcw } from "lucide-react"
 import { useId, useState, type ReactNode } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
@@ -16,6 +17,81 @@ export {
   type InlineCitationGroupProps,
   type InlineCitationProps,
 } from "./InlineCitation.js"
+
+const researchCopy = {
+  en: {
+    noSources: "No sources yet.",
+    preview: (title: string) => "Preview " + title,
+    openSource: "Open source",
+    noExcerpt: "No excerpt available.",
+    noSteps: "No research steps.",
+    summary: (complete: number, total: number, failed: number) =>
+      complete + " of " + total + " complete" + (failed > 0 ? " · " + failed + " failed" : ""),
+    retry: (title: string) => "Retry " + title,
+    queued: "Queued",
+    running: "Running",
+    complete: "Complete",
+    failed: "Failed",
+    searchDocuments: "Search documents",
+    collection: "Collection",
+    allCollections: "All collections",
+    noMatching: "No matching documents.",
+    indexing: "Indexing",
+    indexed: "Indexed",
+    indexingLabel: (title: string) => title + " indexing",
+    retryIndexing: "Retry indexing",
+  },
+  "zh-CN": {
+    noSources: "暂无来源。",
+    preview: (title: string) => "预览 " + title,
+    openSource: "打开来源",
+    noExcerpt: "暂无摘录。",
+    noSteps: "暂无研究步骤。",
+    summary: (complete: number, total: number, failed: number) =>
+      "已完成 " + complete + " / " + total + " 步" + (failed > 0 ? " · " + failed + " 步失败" : ""),
+    retry: (title: string) => "重试 " + title,
+    queued: "排队中",
+    running: "进行中",
+    complete: "已完成",
+    failed: "失败",
+    searchDocuments: "搜索文档",
+    collection: "资料库",
+    allCollections: "全部资料库",
+    noMatching: "没有匹配的文档。",
+    indexing: "索引中",
+    indexed: "已建立索引",
+    indexingLabel: (title: string) => title + " 索引进度",
+    retryIndexing: "重新建立索引",
+  },
+} satisfies Record<
+  LimoLocale,
+  {
+    noSources: string
+    preview: (title: string) => string
+    openSource: string
+    noExcerpt: string
+    noSteps: string
+    summary: (complete: number, total: number, failed: number) => string
+    retry: (title: string) => string
+    queued: string
+    running: string
+    complete: string
+    failed: string
+    searchDocuments: string
+    collection: string
+    allCollections: string
+    noMatching: string
+    indexing: string
+    indexed: string
+    indexingLabel: (title: string) => string
+    retryIndexing: string
+  }
+>
+
+function useResearchCopy() {
+  const { locale } = useLimoLocale()
+  return researchCopy[locale]
+}
 
 export interface ResearchSource {
   id: string
@@ -44,13 +120,8 @@ export interface SourceListProps {
   className?: string
 }
 
-export function SourceList({
-  label,
-  sources,
-  onPreview,
-  emptyMessage = "No sources yet.",
-  className,
-}: SourceListProps) {
+export function SourceList({ label, sources, onPreview, emptyMessage, className }: SourceListProps) {
+  const copy = useResearchCopy()
   return (
     <AdaptiveHeight>
       <ol className={clsx("limo-source-list", className)} aria-label={label}>
@@ -71,7 +142,7 @@ export function SourceList({
                     size="sm"
                     variant="ghost"
                     iconOnly
-                    aria-label={"Preview " + source.title}
+                    aria-label={copy.preview(source.title)}
                     onClick={(event) => onPreview(source, event.currentTarget)}
                   >
                     <BookOpen size={15} aria-hidden="true" />
@@ -83,7 +154,7 @@ export function SourceList({
             </li>
           )
         })}
-        {!sources.length && <li>{emptyMessage}</li>}
+        {!sources.length && <li>{emptyMessage === undefined ? copy.noSources : emptyMessage}</li>}
       </ol>
     </AdaptiveHeight>
   )
@@ -98,13 +169,8 @@ export interface SourcePreviewProps extends Pick<
   emptyMessage?: ReactNode
 }
 
-export function SourcePreview({
-  source,
-  linkLabel = "Open source",
-  emptyMessage = "No excerpt available.",
-  trigger,
-  ...props
-}: SourcePreviewProps) {
+export function SourcePreview({ source, linkLabel, emptyMessage, trigger, ...props }: SourcePreviewProps) {
+  const copy = useResearchCopy()
   const link = sourceUrl(source.url)
   return (
     <Dialog
@@ -115,19 +181,21 @@ export function SourcePreview({
         trigger ??
         (props.open === undefined ? (
           <Button variant="secondary" size="sm">
-            Preview {source.title}
+            {copy.preview(source.title)}
           </Button>
         ) : undefined)
       }
       footer={
         link && (
           <a className="limo-source-link" href={link}>
-            {linkLabel} <ArrowUpRight size={15} aria-hidden="true" />
+            {linkLabel ?? copy.openSource} <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         )
       }
     >
-      <p className="limo-source-excerpt">{source.excerpt ?? emptyMessage}</p>
+      <p className="limo-source-excerpt">
+        {source.excerpt ?? (emptyMessage === undefined ? copy.noExcerpt : emptyMessage)}
+      </p>
     </Dialog>
   )
 }
@@ -160,9 +228,10 @@ export function ResearchProgress({
   label,
   steps,
   onRetry,
-  emptyMessage = "No research steps.",
+  emptyMessage,
   className,
 }: ResearchProgressProps) {
+  const copy = useResearchCopy()
   const complete = steps.filter((step) => step.status === "complete").length
   const failed = steps.filter((step) => step.status === "failed").length
   return (
@@ -172,22 +241,20 @@ export function ResearchProgress({
           <>
             <Progress aria-label={label} value={complete} max={steps.length} />
             <div className="limo-research-summary" role="status">
-              {complete} of {steps.length} complete{failed > 0 ? " · " + failed + " failed" : ""}
+              {copy.summary(complete, steps.length, failed)}
             </div>
             <ol>
               {steps.map((step) => (
                 <li key={step.id} aria-current={step.status === "running" ? "step" : undefined}>
                   <div className="limo-source-heading">
                     <span>{step.label}</span>
-                    <Badge tone={researchStatus[step.status].tone}>
-                      {researchStatus[step.status].label}
-                    </Badge>
+                    <Badge tone={researchStatus[step.status].tone}>{copy[step.status]}</Badge>
                     {step.status === "failed" && onRetry && (
                       <Button
                         size="sm"
                         variant="ghost"
                         iconOnly
-                        aria-label={"Retry " + step.label}
+                        aria-label={copy.retry(step.label)}
                         onClick={() => onRetry(step.id)}
                       >
                         <RotateCcw size={15} aria-hidden="true" />
@@ -200,7 +267,7 @@ export function ResearchProgress({
             </ol>
           </>
         ) : (
-          <span role="status">{emptyMessage}</span>
+          <span role="status">{emptyMessage === undefined ? copy.noSteps : emptyMessage}</span>
         )}
       </AdaptiveHeight>
     </section>
@@ -228,11 +295,12 @@ export function KnowledgeBaseBrowser({
   label,
   documents,
   onSelect,
-  searchLabel = "Search documents",
-  collectionLabel = "Collection",
-  emptyMessage = "No matching documents.",
+  searchLabel,
+  collectionLabel,
+  emptyMessage,
   className,
 }: KnowledgeBaseBrowserProps) {
+  const copy = useResearchCopy()
   const selectId = useId()
   const [query, setQuery] = useState("")
   const [collection, setCollection] = useState("")
@@ -251,15 +319,15 @@ export function KnowledgeBaseBrowser({
       <div className="limo-knowledge-controls">
         <Input
           type="search"
-          aria-label={searchLabel}
-          placeholder={searchLabel}
+          aria-label={searchLabel ?? copy.searchDocuments}
+          placeholder={searchLabel ?? copy.searchDocuments}
           value={query}
           onValueChange={setQuery}
         />
         {collections.length > 0 && (
           <>
             <label className="limo-research-hidden" htmlFor={selectId}>
-              {collectionLabel}
+              {collectionLabel ?? copy.collection}
             </label>
             <select
               className="limo-research-select"
@@ -267,7 +335,7 @@ export function KnowledgeBaseBrowser({
               value={current}
               onChange={(event) => setCollection(event.currentTarget.value)}
             >
-              <option value="">All collections</option>
+              <option value="">{copy.allCollections}</option>
               {collections.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -294,7 +362,7 @@ export function KnowledgeBaseBrowser({
             ))}
           </ul>
         ) : (
-          <p role="status">{emptyMessage}</p>
+          <p role="status">{emptyMessage === undefined ? copy.noMatching : emptyMessage}</p>
         )}
       </AdaptiveHeight>
     </section>
@@ -327,6 +395,7 @@ export function DocumentIndexingStatus({
   onRetry,
   className,
 }: DocumentIndexingStatusProps) {
+  const copy = useResearchCopy()
   const state = indexingState[status]
   const amount =
     progress !== undefined && Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : null
@@ -336,16 +405,16 @@ export function DocumentIndexingStatus({
         <div className="limo-source-heading">
           <strong>{title}</strong>
           <Badge tone={state.tone} role="status">
-            {state.label}
+            {copy[status]}
           </Badge>
         </div>
-        {status === "indexing" && <Progress aria-label={title + " indexing"} value={amount} />}
+        {status === "indexing" && <Progress aria-label={copy.indexingLabel(title)} value={amount} />}
         {status === "failed" && (error || onRetry) && (
           <div className="limo-index-error">
             {error && <div>{error}</div>}
             {onRetry && (
               <Button variant="secondary" size="sm" onClick={onRetry}>
-                Retry indexing
+                {copy.retryIndexing}
               </Button>
             )}
           </div>

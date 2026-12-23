@@ -54,3 +54,51 @@ for (const locale of ["en", "zh-CN"] as const) {
     })
   }
 }
+
+test("stock locale reaches real cases and compact translated controls do not wrap", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 920 })
+  await page.goto("/?lang=zh-CN#/cases/chatgpt")
+  await expect(page.getByRole("button", { name: "有帮助", exact: true })).toBeVisible()
+  await page.getByRole("combobox", { name: "语言" }).selectOption("en")
+  await expect(page.getByRole("button", { name: "Helpful", exact: true })).toBeVisible()
+  await page.goto("/?lang=zh-CN#/cases/v0")
+  await expect(page.locator(".ns-state").first()).toBeVisible()
+  for (const theme of ["light", "dark"] as const) {
+    if ((await page.locator("html").getAttribute("data-limo-theme")) !== theme) {
+      await page
+        .getByRole("button", { name: theme === "dark" ? "切换至深色主题" : "切换至浅色主题" })
+        .first()
+        .click()
+    }
+    expect(
+      await page
+        .locator(".ns-state")
+        .evaluateAll((nodes) =>
+          nodes.every(
+            (node) =>
+              getComputedStyle(node).whiteSpace === "nowrap" && node.scrollWidth <= node.clientWidth + 1,
+          ),
+        ),
+    ).toBe(true)
+    await page.screenshot({ path: info.outputPath("v0-320-zh-CN-" + theme + ".png") })
+  }
+  await page.goto("/?lang=zh-CN#/cases/codex")
+  const segments = page.locator(".pw-review-head .limo-segmented > .limo-check-label")
+  await expect(segments).toHaveCount(2)
+  for (const theme of ["light", "dark"] as const) {
+    if ((await page.locator("html").getAttribute("data-limo-theme")) !== theme) {
+      await page
+        .getByRole("button", { name: theme === "dark" ? "切换至深色主题" : "切换至浅色主题" })
+        .first()
+        .click()
+    }
+    const rects = await segments.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    )
+    expect(Math.abs(rects[0].top - rects[1].top)).toBeLessThan(2)
+    expect(rects.every((rect) => rect.width >= 44 && rect.height >= 44)).toBe(true)
+    await page.screenshot({ path: info.outputPath("codex-320-zh-CN-" + theme + ".png") })
+  }
+})

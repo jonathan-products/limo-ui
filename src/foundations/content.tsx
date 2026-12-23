@@ -1,6 +1,7 @@
 "use client"
 
 import { clsx } from "clsx"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import qrcode from "qrcode-generator"
 import { useMemo, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react"
 import { Button, type ButtonProps, type ControlSize } from "../controls/actions.js"
@@ -67,6 +68,11 @@ export function InlineCode({ className, ...props }: ComponentPropsWithoutRef<"co
   return <code {...props} className={clsx("limo-inline-code", className)} />
 }
 
+const copyButtonLabels = {
+  en: { copy: "Copy", copied: "Copied", failed: "Copy failed" },
+  "zh-CN": { copy: "复制", copied: "已复制", failed: "复制失败" },
+} satisfies Record<LimoLocale, { copy: string; copied: string; failed: string }>
+
 export interface CopyButtonProps extends Omit<ButtonProps, "onClick" | "loading"> {
   text: string
   copy?: (text: string) => Promise<void>
@@ -76,12 +82,14 @@ export interface CopyButtonProps extends Omit<ButtonProps, "onClick" | "loading"
 export function CopyButton({
   text,
   copy,
-  children = "Copy",
-  copiedLabel = "Copied",
-  errorLabel = "Copy failed",
+  children,
+  copiedLabel,
+  errorLabel,
   variant = "secondary",
   ...props
 }: CopyButtonProps) {
+  const { locale } = useLimoLocale()
+  const labels = copyButtonLabels[locale]
   const busy = useRef(false)
   const [state, setState] = useState<"idle" | "pending" | "copied" | "error">("idle")
   async function write() {
@@ -100,9 +108,19 @@ export function CopyButton({
   return (
     <span className="limo-copy-action">
       <Button {...props} variant={variant} loading={state === "pending"} onClick={write}>
-        {children}
+        {children === undefined ? labels.copy : children}
       </Button>
-      <LiveRegion>{state === "copied" ? copiedLabel : state === "error" ? errorLabel : ""}</LiveRegion>
+      <LiveRegion>
+        {state === "copied"
+          ? copiedLabel === undefined
+            ? labels.copied
+            : copiedLabel
+          : state === "error"
+            ? errorLabel === undefined
+              ? labels.failed
+              : errorLabel
+            : ""}
+      </LiveRegion>
     </span>
   )
 }

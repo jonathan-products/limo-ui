@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { Globe } from "lucide-react"
+import { LimoLocaleProvider } from "@limo-ui/react"
 import { messages, type MessageKey } from "./messages"
 
 export const locales = ["en", "zh-CN"] as const
@@ -51,9 +52,10 @@ function valueFor(locale: Locale, setLocale: LocaleValue["setLocale"]): LocaleVa
     href: (hash) => {
       if (typeof window === "undefined" || !hash.startsWith("#")) return hash
       const url = new URL(window.location.href)
+      if (locale === defaultLocale && !url.searchParams.has("lang")) return hash
       url.searchParams.set("lang", locale)
       url.hash = hash
-      return url.search + url.hash
+      return url.protocol === "file:" ? url.href : url.search + url.hash
     },
   }
 }
@@ -73,6 +75,7 @@ function currentLocale() {
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, update] = useState(currentLocale)
+  const search = useRef(location.search)
   const setLocale = (next: Locale) => {
     try {
       localStorage.setItem(preferenceKey, next)
@@ -81,18 +84,34 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     }
     const url = new URL(location.href)
     url.searchParams.set("lang", next)
-    history.replaceState(history.state, "", url)
+    try {
+      history.replaceState(history.state, "", url)
+    } catch {
+      // File URLs and restricted contexts may prohibit query changes.
+      // Keep the current document and its interaction state usable.
+    }
+    search.current = location.search
     update(next)
   }
   useEffect(() => {
-    const sync = () => update(currentLocale())
+    const sync = () => {
+      // Hash-only navigation does not override a manual language selection, especially
+      // when a file URL could not persist its language query.
+      if (location.search === search.current) return
+      search.current = location.search
+      update(currentLocale())
+    }
     window.addEventListener("popstate", sync)
     return () => window.removeEventListener("popstate", sync)
   }, [])
   useEffect(() => {
     document.documentElement.lang = locale
   }, [locale])
-  return <LocaleContext.Provider value={valueFor(locale, setLocale)}>{children}</LocaleContext.Provider>
+  return (
+    <LocaleContext.Provider value={valueFor(locale, setLocale)}>
+      <LimoLocaleProvider locale={locale}>{children}</LimoLocaleProvider>
+    </LocaleContext.Provider>
+  )
 }
 
 export function useLocale() {

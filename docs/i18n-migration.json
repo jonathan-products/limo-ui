@@ -1,58 +1,38 @@
 {
   "legacyEnglishExampleIds": [
-    "AIChat",
     "AIOrb",
-    "AITask",
     "APIKeyManager",
     "Accordion",
     "AccountMenu",
-    "ActivityTimeline",
-    "AgentActivityIndicator",
-    "AgentChangeLedger",
-    "AgentHandoffCard",
-    "AgentNetwork",
-    "AgentPlanEditor",
     "AgentSchedules",
-    "AgentSteering",
-    "Alert",
     "AlertDialog",
     "AlphaSlider",
     "AnimatedText",
     "AppShell",
     "ApprovalInbox",
     "AreaChart",
-    "ArtifactPanel",
-    "ArtifactVersionHistory",
     "AspectRatio",
-    "AssigneePicker",
     "AudioRecorder",
     "AudioTrim",
     "AuditLog",
     "Autocomplete",
     "Avatar",
     "AvatarGroup",
-    "BackgroundTaskQueue",
-    "Badge",
     "BarChart",
     "BorderBeam",
     "BottomSheet",
     "Breadcrumbs",
     "BulkActionBar",
-    "Button",
     "ButtonGroup",
     "Calendar",
     "Card",
     "Carousel",
     "Cascader",
     "ChapterScrubber",
-    "ChatComposer",
-    "Checkbox",
     "CheckboxGroup",
     "CheckoutSummary",
     "ClarificationRequest",
-    "CodeBlock",
     "CodeEditor",
-    "CollaborationStream",
     "Collapsible",
     "ColorArea",
     "ColorField",
@@ -60,31 +40,22 @@
     "CombinedChart",
     "Combobox",
     "CommandPalette",
-    "CommentThread",
     "ConnectedAccounts",
     "Container",
     "ContextBreakdown",
     "ContextMenu",
-    "ContextMeter",
-    "ContextPicker",
     "ContrastPreview",
-    "ConversationHistory",
     "CopyButton",
     "CostBreakdown",
     "CurrencyField",
-    "DataGrid",
     "DateField",
     "DatePicker",
     "DateRangeComparison",
     "DateRangePicker",
     "DateTimeField",
     "DescriptionList",
-    "Dialog",
-    "DiffViewer",
     "DockablePanel",
-    "DocumentIndexingStatus",
     "DonutChart",
-    "Drawer",
     "DropdownMenu",
     "DurationField",
     "EmojiPicker",
@@ -93,16 +64,13 @@
     "ErrorSummary",
     "EvaluationResults",
     "EventCalendar",
-    "Field",
     "Fieldset",
     "FileBrowser",
     "FileDropzone",
     "FilePreview",
-    "FileTree",
     "FilterBuilder",
     "FilterChips",
     "FloatingTableOfContents",
-    "FollowUpQuestions",
     "Form",
     "FunnelChart",
     "GanttTimeline",
@@ -118,17 +86,13 @@
     "ImageCropper",
     "ImageGalleryPicker",
     "ImageLightbox",
-    "InlineCitation",
     "InlineCode",
-    "InlineEdit",
-    "Input",
     "InputGroup",
     "IntegrationDirectory",
     "InvoiceHistory",
     "JsonTreeEditor",
     "KanbanBoard",
     "KeyboardShortcut",
-    "KnowledgeBaseBrowser",
     "LineChart",
     "Link",
     "Listbox",
@@ -142,12 +106,9 @@
     "MemoryManager",
     "Mentions",
     "Menubar",
-    "MessageActions",
-    "MessageBranches",
     "Meter",
     "MetricCard",
     "MobileTabBar",
-    "ModelPicker",
     "ModelTraffic",
     "MultiSelect",
     "MultiStepForm",
@@ -173,10 +134,6 @@
     "PricingTable",
     "ProductTour",
     "ProfileSettings",
-    "Progress",
-    "PromptLibrary",
-    "PromptSuggestions",
-    "PromptVariables",
     "PullToRefresh",
     "QRCode",
     "RadarChart",
@@ -187,15 +144,10 @@
     "Rating",
     "RegionMap",
     "RepeatingFields",
-    "ResearchProgress",
     "ResizablePanels",
-    "ResponseComparison",
-    "ResponseFeedback",
     "Result",
     "RetentionCohortTable",
     "RichTextEditor",
-    "RunCheckpoints",
-    "RunTrace",
     "SankeyChart",
     "SavedViews",
     "ScatterChart",
@@ -203,8 +155,6 @@
     "SearchField",
     "SeatMap",
     "Segmented",
-    "Select",
-    "Separator",
     "SessionTimeoutWarning",
     "ShareDialog",
     "Sidebar",
@@ -214,37 +164,25 @@
     "Skeleton",
     "SkipLink",
     "SlideToConfirm",
-    "Slider",
     "SortableList",
-    "SourceList",
-    "SourcePreview",
     "Sparkline",
-    "Spinner",
     "SplitButton",
     "Stack",
     "StatusIndicator",
     "Stepper",
     "StreamingMarkdown",
-    "StructuredOutputViewer",
     "SubscriptionManagement",
-    "SuggestedEditReview",
     "SwipeActions",
-    "Switch",
-    "Table",
-    "Tabs",
     "TagInput",
     "TeamAccess",
     "Text",
     "TextSelectionActions",
-    "Textarea",
     "ThinkingOrb",
     "TimePicker",
     "TimeZonePicker",
     "Toast",
     "Toggle",
     "ToggleGroup",
-    "ToolApproval",
-    "ToolCallInspector",
     "ToolSelector",
     "Toolbar",
     "Tooltip",
@@ -265,31 +203,411 @@
     "WaveformPlayer",
     "WebhookEditor",
     "WheelPicker",
-    "WorkflowCanvas",
-    "WorkflowSurface",
     "WorkspaceSwitcher"
   ],
   "fullyLocalizedExamples": [],
   "caseInternalLibraryMessagesPending": [
-    "AIChat",
-    "AITask",
-    "ArtifactPanel",
-    "ArtifactVersionHistory",
-    "ChatComposer",
-    "CodeBlock",
-    "ConversationHistory",
-    "Dialog",
-    "DiffViewer",
-    "Drawer",
-    "ExecutionBadge",
-    "FileTree",
-    "InlineCitation",
-    "ResearchProgress",
-    "ResponseFeedback",
-    "RunTrace",
-    "SourceList",
-    "ToolApproval",
-    "ToolCallInspector",
-    "WorkflowSurface"
+    {
+      "id": "AIChat",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "AITask",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "ArtifactPanel",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "ArtifactVersionHistory",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "ChatComposer",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "CodeBlock",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "ConversationHistory",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "Dialog",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "DiffViewer",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "Drawer",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "ExecutionBadge",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "FileTree",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "InlineCitation",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "ResearchProgress",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "ResponseFeedback",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "RunTrace",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "SourceList",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "ToolApproval",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "ToolCallInspector",
+      "status": "candidate-awaiting-verification"
+    },
+    {
+      "id": "WorkflowSurface",
+      "status": "candidate-awaiting-verification"
+    }
+  ],
+  "migrationCandidates": [
+    {
+      "id": "AIChat",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "AITask",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ActivityTimeline",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "AgentActivityIndicator",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "AgentChangeLedger",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "AgentHandoffCard",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "AgentNetwork",
+      "status": "partial",
+      "remaining": "shared AgentNetwork built-in labels"
+    },
+    {
+      "id": "AgentPlanEditor",
+      "status": "awaiting-acceptance",
+      "remaining": "Stock component and example migrated; unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "AgentSteering",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Alert",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ArtifactPanel",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ArtifactVersionHistory",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "AssigneePicker",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "BackgroundTaskQueue",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Badge",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Button",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ChatComposer",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Checkbox",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "CodeBlock",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "CollaborationStream",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "CommentThread",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ContextMeter",
+      "status": "awaiting-acceptance",
+      "remaining": "Stock component and example migrated; unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ContextPicker",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ConversationHistory",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "DataGrid",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Dialog",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "DiffViewer",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "DocumentIndexingStatus",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Drawer",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Field",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "FileTree",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "FollowUpQuestions",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "InlineCitation",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "InlineEdit",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Input",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "KnowledgeBaseBrowser",
+      "status": "partial",
+      "remaining": "fixture collection labels retained as stable filters"
+    },
+    {
+      "id": "MessageActions",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "MessageBranches",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ModelPicker",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Progress",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "PromptLibrary",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "PromptSuggestions",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "PromptVariables",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ResearchProgress",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ResponseComparison",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ResponseFeedback",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "RunCheckpoints",
+      "status": "awaiting-acceptance",
+      "remaining": "Stock component and example migrated; unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "RunTrace",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Select",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Separator",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Slider",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "SourceList",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "SourcePreview",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Spinner",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "StructuredOutputViewer",
+      "status": "partial",
+      "remaining": "original JSON raw values retained intentionally"
+    },
+    {
+      "id": "SuggestedEditReview",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Switch",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Table",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Tabs",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "Textarea",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "ToolApproval",
+      "status": "partial",
+      "remaining": "Simulated host error is caller-owned; if a failure was rendered before language switch, its existing host text remains in original language. Built-in validation and error labels switch dynamically."
+    },
+    {
+      "id": "ToolCallInspector",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    },
+    {
+      "id": "WorkflowCanvas",
+      "status": "partial",
+      "remaining": "shared WorkflowCanvas built-in labels"
+    },
+    {
+      "id": "WorkflowSurface",
+      "status": "awaiting-acceptance",
+      "remaining": "Unit/browser verification and bilingual screenshots required"
+    }
   ]
 }

@@ -10,9 +10,77 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { Button } from "../controls/actions.js"
 import { Popover } from "../overlays/anchored.js"
 import type { ResearchSource } from "./research.js"
+
+const citationCopy = {
+  en: {
+    navigation: "Citation navigation",
+    previous: "Previous source",
+    next: "Next source",
+    count: (position: number, count: number) => "Source " + position + " / " + count,
+    noQuote: "No quoted passage available.",
+    open: "Open source",
+    preview: (title: string) => "Preview " + title,
+    previewSource: "Preview source",
+    citation: "Citation",
+    indexedCitation: (index: number) => "Citation " + index,
+    title: "Citation sources",
+    multiple: (name: string, count: number) => name + ", " + count + " sources",
+    loading: "Finding citation sources…",
+    cancel: "Cancel",
+    error: "Unable to find the citation source.",
+    retry: "Retry",
+    empty: "No citation sources available.",
+  },
+  "zh-CN": {
+    navigation: "引用导航",
+    previous: "上一来源",
+    next: "下一来源",
+    count: (position: number, count: number) => "来源 " + position + " / " + count,
+    noQuote: "暂无引用原文。",
+    open: "打开来源",
+    preview: (title: string) => "预览 " + title,
+    previewSource: "预览来源",
+    citation: "引用",
+    indexedCitation: (index: number) => "引用 " + index,
+    title: "引用来源",
+    multiple: (name: string, count: number) => name + "，" + count + " 个来源",
+    loading: "正在查找引用来源…",
+    cancel: "取消",
+    error: "找不到引用来源。",
+    retry: "重试",
+    empty: "暂无引用来源。",
+  },
+} satisfies Record<
+  LimoLocale,
+  {
+    navigation: string
+    previous: string
+    next: string
+    count: (position: number, count: number) => string
+    noQuote: string
+    open: string
+    preview: (title: string) => string
+    previewSource: string
+    citation: string
+    indexedCitation: (index: number) => string
+    title: string
+    multiple: (name: string, count: number) => string
+    loading: string
+    cancel: string
+    error: string
+    retry: string
+    empty: string
+  }
+>
+
+function useCitationCopy() {
+  const { locale } = useLimoLocale()
+  return citationCopy[locale]
+}
 
 interface CitationOptions {
   index?: number
@@ -80,6 +148,7 @@ function CitationNavigation({
   onStep: (direction: -1 | 1) => void
   recoverFocus: FocusRecovery
 }) {
+  const copy = useCitationCopy()
   const ref = useRecoverFocus<HTMLDivElement>(recoverFocus)
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
@@ -96,16 +165,16 @@ function CitationNavigation({
       ref={ref}
       className="limo-citation-navigation"
       role="group"
-      aria-label="Citation navigation"
+      aria-label={copy.navigation}
       onKeyDown={navigate}
     >
-      <Button size="sm" variant="ghost" iconOnly aria-label="Previous source" onClick={() => onStep(-1)}>
+      <Button size="sm" variant="ghost" iconOnly aria-label={copy.previous} onClick={() => onStep(-1)}>
         <ArrowLeft size={14} aria-hidden="true" />
       </Button>
       <span role="status" className="limo-citation-count">
-        Source {position + 1} / {count}
+        {copy.count(position + 1, count)}
       </span>
-      <Button size="sm" variant="ghost" iconOnly aria-label="Next source" onClick={() => onStep(1)}>
+      <Button size="sm" variant="ghost" iconOnly aria-label={copy.next} onClick={() => onStep(1)}>
         <ArrowRight size={14} aria-hidden="true" />
       </Button>
     </div>
@@ -121,6 +190,7 @@ function CitationSource({
   onPreview?: () => void
   recoverFocus: FocusRecovery
 }) {
+  const copy = useCitationCopy()
   const linkRef = useRecoverFocus<HTMLAnchorElement>(recoverFocus)
   const previewRef = useRecoverFocus<HTMLButtonElement>(recoverFocus)
   const url = externalCitationUrl(source.url)
@@ -138,7 +208,7 @@ function CitationSource({
       {source.excerpt ? (
         <blockquote className="limo-citation-quote">{source.excerpt}</blockquote>
       ) : (
-        <p className="limo-citation-meta">No quoted passage available.</p>
+        <p className="limo-citation-meta">{copy.noQuote}</p>
       )}
       {(url || onPreview) && (
         <div className="limo-citation-actions">
@@ -150,7 +220,7 @@ function CitationSource({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open source <ArrowUpRight size={14} aria-hidden="true" />
+              {copy.open} <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           )}
           {onPreview && (
@@ -158,10 +228,10 @@ function CitationSource({
               ref={previewRef}
               size="sm"
               variant="secondary"
-              aria-label={"Preview " + source.title}
+              aria-label={copy.preview(source.title)}
               onClick={onPreview}
             >
-              Preview source
+              {copy.previewSource}
             </Button>
           )}
         </div>
@@ -182,6 +252,7 @@ export function InlineCitation({
   onCancel,
   onPreview,
 }: InlineCitationProps | InlineCitationGroupProps) {
+  const copy = useCitationCopy()
   const trigger = useRef<HTMLButtonElement>(null)
   const focusAnchor = useRef<HTMLSpanElement>(null)
   const [open, setOpen] = useState(false)
@@ -191,8 +262,8 @@ export function InlineCitation({
   const count = sources.length
   const position = Math.min(selected, Math.max(0, count - 1))
   const current = sources[position]
-  const text = label ?? (index === undefined ? (primary?.title ?? "Citation") : "[" + index + "]")
-  const title = index === undefined ? "Citation" : "Citation " + index
+  const text = label ?? (index === undefined ? (primary?.title ?? copy.citation) : "[" + index + "]")
+  const title = index === undefined ? copy.citation : copy.indexedCitation(index)
   const name = label ?? (primary ? title + ": " + primary.title : title)
 
   const recoverFocus = useCallback((removed: HTMLElement) => {
@@ -243,7 +314,7 @@ export function InlineCitation({
       onOpenChange={changeOpen}
       title={
         <span ref={focusAnchor} tabIndex={-1}>
-          Citation sources
+          {copy.title}
         </span>
       }
       className="limo-citation-popover"
@@ -254,7 +325,7 @@ export function InlineCitation({
           type="button"
           ref={trigger}
           className={clsx("limo-inline-citation", className)}
-          aria-label={count > 1 ? name + ", " + count + " sources" : name}
+          aria-label={count > 1 ? copy.multiple(name, count) : name}
           data-status={status}
         >
           {text}
@@ -265,20 +336,20 @@ export function InlineCitation({
       {status === "loading" ? (
         <div className="limo-citation-content">
           <p role="status" className="limo-citation-meta">
-            Finding citation sources…
+            {copy.loading}
           </p>
           {onCancel && (
             <Button size="sm" variant="secondary" ref={cancelRef} onClick={cancel}>
-              Cancel
+              {copy.cancel}
             </Button>
           )}
         </div>
       ) : status === "error" ? (
         <div className="limo-citation-content">
-          <div role="alert">{errorMessage ?? "Unable to find the citation source."}</div>
+          <div role="alert">{errorMessage ?? copy.error}</div>
           {onRetry && (
             <Button size="sm" variant="secondary" ref={retryRef} onClick={onRetry}>
-              Retry
+              {copy.retry}
             </Button>
           )}
         </div>
@@ -295,7 +366,7 @@ export function InlineCitation({
           <CitationSource source={current} onPreview={onPreview && preview} recoverFocus={recoverFocus} />
         </>
       ) : (
-        <p className="limo-citation-meta">No citation sources available.</p>
+        <p className="limo-citation-meta">{copy.empty}</p>
       )}
     </Popover>
   )

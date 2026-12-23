@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale } from "../locale.js"
+
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from "react"
 import { Button } from "../controls/actions.js"
 import { Input, Textarea } from "../controls/fields.js"
@@ -35,7 +37,57 @@ type DraftEdit = {
   original: ToolApprovalArgumentValue
   value: DraftValue
 }
-type Errors = ReadonlyMap<ToolApprovalArgument, string>
+const argumentCopyEn = {
+  validNumber: "Enter a valid number.",
+  rounded: "This number would be rounded. Enter a different value.",
+  singleLine: "Line breaks are not allowed here. Enter a single line.",
+  required: "Enter a value.",
+  validate: "Unable to validate this value.",
+  unique: "Argument names must be unique.",
+  edited: "Edited",
+  yes: "Yes",
+  no: "No",
+  approved: "Approved arguments",
+  proposed: "Proposed arguments",
+  reset: "Reset edits",
+}
+const argumentCopy = {
+  en: argumentCopyEn,
+  "zh-CN": {
+    validNumber: "请输入有效的数字。",
+    rounded: "此数字会被舍入，请输入其他值。",
+    singleLine: "此处不允许换行，请输入单行文本。",
+    required: "请输入一个值。",
+    validate: "无法验证此值。",
+    unique: "参数名称必须唯一。",
+    edited: "已修改",
+    yes: "是",
+    no: "否",
+    approved: "已批准参数",
+    proposed: "拟议参数",
+    reset: "重置修改",
+  },
+} satisfies Record<"en" | "zh-CN", Record<keyof typeof argumentCopyEn, string>>
+
+type ValidationError = { key: keyof typeof argumentCopyEn } | { message: string }
+type ValidationRecord = { field: ToolApprovalArgument; draft: DraftValue; error: ValidationError }
+type Errors = ReadonlyMap<number, ValidationRecord>
+
+// A translated label or freshly created field object is not a semantic change.
+// Invalidate errors if the actual field contract or attempted draft changed.
+function sameField(left: ToolApprovalArgument, right: ToolApprovalArgument) {
+  return (
+    left.name === right.name &&
+    left.type === right.type &&
+    Object.is(left.value, right.value) &&
+    !!left.readOnly === !!right.readOnly &&
+    !!left.required === !!right.required &&
+    left.validate === right.validate
+  )
+}
+function hostError(message?: string): ValidationError | undefined {
+  return message ? { message } : undefined
+}
 
 function formatNumber(value: number) {
   return Object.is(value, -0) ? "-0" : String(value)
@@ -75,32 +127,39 @@ function edited(field: ToolApprovalArgument, value: DraftValue) {
   return field.type === "number" ? !sameNumber(value, field.value) : !Object.is(value, field.value)
 }
 
-function fieldError(field: ToolApprovalArgument, draft: DraftValue) {
+function fieldError(field: ToolApprovalArgument, draft: DraftValue): ValidationError | undefined {
   try {
-    if (field.type === "boolean") return field.validate?.(Boolean(draft))
+    if (field.type === "boolean") return hostError(field.validate?.(Boolean(draft)))
     if (field.type === "number") {
       const value = numberValue(draft)
-      if (!Number.isFinite(value)) return "Enter a valid number."
-      if (!sameNumber(draft, value)) return "This number would be rounded. Enter a different value."
-      return field.validate?.(value)
+      if (!Number.isFinite(value)) return { key: "validNumber" }
+      if (!sameNumber(draft, value)) return { key: "rounded" }
+      return hostError(field.validate?.(value))
     }
     const value = String(draft)
-    if (field.type === "text" && /[\r\n]/.test(value))
-      return "Line breaks are not allowed here. Enter a single line."
-    if (field.required && !value.trim()) return "Enter a value."
-    return field.validate?.(value)
+    if (field.type === "text" && /[\r\n]/.test(value)) return { key: "singleLine" }
+    if (field.required && !value.trim()) return { key: "required" }
+    return hostError(field.validate?.(value))
   } catch {
-    return "Unable to validate this value."
+    return { key: "validate" }
   }
 }
 
 export function useApprovalArguments(fields: readonly ToolApprovalArgument[]) {
   const [edits, setEdits] = useState<ReadonlyMap<string, DraftEdit>>(() => new Map())
-  const [validation, setValidation] = useState<{ errors: Errors; focus?: ToolApprovalArgument }>(() => ({
+  const [validation, setValidation] = useState<{ errors: Errors; focus?: number }>(() => ({
     errors: new Map(),
   }))
   const values = fields.map((field) => draftValue(field, edits))
   const dirty = fields.some((field, index) => edited(field, values[index]))
+
+  function errorAt(index: number): ValidationError | undefined {
+    const previous = validation.errors.get(index)
+    const field = fields[index]
+    return previous && field && sameField(previous.field, field) && Object.is(previous.draft, values[index])
+      ? previous.error
+      : undefined
+  }
 
   function change(index: number, value: DraftValue) {
     const field = fields[index]
@@ -108,7 +167,7 @@ export function useApprovalArguments(fields: readonly ToolApprovalArgument[]) {
     setEdits((previous) => new Map(previous).set(name, { type, original, value }))
     setValidation(({ errors }) => {
       const next = new Map(errors)
-      next.delete(field)
+      next.delete(index)
       return { errors: next }
     })
   }
@@ -119,12 +178,14 @@ export function useApprovalArguments(fields: readonly ToolApprovalArgument[]) {
   }
 
   function prepare(): ArgumentSubmission | false {
-    const errors = new Map<ToolApprovalArgument, string>()
+    const errors = new Map<number, ValidationRecord>()
     const entries = new Map<string, ToolApprovalArgumentValue>()
     fields.forEach((field, index) => {
       const draft = values[index]
-      const error = entries.has(field.name) ? "Argument names must be unique." : fieldError(field, draft)
-      if (error) errors.set(field, error)
+      const error: ValidationError | undefined = entries.has(field.name)
+        ? { key: "unique" }
+        : fieldError(field, draft)
+      if (error) errors.set(index, { field, draft, error })
       entries.set(field.name, field.type === "number" ? numberValue(draft) : draft)
     })
     const focus = errors.keys().next().value
@@ -133,7 +194,7 @@ export function useApprovalArguments(fields: readonly ToolApprovalArgument[]) {
     return { arguments: Object.freeze(Object.fromEntries(entries)), edited: dirty }
   }
 
-  return { values, dirty, validation, change, reset, prepare }
+  return { values, dirty, validation, errorAt, change, reset, prepare }
 }
 
 function preventImplicitSubmit(event: KeyboardEvent<HTMLInputElement>) {
@@ -211,7 +272,11 @@ function ArgumentRow({
   approved?: ToolApprovalArguments
   editor: ReturnType<typeof useApprovalArguments>
 }) {
-  const error = readOnly ? undefined : editor.validation.errors.get(field)
+  const { locale } = useLimoLocale()
+  const copy = argumentCopy[locale]
+  const validationError = readOnly ? undefined : editor.errorAt(index)
+  const error =
+    validationError && ("key" in validationError ? copy[validationError.key] : validationError.message)
   if (readOnly || field.readOnly) {
     const value = approved && Object.hasOwn(approved, field.name) ? approved[field.name] : field.value
     const isEdited = !Object.is(value, field.value)
@@ -220,10 +285,16 @@ function ArgumentRow({
       <dl id={id} tabIndex={-1} className="limo-tool-argument-readout">
         <dt>
           {field.label}
-          {isEdited && <span className="limo-tool-argument-edited">Edited</span>}
+          {isEdited && <span className="limo-tool-argument-edited">{copy.edited}</span>}
         </dt>
         <dd>
-          {typeof formatted === "boolean" ? (formatted ? "Yes" : "No") : formatted === "" ? "—" : formatted}
+          {typeof formatted === "boolean"
+            ? formatted
+              ? copy.yes
+              : copy.no
+            : formatted === ""
+              ? "—"
+              : formatted}
         </dd>
         {error && <dd className="limo-tool-argument-error">{error}</dd>}
       </dl>
@@ -237,7 +308,7 @@ function ArgumentRow({
         <label htmlFor={id}>{field.label}</label>
         {edited(field, value) && (
           <span className="limo-tool-argument-edited" id={id + "-edited"}>
-            Edited
+            {copy.edited}
           </span>
         )}
       </div>
@@ -272,16 +343,21 @@ export function ToolApprovalArgumentFields({
 }) {
   const id = useId()
   const title = useRef<HTMLDivElement>(null)
-  const focus = editor.validation.focus === undefined ? -1 : fields.indexOf(editor.validation.focus)
+  const focus =
+    editor.validation.focus !== undefined && editor.errorAt(editor.validation.focus)
+      ? editor.validation.focus
+      : -1
   useEffect(() => {
     if (!readOnly && focus >= 0) title.current?.ownerDocument.getElementById(id + "-" + focus)?.focus()
   }, [editor.validation, focus, id, readOnly])
+  const { locale } = useLimoLocale()
+  const copy = argumentCopy[locale]
   const canReset = editor.dirty && !disabled
 
   return (
     <div role="group" aria-labelledby={id} className="limo-tool-arguments" ref={contentRef}>
       <div className="limo-tool-argument-label" id={id} ref={title}>
-        {approved ? "Approved arguments" : "Proposed arguments"}
+        {approved ? copy.approved : copy.proposed}
       </div>
       {fields.map((field, index) => (
         <ArgumentRow
@@ -299,7 +375,7 @@ export function ToolApprovalArgumentFields({
             if (canReset) editor.reset()
           }}
         >
-          Reset edits
+          {copy.reset}
         </Button>
       )}
     </div>
