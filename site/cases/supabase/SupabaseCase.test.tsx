@@ -1,0 +1,42 @@
+import { render, screen, fireEvent, within } from "@testing-library/react"
+import { it, expect } from "vitest"
+import { SupabaseCase } from "./SupabaseCase"
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }))
+const change = (name: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(name), { target: { value } })
+it("saves an issue, previews the saved value in SQL and rolls back", () => {
+  render(<SupabaseCase />)
+  click("Open issue 1042")
+  change("Title", "Fixed webhook")
+  click("Save changes")
+  expect(screen.getByRole("grid")).toHaveTextContent("Fixed webhook")
+  click("SQL editor")
+  click("Run query")
+  expect(screen.getByRole("grid")).toHaveTextContent("Fixed webhook")
+  click("Undo change")
+  expect(screen.queryByText("Fixed webhook")).not.toBeInTheDocument()
+})
+it("previews a narrower policy, applies and restores the local rule", () => {
+  render(<SupabaseCase />)
+  click("Policies")
+  click("Owners and public")
+  expect(screen.getAllByText("14 → 8")[0]).toBeVisible()
+  click("Apply locally")
+  click("Table editor")
+  expect(within(screen.getByRole("grid")).getAllByRole("row")).toHaveLength(9)
+  change("Preview role", "anon")
+  expect(within(screen.getByRole("grid")).getAllByRole("row")).toHaveLength(4)
+})
+it("repairs the demo query, keeps drafts between locales, invalidates results on role switch", () => {
+  const app = render(<SupabaseCase />)
+  click("SQL editor")
+  click("Broken column")
+  click("Run query")
+  expect(screen.getByRole("alert")).toHaveTextContent("42703")
+  app.rerender(<SupabaseCase locale="zh-CN" />)
+  click("改用 owner 并重试")
+  expect(screen.getByRole("grid")).toBeVisible()
+  change("预览角色", "sol")
+  expect(screen.queryByRole("grid")).not.toBeInTheDocument()
+  expect((screen.getByLabelText("SQL 查询") as HTMLTextAreaElement).value).toContain("owner")
+})
