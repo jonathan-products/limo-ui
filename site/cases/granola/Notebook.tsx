@@ -8,15 +8,18 @@ type Props = {
   w: Words
   s: Session
   send: Dispatch
+  current?: number
   cite: (index: number, button: HTMLButtonElement) => void
 }
 
-function Source({ row, w, cite }: { row: Item } & Pick<Props, "w" | "cite">) {
+function Source({ row, w, cite, current }: { row: Item } & Pick<Props, "w" | "cite" | "current">) {
   return (
     <button
       className="gn-source"
       data-stale={row.outdated || undefined}
       data-source={row.index}
+      aria-current={row.index === current ? "location" : undefined}
+      aria-description={row.outdated ? w.stale : undefined}
       aria-label={w.source + " " + row.time}
       title={row.outdated ? w.stale : w.source}
       onClick={(e) => cite(row.index, e.currentTarget)}
@@ -25,7 +28,7 @@ function Source({ row, w, cite }: { row: Item } & Pick<Props, "w" | "cite">) {
     </button>
   )
 }
-function Task({ row, w, send, cite }: { row: Item } & Props) {
+function Task({ row, w, send, cite, current }: { row: Item } & Props) {
   return (
     <li data-done={row.done || undefined}>
       <Checkbox
@@ -34,7 +37,7 @@ function Task({ row, w, send, cite }: { row: Item } & Props) {
         onCheckedChange={() => send({ type: "toggle", index: row.index })}
       />
       <div>
-        <span>{row.text}</span> <Source {...{ row, w, cite }} />
+        <span>{row.text}</span> <Source {...{ row, w, cite, current }} />
       </div>
       <div className="gn-assignment">
         {row.manual && (
@@ -119,7 +122,7 @@ function Brief(props: Props) {
                 .filter((r) => !r.task)
                 .map((row) => (
                   <li key={row.time}>
-                    <span>{row.text}</span> <Source {...{ row, w, cite }} />
+                    <span>{row.text}</span> <Source current={props.current} {...{ row, w, cite }} />
                   </li>
                 ))}
             </ul>
@@ -161,6 +164,23 @@ export function Notebook(props: Props) {
               </span>
             ))}
           </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gn-jump"
+            aria-label={w.jump}
+            title={w.jump}
+            onClick={(e) => {
+              const heading = e.currentTarget
+                .closest(".gn-page")
+                ?.querySelector<HTMLElement>(".gn-brief h3")
+              heading?.scrollIntoView?.({ block: "start" })
+              heading?.focus({ preventScroll: true })
+            }}
+          >
+            <Sparkles size={14} />
+            <span>{w.summary}</span>
+          </Button>
         </div>
         <div className="gn-notes" data-placeholder={w.write}>
           <h3>

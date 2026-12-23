@@ -132,8 +132,20 @@ export function GranolaCase({ locale }: { locale?: Locale } = {}) {
     const timer = window.setInterval(() => send({ type: "tick" }), 3000)
     return () => window.clearInterval(timer)
   }, [send, s.mode])
+  function navigate(item: Panel) {
+    highlight(undefined)
+    show(item)
+    if (item === "transcript") {
+      requestAnimationFrame(() => {
+        const lines = root.current?.querySelectorAll<HTMLButtonElement>(".gn-lines .gn-edit")
+        const button = lines?.[lines.length - 1]
+        if (button) button.focus()
+        else root.current?.querySelector<HTMLElement>(".gn-transcript h3")?.focus()
+      })
+    }
+  }
   function visit(next: Id) {
-    if (s.mode === "playing") send({ type: "pause" })
+    if (next !== id && s.mode === "playing") send({ type: "pause" })
     select(next)
     highlight(undefined)
     show("notes")
@@ -147,7 +159,7 @@ export function GranolaCase({ locale }: { locale?: Locale } = {}) {
   }
   useLayoutEffect(() => {
     if (s.mode === "ended" && document.activeElement === document.body)
-      root.current?.querySelector<HTMLButtonElement>(".gn-state")?.focus()
+      root.current?.querySelector<HTMLElement>(".gn-state")?.focus()
   }, [s.mode])
   return (
     <LimoLocaleProvider locale={locale ?? language.locale}>
@@ -178,8 +190,7 @@ export function GranolaCase({ locale }: { locale?: Locale } = {}) {
                   key={item}
                   aria-pressed={panel === item}
                   onClick={() => {
-                    if (item !== "transcript") highlight(undefined)
-                    show(item)
+                    navigate(item)
                   }}
                 >
                   <Icon size={15} />
@@ -192,6 +203,7 @@ export function GranolaCase({ locale }: { locale?: Locale } = {}) {
             <Library {...{ w, books, id, visit }} />
             <Notebook
               key={id}
+              current={target?.index}
               {...{ w, s, send }}
               cite={(index, button) => {
                 source.current = button

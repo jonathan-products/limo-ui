@@ -26,7 +26,7 @@ export function Transcript({
   function locate(index: number) {
     const row = list.current?.querySelector<HTMLElement>('[data-line="' + index + '"]')
     const button = row?.querySelector<HTMLButtonElement>(".gn-edit")
-    button?.scrollIntoView?.({ block: "center" })
+    row?.scrollIntoView?.({ block: "start" })
     button?.focus({ preventScroll: true })
   }
   useLayoutEffect(() => {
@@ -39,8 +39,22 @@ export function Transcript({
   return (
     <aside className="gn-transcript" aria-label={w.transcript}>
       <header>
-        <Quote size={17} />
-        <h3>{w.transcript}</h3>
+        {target ? (
+          <Button
+            className="gn-back"
+            iconOnly
+            variant="ghost"
+            size="sm"
+            aria-label={w.back}
+            title={w.back}
+            onClick={back}
+          >
+            <ArrowLeft size={17} />
+          </Button>
+        ) : (
+          <Quote size={17} />
+        )}
+        <h3 tabIndex={-1}>{w.transcript}</h3>
         <span>
           {s.count} / {meetings[s.id].length}
         </span>
@@ -60,12 +74,6 @@ export function Transcript({
           </Button>
         )}
       </header>
-      {target && (
-        <Button className="gn-back" variant="ghost" size="sm" onClick={back}>
-          <ArrowLeft size={14} />
-          {w.back}
-        </Button>
-      )}
       <div className="gn-lines" ref={list}>
         {!lines.length && <p className="gn-hint">{w.noLines}</p>}
         {lines.map(({ time, speaker }, index) => {
@@ -89,7 +97,7 @@ export function Transcript({
                     }}
                   >
                     <Undo2 size={13} />
-                    {w.edited}
+                    <span>{w.edited}</span>
                   </Button>
                 )}
                 <Edit {...{ w, index, time, send }} text={quote(s, index, w)} />

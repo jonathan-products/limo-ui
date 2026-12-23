@@ -103,6 +103,7 @@
   color: var(--gn-soft);
 }
 .gn-brand .limo-button {
+  font-family: var(--limo-font);
   font-weight: 450;
   font-size: 12px;
   margin-left: 6px;
@@ -260,6 +261,7 @@
   flex-direction: column;
 }
 .gn-transcript header {
+  flex: none;
   margin: 0 22px;
   padding: 18px 0 14px;
   border-bottom: 1px solid var(--gn-line);
@@ -275,6 +277,7 @@
   margin-inline-end: auto;
 }
 .gn-lines {
+  container: lines / inline-size;
   padding: 4px 12px 18px;
 }
 .gn-lines article {
@@ -344,7 +347,7 @@
   position: static;
 }
 .gn-transcript .gn-back {
-  margin: 6px 14px;
+  margin-inline-start: -8px;
   color: var(--gn-green);
 }
 .gn-case .gn-hint {
@@ -482,14 +485,15 @@
   }
 }
 @container daymark (max-width:370px) {
-  .gn-state b {
-    display: none;
+  .gn-transport:not([data-mode="ended"]) .gn-state b {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .gn-tabs svg {
     display: none;
-  }
-  .gn-row .limo-button:not([data-icon-only]) {
-    font-size: 0;
   }
 }
 @media (pointer: coarse) {
@@ -518,5 +522,75 @@
   .gn-case .gn-library button:not(.limo-button),
   .gn-lines article {
     transition: none;
+  }
+}
+.gn-state:focus-visible,
+.gn-case h3:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@container lines (width < 320px) {
+  .gn-row .limo-button:not([data-icon-only]) span {
+    display: none;
+  }
+  .gn-row .limo-button:not([data-icon-only]) {
+    min-width: 32px;
+    padding: 4px;
+  }
+}
+@container daymark (height < 590px) {
+  .gn-head {
+    padding-block: 4px;
+    gap: 2px;
+  }
+  .gn-tabs {
+    padding-block: 2px;
+  }
+  .gn-transcript header {
+    padding-block: 5px;
+    margin-inline: 14px;
+  }
+  .gn-lines article {
+    padding-block: 8px 11px;
+  }
+  .gn-lines .limo-transcript strong {
+    top: 14px;
+  }
+  .gn-lines .limo-transcript p {
+    margin-top: 1px;
+  }
+  .gn-library {
+    padding-block: 12px;
+  }
+  .gn-library h4 {
+    padding-top: 12px;
+  }
+  .gn-shell .gn-error {
+    padding: 5px 12px;
+  }
+}
+@media (pointer: coarse) {
+  @container daymark (height < 590px) {
+    .gn-lines .limo-transcript strong {
+      top: 18px;
+    }
+  }
+}
+@media (max-height: 540px) {
+  .gn-dialog.limo-dialog {
+    padding: 14px;
+    gap: 10px;
+  }
+  .gn-dialog .limo-textarea {
+    height: 5.5em;
+    min-height: 0;
+  }
+  .gn-dialog form {
+    gap: 9px;
+  }
+  .gn-dialog .limo-overlay-close {
+    min-width: 36px;
+    min-height: 36px;
   }
 }

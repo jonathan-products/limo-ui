@@ -184,3 +184,78 @@ if (integrated)
     await page.goto("/?lang=en#/cases/linear")
     await expect(page.locator(".relay-list")).toBeVisible()
   })
+test("keeps a short cited sentence and controls visible at 320 with wider text", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 480 })
+  await open(page)
+  await page.addStyleTag({
+    content:
+      ".gn-case, .gn-dialog, .gn-case .limo-button,.gn-dialog .limo-button{--limo-font: Verdana, sans-serif;letter-spacing:.3px}",
+  })
+  const btn = (name: string) => button(page, name)
+  await btn("Source 00:32").click()
+  const row = page.locator(".gn-lines article[data-active]")
+  await expect(row).toBeInViewport({ ratio: 1 })
+  await expect(btn("Correct 00:32")).toBeFocused()
+  await expect(page.locator('[data-source="1"]')).toHaveAttribute("aria-current", "location")
+  await btn("Back to source link").click()
+  await expect(btn("Source 00:32")).toBeFocused()
+  await btn("Edit task 01:16").click()
+  await expect(btn("Cancel")).toBeInViewport({ ratio: 1 })
+  await expect(btn("Save")).toBeInViewport({ ratio: 1 })
+  await fits(page)
+  await page.keyboard.press("Escape")
+  await expect(btn("Edit task 01:16")).toBeFocused()
+  await btn("Jump to summary").click()
+  await expect(page.getByRole("heading", { name: "AI summary" })).toBeFocused()
+  await page.setViewportSize({ width: 1024, height: 600 })
+  await btn("Transcript").click()
+  await expect(btn("Correct 01:47")).toBeFocused()
+  await fits(page)
+})
+test("interrupts a connection banner and restores focus with forced colors", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 667 })
+  await open(page)
+  const btn = (name: string) => button(page, name)
+  await page.evaluate(() => {
+    const target = document.querySelector(".gn-head")!.nextElementSibling!
+    const samples: number[] = []
+    Object.assign(window, { samples })
+    const observer = new ResizeObserver(() => samples.push(target.getBoundingClientRect().height))
+    observer.observe(target)
+    Object.assign(window, { observer })
+  })
+  await btn("Simulate disconnect").click()
+  await expect(btn("Reconnect")).toBeFocused()
+  await page.waitForFunction(
+    () => document.querySelector(".gn-head + .limo-adaptive")!.getBoundingClientRect().height > 0,
+  )
+  await btn("Reconnect").press("Enter")
+  await btn("Pause").click()
+  await expect(page.getByRole("alert")).toHaveCount(0)
+  await expect
+    .poll(() =>
+      page.locator(".gn-head + .limo-adaptive").evaluate((el) => el.getBoundingClientRect().height),
+    )
+    .toBe(0)
+  const heights = await page.evaluate(() => {
+    const record = window as Window & typeof globalThis & { samples: number[]; observer: ResizeObserver }
+    record.observer.disconnect()
+    return record.samples
+  })
+  console.log("Connection banner", heights)
+  expect(heights.some((n) => n > 0)).toBe(true)
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" })
+  await page.evaluate(() => (document.documentElement.dir = "rtl"))
+  await btn("Transcript").click()
+  await expect(btn("Correct 01:47")).toBeFocused()
+  await fits(page)
+  await btn("Meetings").click()
+  await btn("Night walk").click()
+  await btn("Transcript").click()
+  await expect(page.getByRole("heading", { name: "Transcript" })).toBeFocused()
+  await btn("Next line").click()
+  await btn("Next line").click()
+  await btn("Next line").click()
+  await expect(page.locator(".gn-state")).toBeFocused()
+  await fits(page)
+})
