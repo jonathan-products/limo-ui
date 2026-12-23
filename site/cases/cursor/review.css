@@ -168,6 +168,14 @@
 .pc-review .limo-diff-table code {
   font: 12px/1.5 var(--pc-mono);
 }
+/* Wrapped changes need more room on short phones. Keep the code pane visible too. */
+@media (max-height: 780px) {
+  @container pc-editor (width < 420px) {
+    .pc-review:has(.limo-review-card) {
+      max-height: 60%;
+    }
+  }
+}
 @container parcel-review (width < 420px) {
   .pc-review .limo-review-card {
     grid-template-columns: minmax(0, 1fr) auto;

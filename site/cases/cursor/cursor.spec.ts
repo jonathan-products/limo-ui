@@ -205,6 +205,30 @@ test("scopes selected references, keeps drafts during slow replies and restores 
   await button(p, "estimate.ts").click()
   await expect.poll(() => code(p).evaluate((el) => el.scrollTop)).toBe(99)
 })
+test("compact translated review keeps both decisions and the workspace header in view", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 320, height: 720 })
+  await enter(p, "zh-CN")
+  await button(p, "选择函数").click()
+  await button(p, "行内编辑").click()
+  await button(p, "生成建议").click()
+  const first = p.locator(".pc-review .limo-diff-wrapper").first()
+  await expect(first).toBeVisible()
+  expect(await first.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
+  for (const action of ["接受 跳过周末", "拒绝 跳过周末", "下一处修改 1/2"]) {
+    await expect(button(p, action)).toBeInViewport({ ratio: 1 })
+  }
+  await button(p, "下一处修改 1/2").click()
+  for (const action of ["接受 明确 UTC 变量名", "拒绝 明确 UTC 变量名", "下一处修改 2/2"]) {
+    await expect(button(p, action)).toBeInViewport({ ratio: 1 })
+  }
+  await expect(p.locator(".case-toolbar")).toBeInViewport({ ratio: 1 })
+  await button(p, "下一处修改 2/2").click()
+  await expect(button(p, "接受 跳过周末")).toBeInViewport({ ratio: 1 })
+  await geometry(p)
+})
+
 test("mobile composer exposes dates and actions without scrolling the page", async ({ page: p }) => {
   await p.setViewportSize({ width: 320, height: 720 })
   await enter(p)
@@ -220,6 +244,8 @@ test("mobile composer exposes dates and actions without scrolling the page", asy
   await expect(button(p, "Accept Skip weekends")).toBeInViewport({ ratio: 1 })
   await button(p, "Next change 1/2").click()
   await expect(button(p, "Reject Clarify UTC naming")).toBeInViewport({ ratio: 1 })
+  await expect(p.locator(".case-toolbar")).toBeInViewport({ ratio: 1 })
+  await expect(button(p, "Next change 2/2")).toBeInViewport({ ratio: 1 })
   await geometry(p)
 })
 test("opens through the site, keeps the localized deep link and edits under forced colors", async ({

@@ -50,7 +50,11 @@ npm run coverage -- --config site/cases/cursor/vitest.config.ts --maxWorkers=1
 npm run e2e -- --config=site/cases/cursor/playwright.config.ts --workers=1
 ```
 
-At 320 and 390 px, inspect every line of the weekend patch and both decision buttons in a single review scroll area.
+At 320 × 720, 390 × 844 and 480 × 844, open the weekend patch through both
+Inline edit and the Agent prompt. Check both languages. The first diff and
+both decision buttons should fit in the review pane. Use Next change twice.
+The source link takes focus and only the review pane scrolls. The toolbar,
+editor selection and Next change control stay visible.
 Inspect the active selection and line numbers while scrolling. A file
 reference moves focus immediately to its source. Escape returns from the
 inline form. On compact screens switch between Code and Agent, and verify

@@ -153,12 +153,13 @@ export function Review({ s, c, runs, panel, show, onDecide, jump, quick }: Props
   const viewport = useRef<HTMLDivElement>(null)
   const [position, go] = useState(0)
   function next() {
-    const items = viewport.current?.children
-    if (!items?.length) return
-    const i = (position + 1) % items.length
+    const pane = viewport.current
+    if (!pane?.children.length) return
+    const i = (position + 1) % pane.children.length
     go(i)
-    const card = items[i]
-    card.scrollIntoView({ block: "start" })
+    const card = pane.children[i]
+    // Only scroll this pane. Scrolling every ancestor also moves the site toolbar.
+    pane.scrollTop += card.getBoundingClientRect().top - pane.getBoundingClientRect().top - pane.clientTop
     card.querySelector<HTMLButtonElement>(".pc-review-link")?.focus({ preventScroll: true })
   }
   useLayoutEffect(() => {
@@ -235,6 +236,13 @@ export function Review({ s, c, runs, panel, show, onDecide, jump, quick }: Props
           onScroll={(e) => {
             if (panel !== "review" || full) return
             const el = e.currentTarget
+            const limit = el.scrollHeight - el.clientHeight
+            if (limit <= 0) return
+            // A short last change cannot reach the top. Allow fractional scroll offsets.
+            if (el.scrollTop > 0 && limit - el.scrollTop <= 1) {
+              go(el.children.length - 1)
+              return
+            }
             const start = el.getBoundingClientRect().top
             const first = [...el.children].findIndex((x) => x.getBoundingClientRect().bottom > start + 35)
             if (first >= 0) go(first)
