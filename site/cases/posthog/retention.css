@@ -1,0 +1,244 @@
+.it-ret {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(236px, 26%);
+  gap: 16px;
+  align-items: start;
+  color: var(--it-fg);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  container: it-retention / inline-size;
+}
+.it-ret-table,
+.it-ret-breakdown {
+  min-width: 0;
+  background: var(--it-bg);
+  border: 1px solid var(--it-edge);
+  border-radius: 10px;
+  padding: 18px;
+}
+.it-ret-table h3 {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  font-weight: 620;
+  margin: 0 0 4px;
+}
+.it-ret-table p {
+  margin: 0;
+  color: var(--it-sub);
+  font-size: 13px;
+}
+.it-ret-table .it-ret-foot {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.it-ret-weeks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+.it-ret-weeks button {
+  display: grid;
+  cursor: pointer;
+  gap: 4px;
+  text-align: start;
+  border: 1px solid var(--it-edge);
+  border-radius: 7px;
+  background: var(--it-bg);
+  padding: 9px 12px;
+  color: var(--it-sub);
+  font: inherit;
+  font-size: 12px;
+  transition:
+    background-color var(--limo-fast),
+    color var(--limo-fast),
+    border-color var(--limo-fast);
+}
+.it-ret-weeks button strong {
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--it-fg);
+  letter-spacing: -0.03em;
+}
+.it-ret-weeks button[aria-pressed="true"] {
+  border-color: var(--it-blue);
+  background: var(--it-tint);
+  box-shadow: inset 0 -2px var(--it-blue);
+}
+.it-ret-weeks button[aria-pressed="true"] :is(strong, span) {
+  color: var(--it-blue);
+}
+.it-ret-weeks button:focus-visible {
+  outline: 2px solid var(--it-blue);
+  outline-offset: 2px;
+}
+.it-ret-matrix .limo-report-matrix {
+  --limo-accent: var(--it-blue);
+  --limo-ring: var(--it-blue);
+}
+.it-ret-matrix table {
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.it-ret-matrix caption {
+  padding-block-end: 6px;
+  font-size: 13px;
+}
+.it-ret-matrix .limo-report-matrix :is(th, td) {
+  text-align: center;
+  color: var(--it-sub);
+  border: 0;
+  padding: 6px;
+  font-weight: 500;
+  font-size: 12px;
+}
+.it-ret-matrix .limo-report-matrix th:first-child {
+  text-align: start;
+  padding-inline-start: 0;
+}
+.it-ret-matrix .limo-report-matrix tbody th {
+  color: var(--it-fg);
+  font-size: 13px;
+}
+.it-ret-matrix .limo-report-matrix td:not(:first-of-type) {
+  min-width: 54px;
+  width: 17%;
+  height: 40px;
+  border-radius: 5px;
+  background-color: var(--it-soft);
+}
+.it-ret-matrix .limo-report-matrix td[tabindex]:not(:first-of-type) {
+  cursor: pointer;
+  background-color: color-mix(in srgb, var(--it-blue) var(--limo-heat), var(--it-bg));
+  color: var(--it-fg);
+  font-size: 13px;
+}
+.it-ret-breakdown {
+  display: grid;
+  gap: 16px;
+}
+.it-ret-breakdown .limo-select {
+  width: 100%;
+}
+.it-ret-data,
+.it-ret-compare {
+  display: grid;
+  gap: 6px;
+  color: var(--it-sub);
+  font-size: 12px;
+}
+.it-ret-data > div,
+.it-ret-compare > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.it-ret-data strong {
+  color: var(--it-fg);
+  font-size: 27px;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  font-weight: 620;
+}
+.it-ret-compare {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-block-start: 1px solid var(--it-edge);
+  overflow-wrap: anywhere;
+}
+.it-ret-compare strong {
+  color: var(--it-fg);
+  font-weight: 580;
+}
+.it-ret-compare small {
+  font-size: 12px;
+}
+.it-ret-compare [data-sign="1"] {
+  color: var(--it-good);
+}
+.it-ret-compare [data-sign="-1"] {
+  color: var(--it-bad);
+}
+.it-ret-links {
+  display: grid;
+  gap: 8px;
+}
+.it-ret-links .limo-button {
+  height: 35px;
+}
+.it-ret-links span {
+  margin-inline-end: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .it-ret-weeks button:hover {
+    background: var(--it-tint);
+  }
+}
+@container inlet (max-width:1024px) {
+  .it-ret {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container it-retention (max-width:780px) {
+  .it-ret-table,
+  .it-ret-breakdown {
+    padding: 12px;
+  }
+  .it-ret-links .limo-button {
+    height: 40px;
+  }
+  .it-ret-weeks button {
+    padding: 7px;
+  }
+}
+@container it-retention (max-width:540px) {
+  .it-ret-weeks {
+    gap: 5px;
+    margin: 12px 0;
+  }
+  .it-ret-weeks button {
+    padding: 6px 2px;
+    text-align: center;
+    font-size: 11px;
+  }
+  .it-ret-weeks button strong {
+    font-size: 16px;
+  }
+  .it-ret-matrix table {
+    border-spacing: 2px;
+  }
+  .it-ret-matrix .limo-report-matrix :is(th, td),
+  .it-ret-matrix .limo-report-matrix tbody th,
+  .it-ret-matrix .limo-report-matrix td[tabindex]:not(:first-of-type) {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+  .it-ret-matrix .limo-report-matrix td:not(:first-of-type) {
+    min-width: 40px;
+    width: 15%;
+  }
+  .it-ret-matrix th:first-child {
+    min-width: 58px;
+  }
+  .it-ret-breakdown {
+    gap: 12px;
+  }
+  .it-ret-breakdown .limo-select {
+    min-height: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .it-ret-weeks button {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .it-ret-weeks button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}
