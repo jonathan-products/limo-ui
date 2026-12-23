@@ -2,10 +2,54 @@
 
 import { clsx } from "clsx"
 import { useState, type ReactNode } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Badge, Card } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
+
+const en = {
+  Monthly: "Monthly",
+  Yearly: "Yearly",
+  "per month": "per month",
+  "per year": "per year",
+  "No plans available": "No plans available",
+  "Pricing plans": "Pricing plans",
+  "Billing interval": "Billing interval",
+  "Current plan": "Current plan",
+  "Choose plan": "Choose plan",
+  Choose: "Choose",
+  "Compare plans": "Compare plans",
+  Included: "Included",
+  "Not included": "Not included",
+  "No plan features to compare": "No plan features to compare",
+  Feature: "Feature",
+}
+const planCopy = {
+  en,
+  "zh-CN": {
+    Monthly: "每月",
+    Yearly: "每年",
+    "per month": "每月",
+    "per year": "每年",
+    "No plans available": "暂无可用方案",
+    "Pricing plans": "定价方案",
+    "Billing interval": "计费周期",
+    "Current plan": "当前方案",
+    "Choose plan": "选择方案",
+    Choose: "选择",
+    "Compare plans": "对比方案",
+    Included: "包含",
+    "Not included": "不包含",
+    "No plan features to compare": "没有可对比的方案功能",
+    Feature: "功能",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+
+function usePlanCopy() {
+  const { locale } = useLimoLocale()
+  return { locale, t: (key: keyof typeof en) => planCopy[locale][key] }
+}
 
 export type BillingInterval = "monthly" | "yearly"
 
@@ -27,7 +71,7 @@ export interface PricingTableProps {
   className?: string
 }
 
-const intervals: readonly { id: BillingInterval; label: string; period: string }[] = [
+const intervals: readonly { id: BillingInterval; label: keyof typeof en; period: keyof typeof en }[] = [
   { id: "monthly", label: "Monthly", period: "per month" },
   { id: "yearly", label: "Yearly", period: "per year" },
 ]
@@ -41,16 +85,17 @@ export function PricingTable({
   onChoose,
   className,
 }: PricingTableProps) {
+  const { t } = usePlanCopy()
   const [local, setLocal] = useState(defaultInterval)
   const billing = interval ?? local
   const period = intervals.find(({ id }) => id === billing)?.period
   const pricing = !plans.length ? (
     <Text size="sm" tone="muted" className={className}>
-      No plans available
+      {t("No plans available")}
     </Text>
   ) : (
-    <section aria-label="Pricing plans" className={clsx("limo-pricing-table", className)}>
-      <div className="limo-commerce-actions" role="group" aria-label="Billing interval">
+    <section aria-label={t("Pricing plans")} className={clsx("limo-pricing-table", className)}>
+      <div className="limo-commerce-actions" role="group" aria-label={t("Billing interval")}>
         {intervals.map(({ id, label }) => (
           <Button
             key={id}
@@ -63,7 +108,7 @@ export function PricingTable({
               onIntervalChange?.(id)
             }}
           >
-            {label}
+            {t(label)}
           </Button>
         ))}
       </div>
@@ -83,7 +128,7 @@ export function PricingTable({
                 {plan.price[billing]}
               </Text>
               <Text as="span" size="sm" tone="muted">
-                {period}
+                {period && t(period)}
               </Text>
             </div>
             {plan.features.length > 0 && (
@@ -99,14 +144,14 @@ export function PricingTable({
             )}
             <div>
               {plan.id === currentPlanId ? (
-                <Badge tone="accent">Current plan</Badge>
+                <Badge tone="accent">{t("Current plan")}</Badge>
               ) : (
                 <Button
                   size="sm"
-                  aria-label={`Choose ${plan.name}`}
+                  aria-label={`${t("Choose")} ${plan.name}`}
                   onClick={() => onChoose(plan.id, billing)}
                 >
-                  Choose plan
+                  {t("Choose plan")}
                 </Button>
               )}
             </div>
@@ -136,33 +181,32 @@ export interface PlanComparisonProps {
   className?: string
 }
 
-function renderFeature(value: string | number | boolean | null | undefined) {
-  if (typeof value === "boolean") return value ? "Included" : "Not included"
+function renderFeature(
+  value: string | number | boolean | null | undefined,
+  t: ReturnType<typeof usePlanCopy>["t"],
+) {
+  if (typeof value === "boolean") return value ? t("Included") : t("Not included")
   return value ?? "—"
 }
 
-export function PlanComparison({
-  plans,
-  features,
-  label = "Compare plans",
-  className,
-}: PlanComparisonProps) {
+export function PlanComparison({ plans, features, label, className }: PlanComparisonProps) {
+  const { t } = usePlanCopy()
   const comparison =
     !plans.length || !features.length ? (
       <Text size="sm" tone="muted" className={className}>
-        No plan features to compare
+        {t("No plan features to compare")}
       </Text>
     ) : (
       <div
         className={clsx("limo-commerce-table-scroll", className)}
         role="region"
-        aria-label={label}
+        aria-label={label ?? t("Compare plans")}
         tabIndex={0}
       >
-        <table className="limo-commerce-table" aria-label={label}>
+        <table className="limo-commerce-table" aria-label={label ?? t("Compare plans")}>
           <thead>
             <tr>
-              <th scope="col">Feature</th>
+              <th scope="col">{t("Feature")}</th>
               {plans.map((plan) => (
                 <th key={plan.id} scope="col">
                   {plan.name}
@@ -178,6 +222,7 @@ export function PlanComparison({
                   <td key={plan.id}>
                     {renderFeature(
                       Object.hasOwn(feature.values, plan.id) ? feature.values[plan.id] : undefined,
+                      t,
                     )}
                   </td>
                 ))}

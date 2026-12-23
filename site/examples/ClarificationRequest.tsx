@@ -60,8 +60,7 @@ const messages = {
 export default function Example() {
   const { locale } = useLimoLocale()
   const copy = messages[locale]
-  // The batch currently uses raw prompt text as draft identity. Keep it stable
-  // across locales; show the translation as a description rather than losing answers.
+  // The canonical prompt determines identity; translate presentation without losing answers.
   function translatedQuestion(question: ClarificationQuestion) {
     return question.id === "store"
       ? copy.store
@@ -71,7 +70,7 @@ export default function Example() {
   }
   const localized: readonly ClarificationQuestion[] = questions.map((question) => ({
     ...question,
-    description: locale === "zh-CN" ? translatedQuestion(question) : undefined,
+    displayQuestion: translatedQuestion(question),
     options: question.options?.map((option) => ({
       ...option,
       label: option.id === "dev" ? copy.dev : option.id === "prod" ? copy.prod : option.label,

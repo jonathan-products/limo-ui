@@ -22,14 +22,20 @@ export function AvatarGroup({
   avatars,
   max = 4,
   size = "md",
-  label = "People",
+  label,
   className,
   ...props
 }: AvatarGroupProps) {
+  const { locale } = useLimoLocale()
   const limit = Number.isFinite(max) ? Math.max(0, Math.trunc(max)) : 4
   const overflow = avatars.slice(limit)
   return (
-    <div {...props} role="group" aria-label={label} className={clsx("limo-avatar-group", className)}>
+    <div
+      {...props}
+      role="group"
+      aria-label={label ?? (locale === "zh-CN" ? "人员" : "People")}
+      className={clsx("limo-avatar-group", className)}
+    >
       {avatars.slice(0, limit).map(({ name, fallback, src }, index) => (
         <Avatar key={index} src={src} fallback={fallback} alt={name} size={size} />
       ))}
@@ -37,7 +43,11 @@ export function AvatarGroup({
         <Avatar
           size={size}
           fallback={`+${overflow.length}`}
-          alt={`${overflow.length} more: ${overflow.map(({ name }) => name).join(", ")}`}
+          alt={
+            locale === "zh-CN"
+              ? `另有 ${overflow.length} 人：${overflow.map(({ name }) => name).join("、")}`
+              : `${overflow.length} more: ${overflow.map(({ name }) => name).join(", ")}`
+          }
         />
       )}
     </div>

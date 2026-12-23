@@ -19,10 +19,10 @@ const copy = {
 } satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 const data = [
-  { label: "Jan", value: 16 },
-  { label: "Feb", value: 30 },
-  { label: "Mar", value: 28 },
-  { label: "Apr", value: 51 },
+  { id: "jan", label: "Jan", value: 16 },
+  { id: "feb", label: "Feb", value: 30 },
+  { id: "mar", label: "Mar", value: 28 },
+  { id: "apr", label: "Apr", value: 51 },
 ]
 
 export default function Example() {

@@ -21,9 +21,9 @@ export default function Example() {
   const { locale } = useLimoLocale()
   const t = (key: keyof typeof en) => copy[locale][key]
   const data = [
-    { label: t("Desktop"), value: 78 },
-    { label: t("Tablet"), value: 51 },
-    { label: t("Mobile"), value: 92 },
+    { id: "desktop", label: t("Desktop"), value: 78 },
+    { id: "tablet", label: t("Tablet"), value: 51 },
+    { id: "mobile", label: t("Mobile"), value: 92 },
   ]
   return <RadialChart label={t("Radial Chart")} data={data} />
 }

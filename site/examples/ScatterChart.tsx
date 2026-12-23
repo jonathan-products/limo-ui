@@ -26,10 +26,10 @@ export default function Example() {
     <ScatterChart
       label={t("Trial duration and purchases")}
       data={[
-        { label: t("Pilot"), x: 3, value: 8 },
-        { label: t("Cedar"), x: 6, value: 13 },
-        { label: t("Pine"), x: 9, value: 21 },
-        { label: t("Birch"), x: 11, value: 19 },
+        { id: "pilot", label: t("Pilot"), x: 3, value: 8 },
+        { id: "cedar", label: t("Cedar"), x: 6, value: 13 },
+        { id: "pine", label: t("Pine"), x: 9, value: 21 },
+        { id: "birch", label: t("Birch"), x: 11, value: 19 },
       ]}
     />
   )

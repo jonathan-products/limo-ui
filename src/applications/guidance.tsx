@@ -1,11 +1,69 @@
 "use client"
 
 import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Checkbox } from "../controls/choices.js"
 import { Alert, Progress } from "../controls/status.js"
 import { Dialog } from "../overlays/surfaces.js"
+
+const en = {
+  "Setup checklist": "Setup checklist",
+  "Setup progress": "Setup progress",
+  "Start tour": "Start tour",
+  Previous: "Previous",
+  Done: "Done",
+  Next: "Next",
+  "Leave page": "Leave page",
+  "Unsaved changes": "Unsaved changes",
+  "Leaving will discard your changes.": "Leaving will discard your changes.",
+  "Keep editing": "Keep editing",
+  "Discard changes": "Discard changes",
+  "You're offline.": "You're offline.",
+  "Try again": "Try again",
+  "Session expired.": "Session expired.",
+  "Session timeout": "Session timeout",
+  "Session expiring.": "Session expiring.",
+  "Stay signed in": "Stay signed in",
+  "The session could not be extended. Try again.": "The session could not be extended. Try again.",
+  "Change applied.": "Change applied.",
+  Undo: "Undo",
+  "Could not apply the change.": "Could not apply the change.",
+  "Could not undo the change.": "Could not undo the change.",
+}
+const guidanceCopy = {
+  en,
+  "zh-CN": {
+    "Setup checklist": "设置清单",
+    "Setup progress": "设置进度",
+    "Start tour": "开始引导",
+    Previous: "上一步",
+    Done: "完成",
+    Next: "下一步",
+    "Leave page": "离开页面",
+    "Unsaved changes": "未保存的更改",
+    "Leaving will discard your changes.": "离开后会丢弃更改。",
+    "Keep editing": "继续编辑",
+    "Discard changes": "丢弃更改",
+    "You're offline.": "当前离线。",
+    "Try again": "重试",
+    "Session expired.": "会话已过期。",
+    "Session timeout": "会话超时",
+    "Session expiring.": "会话即将过期。",
+    "Stay signed in": "保持登录",
+    "The session could not be extended. Try again.": "无法延长会话，请重试。",
+    "Change applied.": "更改已应用。",
+    Undo: "撤销",
+    "Could not apply the change.": "无法应用更改。",
+    "Could not undo the change.": "无法撤销更改。",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+
+function useGuidanceCopy() {
+  const { locale } = useLimoLocale()
+  return { locale, t: (key: keyof typeof en) => guidanceCopy[locale][key] }
+}
 
 export * from "./guidance-gestures.js"
 
@@ -23,18 +81,17 @@ export interface OnboardingChecklistProps {
   onCheckedChange?: (id: string, completed: boolean) => void
 }
 
-export function OnboardingChecklist({
-  items,
-  label = "Setup checklist",
-  onCheckedChange,
-}: OnboardingChecklistProps) {
+export function OnboardingChecklist({ items, label, onCheckedChange }: OnboardingChecklistProps) {
+  const { t, locale } = useGuidanceCopy()
   const prefix = useId()
   const completed = items.filter((item) => item.completed).length
   return (
-    <section className="limo-checklist" aria-label={label}>
-      <Progress value={completed} max={Math.max(1, items.length)} label="Setup progress" />
+    <section className="limo-checklist" aria-label={label ?? t("Setup checklist")}>
+      <Progress value={completed} max={Math.max(1, items.length)} label={t("Setup progress")} />
       <div className="limo-guidance-note">
-        {completed} of {items.length} complete
+        {locale === "zh-CN"
+          ? `已完成 ${completed} / ${items.length} 项`
+          : `${completed} of ${items.length} complete`}
       </div>
       <ul>
         {items.map((item, index) => {
@@ -80,13 +137,14 @@ export interface ProductTourProps {
 
 export function ProductTour({
   steps,
-  trigger = <Button variant="secondary">Start tour</Button>,
+  trigger,
   open,
   onOpenChange,
   current,
   onStepChange,
   onComplete,
 }: ProductTourProps) {
+  const { t, locale } = useGuidanceCopy()
   const [localOpen, setLocalOpen] = useState(false)
   const [localStep, setLocalStep] = useState(0)
   const index = Math.max(0, Math.min(current ?? localStep, steps.length - 1))
@@ -109,16 +167,18 @@ export function ProductTour({
     <Dialog
       title={active.title}
       description={active.description}
-      trigger={trigger}
+      trigger={trigger ?? <Button variant="secondary">{t("Start tour")}</Button>}
       open={open ?? localOpen}
       onOpenChange={changeOpen}
       footer={
         <div className="limo-guidance-actions">
           <span className="limo-guidance-note" role="status">
-            Step {index + 1} of {steps.length}
+            {locale === "zh-CN"
+              ? `第 ${index + 1} 步 / 共 ${steps.length} 步`
+              : `Step ${index + 1} of ${steps.length}`}
           </span>
           <Button size="sm" variant="secondary" disabled={index === 0} onClick={() => navigate(index - 1)}>
-            Previous
+            {t("Previous")}
           </Button>
           <Button
             size="sm"
@@ -131,7 +191,7 @@ export function ProductTour({
               }
             }}
           >
-            {end ? "Done" : "Next"}
+            {end ? t("Done") : t("Next")}
           </Button>
         </div>
       }
@@ -156,8 +216,9 @@ export function UnsavedChangesPrompt({
   dirty,
   onLeave,
   warnOnUnload = true,
-  leaveLabel = "Leave page",
+  leaveLabel,
 }: UnsavedChangesPromptProps) {
+  const { t } = useGuidanceCopy()
   const [open, setOpen] = useState(false)
   const launcher = useRef<HTMLButtonElement>(null)
   const keepEditing = useRef<HTMLButtonElement>(null)
@@ -179,11 +240,11 @@ export function UnsavedChangesPrompt({
   return (
     <>
       <Button variant="secondary" ref={launcher} onClick={() => (dirty ? setOpen(true) : onLeave())}>
-        {leaveLabel}
+        {leaveLabel ?? t("Leave page")}
       </Button>
       <Dialog
-        title="Unsaved changes"
-        description="Leaving will discard your changes."
+        title={t("Unsaved changes")}
+        description={t("Leaving will discard your changes.")}
         open={open}
         onOpenChange={setOpen}
         initialFocus={keepEditing}
@@ -191,7 +252,7 @@ export function UnsavedChangesPrompt({
         footer={
           <div className="limo-guidance-actions">
             <Button variant="secondary" ref={keepEditing} onClick={() => setOpen(false)}>
-              Keep editing
+              {t("Keep editing")}
             </Button>
             <Button
               variant="danger"
@@ -206,7 +267,7 @@ export function UnsavedChangesPrompt({
                 }
               }}
             >
-              Discard changes
+              {t("Discard changes")}
             </Button>
           </div>
         }
@@ -223,7 +284,8 @@ export interface OfflineBannerProps {
   message?: ReactNode
 }
 
-export function OfflineBanner({ online, onRetry, message = "You're offline." }: OfflineBannerProps) {
+export function OfflineBanner({ online, onRetry, message }: OfflineBannerProps) {
+  const { t } = useGuidanceCopy()
   const [connected, setConnected] = useState(true)
   useEffect(() => {
     if (online !== undefined) return
@@ -241,10 +303,10 @@ export function OfflineBanner({ online, onRetry, message = "You're offline." }: 
   return (
     <Alert tone="warning" className="limo-offline-banner">
       <div className="limo-offline-banner-content">
-        <span>{message}</span>
+        <span>{message === undefined ? t("You're offline.") : message}</span>
         {onRetry && (
           <Button size="sm" variant="secondary" onClick={onRetry}>
-            Try again
+            {t("Try again")}
           </Button>
         )}
       </div>
@@ -267,6 +329,7 @@ export function SessionTimeoutWarning({
   onExtend,
   onExpire,
 }: SessionTimeoutWarningProps) {
+  const { t, locale } = useGuidanceCopy()
   const [now, setNow] = useState(() => Date.now())
   const [state, setState] = useState<"ready" | "pending" | "error">("ready")
   const busy = useRef(false)
@@ -317,19 +380,21 @@ export function SessionTimeoutWarning({
   return (
     <AdaptiveHeight className="limo-session-notice">
       {remaining <= 0 ? (
-        <Alert tone="danger">Session expired.</Alert>
+        <Alert tone="danger">{t("Session expired.")}</Alert>
       ) : (
-        <section className="limo-guidance-stack" aria-label="Session timeout">
-          <Alert tone="warning">Session expiring.</Alert>
+        <section className="limo-guidance-stack" aria-label={t("Session timeout")}>
+          <Alert tone="warning">{t("Session expiring.")}</Alert>
           <div className="limo-guidance-actions">
-            <span aria-live="off">{time} remaining</span>
+            <span aria-live="off">{locale === "zh-CN" ? `剩余 ${time}` : `${time} remaining`}</span>
             {onExtend && (
               <Button size="sm" variant="secondary" loading={state === "pending"} onClick={extend}>
-                Stay signed in
+                {t("Stay signed in")}
               </Button>
             )}
           </div>
-          {state === "error" && <Alert tone="danger">The session could not be extended. Try again.</Alert>}
+          {state === "error" && (
+            <Alert tone="danger">{t("The session could not be extended. Try again.")}</Alert>
+          )}
         </section>
       )}
     </AdaptiveHeight>
@@ -350,11 +415,12 @@ export function UndoableAction({
   onApply,
   onUndo,
   undoWindowMs = 5000,
-  appliedMessage = "Change applied.",
-  undoLabel = "Undo",
+  appliedMessage,
+  undoLabel,
 }: UndoableActionProps) {
+  const { t } = useGuidanceCopy()
   const [state, setState] = useState<"ready" | "applying" | "undoable" | "reverting" | "done">("ready")
-  const [error, setError] = useState("")
+  const [error, setError] = useState<"" | "Could not apply the change." | "Could not undo the change.">("")
   const until = useRef(0)
   const busy = useRef(false)
   const action = useRef<HTMLButtonElement>(null)
@@ -411,15 +477,15 @@ export function UndoableAction({
         </Button>
       ) : (
         <div className="limo-guidance-actions">
-          <span role="status">{appliedMessage}</span>
+          <span role="status">{appliedMessage === undefined ? t("Change applied.") : appliedMessage}</span>
           {state !== "done" && (
             <Button variant="secondary" loading={state === "reverting"} onClick={undo}>
-              {undoLabel}
+              {undoLabel === undefined ? t("Undo") : undoLabel}
             </Button>
           )}
         </div>
       )}
-      {error && <Alert tone="danger">{error}</Alert>}
+      {error && <Alert tone="danger">{t(error)}</Alert>}
     </div>
   )
 }

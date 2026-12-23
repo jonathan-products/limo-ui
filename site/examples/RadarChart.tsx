@@ -25,11 +25,11 @@ export default function Example() {
   const { locale } = useLimoLocale()
   const t = (key: keyof typeof en) => copy[locale][key]
   const data = [
-    { label: t("Quality"), value: 76 },
-    { label: t("Cost"), value: 48 },
-    { label: t("Speed"), value: 83 },
-    { label: t("Uptime"), value: 95 },
-    { label: t("Coverage"), value: 62 },
+    { id: "quality", label: t("Quality"), value: 76 },
+    { id: "cost", label: t("Cost"), value: 48 },
+    { id: "speed", label: t("Speed"), value: 83 },
+    { id: "uptime", label: t("Uptime"), value: 95 },
+    { id: "coverage", label: t("Coverage"), value: 62 },
   ]
   return <RadarChart label={t("Radar Chart")} data={data} />
 }

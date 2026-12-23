@@ -2,11 +2,11 @@ import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
 import { AreaChart } from "@limo-ui/react"
 
 const data = [
-  { label: "Mon", value: 28 },
-  { label: "Tue", value: 32 },
-  { label: "Wed", value: 13 },
-  { label: "Thu", value: 41 },
-  { label: "Fri", value: 47 },
+  { id: "mon", label: "Mon", value: 28 },
+  { id: "tue", label: "Tue", value: 32 },
+  { id: "wed", label: "Wed", value: 13 },
+  { id: "thu", label: "Thu", value: 41 },
+  { id: "fri", label: "Fri", value: 47 },
 ]
 
 const en = { label: "Area Chart", days: ["Mon", "Tue", "Wed", "Thu", "Fri"] }

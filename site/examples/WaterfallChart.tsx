@@ -1,10 +1,10 @@
 import { useLimoLocale, type LimoLocale, WaterfallChart } from "@limo-ui/react"
 
 const data = [
-  { label: "Opening", value: 42 },
-  { label: "Sales", value: 33 },
-  { label: "Refunds", value: -15 },
-  { label: "Renewals", value: 10 },
+  { id: "opening", label: "Opening", value: 42 },
+  { id: "sales", label: "Sales", value: 33 },
+  { id: "refunds", label: "Refunds", value: -15 },
+  { id: "renewals", label: "Renewals", value: 10 },
 ]
 
 const en = {

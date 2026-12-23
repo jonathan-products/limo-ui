@@ -30,6 +30,16 @@ export default function Example() {
         ...memory,
         label: memory.id === "tone" ? m.toneLabel : m.timezoneLabel,
         text: memory.id === "tone" ? m.toneText : m.timezoneText,
+        searchAliases:
+          memory.id === "tone"
+            ? [
+                copy.en.toneLabel + " " + copy.en.toneText,
+                copy["zh-CN"].toneLabel + " " + copy["zh-CN"].toneText,
+              ]
+            : [
+                copy.en.timezoneLabel + " " + copy.en.timezoneText,
+                copy["zh-CN"].timezoneLabel + " " + copy["zh-CN"].timezoneText,
+              ],
       }))}
       onRemove={(id) => setMemories((entries) => entries.filter((entry) => entry.id !== id))}
     />

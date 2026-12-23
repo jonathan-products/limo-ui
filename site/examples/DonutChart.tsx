@@ -20,9 +20,9 @@ export default function Example() {
   const { locale } = useLimoLocale()
   const copy = messages[locale]
   const data = [
-    { label: copy.paid, value: 26 },
-    { label: copy.organic, value: 50 },
-    { label: copy.direct, value: 24 },
+    { id: "paid", label: copy.paid, value: 26 },
+    { id: "organic", label: copy.organic, value: 50 },
+    { id: "direct", label: copy.direct, value: 24 },
   ]
   return <DonutChart label={copy.title} data={data} />
 }

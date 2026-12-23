@@ -2,10 +2,10 @@ import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
 import { BarChart } from "@limo-ui/react"
 
 const data = [
-  { label: "North", value: 21 },
-  { label: "East", value: 33 },
-  { label: "Central", value: -8 },
-  { label: "West", value: 23 },
+  { id: "north", label: "North", value: 21 },
+  { id: "east", label: "East", value: 33 },
+  { id: "central", label: "Central", value: -8 },
+  { id: "west", label: "West", value: 23 },
 ]
 
 const en = { label: "Bar Chart", directions: ["North", "East", "Central", "West"] }

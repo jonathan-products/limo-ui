@@ -28,8 +28,8 @@ export default function Example() {
         label={t("Deliveries by district")}
         viewBox="0 0 150 104"
         regions={[
-          { label: t("Cliffside"), value: 33, path: "M20 14L85 8L96 46L58 94L17 70Z" },
-          { label: t("Harbor"), value: 71, path: "M85 8L135 22L141 75L58 94L96 46Z" },
+          { id: "cliffside", label: t("Cliffside"), value: 33, path: "M20 14L85 8L96 46L58 94L17 70Z" },
+          { id: "harbor", label: t("Harbor"), value: 71, path: "M85 8L135 22L141 75L58 94L96 46Z" },
         ]}
         onSelect={(region) => setSelectedValue(region.value)}
       />

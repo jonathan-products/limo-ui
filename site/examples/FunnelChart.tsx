@@ -22,10 +22,10 @@ export default function Example() {
   const { locale } = useLimoLocale()
   const copy = messages[locale]
   const data = [
-    { label: copy.visitors, value: 900 },
-    { label: copy.trials, value: 510 },
-    { label: copy.active, value: 260 },
-    { label: copy.paid, value: 98 },
+    { id: "visitors", label: copy.visitors, value: 900 },
+    { id: "trials", label: copy.trials, value: 510 },
+    { id: "active", label: copy.active, value: 260 },
+    { id: "paid", label: copy.paid, value: 98 },
   ]
   return <FunnelChart label={copy.label} data={data} />
 }

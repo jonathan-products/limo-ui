@@ -1,11 +1,11 @@
 import { useLimoLocale, type LimoLocale, Sparkline } from "@limo-ui/react"
 
 const data = [
-  { label: "Mon", value: 18 },
-  { label: "Tue", value: 24 },
-  { label: "Wed", value: 23 },
-  { label: "Thu", value: 42 },
-  { label: "Fri", value: 36 },
+  { id: "mon", label: "Mon", value: 18 },
+  { id: "tue", label: "Tue", value: 24 },
+  { id: "wed", label: "Wed", value: 23 },
+  { id: "thu", label: "Thu", value: 42 },
+  { id: "fri", label: "Fri", value: 36 },
 ]
 
 const en = {

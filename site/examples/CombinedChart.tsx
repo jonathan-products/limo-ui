@@ -14,9 +14,9 @@ export default function Example() {
     <CombinedChart
       label={copy.label}
       data={[
-        { label: copy.months[0], value: 22, comparison: 28 },
-        { label: copy.months[1], value: 30, comparison: 30 },
-        { label: copy.months[2], value: 46, comparison: 32 },
+        { id: "months0", label: copy.months[0], value: 22, comparison: 28 },
+        { id: "months1", label: copy.months[1], value: 30, comparison: 30 },
+        { id: "months2", label: copy.months[2], value: 46, comparison: 32 },
       ]}
     />
   )
