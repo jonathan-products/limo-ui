@@ -395,7 +395,7 @@
   }
   .pw-top {
     padding: 6px 10px;
-    gap: 6px;
+    gap: 14px;
   }
   .pw-top .pw-end {
     gap: 4px;
@@ -407,6 +407,15 @@
   .pw-result {
     margin-inline: 20px;
   }
+  .pw-agent {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .pw-result:is([data-phase="testing"], [data-phase="failed"], [data-phase="passed"]) {
+    grid-row: 1;
+    margin-block: 16px 0;
+  }
   :is(.pw-case, .pw-modal, .pw-drawer) .limo-button {
     min-height: 44px;
     min-width: 44px;
@@ -416,13 +425,17 @@
   .pw-repo {
     display: none;
   }
+  .pw-top {
+    gap: 6px;
+  }
 }
 @media (max-width: 360px) {
-  .pw-top .pw-mobile:not(button) {
-    display: none;
+  .pw-top {
+    padding-inline: 6px;
+    gap: 4px;
   }
-  .pw-top .pw-primary {
-    padding-inline: 9px;
+  .pw-top .limo-button {
+    padding-inline: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -432,6 +445,7 @@
 }
 .pw-mobile-id {
   flex-direction: column;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
 }

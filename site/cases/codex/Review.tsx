@@ -1,5 +1,5 @@
 import { AdaptiveHeight, Button, Dialog, DiffViewer, Segmented, Textarea } from "@limo-ui/react"
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react"
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react"
 import { Check, ChevronDown, FileCode2, MessageSquare, MessageSquarePlus, Undo2 } from "lucide-react"
 import type { Session } from "./Agent"
 import { proposal, type Issue } from "./model"
@@ -36,13 +36,19 @@ function Counts({ files, revision }: { files: File[]; revision: number }) {
     </span>
   )
 }
+function lineIndent(code: string) {
+  return code.length - code.trimStart().length + "ch"
+}
 function Quote({ line }: { line: Line }) {
+  const indent = lineIndent(line.code)
   return (
     <div className="pw-quote">
       <small>
         v{line.revision} · {line.path} · {line.side} line {line.number}
       </small>
-      <pre>{line.code || "Blank line"}</pre>
+      <pre dir="ltr" style={{ paddingInlineStart: indent, textIndent: "-" + indent }}>
+        {line.code || "Blank line"}
+      </pre>
     </div>
   )
 }
@@ -86,22 +92,35 @@ export function Comments({ notes, update }: Notes) {
 }
 
 type DiffProps = Notes & { file: File; revision: number }
+function lineTarget(row: HTMLTableRowElement): Pick<Line, "side" | "number" | "code"> {
+  const next = row.cells[1].textContent
+  return {
+    side: next ? "New" : "Old",
+    number: next || row.cells[0].textContent || "",
+    code: row.querySelector("code")?.textContent ?? "",
+  }
+}
 function useLines({ file, revision }: DiffProps) {
   const root = useRef<HTMLDivElement>(null)
   const focus = useRef<HTMLElement>(null)
   const [cursor, setCursor] = useState(0)
   const [line, setLine] = useState<Line>()
+  // Keep the shared viewer's line numbers and selectable text intact across soft wraps.
+  useLayoutEffect(() => {
+    for (const row of root.current?.querySelectorAll<HTMLTableRowElement>("tbody tr[data-change]") ?? []) {
+      const { side, number, code } = lineTarget(row)
+      row.title = `Comment on ${side.toLowerCase()} line ${number}`
+      row.style.setProperty("--pw-indent", lineIndent(code))
+    }
+  }, [file, revision])
   function select(row: HTMLTableRowElement) {
     focus.current = row.closest<HTMLElement>('[role="region"]')
-    const number = row.cells[1].textContent
     setCursor(row.sectionRowIndex)
     setLine({
       path: file.path,
       revision,
       row: row.sectionRowIndex,
-      side: number ? "New" : "Old",
-      number: number || row.cells[0].textContent || "",
-      code: row.querySelector("code")?.textContent ?? "",
+      ...lineTarget(row),
     })
   }
   function open() {
@@ -196,7 +215,7 @@ function AnnotatedDiff(props: DiffProps) {
         />
       </div>
       <div className="pw-diff-foot pw-flex">
-        <span aria-live="polite">Row {cursor + 1}</span>
+        <span aria-live="polite">Keyboard · Row {cursor + 1}</span>
         <span className="pw-keys">↑ ↓ navigate · Enter to comment</span>
         <Button size="sm" variant="ghost" className="pw-end" onClick={open}>
           <MessageSquarePlus size={14} />

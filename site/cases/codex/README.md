@@ -9,7 +9,7 @@ Patchwork is an independent GitHub / Codex-inspired review workspace. The store,
 - Choose **Review & apply** and **Reject**. No file changes. **Revise patch** prepares a different implementation and adds a second edge case. Rejecting it again offers a recheck of that same revision.
 - **Approve** replaces both in-memory files and verifies that their contents match the approved snapshots. These are simulated checks. No TypeScript fixture is executed. Compare **Working tree** with **Changes** after approval. Inspect events and durations in **Run history**. **Reset task** restores just this task after confirmation.
 - Start **Trim coupon codes** (#139). Pause midway, switch tasks and resume. The first check after approval simulates a missing fixture. **Retry tests** reloads it without applying the patch again.
-- At phone width, open **Workspace** for tasks and files. Switch between **Agent** and **Files**. Tapping a line opens the same review form as the keyboard.
+- At phone width, open **Workspace** for tasks and files. Switch between **Agent** and **Files**. Tapping a line opens the same review form as the keyboard. The footer tracks the keyboard row independently of the pointer. Check results appear above the issue on phones.
 
 ## Integration
 

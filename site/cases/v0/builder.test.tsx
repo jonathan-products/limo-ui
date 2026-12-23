@@ -65,6 +65,28 @@ it("compares snapshots and creates a fresh revision on restore and follow-up", (
   expect(screen.getByRole("heading", { name: "Store overview" })).toBeVisible()
 })
 
+it("starts each comparison on the selected revision and keeps the side through filter resets", () => {
+  tab("History")
+  tab("Before v1")
+  click("Reset filters")
+  expect(screen.getByRole("radio", { name: "Before v1" })).toBeChecked()
+  click("v1")
+  expect(screen.getByRole("radio", { name: "After v1" })).toBeChecked()
+})
+
+it("preserves earlier messages during a build and follows subsequent output at the end", () => {
+  const log = screen.getByRole("log", { name: "Project conversation" })
+  Object.defineProperties(log, { scrollHeight: { value: 720 }, clientHeight: { value: 320 } })
+  fireEvent.scroll(log, { target: { scrollTop: 46 } })
+  send("Use violet bars")
+  finish()
+  expect(log.scrollTop).toBe(46)
+  fireEvent.scroll(log, { target: { scrollTop: 400 } })
+  send("Use orange")
+  finish()
+  expect(log.scrollTop).toBe(log.scrollHeight)
+})
+
 it("recovers unsupported input and cancels a stopped request without stale work", () => {
   send("Deploy everything")
   finish()

@@ -27,7 +27,8 @@ All edits are in memory. The store, customers and September reports are fictiona
    exact bundled Dashboard, CSS and model files as text. Nothing typed is evaluated
    as JavaScript or HTML. Runtime filters do not rewrite the saved design.
 5. In **History**, choose a revision and comparison base. Check the changed settings
-   and explore the two dashboards independently. **Reset filters** restores their
+   and explore the two dashboards independently. In narrow panes, switch between
+   **Before** and **After** with a tap or arrow key. Each side keeps its filters. **Reset filters** restores their
    saved defaults. **Restore** appends a copy and preserves later history. Follow-up
    changes start from the selected revision, including restored ones.
 
@@ -36,6 +37,7 @@ All edits are in memory. The store, customers and September reports are fictiona
 ChatComposer owns Enter, IME composition, Stop and the draft height. The timeline
 and preview scroll independently. The workspace selector uses Segmented for
 continuous selection feedback. On phones, Chat joins the same radio group.
+Scroll up to hold your place across tab changes. Return to the bottom to follow new builds.
 Tab from Chat reaches the prompt. Escape returns to the prior workspace tab.
 After a mobile build, focus moves to the newly visible preview unless a new
 draft is being typed. Errors and pause controls stay next to the composer.

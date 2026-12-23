@@ -169,3 +169,102 @@ test("a background task cannot move a reviewer out of the current file", async (
   await expect(button(page, /Trim coupon.*Ready for review/)).toBeVisible({ timeout: 8000 })
   await expect(diff(page)).toBeFocused()
 })
+
+test("hovering a comment target leaves the keyboard cursor on its own line", async ({ page }) => {
+  const region = diff(page)
+  await region.focus()
+  const row = region.locator("tbody tr").nth(7)
+  await row.hover()
+  expect(await row.getAttribute("title")).toBe("Comment on old line 8")
+  expect(await page.locator(".pw-diff-foot").first().innerText()).toContain("Keyboard · Row 1")
+  await page.keyboard.press("Enter")
+  await expect(page.getByText(/New line 1$/)).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(region).toBeFocused()
+  await row.click({ position: { x: 8, y: 9 } })
+  await expect(page.getByText(/Old line 8$/)).toBeVisible()
+})
+
+function lineGeometry(el: Element) {
+  const range = new Range()
+  const text = el.firstChild!
+  const source = text.textContent!
+  range.setStart(text, source.length - 1)
+  range.setEnd(text, source.length)
+  const last = range.getBoundingClientRect()
+  range.setStart(text, source.search(/\S/))
+  const [start, ...rest] = Array.from(range.getClientRects())
+  return {
+    source,
+    first: start.x,
+    wraps: rest.filter((rect) => rect.y > start.y).map((rect) => rect.x),
+    x: last.x + 1,
+    y: last.y + 3,
+  }
+}
+
+test.describe("narrow review", () => {
+  test.use({
+    hasTouch: true,
+    viewport: { width: 320, height: 740 },
+    contextOptions: { reducedMotion: "reduce" },
+  })
+
+  test("task identity stays next to both actions through approval, failure and retry", async ({ page }) => {
+    const identity = page.locator(".pw-mobile-id")
+    expect(await identity.isVisible()).toBe(true)
+    await expect(identity).toHaveAccessibleName(/orchard.*store.*#142.*Preserve zero.*Local demo/)
+    await expect(identity).toContainText("Local demo")
+    await expect(button(page, "Comments, 0 open")).toBeInViewport({ ratio: 1 })
+    await expect(review(page)).toBeInViewport({ ratio: 1 })
+    await button(page, "Open workspace").tap()
+    await button(page, /Trim coupon/).tap()
+    await expect(identity).toContainText("#139")
+    await button(page, "Start agent").tap()
+    await expect(review(page)).toBeInViewport({ ratio: 1, timeout: 8500 })
+    await button(page, "Agent").tap()
+    const agent = page.getByRole("article", { name: "Issue and agent" })
+    await agent.evaluate((el) => (el.scrollTop = el.scrollHeight))
+    expect(await agent.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+    await review(page).tap()
+    await expect(button(page, "Approve")).toBeInViewport({ ratio: 1 })
+    await expect(button(page, "Reject")).toBeInViewport({ ratio: 1 })
+    await button(page, "Approve").tap()
+    await expect(page.getByText(/Coupon fixture unavailable/)).toBeVisible()
+    await expect(page.locator(".pw-result")).toBeInViewport({ ratio: 1 })
+    await expect(button(page, "Retry tests")).toBeInViewport({ ratio: 1 })
+    await agent.evaluate((el) => (el.scrollTop = el.scrollHeight))
+    await button(page, "Retry tests").tap()
+    await expect(page.getByText(/All checks passed/)).toBeVisible()
+    await expect(page.locator(".pw-result")).toBeInViewport({ ratio: 1 })
+    await expect(button(page, "Reset task")).toBeInViewport({ ratio: 1 })
+  })
+
+  for (const width of [320, 390]) {
+    test("wrapped code keeps indentation and the original line target at " + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 })
+      for (const side of ["Old", "New"]) {
+        const row = diff(page)
+          .locator("tbody tr")
+          .nth(side === "Old" ? 7 : 9)
+        const code = row.locator("code")
+        await code.scrollIntoViewIfNeeded()
+        const geometry = await code.evaluate(lineGeometry)
+        if (width === 320 || side === "New") expect(geometry.wraps.length).toBeGreaterThan(0)
+        for (const x of geometry.wraps) expect(x).toBeGreaterThanOrEqual(geometry.first - 1)
+        await page.touchscreen.tap(geometry.x, geometry.y)
+        const dialog = page.getByRole("dialog")
+        await expect(dialog).toContainText(side + " line 8")
+        const quote = await dialog.locator("pre").evaluate(lineGeometry)
+        expect(quote.source).toBe(geometry.source)
+        for (const x of quote.wraps) expect(x).toBeGreaterThanOrEqual(quote.first - 1)
+        if (side === "New") {
+          await dialog.getByRole("textbox", { name: "Comment" }).fill("Preserve zero")
+          await button(page, "Add comment").tap()
+          await expect(button(page, "Comments, 1 open")).toBeInViewport({ ratio: 1 })
+        } else await button(page, "Cancel").tap()
+        await expect(diff(page)).toBeFocused()
+      }
+    })
+  }
+})

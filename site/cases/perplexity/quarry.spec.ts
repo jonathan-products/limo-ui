@@ -13,6 +13,63 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("link", { name: "Perplexity", exact: true }).click()
   await expect(page.getByRole("table")).toBeVisible()
 })
+for (const width of [320, 768, 1024, 1440]) {
+  test(`keeps citations with their claims and exposes related questions at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 740 : 900 })
+    await page.evaluate(async () => {
+      await document.fonts.ready
+    })
+    const citations = page.locator(".quarry-report p [data-record]")
+    await expect(citations).toHaveCount(3)
+    for (const citation of await citations.all()) {
+      const offset = await citation.evaluate((node) => {
+        let text = node.previousSibling
+        while (text && !text.textContent?.trim()) text = text.previousSibling
+        if (!(text instanceof Text)) throw new Error("Missing text before citation")
+        const end = text.data.trimEnd().length
+        const range = new Range()
+        range.setStart(text, end - 1)
+        range.setEnd(text, end)
+        const last = range.getBoundingClientRect()
+        const mark = node.querySelector("button")!.getBoundingClientRect()
+        return Math.abs((last.top + last.bottom - mark.top - mark.bottom) / 2)
+      })
+      expect.soft(offset, (await citation.getAttribute("data-record")) ?? "").toBeLessThan(8)
+    }
+    const scroll = page.locator(".quarry-scroll")
+    if (width >= 1024) {
+      const heading = page.getByRole("heading", { name: "Related questions" })
+      await expect
+        .poll(async () => {
+          const title = (await heading.boundingBox())!
+          const readingArea = (await scroll.boundingBox())!
+          return readingArea.y + readingArea.height - title.y - title.height
+        })
+        .toBeGreaterThan(4)
+    } else {
+      const target = (width === 320 ? citations.first() : citations.last()).getByRole("button")
+      await target.press("Enter")
+      await page.getByText("Preview source", { exact: true }).click()
+      await button(page, "Back to claim").press("Enter")
+      await expect(target).toBeFocused()
+      await expect(target).toBeInViewport({ ratio: 1 })
+      expect(await target.evaluate((el) => el.matches(":focus-visible"))).toBe(true)
+      // Assert focus immediately, then finish dismissing the sheet before the next gesture.
+      await expect(page.locator(".quarry-sheet")).toHaveCount(0)
+    }
+    await scroll.evaluate((el) => (el.scrollTop = el.scrollHeight))
+    const questions = page.locator(".quarry-related button")
+    await expect(questions).toHaveCount(3)
+    const links = await questions.all()
+    // A trial click can scroll its target. Check all three positions before any pointer action.
+    for (const question of links) await expect(question).toBeInViewport({ ratio: 1 })
+    for (const question of links) await question.click({ trial: true })
+    await questions.last().click()
+    await expect(button(page, "Stop research")).toBeVisible()
+  })
+}
 test("restores a cited passage across history, with a stable original target", async ({ page }) => {
   const moss = button(page, /Citation 2: Moss/)
   await moss.focus()

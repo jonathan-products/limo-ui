@@ -142,9 +142,11 @@ function Findings({
             <strong>{lead.tool!.name}</strong>
             {topic === "compare" && logs.length > 1 ? ". It" : ""}{" "}
             {byPrice
-              ? `costs $${lead.tool!.fee} per seat, or $${lead.tool!.fee * 8} a month for eight seats.`
-              : `saved ${lead.tool!.minutes} minutes per designer per week on ${lead.tool!.use.toLowerCase()} (median). ${lead.tool!.votes} of 8 designers ranked it first.`}{" "}
-            {cite(lead)}
+              ? `costs $${lead.tool!.fee} per seat, or $${lead.tool!.fee * 8} a month for eight`
+              : `saved ${lead.tool!.minutes} minutes per designer per week on ${lead.tool!.use.toLowerCase()} (median). ${lead.tool!.votes} of 8 designers ranked it`}{" "}
+            <span className="quarry-cited-tail">
+              {byPrice ? "seats." : "first."} {cite(lead)}
+            </span>
           </CitationClaim>
         </p>
       )}
@@ -171,8 +173,8 @@ function Findings({
           <h3>Budget & rollout</h3>
           <p>
             <CitationClaim>
-              The team set a <strong>$160 monthly cap</strong> and a four-week review before expanding the
-              pilot. {cite(budget)}
+              The team set a <strong>$160 monthly cap</strong> and a four-week review before expanding the{" "}
+              <span className="quarry-cited-tail">pilot. {cite(budget)}</span>
             </CitationClaim>
           </p>
         </>
@@ -183,7 +185,7 @@ function Findings({
           <p>
             <CitationClaim>
               Use synthetic briefs or public assets. Keep client files and identifiable interview
-              transcripts out of the pilot. {cite(policy)}
+              transcripts out of the <span className="quarry-cited-tail">pilot. {cite(policy)}</span>
             </CitationClaim>
           </p>
         </>

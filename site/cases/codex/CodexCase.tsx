@@ -205,6 +205,14 @@ export function CodexCase() {
   const action = useRef<HTMLDivElement>(null)
   const { job, notes } = task
   const followAction = useRef(false)
+  // On approval or retry, reveal the result above the mobile plan once.
+  // Finishing a check must not undo a later scroll by the reviewer.
+  useLayoutEffect(() => {
+    if (job.phase !== "testing" || !root.current?.querySelector<HTMLElement>(".pw-tabs")?.offsetHeight)
+      return
+    const agent = root.current.querySelector<HTMLElement>(".pw-agent")
+    if (agent) agent.scrollTop = 0
+  }, [job.phase])
   // Keep keyboard focus on the next action only when the old one was removed.
   useLayoutEffect(() => {
     const node = action.current
@@ -294,7 +302,11 @@ export function CodexCase() {
           <GitBranch size={14} />
           {issue.branch}
         </span>
-        <span className="pw-mobile pw-mobile-id">
+        <span
+          className="pw-mobile pw-mobile-id"
+          role="group"
+          aria-label={`orchard / store · Task #${issue.id} · ${issue.title} · Local demo`}
+        >
           #{issue.id}
           <small>Local demo</small>
         </span>

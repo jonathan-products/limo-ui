@@ -5,11 +5,12 @@ import {
   FileTree,
   Dialog,
   Field,
+  Segmented,
   Textarea,
   type ArtifactRecord,
 } from "@limo-ui/react"
 import { ArrowRight, FileCode2 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Dashboard } from "./Dashboard"
 import { type Builder } from "./builder"
 import { changes, parseDesign, type Revision } from "./model"
@@ -197,6 +198,9 @@ function Differences({ base, shown }: { base: Revision; shown: Revision }) {
 }
 function Compare({ base, shown }: { base: Revision; shown: Revision }) {
   const [reset, refresh] = useState(0)
+  const [side, setSide] = useState("after")
+  const activePreview = useRef<HTMLDivElement>(null)
+  const selected = side === "before" ? base : shown
   return (
     <>
       <div className="vb-row vb-reset">
@@ -205,13 +209,34 @@ function Compare({ base, shown }: { base: Revision; shown: Revision }) {
           Reset filters
         </Button>
       </div>
-      <div className="vb-pair" key={base.id + shown.id + reset}>
+      <Segmented
+        className="vb-sides"
+        aria-label="Comparison preview"
+        value={side}
+        onValueChange={setSide}
+        onBlur={({ currentTarget, relatedTarget }) => {
+          // The narrow switch disappears when both previews fit side by side.
+          if (!relatedTarget && !currentTarget.offsetHeight) activePreview.current?.focus()
+        }}
+        options={[
+          { value: "before", label: "Before " + base.id },
+          { value: "after", label: "After " + shown.id },
+        ]}
+      />
+      <div className="vb-pair" key={reset} data-side={side}>
         {[base, shown].map((item) => (
           <div key={item.id}>
             <h4>
               {item.id} · {item.design.title}
             </h4>
-            <div className="vb-sample" tabIndex={0} role="region" aria-label={"Compare " + item.id}>
+            <div
+              ref={item === selected ? activePreview : undefined}
+              className="vb-sample"
+              tabIndex={0}
+              role="region"
+              aria-label={"Compare " + item.id}
+              onFocusCapture={() => setSide(item === base ? "before" : "after")}
+            >
               <Dashboard design={item.design} />
             </div>
           </div>
@@ -273,7 +298,7 @@ export function History({ state, restore }: { state: Builder; restore: () => voi
           <Differences base={base} shown={shown} />
         </div>
       </div>
-      <Compare base={base} shown={shown} />
+      <Compare key={base.id + shown.id} base={base} shown={shown} />
       <Button variant="secondary" size="sm" onClick={() => select(base.id)}>
         Inspect {base.id}
       </Button>

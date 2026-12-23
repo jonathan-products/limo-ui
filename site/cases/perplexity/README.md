@@ -11,7 +11,7 @@ The case reuses ResearchProgress, InlineCitation, SourceList, Segmented, Drawer,
 ## Try it
 
 1. Open Cases → Perplexity, or go to `#/cases/perplexity`. Switch between **8 seats** and **Per seat**. Only the displayed monthly cost changes. The underlying records and pilot votes stay fixed.
-2. Activate the citation beside Moss, then **Preview source**. Inspect the passage and choose **Back to claim**. At narrow widths, use the book button to open the source drawer.
+2. Activate the citation beside Moss, then **Preview source**. Inspect the passage and choose **Back to claim**. At narrow widths, use the book button to open the source drawer. Scroll to the end of the report and try a related question above the composer.
 3. Ask “Moss vs Kite, which saves the most time?” Press Enter to submit or Shift+Enter to insert a line break. Stop after the first stage and switch to another thread. Return and resume. A running thread pauses on departure. Drafts, cost basis, steps, evidence selection and reading offset belong to the thread.
 4. Ask “Kite price” followed by “How much does it cost?” The pronoun refers to the previously named tool. The limited search recognizes tool names and pilot topics including cost, time, preference, budget and data handling. It does not interpret arbitrary questions.
 5. Select **Pilot logs** and ask “Can we use client files?” The policy is outside the collection. **Search all sources** appends another turn and leaves later answers intact. For a topic such as “Ocean currents”, there is no matching evidence. Edit the question or choose a suggestion.

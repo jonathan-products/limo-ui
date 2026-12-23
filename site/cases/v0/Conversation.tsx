@@ -142,6 +142,7 @@ export function Conversation({
   const [draft, setDraft] = useState("")
   const root = useRef<HTMLElement>(null)
   const log = useRef<HTMLDivElement>(null)
+  const following = useRef(true)
   const redirect = useRef(false)
   function prompt() {
     return root.current?.querySelector("textarea")
@@ -153,8 +154,17 @@ export function Conversation({
   }
   useLayoutEffect(() => {
     const host = log.current!
-    if (host.clientHeight && !host.contains(document.activeElement)) host.scrollTop = host.scrollHeight
-  }, [versions, !!build, active])
+    function align() {
+      if (!host.clientHeight) return
+      if (following.current && !host.contains(document.activeElement)) host.scrollTop = host.scrollHeight
+      host.toggleAttribute("data-scrolled", host.scrollTop > 0)
+    }
+    align()
+    if (typeof ResizeObserver === "undefined") return
+    const resize = new ResizeObserver(align)
+    resize.observe(host)
+    return () => resize.disconnect()
+  }, [versions, build?.prompt, active])
   useLayoutEffect(() => {
     if (build?.paused) root.current?.querySelector<HTMLButtonElement>(".vb-progress button")?.focus()
     else if (redirect.current || (running && document.activeElement === document.body)) prompt()?.focus()
@@ -169,7 +179,18 @@ export function Conversation({
         <strong>Northstar</strong>
         <small>UI builder</small>
       </div>
-      <div className="vb-log" ref={log} role="log" aria-label="Project conversation" tabIndex={0}>
+      <div
+        className="vb-log"
+        ref={log}
+        role="log"
+        aria-label="Project conversation"
+        tabIndex={0}
+        onScroll={({ currentTarget: host }) => {
+          if (!host.clientHeight) return
+          following.current = host.scrollHeight - host.clientHeight - host.scrollTop < 8
+          host.toggleAttribute("data-scrolled", host.scrollTop > 0)
+        }}
+      >
         {versions.map((item) => (
           <article key={item.id}>
             <p className="vb-request">{item.prompt}</p>

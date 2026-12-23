@@ -138,6 +138,9 @@ function Plot({
       <div className="ns-toolbar">
         <h4>{metric} trend</h4>
         <button type="button" aria-pressed={compare} onClick={() => setCompare(!compare)}>
+          <svg width="20" height="8" viewBox="0 0 20 8" aria-hidden="true">
+            <path className="ns-prior" d="M1 4H19" />
+          </svg>
           Previous period
         </button>
       </div>
@@ -172,7 +175,7 @@ function Plot({
             )}
             {compare && (
               <g transform={`translate(${inset * 9} 0) scale(${1 - inset / 50} 1)`}>
-                {bars && <path className="ns-prior ns-prior-halo" d={priorPath} />}
+                {bars && <path className="ns-prior-halo" d={priorPath} />}
                 <path className="ns-prior" d={priorPath} />
               </g>
             )}

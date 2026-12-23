@@ -80,17 +80,18 @@
   width: 40px;
 }
 .pw-diff .limo-diff-table td:last-child {
+  font-size: 13px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  padding-inline: 24px 9px;
-  text-indent: -17px;
+  padding-inline: calc(24px + var(--pw-indent, 0ch)) 9px;
+  text-indent: calc(-17px - var(--pw-indent, 0ch));
 }
 .pw-diff .limo-diff-marker {
   width: 17px;
   text-indent: 0;
 }
 .pw-diff code {
-  font: 13px/1.44 var(--pw-mono);
+  font: inherit;
   color: var(--limo-fg);
 }
 .pw-diff tr[data-change="added"] .limo-diff-marker {
@@ -172,7 +173,7 @@
     font-size: 11px;
     padding-inline: 3px;
   }
-  .pw-diff code {
+  .pw-diff .limo-diff-table td:last-child {
     font-size: 12px;
   }
   .pw-keys {

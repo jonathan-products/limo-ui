@@ -183,6 +183,7 @@
 }
 .ns-metric > svg path,
 .ns-line,
+.ns-prior-halo,
 .ns-prior {
   fill: none;
   stroke: var(--ns-color);
@@ -206,11 +207,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.ns-trend button::before {
-  content: "";
-  width: 19px;
-  border-top: 2px dashed currentColor;
 }
 .ns-trend button[aria-pressed="false"] {
   text-decoration: line-through;
@@ -249,21 +245,18 @@
   overflow: visible;
 }
 .ns-prior {
-  stroke: var(--ns-muted);
-  opacity: 0.72;
-  stroke-dasharray: 4 5;
-  stroke-width: 1.5;
+  stroke: light-dark(#46546b, #cbd5e7);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.75;
 }
 .ns-plot rect {
   opacity: 0.88;
 }
-.ns-prior.ns-prior-halo {
-  stroke-width: 4.5;
+/* One continuous channel through the bars, including between dashes. */
+.ns-prior-halo {
+  stroke-width: 3.75;
   stroke: var(--limo-surface);
-  opacity: 0.95;
-}
-.ns-prior-halo + .ns-prior {
-  opacity: 1;
+  stroke-linejoin: round;
 }
 .ns-plot input {
   cursor: crosshair;
@@ -523,6 +516,9 @@
   }
 }
 @media (forced-colors: active) {
+  .ns-prior-halo {
+    stroke: Canvas;
+  }
   .ns-line,
   .ns-prior,
   .ns-metric > svg path {

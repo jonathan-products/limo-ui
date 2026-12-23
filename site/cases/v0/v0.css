@@ -98,6 +98,12 @@
 .vb-log {
   padding: 24px 21px 8px;
   overflow-wrap: anywhere;
+  scroll-padding-block: 16px;
+}
+@media (forced-colors: none) {
+  .vb-log[data-scrolled]:not(:focus-within) {
+    mask-image: linear-gradient(transparent, black 14px);
+  }
 }
 .vb-chat p {
   margin: 0;
@@ -485,10 +491,20 @@
   .vb-studio[data-chat="true"] .vb-body {
     display: none;
   }
+  .vb-studio[data-chat="true"]:has(.vb-log[data-scrolled]) .vb-tools {
+    z-index: 1;
+    box-shadow: 0 5px 10px -6px color-mix(in srgb, var(--vb-ink) 28%, transparent);
+  }
 }
 @container builder (max-width:365px) {
-  .vb-tools .vb-version {
-    display: none;
+  .vb-log article {
+    margin-bottom: 20px;
+  }
+  .vb-log article:last-child {
+    margin-bottom: 10px;
+  }
+  .vb-reply {
+    margin-top: 14px;
   }
   .vb-tools .limo-segmented-label {
     font-size: 11px;
@@ -502,6 +518,11 @@
 
   .vb-tools {
     flex-wrap: nowrap;
+  }
+}
+@container builder (max-width:299px) {
+  .vb-version i {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -553,6 +574,21 @@
 }
 .vb-pair {
   margin-top: 6px;
+}
+.vb-history .vb-sides {
+  display: none;
+}
+@container vbPane (width < 636px) {
+  .vb-history .vb-sides {
+    display: flex;
+    inline-size: 100%;
+    margin-block: 6px 12px;
+    font-size: 13px;
+  }
+  .vb-pair[data-side="before"] > :last-child,
+  .vb-pair[data-side="after"] > :first-child {
+    display: none;
+  }
 }
 .vb-history .limo-version-options .limo-button[aria-pressed="true"] {
   color: var(--limo-accent);

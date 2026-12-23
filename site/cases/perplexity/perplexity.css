@@ -199,7 +199,7 @@
   min-width: 0;
 }
 .quarry-paper {
-  padding: 30px 0;
+  padding: 22px 0 30px;
 }
 .quarry-report {
   font-size: 16px;
@@ -220,9 +220,9 @@
 }
 .quarry-meta {
   flex-wrap: wrap;
-  padding: 9px 0 12px;
+  padding: 6px 0 8px;
   border-bottom: 1px solid var(--quarry-line);
-  margin-bottom: 15px;
+  margin-bottom: 12px;
 }
 .quarry-meta .limo-button,
 .quarry-meta span {
@@ -236,13 +236,16 @@
   margin-inline-start: -8px;
 }
 .quarry-report h3 {
-  margin: 16px 0 5px;
+  margin: 13px 0 3px;
   font-size: 18px;
   letter-spacing: -0.4px;
   font-weight: 600;
 }
 .quarry-report strong {
   font-weight: 620;
+}
+.quarry-cited-tail {
+  white-space: nowrap;
 }
 .quarry .limo-inline-citation {
   scroll-margin-block: 12px;
@@ -307,13 +310,13 @@
 :is(.quarry, .quarry-sheet) .quarry-caption {
   font-size: 12px;
   color: var(--quarry-muted);
-  margin: 9px 0 15px;
+  margin: 6px 0 10px;
 }
 .quarry-related h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 32px;
+  margin-top: 18px;
 }
 .quarry-related button,
 .quarry-welcome button {
@@ -570,16 +573,6 @@
 .quarry-report + .quarry-report:last-child {
   min-height: 100cqh;
 }
-.quarry-dock {
-  position: relative;
-}
-.quarry-dock::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: -18px 0 100%;
-  background: linear-gradient(transparent, var(--quarry-bg));
-}
 .quarry h2 {
   text-wrap: balance;
 }
@@ -599,7 +592,7 @@
 }
 .quarry .quarry-table-head {
   justify-content: space-between;
-  margin: 18px 0 10px;
+  margin: 12px 0 8px;
   flex-wrap: wrap;
 }
 .quarry-table-head h3 {
@@ -695,6 +688,9 @@
   .quarry-dock {
     width: calc(100% - 20px);
   }
+  .quarry-paper {
+    padding-top: 16px;
+  }
   .quarry-compose {
     padding-inline: 6px;
   }
@@ -705,7 +701,7 @@
     white-space: normal;
   }
   .quarry :is(th, td) {
-    padding-inline: 3px;
+    padding: 8px 3px;
     white-space: normal;
   }
   .quarry th .quarry-line {
@@ -716,9 +712,6 @@
   .quarry .quarry-linked,
   .quarry-history [aria-current] {
     outline: 2px solid Highlight;
-  }
-  .quarry-dock::before {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
