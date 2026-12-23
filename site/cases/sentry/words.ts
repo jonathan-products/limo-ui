@@ -103,6 +103,8 @@ const en = {
   before: "Before",
   after: "After",
   progress: "Local source map restored",
+  interval: "Select interval",
+  tryInterval: "Choose a different time interval to inspect another event.",
 }
 export type Words = typeof en
 export const words = {
@@ -211,5 +213,7 @@ export const words = {
     before: "之前",
     after: "之后",
     progress: "已恢复本地源码映射",
+    interval: "选择时段",
+    tryInterval: "请选择其他时段以查看事件。",
   },
 } satisfies Record<Locale, Words>

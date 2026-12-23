@@ -280,3 +280,47 @@
     display: none;
   }
 }
+@container faultline (width < 610px) {
+  .fl-body .fl-section {
+    display: none;
+  }
+  .fl-body .limo-tab-panel {
+    margin-top: 9px;
+  }
+  .fl-body .fl-code {
+    padding-block: 6px;
+  }
+  .fl-body .fl-code code {
+    padding-block: 3px;
+  }
+  .fl-case .limo-log-entries li {
+    display: grid;
+    justify-items: start;
+    align-items: center;
+  }
+  .fl-case .limo-log-entries code {
+    min-width: 0;
+  }
+  .fl-body .limo-accordion-trigger {
+    padding: 7px 10px;
+  }
+  .fl-case .limo-tab-panel .fl-versions .limo-button {
+    white-space: normal;
+  }
+}
+.fl-code .fl-keyword {
+  color: var(--fl-brand);
+  font-weight: 560;
+}
+.fl-code code[data-hit="true"] > span:nth-child(2) {
+  font-weight: 600;
+}
+.fl-case .fl-expand[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.fl-case .fl-chart [role="tooltip"] {
+  color: var(--fl-brand);
+}
+.fl-case .limo-chart-mark[data-active] .limo-chart-bar {
+  stroke-width: 1px;
+}

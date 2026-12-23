@@ -1,6 +1,6 @@
 import { useState } from "react"
-import { BarChart, Button, EmptyState } from "@limo-ui/react"
-import { ChevronLeft, ChevronRight, Hash, Users, Layers, TrendingUp, X } from "lucide-react"
+import { AdaptiveHeight, BarChart, Button, EmptyState, Select } from "@limo-ui/react"
+import { ChevronDown, ChevronLeft, ChevronRight, Hash, Users, Layers, TrendingUp, X } from "lucide-react"
 import { versions, type Sample } from "./fixtures"
 import {
   bins,
@@ -77,6 +77,7 @@ export function Impact(props: Desk) {
   const { group, t, state, range, release } = props
   const { events, issue } = group
   const [selection, set] = useState<{ scope: string; id?: string; bucket?: number }>({ scope: "" })
+  const [expanded, setExpanded] = useState(false)
   const scope = range + release + events[0].id
   const selected = selection.scope === scope ? selection : { scope }
   const chart = bins(events, range, state.clock)
@@ -88,7 +89,7 @@ export function Impact(props: Desk) {
   const note = a && !b && c ? t.returned : a > b ? t.increased : a < b ? t.decreased : t.stable
   return (
     <>
-      <div className="fl-overview">
+      <div className="fl-overview" data-expanded={expanded}>
         <div className="fl-figures">
           <div>
             <span className="fl-row">
@@ -104,13 +105,45 @@ export function Impact(props: Desk) {
             </span>
             <strong>{users(events)}</strong>
           </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="fl-expand"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {t.trend}
+            <ChevronDown size={14} />
+          </Button>
         </div>
-        <BarChart
-          className="fl-chart"
-          label={t.trend}
-          data={chart}
-          onSelect={(_, index) => set({ scope, bucket: index })}
-        />
+        <AdaptiveHeight className="fl-plot">
+          <div className="fl-distribution">
+            <BarChart
+              className="fl-chart"
+              label={t.trend + " · " + range + " UTC"}
+              data={chart}
+              onSelect={(_, index) => set({ scope, bucket: index })}
+            />
+            <div className="fl-interval">
+              <Select
+                size="sm"
+                aria-label={t.interval}
+                value={bucket?.id ?? "all"}
+                options={[
+                  { value: "all", label: t.interval },
+                  ...chart.map((b) => ({ value: b.id, label: b.label + " · " + b.value })),
+                ]}
+                onValueChange={(value) =>
+                  set(value === "all" ? { scope } : { scope, bucket: Number(value) })
+                }
+              />
+              <small>
+                {stamp(chart[0].start).slice(0, 11)}
+                <br /> → {stamp(state.clock).slice(0, 11)} UTC
+              </small>
+            </div>
+          </div>
+        </AdaptiveHeight>
         <div className="fl-signal">
           <div className="fl-row">
             <TrendingUp size={16} />
@@ -140,10 +173,7 @@ export function Impact(props: Desk) {
           <Investigation {...props} event={event} />
         </>
       ) : (
-        <EmptyState
-          title={t.none}
-          action={<Button onClick={() => set({ scope })}>{t.resetBucket}</Button>}
-        />
+        <EmptyState title={t.none} description={t.tryInterval} />
       )}
     </>
   )

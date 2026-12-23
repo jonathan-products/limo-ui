@@ -164,7 +164,8 @@ export function SentryCase({ locale }: { locale?: Locale }) {
   const [release, setRelease] = useState("all")
   const [id, select] = useState("BOX-184")
   const [list, setList] = useState(false)
-  const [notice, notify] = useState("")
+  const [notice, notify] = useState<Action["type"] | "">("")
+  const mainAction = useRef<HTMLButtonElement>(null)
   const details = useRef<HTMLElement>(null),
     search = useRef<HTMLInputElement>(null)
   const groups = filterGroups(
@@ -175,7 +176,10 @@ export function SentryCase({ locale }: { locale?: Locale }) {
     recent,
   )
   const group = groups.find((g) => g.issue.id === id) ?? groups[0]
+  const current = group && state.records[group.issue.id]
+  const closed = current && (current.status === "ignored" || current.status === "resolved")
   function change(r: RangeKey, v: string) {
+    if (group) select(group.issue.id)
     setRange(r)
     setRelease(v)
     notify("")
@@ -201,16 +205,23 @@ export function SentryCase({ locale }: { locale?: Locale }) {
   }
   function act(a: Action) {
     dispatch(a)
-    if (a.type === "repair") {
-      notify("progress")
-      return
-    }
+    notify(a.type)
+    if (a.type === "repair") return
     select(a.id)
     if (a.type === "simulate" && release !== "all" && release !== versions[0]) setRelease("all")
-    if (a.type !== "assign") setFilter("all")
-    if (a.type === "assign") setQuery("")
-    const entry = reducer(state, a).records[a.id].history[0]
-    notify(entry.action)
+    if (
+      a.type === "ignore" ||
+      a.type === "resolve" ||
+      a.type === "restore" ||
+      (a.type === "simulate" && current?.status === "resolved")
+    ) {
+      setFilter("all")
+      if (a.type !== "simulate") requestAnimationFrame(() => mainAction.current?.focus())
+    }
+    if (a.type === "assign" && query.trim()) {
+      const records = { ...state.records, [a.id]: { ...state.records[a.id], team: a.team } }
+      if (!filterGroups([group], { ...state, records }, filter, query, false).length) setQuery("")
+    }
   }
   const empty = (
     <EmptyState
@@ -297,34 +308,33 @@ export function SentryCase({ locale }: { locale?: Locale }) {
                   {t[state.records[group.issue.id].status]}
                 </span>
                 <div className="fl-row fl-actions">
-                  {["resolved", "ignored"].includes(state.records[group.issue.id].status) ? (
+                  {!closed && (
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={() => act({ id: group.issue.id, type: "restore" })}
+                      onClick={() => act({ id: group.issue.id, type: "ignore" })}
                     >
-                      <RotateCcw size={15} />
-                      {t.restore}
+                      {t.ignore}
                     </Button>
-                  ) : (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => act({ id: group.issue.id, type: "ignore" })}
-                      >
-                        {t.ignore}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="accent"
-                        onClick={() => act({ id: group.issue.id, type: "resolve" })}
-                      >
+                  )}
+                  <Button
+                    size="sm"
+                    ref={mainAction}
+                    variant={closed ? "secondary" : "accent"}
+                    onClick={() => act({ id: group.issue.id, type: closed ? "restore" : "resolve" })}
+                  >
+                    {closed ? (
+                      <>
+                        <RotateCcw size={15} />
+                        {t.restore}
+                      </>
+                    ) : (
+                      <>
                         <Check size={15} />
                         {t.resolve}
-                      </Button>
-                    </>
-                  )}
+                      </>
+                    )}
+                  </Button>
                 </div>
               </div>
               <h1 className="fl-row">
@@ -365,12 +375,12 @@ export function SentryCase({ locale }: { locale?: Locale }) {
                 <small role="status">
                   {notice && (
                     <span key={state.clock}>
-                      {t[notice as keyof Words]}
+                      {notice === "repair" ? t.progress : t[current.history[0].action]}
                       {notice === "assign"
-                        ? " · " + t[state.records[group.issue.id].team]
-                        : notice === "progress"
-                          ? ""
-                          : " · " + versions[0]}
+                        ? " · " + t[current.team]
+                        : notice === "simulate"
+                          ? " · " + versions[0]
+                          : ""}
                     </span>
                   )}
                 </small>
@@ -379,6 +389,7 @@ export function SentryCase({ locale }: { locale?: Locale }) {
                 key={group.issue.id}
                 {...{ group, t, state, range, act, release }}
                 filterRelease={(v) => {
+                  select(group.issue.id)
                   setRelease(v)
                   notify("")
                 }}

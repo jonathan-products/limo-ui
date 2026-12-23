@@ -1,4 +1,4 @@
-import { useId } from "react"
+import { useId, useRef } from "react"
 import {
   Tabs,
   Button,
@@ -21,7 +21,19 @@ function Code({ frame, t, first }: { frame: Frame; t: Words; first: boolean }) {
       {frame.lines.map((line, k) => (
         <code data-hit={k === 2} key={k}>
           <span>{frame.line - 2 + k}</span>
-          <span>{line}</span>
+          <span>
+            {k === 2
+              ? line
+              : line.split(/\b(const|if|await|return|throw|new)\b/).map((part, n) =>
+                  n % 2 ? (
+                    <span className="fl-keyword" key={n}>
+                      {part}
+                    </span>
+                  ) : (
+                    part
+                  ),
+                )}
+          </span>
           {k === 2 && first && <em>{t.line}</em>}
         </code>
       ))}
@@ -31,6 +43,7 @@ function Code({ frame, t, first }: { frame: Frame; t: Words; first: boolean }) {
 function Frames({ event, t, state, act }: Evidence) {
   const { issue, release } = event
   const id = useId()
+  const frames = useRef<HTMLDivElement>(null)
   if (!state.maps[release])
     return (
       <div className="fl-missing">
@@ -39,7 +52,15 @@ function Frames({ event, t, state, act }: Evidence) {
           issues={[{ fieldId: id, message: t.repairHint }]}
         />
         <code>app.min.js:1:29301</code>
-        <Button id={id} variant="secondary" size="sm" onClick={() => act({ type: "repair", release })}>
+        <Button
+          id={id}
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            act({ type: "repair", release })
+            requestAnimationFrame(() => frames.current?.querySelector("button")?.focus())
+          }}
+        >
           {t.repair}
         </Button>
       </div>
@@ -52,6 +73,8 @@ function Frames({ event, t, state, act }: Evidence) {
         <b>{issue.frames.length}</b>
       </div>
       <Accordion
+        aria-label={t.frames}
+        ref={frames}
         key={issue.id}
         defaultValue={["0"]}
         headingLevel={4}
