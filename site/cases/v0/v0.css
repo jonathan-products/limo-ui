@@ -1,14 +1,16 @@
 .vb-studio {
   --vb-ink: var(--limo-fg);
-  --vb-wash: color-mix(in srgb, var(--limo-subtle) 65%, var(--limo-bg));
+  --vb-wash: light-dark(#f5f5f7, #151517);
   --vb-soft: color-mix(in srgb, var(--limo-accent) 7%, var(--limo-surface));
   --vb-edge: 1px solid var(--limo-border);
-  container: builder / inline-size;
+  container: builder / size;
   color: var(--vb-ink);
   background: var(--vb-wash);
   font: 14px/1.5 var(--limo-font);
   height: 100dvh;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   position: relative;
   overflow: clip;
 }
@@ -39,6 +41,8 @@
   gap: 8px;
 }
 .vb-chat {
+  grid-column: 1;
+  grid-row: 1/3;
   width: clamp(340px, 28cqi, 440px);
   flex: none;
   display: grid;
@@ -279,8 +283,9 @@
   padding-inline-start: 18px;
   margin: 10px 0;
 }
-.vb-editor,
 .vb-body {
+  grid-column: 2;
+  grid-row: 2;
   min-width: 0;
   min-height: 0;
   flex: 1;
@@ -288,6 +293,8 @@
   flex-direction: column;
 }
 .vb-tools {
+  grid-column: 2;
+  grid-row: 1;
   justify-content: flex-start;
   padding-inline: 16px;
   flex-wrap: wrap;
@@ -326,9 +333,7 @@
   box-shadow: var(--limo-shadow-md);
   color: var(--vb-ink);
 }
-.vb-tools .vb-mobile {
-  display: none;
-}
+
 .vb-body {
   margin: 0 14px 14px;
   gap: 8px;
@@ -406,7 +411,7 @@
   margin-bottom: 3px;
 }
 .vb-compare {
-  margin: 24px 0 12px;
+  margin: 0 0 12px;
   font-weight: 600;
 }
 .vb-compare select {
@@ -443,9 +448,6 @@
   background: var(--vb-wash);
 }
 @container builder (max-width:860px) {
-  .vb-tools .vb-mobile {
-    display: inline-flex;
-  }
   .vb-tools .vb-expand,
   .vb-tools .vb-devices,
   .vb-chat,
@@ -458,6 +460,15 @@
     padding: 5px 8px;
     justify-content: space-between;
   }
+  .vb-tools .limo-radio-group.limo-segmented {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+  .vb-tools .limo-segmented > .limo-check-label {
+    min-inline-size: 0;
+    padding-inline: 2px;
+  }
   .vb-tools .limo-segmented-label {
     font-size: 12px;
   }
@@ -469,12 +480,11 @@
   }
   .vb-studio[data-chat="true"] .vb-chat {
     display: grid;
-    position: absolute;
-    inset: 54px 0 0;
+    grid-column: 2;
+    grid-row: 2;
     width: auto;
     border: 0;
     grid-template-rows: minmax(0, 1fr) auto;
-    z-index: 2;
   }
   .vb-studio[data-chat="true"] .vb-body {
     display: none;
@@ -487,15 +497,13 @@
   .vb-tools .limo-segmented-label {
     font-size: 11px;
   }
-  .vb-tools .limo-check-label {
-    padding-inline: 5px;
+  .vb-tools .limo-segmented-check {
+    display: none;
   }
-  .vb-tools .vb-mobile {
-    font-size: 0;
+  .vb-tools .limo-segmented-label {
     gap: 0;
-    width: 30px;
-    padding: 0;
   }
+
   .vb-tools {
     flex-wrap: nowrap;
   }
@@ -511,4 +519,151 @@
   .vb-devices .limo-button[aria-pressed="true"] {
     outline: 2px solid Highlight;
   }
+}
+.vb-studio:not([data-expanded="true"]) .vb-working {
+  display: none;
+}
+@container builder (max-width:860px) {
+  .vb-studio:not([data-expanded="true"]) .vb-working {
+    display: flex;
+  }
+  .vb-chips button {
+    min-height: 34px;
+  }
+}
+.vb-history,
+.vb-files {
+  container: vbPane / inline-size;
+  padding: clamp(14px, 2cqi, 28px);
+}
+.vb-revisions,
+.vb-browser {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.vb-revisions {
+  align-items: start;
+}
+.vb-reset,
+.vb-edit-row {
+  justify-content: space-between;
+  margin: 17px 0 0;
+  flex-wrap: wrap;
+}
+.vb-reset {
+  color: var(--limo-muted);
+  font-size: 12px;
+}
+.vb-pair {
+  margin-top: 6px;
+}
+.vb-history .limo-version-options .limo-button[aria-pressed="true"] {
+  color: var(--limo-accent);
+  font-weight: 650;
+}
+.vb-files .limo-file-tree {
+  display: none;
+}
+.vb-browser .limo-artifact-panel {
+  border: none;
+  padding: 0;
+}
+.vb-browser .limo-artifact-select {
+  width: 100%;
+}
+.vb-document {
+  min-width: 0;
+}
+.vb-edit .limo-textarea {
+  width: 100%;
+  resize: vertical;
+  max-height: 45dvh;
+  font:
+    13px/1.6 "Geist Mono Variable",
+    monospace;
+}
+.vb-edit p {
+  color: var(--limo-muted);
+  font: 13px/1.5 var(--limo-font);
+  margin: 12px 0;
+}
+.vb-edit p[role="alert"] {
+  color: var(--limo-danger);
+}
+.vb-edit .vb-row {
+  justify-content: flex-end;
+}
+@container vbPane (min-width:615px) {
+  .vb-revisions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 26px;
+  }
+  .vb-revisions .limo-version-options {
+    max-height: 122px;
+  }
+  .vb-browser {
+    grid-template-columns: 178px minmax(0, 1fr);
+  }
+  .vb-files .limo-file-tree {
+    display: block;
+    background: var(--vb-wash);
+    box-shadow: none;
+    border: var(--vb-edge);
+    border-radius: 12px;
+    padding: 6px;
+  }
+  .vb-browser .limo-artifact-toolbar {
+    display: none;
+  }
+  .vb-files .limo-app-code pre {
+    padding: 16px 20px;
+  }
+}
+@container builder (max-height:510px) {
+  .vb-compose {
+    max-height: 60cqh;
+    padding: 6px 12px;
+  }
+  .vb-chat .limo-composer textarea {
+    min-height: 2em;
+    max-height: 3.5em;
+  }
+  .vb-compose > small {
+    margin-top: 3px;
+  }
+  .vb-compose .limo-composer {
+    padding: 6px;
+    margin-top: 4px;
+  }
+}
+/* Pair views use the surrounding revision heading and a shorter plot. */
+.vb-sample .ns-header > div:first-child {
+  display: none;
+}
+.vb-sample .ns-content {
+  gap: 10px;
+  padding: 10px;
+}
+.vb-sample .ns-metric {
+  padding-block: 7px;
+}
+.vb-sample .ns-trend {
+  padding: 10px;
+}
+.vb-sample .ns-chart {
+  margin-block: 13px 21px;
+}
+.vb-sample .ns-dashboard .ns-plot {
+  height: 108px;
+}
+.vb-sample .ns-dashboard[data-compact="true"] .ns-plot {
+  height: 96px;
+}
+.vb-chat .vb-log:focus-visible {
+  outline-offset: -4px;
+}
+
+.vb-history .limo-version-options .limo-badge {
+  display: none;
 }

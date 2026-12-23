@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { generate, restore, seed, type Revision } from "./model"
+import { changes, generate, restore, seed, type Revision, type Design } from "./model"
 
 export const stages = ["Reading request", "Updating design", "Checking preview"]
 type Build = {
@@ -47,11 +47,24 @@ export function useBuilder() {
   function select(id: string) {
     update((state) => ({ ...state, selected: id }))
   }
+  function save(design: Design) {
+    const summary = changes(shown.design, design)
+      .map((d) => d.label + " → " + d.after)
+      .join(" · ")
+    const next = {
+      id: "v" + (versions.length + 1),
+      base: shown.id,
+      design,
+      prompt: "Edit design.json from " + shown.id,
+      summary,
+    }
+    update({ versions: [...versions, next], selected: next.id })
+  }
   function rollBack() {
     const copy = restore(shown, "v" + (versions.length + 1))
     update({ versions: [...versions, copy], selected: copy.id })
   }
-  return { shown, latest, versions, build, running, send, pause, discard, select, rollBack }
+  return { shown, latest, versions, build, running, send, pause, discard, select, save, rollBack }
 }
 
 export type Builder = ReturnType<typeof useBuilder>

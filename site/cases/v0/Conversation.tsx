@@ -7,13 +7,7 @@ import { type Revision } from "./model"
 function Snapshot({ item, active, open }: { item: Revision; active: boolean; open: () => void }) {
   const { design, id } = item
   return (
-    <button
-      className="vb-snapshot"
-      type="button"
-      aria-pressed={active}
-      aria-label={"Open " + id}
-      onClick={open}
-    >
+    <button className="vb-snapshot" type="button" aria-pressed={active} onClick={open}>
       <span className="vb-thumb" data-accent={design.accent} aria-hidden>
         <svg viewBox="0 0 52 28" fill="none" stroke="currentColor" strokeWidth="2.4">
           {design.chart === "line" ? (
@@ -37,7 +31,7 @@ function Snapshot({ item, active, open }: { item: Revision; active: boolean; ope
       <span>
         <strong>{design.title}</strong>
         <small>
-          {id} · {design.days} days · {design.chart === "bars" ? "Bars" : "Line"}
+          Open {id} · {design.days} days · {design.chart === "bars" ? "Bars" : "Line"}
         </small>
       </span>
       {active ? <Check size={16} /> : <ChevronRight size={16} />}
@@ -74,6 +68,9 @@ function Progress({ state, edit }: { state: Builder; edit: (text?: string) => vo
         <span>{error}</span>
         <Button size="sm" variant="secondary" onClick={() => edit(prompt)}>
           Edit request
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => edit()}>
+          Dismiss
         </Button>
       </div>
     )
@@ -126,7 +123,7 @@ function Tips() {
           <li>Compact or spacious</li>
           <li>Rename to “Daily report”</li>
         </ul>
-        Only the built-in template runs. No data leaves this session.
+        Only recognized changes are applied. This template runs locally.
       </div>
     </Popover>
   )
@@ -145,13 +142,14 @@ export function Conversation({
   const [draft, setDraft] = useState("")
   const root = useRef<HTMLElement>(null)
   const log = useRef<HTMLDivElement>(null)
+  const redirect = useRef(false)
   function prompt() {
     return root.current?.querySelector("textarea")
   }
   function edit(text?: string) {
     state.discard()
-    if (text) setDraft(text)
-    prompt()?.focus()
+    if (text) setDraft((prev) => (prev && prev !== text ? text + "\n" + prev : text))
+    redirect.current = true
   }
   useLayoutEffect(() => {
     const host = log.current!
@@ -159,7 +157,9 @@ export function Conversation({
   }, [versions, !!build, active])
   useLayoutEffect(() => {
     if (build?.paused) root.current?.querySelector<HTMLButtonElement>(".vb-progress button")?.focus()
-  }, [build?.paused])
+    else if (redirect.current || (running && document.activeElement === document.body)) prompt()?.focus()
+    redirect.current = false
+  }, [build?.paused, running, !!build])
   return (
     <aside ref={root} className="vb-chat" aria-label="Design conversation">
       <div className="vb-brand vb-row">
@@ -192,7 +192,7 @@ export function Conversation({
           label="Describe a change"
           placeholder={"Ask for changes to " + shown.id + "…"}
           value={draft}
-          onValueChange={(text) => setDraft(text.slice(0, 600))}
+          onValueChange={setDraft}
           onSend={state.send}
           loading={running}
           disabled={!!build?.paused}

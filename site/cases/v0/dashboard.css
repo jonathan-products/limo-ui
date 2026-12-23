@@ -160,7 +160,7 @@
 .ns-state {
   font-size: 11.5px;
   font-weight: 570;
-  color: var(--limo-success);
+  color: light-dark(#04603e, #86ebbb);
   background: color-mix(in srgb, currentColor 9%, transparent);
   width: fit-content;
   gap: 1px;
@@ -251,6 +251,17 @@
   stroke-dasharray: 4 5;
   stroke-width: 1.5;
 }
+.ns-plot rect {
+  opacity: 0.88;
+}
+.ns-prior.ns-prior-halo {
+  stroke-width: 4.5;
+  stroke: var(--limo-surface);
+  opacity: 0.95;
+}
+.ns-prior-halo + .ns-prior {
+  opacity: 1;
+}
 .ns-plot input {
   cursor: crosshair;
   opacity: 0;
@@ -303,6 +314,10 @@
   box-shadow: var(--limo-shadow-lg);
   padding: 8px 10px;
   white-space: nowrap;
+}
+.ns-guide [data-low="true"] {
+  top: auto;
+  bottom: 6%;
 }
 .ns-guide [data-side="left"] {
   left: auto;
@@ -382,7 +397,17 @@
     color: var(--ns-color);
   }
 }
+.ns-details,
+.ns-details span {
+  display: none;
+}
 @container northstar (max-width:670px) {
+  .ns-details {
+    display: block;
+    color: var(--ns-muted);
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
   .ns-metric > svg {
     display: none;
   }
@@ -401,6 +426,24 @@
   }
 }
 @container northstar (max-width:510px) {
+  .ns-details span {
+    display: inline;
+  }
+  .ns-actions {
+    width: 100%;
+  }
+  .ns-actions :is(.ns-control, .limo-button) {
+    flex: auto;
+  }
+  .ns-actions :is(select, .limo-button) {
+    height: 38px;
+  }
+  .ns-actions select {
+    width: 100%;
+  }
+  .ns-orders select {
+    height: 34px;
+  }
   .ns-content {
     padding: 12px;
   }
@@ -418,7 +461,7 @@
   .ns-metric strong {
     font-size: clamp(15px, 4.7cqi, 20px);
   }
-  .ns-metric > span:first-child svg,
+  .ns-metric > span:first-child svg:not(.ns-active),
   .ns-orders :is(td, th):nth-child(2) {
     display: none;
   }
@@ -437,10 +480,8 @@
     font-size: 11px;
   }
   .ns-guide [role="tooltip"] {
-    top: auto;
-    bottom: 100%;
     left: 0;
-    transform: translateX(-50%);
+    right: auto;
   }
   .ns-guide [data-side="left"] {
     transform: translateX(-90%);
@@ -465,7 +506,8 @@
   .ns-state {
     padding: 1px 3px;
   }
-  .ns-orders table {
+  .ns-orders table,
+  .ns-details {
     font-size: 11px;
   }
   .ns-dashboard[data-compact="true"] .ns-content {

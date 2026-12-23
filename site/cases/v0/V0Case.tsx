@@ -1,6 +1,6 @@
 import { useRef, useState, useLayoutEffect } from "react"
 import { Button, Segmented } from "@limo-ui/react"
-import { Monitor, Smartphone, Maximize2, Minimize2, MessageSquare, X } from "lucide-react"
+import { Monitor, Smartphone, Maximize2, Minimize2 } from "lucide-react"
 import { Conversation } from "./Conversation"
 import { Dashboard } from "./Dashboard"
 import { Files, History } from "./Workspace"
@@ -13,11 +13,13 @@ const tabs = [
   { value: "history", label: "History" },
 ]
 
+const phoneTabs = [{ value: "chat", label: "Chat" }, ...tabs]
+
 function Notice({ state, chat }: { state: Builder; chat: () => void }) {
   const { build, shown, latest, running } = state
   if (build)
     return (
-      <div className="vb-notice vb-row" role="status">
+      <div className="vb-notice vb-working vb-row" role="status">
         <span>
           {running ? "Generating" : build.paused ? "Paused" : "Check request"} · from {build.base.id}
         </span>
@@ -46,14 +48,33 @@ export function V0Case() {
   const [narrow, resize] = useState(false)
   const [expanded, expand] = useState(false)
   const [chat, toggle] = useState(false)
+  const [phone, setPhone] = useState(false)
   const host = useRef<HTMLElement>(null)
-  const pendingFocus = useRef<"preview" | "chat" | null>(null)
+  const pendingFocus = useRef<"preview" | "chat" | "tab" | null>(null)
   const completed = useRef(state.versions.length)
   const scope = useRef<HTMLDivElement>(null)
+  const tabsRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = host.current!
+    function measure() {
+      const small = el.clientWidth > 0 && el.clientWidth <= 860
+      setPhone(small)
+      if (small) expand(false)
+      else toggle(false)
+    }
+    measure()
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure)
+      return () => window.removeEventListener("resize", measure)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
   function openChat() {
     pendingFocus.current = "chat"
     expand(false)
-    toggle(true)
+    toggle(phone)
   }
   function reveal(id?: string) {
     if (id) state.select(id)
@@ -68,15 +89,20 @@ export function V0Case() {
   useLayoutEffect(() => {
     if (completed.current !== state.versions.length) {
       completed.current = state.versions.length
-      if (chat && state.shown === state.latest) reveal()
+      if (chat && state.shown === state.latest && !host.current?.querySelector("textarea")?.value) {
+        reveal()
+        return
+      }
     }
     const focus = pendingFocus.current
     if (!focus) return
     pendingFocus.current = null
     const target =
-      focus === "chat"
-        ? host.current?.querySelector<HTMLElement>(".vb-compose textarea:enabled, .vb-progress button")
-        : scope.current
+      focus === "tab"
+        ? tabsRef.current?.querySelector<HTMLElement>("[data-checked]")
+        : focus === "chat"
+          ? host.current?.querySelector<HTMLElement>(".vb-compose textarea:enabled, .vb-progress button")
+          : scope.current
     target?.focus({ preventScroll: true })
   })
   useLayoutEffect(() => {
@@ -92,88 +118,92 @@ export function V0Case() {
       onKeyDown={(e) => {
         if (e.key !== "Escape" || e.defaultPrevented) return
         if (expanded) expand(false)
-        else if (chat) reveal()
+        else if (chat) {
+          toggle(false)
+          pendingFocus.current = "tab"
+        }
       }}
     >
-      <Conversation state={state} active={chat} open={reveal} />
-      <div className="vb-editor">
-        <header className="vb-tools vb-row">
-          <Button
-            size="sm"
-            variant="ghost"
-            className="vb-mobile"
-            aria-label={chat ? "Close chat" : "Chat"}
-            onClick={() => (chat ? reveal() : openChat())}
-          >
-            {chat ? <X size={16} /> : <MessageSquare size={15} />}Chat
-          </Button>
-          <Segmented
-            aria-label="Workspace view"
-            value={tab}
-            options={tabs}
-            onValueChange={(value) => {
-              setTab(value)
-              toggle(false)
-            }}
-          />
-          <span className="vb-version" aria-live="polite">
-            <i />
-            {shown.id}
-          </span>
-          {tab === "preview" && (
-            <div className="vb-devices vb-row">
-              <Button
-                size="sm"
-                variant="ghost"
-                iconOnly
-                title="Desktop preview"
-                aria-label="Desktop preview"
-                aria-pressed={!narrow}
-                onClick={() => resize(false)}
-              >
-                <Monitor size={16} />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                iconOnly
-                title="Mobile preview"
-                aria-label="Mobile preview"
-                aria-pressed={narrow}
-                onClick={() => resize(true)}
-              >
-                <Smartphone size={16} />
-              </Button>
-            </div>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            iconOnly
-            className="vb-expand"
-            aria-label={expanded ? "Exit expanded view" : "Expand workspace"}
-            title={expanded ? "Exit expanded view" : "Expand workspace"}
-            onClick={() => expand(!expanded)}
-          >
-            {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-          </Button>
-        </header>
-        <div className="vb-body">
-          <Notice state={state} chat={openChat} />
-          <div className="vb-stage" data-narrow={narrow} hidden={tab !== "preview"}>
-            <div
-              className="vb-window"
-              ref={scope}
-              role="region"
-              tabIndex={0}
-              aria-label={"Live preview " + shown.id}
+      <header className="vb-tools vb-row">
+        <Segmented
+          ref={tabsRef}
+          aria-label="Workspace view"
+          onKeyDown={(event) => {
+            if (chat && event.key === "Tab" && !event.shiftKey) {
+              const field = host.current?.querySelector<HTMLElement>(
+                ".vb-compose textarea:enabled, .vb-progress button",
+              )
+              if (field) {
+                event.preventDefault()
+                field.focus()
+              }
+            }
+          }}
+          value={chat ? "chat" : tab}
+          options={phone ? phoneTabs : tabs}
+          onValueChange={(value) => {
+            toggle(value === "chat")
+            if (value !== "chat") setTab(value)
+          }}
+        />
+        <span className="vb-version" aria-live="polite">
+          <i />
+          {shown.id}
+        </span>
+        {tab === "preview" && (
+          <div className="vb-devices vb-row">
+            <Button
+              size="sm"
+              variant="ghost"
+              iconOnly
+              title="Desktop preview"
+              aria-label="Desktop preview"
+              aria-pressed={!narrow}
+              onClick={() => resize(false)}
             >
-              <Dashboard key={shown.id} design={shown.design} />
-            </div>
+              <Monitor size={16} />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              iconOnly
+              title="Mobile preview"
+              aria-label="Mobile preview"
+              aria-pressed={narrow}
+              onClick={() => resize(true)}
+            >
+              <Smartphone size={16} />
+            </Button>
           </div>
-          {tab === "code" && <Files shown={shown} file={file} choose={setFile} />}
-          {tab === "history" && <History state={state} restore={restore} />}
+        )}
+        <Button
+          size="sm"
+          variant="ghost"
+          iconOnly
+          className="vb-expand"
+          aria-label={expanded ? "Exit expanded view" : "Expand workspace"}
+          title={expanded ? "Exit expanded view" : "Expand workspace"}
+          onClick={() => expand(!expanded)}
+        >
+          {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+        </Button>
+      </header>
+      <Conversation state={state} active={chat} open={reveal} />
+      <div className="vb-body">
+        <Notice state={state} chat={openChat} />
+        <div className="vb-stage" data-narrow={narrow} hidden={tab !== "preview"}>
+          <div
+            className="vb-window"
+            ref={scope}
+            role="region"
+            tabIndex={0}
+            aria-label={"Live preview " + shown.id}
+          >
+            <Dashboard key={shown.id} design={shown.design} />
+          </div>
         </div>
+        {tab === "code" && <Files state={state} file={file} choose={setFile} />}
+        {tab === "history" && <History state={state} restore={restore} />}
       </div>
     </section>
   )

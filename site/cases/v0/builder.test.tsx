@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { V0Case } from "./V0Case"
 
-const button = (name: string) => screen.getByRole("button", { name })
+const button = (name: string) =>
+  screen.getByRole("button", { name: name.startsWith("Open v") ? new RegExp(name + " ") : name })
 const click = (name: string) => fireEvent.click(button(name))
 const tab = (name: string) => fireEvent.click(screen.getByRole("radio", { name }))
 const edit = (prompt: string) =>
@@ -25,7 +26,7 @@ it("keeps the captured base on pause, browse and resume, and protects the inspec
   act(() => vi.advanceTimersByTime(650))
   click("Stop response")
   finish()
-  expect(screen.queryByRole("button", { name: "Open v3" })).toBeNull()
+  expect(screen.queryByRole("button", { name: /Open v3 / })).toBeNull()
   click("Open v1")
   expect(screen.queryByText("Recent orders")).toBeNull()
   click("Continue")
@@ -67,7 +68,7 @@ it("recovers unsupported input and cancels a stopped request without stale work"
   click("Stop response")
   click("Discard")
   finish()
-  expect(screen.queryByRole("button", { name: "Open v3" })).toBeNull()
+  expect(screen.queryByRole("button", { name: /Open v3 / })).toBeNull()
   click("Violet bars")
   finish()
   expect(button("Open v3")).toHaveAttribute("aria-pressed", "true")
@@ -86,4 +87,74 @@ it("preserves selected code file and scroll-independent preview controls", () =>
   click("Desktop preview")
   tab("Code")
   expect(screen.getByLabelText("Artifact")).toHaveValue("Dashboard.tsx")
+})
+
+it("validates design JSON, never accepts source instructions, and commits a new usable version", () => {
+  tab("Code")
+  click("Edit design")
+  const area = screen.getByLabelText("Design JSON")
+  const design = JSON.parse(area.textContent!)
+  for (const invalid of [
+    "{",
+    JSON.stringify({ ...design, script: "alert()" }),
+    JSON.stringify({ ...design, days: 99 }),
+  ]) {
+    fireEvent.change(area, { target: { value: invalid } })
+    click("Save version")
+    expect(screen.getByRole("alert")).toBeVisible()
+  }
+  fireEvent.change(area, {
+    target: { value: JSON.stringify({ ...design, title: "Coastline", accent: "teal", compact: true }) },
+  })
+  click("Save version")
+  expect(button("Open v3")).toHaveAttribute("aria-pressed", "true")
+  tab("Preview")
+  expect(screen.getByRole("heading", { name: "Coastline" })).toBeVisible()
+})
+
+it("resets the comparison, inspects its other version and dismisses errors without losing a draft", () => {
+  click("Violet bars")
+  finish()
+  tab("History")
+  fireEvent.change(screen.getByLabelText("Compare from"), { target: { value: "v1" } })
+  click("Reset filters")
+  click("Inspect v1")
+  click("Latest v3")
+  send("Unknown request")
+  edit("Use orange")
+  finish()
+  click("Dismiss")
+  expect(screen.getByLabelText("Describe a change")).toHaveValue("Use orange")
+  tab("Code")
+  click("Edit design")
+  click("Save version")
+  expect(screen.getByRole("alert")).toHaveTextContent("Change at least")
+  click("Cancel")
+})
+
+it("navigates a small workspace, returns with Escape and focuses the completed preview", () => {
+  const host = screen.getByRole("region", { name: "UI builder" })
+  const measure = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(390)
+  const original = window.ResizeObserver
+  try {
+    vi.stubGlobal("ResizeObserver", undefined)
+    const extra = render(<V0Case />)
+    const chat = extra.container.querySelector<HTMLElement>('[role="radio"]')!
+    fireEvent.click(chat)
+    const input = extra.container.querySelector("textarea")!
+    fireEvent.keyDown(chat, { key: "Tab" })
+    expect(input).toHaveFocus()
+    fireEvent.keyDown(input, { key: "Escape" })
+    expect(extra.container.querySelector("[aria-checked=true]")).toHaveFocus()
+    fireEvent.click(chat)
+    fireEvent.change(input, { target: { value: "Use teal bars" } })
+    fireEvent.keyDown(input, { key: "Enter" })
+    finish()
+    expect(extra.container.querySelector(".vb-window")).toHaveFocus()
+    expect(host).toBeVisible()
+  } finally {
+    vi.unstubAllGlobals()
+    window.ResizeObserver = original
+    measure.mockRestore()
+  }
 })

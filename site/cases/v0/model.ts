@@ -124,3 +124,30 @@ export function restore(from: Revision, id: string): Revision {
     summary: "I restored the design from " + from.id + " and kept the later versions in history.",
   }
 }
+
+export function parseDesign(text: string): Design | string {
+  if (text.length > 2048) return "Keep the design under 2,048 characters."
+  let data: unknown
+  try {
+    data = JSON.parse(text)
+  } catch {
+    return "Check your JSON syntax, including quotes and commas."
+  }
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data) ||
+    Object.keys(data).some((key) => !Object.hasOwn(starter, key))
+  )
+    return "Only the six design fields are supported."
+  const { title, accent, chart, days, compact, orders } = data as Partial<Design>
+  if (typeof title !== "string" || !title.trim() || title.length > 60 || /[<>\r\n]/.test(title))
+    return "Use a plain title of 1–60 characters."
+  if (accent !== "blue" && accent !== "violet" && accent !== "orange" && accent !== "teal")
+    return "Choose blue, violet, orange or teal."
+  if (chart !== "bars" && chart !== "line") return "Choose bars or line."
+  if (days !== 7 && days !== 14 && days !== 30) return "Use 7, 14 or 30 days."
+  if (typeof compact !== "boolean" || typeof orders !== "boolean")
+    return "Set orders and compact to true or false."
+  return { title: title.trim(), accent, chart, days, compact, orders }
+}

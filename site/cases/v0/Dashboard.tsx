@@ -4,6 +4,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   CalendarDays,
+  Check,
   ChevronDown,
   Download,
   ListFilter,
@@ -79,22 +80,14 @@ function MetricCard({
   const change = (total(current) / total(previous) - 1) * 100
   const Arrow = change < 0 ? ArrowDownRight : ArrowUpRight
   const values = current.map((row) => row[name])
-  const id = useId()
   return (
-    <button
-      type="button"
-      className="ns-metric"
-      aria-pressed={active}
-      aria-label={name}
-      aria-describedby={id}
-      onClick={select}
-    >
+    <button type="button" className="ns-metric" aria-pressed={active} onClick={select}>
       <span>
         <Icon size={15} />
-        {name}
+        {name} {active && <Check className="ns-active" size={13} strokeWidth={2.5} />}
       </span>
-      <span id={id}>
-        <strong>{amount(total(current), name)}</strong>
+      <span>
+        <strong>{amount(total(current), name)} </strong>
         <small data-down={change < 0}>
           <Arrow size={13} />
           {change.toFixed(1)}%
@@ -129,6 +122,7 @@ function Plot({
   const max = 4 * unit * Math.ceil(Math.max(...values, ...prior) / (4 * unit))
   const gradient = useId()
   const bars = chart === "bars"
+  const priorPath = curve(prior, max)
   const inset = bars ? 50 / values.length : 0
   const position = (i: number) => inset + (i * (100 - 2 * inset)) / (values.length - 1)
   const x = position(index)
@@ -177,11 +171,10 @@ function Plot({
               <path fill={`url(#${gradient})`} d={curve(values, max) + " L900 200 H0 Z"} />
             )}
             {compare && (
-              <path
-                transform={`translate(${inset * 9} 0) scale(${1 - inset / 50} 1)`}
-                className="ns-prior"
-                d={curve(prior, max)}
-              />
+              <g transform={`translate(${inset * 9} 0) scale(${1 - inset / 50} 1)`}>
+                {bars && <path className="ns-prior ns-prior-halo" d={priorPath} />}
+                <path className="ns-prior" d={priorPath} />
+              </g>
             )}
             {!bars && <path className="ns-line" d={curve(values, max)} />}
           </svg>
@@ -227,7 +220,11 @@ function Plot({
           {(visible || hovered !== undefined) && (
             <div className="ns-guide" style={{ left: x + "%" }}>
               <i style={{ top: 100 - (values[index] * 100) / max + "%" }} />
-              <span role="tooltip" data-side={x > 50 ? "left" : "right"}>
+              <span
+                role="tooltip"
+                data-low={values[index] > max * 0.55}
+                data-side={x > 50 ? "left" : "right"}
+              >
                 {describe(index)}
                 {compare && <small>{comparison(index)}</small>}
               </span>
@@ -276,7 +273,13 @@ function Orders() {
             .filter((order) => filter === "All statuses" || order[3] === filter)
             .map(([id, name, product, status, value]) => (
               <tr key={id}>
-                <td>#{id}</td>
+                <td>
+                  #{id}
+                  <small className="ns-details">
+                    <span>{name} · </span>
+                    {product}
+                  </small>
+                </td>
                 <td>{name}</td>
                 <td>{product}</td>
                 <td>

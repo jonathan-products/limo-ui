@@ -11,7 +11,8 @@ const design: Design = {
   compact: false,
   orders: true,
 }
-const button = (name: string) => screen.getByRole("button", { name })
+const button = (name: string) =>
+  screen.getByRole("button", { name: new RegExp("^" + name + "(?:[ $0-9]|$)") })
 const choose = (name: string, value: string) =>
   fireEvent.change(screen.getByLabelText(name), { target: { value } })
 
@@ -106,4 +107,18 @@ it("restores the keyboard inspection after passing over a different point", () =
   fireEvent.pointerDown(slider, { pointerType: "touch", clientX: 20 })
   fireEvent.blur(slider)
   expect(screen.queryByRole("tooltip")).toBeNull()
+})
+
+it("provides narrow order details and a contrasting comparison for bars", () => {
+  const { container } = render(<Dashboard design={{ ...design, chart: "bars" }} />)
+  expect(within(screen.getByRole("table")).getByText("#NS-1084").closest("td")).toHaveTextContent(
+    "Studio tote",
+  )
+  expect(container.querySelector(".ns-prior-halo")).toBeVisible()
+  const chart = screen.getByRole("slider")
+  vi.spyOn(chart, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 300, 160))
+  fireEvent.pointerMove(chart, { pointerType: "mouse", clientX: 297 })
+  expect(screen.getByRole("tooltip")).toHaveAttribute("data-low", "true")
+  fireEvent.click(button("Previous period"))
+  expect(container.querySelector(".ns-prior-halo")).toBeNull()
 })

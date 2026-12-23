@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { changes, generate, restore, seed, type Revision } from "./model"
+import { changes, generate, parseDesign, restore, seed, type Revision } from "./model"
 
 const [first, current] = seed
 
@@ -113,4 +113,23 @@ it("understands changes from an old date range, natural order phrases and a name
   })
   expect(build("Use a compact layout with a line chart and no orders").design.orders).toBe(false)
   expect(generate(current, "Send the orders by email", "v3")).toMatch(/try/i)
+})
+
+it("accepts only the template fields and exact, bounded values", () => {
+  const valid = current.design
+  expect(parseDesign(JSON.stringify(valid))).toEqual(valid)
+  for (const value of [
+    null,
+    [],
+    { ...valid, title: " " },
+    { ...valid, accent: "red" },
+    { ...valid, chart: "area" },
+    { ...valid, days: 0 },
+    { ...valid, compact: 1 },
+    { ...valid, orders: "true" },
+    { ...valid, html: "<div>" },
+  ]) {
+    expect(typeof parseDesign(JSON.stringify(value))).toBe("string")
+  }
+  expect(parseDesign(" ".repeat(2049))).toMatch(/2,048/)
 })

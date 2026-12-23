@@ -1,10 +1,21 @@
-import { defineConfig, mergeConfig } from "vitest/config"
-import base from "../../../vite.config"
+import { fileURLToPath } from "node:url"
+import { defineConfig } from "vitest/config"
 
-export default defineConfig((env) =>
-  mergeConfig(base(env), {
-    test: {
-      include: ["site/cases/v0/*.test.tsx"],
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@limo-ui/react": fileURLToPath(new URL("../../../src/index.ts", import.meta.url)),
     },
-  }),
-)
+  },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["tests/setup.ts"],
+    globals: true,
+    include: ["site/cases/v0/*.test.tsx"],
+    coverage: {
+      include: ["site/cases/v0/{V0Case,Conversation,Workspace,Dashboard,model,builder}.{tsx,ts}"],
+      reportsDirectory: "test-results/v0-coverage",
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
+  },
+})
