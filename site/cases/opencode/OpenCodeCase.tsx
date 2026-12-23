@@ -186,6 +186,7 @@ export function OpenCodeCase({ locale }: { locale?: Locale }) {
   const [panel, show] = useState<"sessions" | "changes" | "models" | "commands" | null>(null)
   const [compare, setCompare] = useState(true)
   const [error, setError] = useState(false)
+  const workspace = useRef<HTMLDivElement>(null)
   const focus = useRef<HTMLTextAreaElement>(null)
   function focusPrompt() {
     const node = focus.current
@@ -289,6 +290,10 @@ export function OpenCodeCase({ locale }: { locale?: Locale }) {
         e.key.toLowerCase() === "k" &&
         (e.ctrlKey || e.metaKey) &&
         !e.isComposing &&
+        !e.defaultPrevented &&
+        (!(e.target instanceof Node) ||
+          e.target === document.body ||
+          workspace.current?.contains(e.target)) &&
         !document.querySelector('[role="dialog"]')
       ) {
         e.preventDefault()
@@ -303,7 +308,7 @@ export function OpenCodeCase({ locale }: { locale?: Locale }) {
   )
   const inspector = <Inspector {...{ s, t, parent, compare }} select={go} onCompare={setCompare} />
   return (
-    <div className="sb-case" lang={locale ?? site.locale}>
+    <div ref={workspace} className="sb-case" lang={locale ?? site.locale}>
       {list.map((item) => (
         <Clock key={item.id} s={item} update={update} />
       ))}

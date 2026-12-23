@@ -18,7 +18,7 @@ import {
   type Step,
 } from "./engine"
 import { copy, seconds, stamp, type Copy } from "./copy"
-import { History, StatusIcon } from "./History"
+import { History, StatusIcon, useHistoryFilters } from "./History"
 import { RunMap } from "./RunMap"
 import { RecordPanel } from "./RecordPanel"
 import { Editor, Trigger, Retry } from "./Dialogs"
@@ -104,6 +104,7 @@ export function N8nCase({ locale: override }: { locale?: Locale } = {}) {
   const [active, choose] = useState(state.history[0].id)
   const [positions, remember] = useState<Record<string, Selection>>({})
   const compact = useCompact()
+  const filters = useHistoryFilters()
   const latest = state.history[0]
   const busy = latest.status === "running"
   const run = state.history.find((r) => r.id === active)!
@@ -131,7 +132,16 @@ export function N8nCase({ locale: override }: { locale?: Locale } = {}) {
     choose(id)
     heading.current?.focus()
   }
-  const history = <History compact={compact} runs={state.history} active={active} choose={choose} t={t} />
+  const history = (
+    <History
+      filters={filters}
+      compact={compact}
+      runs={state.history}
+      active={active}
+      choose={choose}
+      t={t}
+    />
+  )
   return (
     <div className="sw-case" lang={locale}>
       <div className="sw-row sw-top">

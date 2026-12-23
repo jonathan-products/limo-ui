@@ -22,7 +22,7 @@ Open **Cases** from the home page, library sidebar or mobile navigation. Search 
 
 Launch an example directly from **Featured cases** or choose **View all cases** for the directory. Filter by group, then search by product, task or component. For example, choose **Agents & engineering** and enter “Run Trace” to find Codex, Multica and Orca with direct links to Run Trace. Escape clears the query. **Reset filters** clears an empty result and puts focus back in the search field. Return from a case or component with Browser Back to resume at the same link.
 
-The four groups cover **Creation & productivity** (ChatGPT and v0), **Data & collaboration** (Linear), **AI workflows** (Stack AI, Perplexity and Langfuse) and **Agents & engineering** (Codex, Multica and Orca). These are original, product-inspired examples with local simulations. Research uses a fixed set of records. Dashboard edits change validated settings. Code review updates an in-memory file tree and simulates checks.
+The four groups cover **Creation & productivity** (ChatGPT and v0), **Data & collaboration** (Linear), **AI workflows** (Stack AI, Perplexity, Langfuse and n8n) and **Agents & engineering** (Codex, Multica, Orca, OpenCode and Cursor). These are original, product-inspired examples with local simulations. Research uses a fixed set of records. Dashboard edits change validated settings. Code review updates an in-memory file tree and simulates checks.
 
 | Example and guide | Named export | Local route | Try this |
 | --- | --- | --- | --- |
@@ -35,8 +35,11 @@ The four groups cover **Creation & productivity** (ChatGPT and v0), **Data & col
 | [Multica · Tandem](../site/cases/multica/README.md) | `MulticaCase` | [#/cases/multica](http://127.0.0.1:5188/#/cases/multica) | Reassign a ticket, reconnect an offline worker and review a handoff before approval. |
 | [Orca · Harbor](../site/cases/orca/README.md) | `OrcaCase` | [#/cases/orca](http://127.0.0.1:5188/#/cases/orca) | Run a check in one worktree, switch tasks, inspect a diff and recover from a disconnect. |
 | [Langfuse · Lumen](../site/cases/langfuse/README.md) | `LangfuseCase` | [#/cases/langfuse](http://127.0.0.1:5188/#/cases/langfuse) | Compare latency and cost outliers, inspect a failed lookup and rate a response. |
+| [OpenCode · Switchback](../site/cases/opencode/README.md) | `OpenCodeCase` | [#/cases/opencode](http://127.0.0.1:5188/#/cases/opencode) | Fork a plan, approve a patch and compare how two models break a tie. |
+| [Cursor · Parcel](../site/cases/cursor/README.md) | `CursorCase` | [#/cases/cursor](http://127.0.0.1:5188/#/cases/cursor) | Select a function, edit it inline, review each change and test weekend delivery dates. |
+| [n8n · Switchyard](../site/cases/n8n/README.md) | `N8nCase` | [#/cases/n8n](http://127.0.0.1:5188/#/cases/n8n) | Debug a failed order, map the shipping ZIP field, save v4 and retry the recorded batch. |
 
-On the site, ⌘K or Ctrl+K finds workspaces. Inside Relay it opens issue commands and inside Folio it searches conversations. The shortcut leaves the workflow editor and Source drawer alone. Escape closes a dialog and returns focus to the trigger. The Cases link returns to the launch card.
+On the site, ⌘K or Ctrl+K finds workspaces. Inside Relay it opens issue commands and inside Folio it searches conversations. In Switchback it opens session commands. In the Parcel editor it starts an inline edit. The shortcut leaves the workflow editor and Source drawer alone. Escape closes a dialog and returns focus to the trigger. The Cases link returns to the launch card.
 
 The Source drawer links each example to the controls it uses. Try [Command Palette](https://limoui.com/#/components/CommandPalette) and [Checkbox](https://limoui.com/#/components/Checkbox) for Relay, [Workflow Surface](https://limoui.com/#/components/WorkflowSurface) and [Run Trace](https://limoui.com/#/components/RunTrace) for Feedback digest, and [Tool Call Inspector](https://limoui.com/#/components/ToolCallInspector) and [Code Block](https://limoui.com/#/components/CodeBlock) for Folio. These workspaces use existing public APIs. The simulation and fictional data stay in the site.
 
@@ -46,7 +49,7 @@ Quarry connects [Inline Citation](https://limoui.com/#/components/InlineCitation
 
 ### Registering a workspace
 
-The [site language control](i18n.md) updates Home, the directory, all nine workspaces and the Source drawer in place. Try [Lumen in Chinese](http://127.0.0.1:5188/?lang=zh-CN#/cases/langfuse). The shell passes the same locale to the view and the library provider. Use both in standalone bilingual previews. Omit both for English. Keep `categoryZh` and `summaryZh` next to each English project description. Directory search indexes both languages so a language change keeps the same results. Keep product names, component IDs, code and user input intact. See the [label overrides](../site/cases/langfuse/README.md#reusable-label-overrides) for RunTrace, TraceFlameGraph, FilterBuilder, CodeBlock and charts. Use optional `TraceSpan.keywords` for stable search aliases across locales.
+The [site language control](i18n.md) updates Home, the directory, all twelve workspaces and the Source drawer in place. Try [Lumen in Chinese](http://127.0.0.1:5188/?lang=zh-CN#/cases/langfuse). The shell passes the same locale to the view and the library provider. Use both in standalone bilingual previews. Omit both for English. Keep `categoryZh` and `summaryZh` next to each English project description. Directory search indexes both languages so a language change keeps the same results. Keep product names, component IDs, code and user input intact. See the [label overrides](../site/cases/langfuse/README.md#reusable-label-overrides) for RunTrace, TraceFlameGraph, FilterBuilder, CodeBlock and charts. Use optional `TraceSpan.keywords` for stable search aliases across locales.
 
 Each case has a named view with no required props. The shell owns the main landmark, theme, back link and Source drawer. Use the available height under the toolbar and keep keyboard shortcuts inside the active view. Cancel timers and pending work on unmount.
 
@@ -66,16 +69,16 @@ Open [Workflow Surface](../site/examples/WorkflowSurface.tsx) in Components or s
 
 ### Case roadmap
 
-The [case roadmap](../site/cases/roadmap.ts) lists 17 planned workflows. Their links open candidate component references. Only working examples have launch links.
+The [case roadmap](../site/cases/roadmap.ts) lists 14 planned workflows. Their links open candidate component references. Only working examples have launch links.
 
 | Workflow | Upcoming examples |
 | --- | --- |
-| Agents & engineering | OpenCode, Cursor, Sentry |
-| AI workflows | n8n, Dify, OpenRouter |
+| Agents & engineering | Sentry |
+| AI workflows | Dify, OpenRouter |
 | Data & collaboration | Supabase, PostHog, Airtable, Notion, Slack |
 | Creation & productivity | Figma, Gamma, ElevenLabs, Granola, Calendly, Raycast |
 
-See the [verification commands](maintenance.md#verification) for the production preview, single-file build and all nine case browser suites.
+See the [verification commands](maintenance.md#verification) for the production preview, single-file build and all twelve case browser suites.
 
 ## Try the local package
 

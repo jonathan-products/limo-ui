@@ -61,3 +61,12 @@
 .case-art[data-project="langfuse"] {
   color: light-dark(#086c62, #6fd3bd);
 }
+.case-art[data-project="opencode"] {
+  color: light-dark(#087356, #67e6c0);
+}
+.case-art[data-project="cursor"] {
+  color: light-dark(#315fb7, #99baff);
+}
+.case-art[data-project="n8n"] {
+  color: light-dark(#bc3c26, #ffa28f);
+}

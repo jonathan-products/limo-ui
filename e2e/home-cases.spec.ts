@@ -57,7 +57,7 @@ test.describe("touch case previews", () => {
             )
           }),
         )
-        expect(links).toHaveLength(Math.min(projects.length, 9) + 1)
+        expect(links).toHaveLength(Math.min(projects.length, 12) + 1)
         expect(links.every(Boolean), theme + " " + width).toBe(true)
       }
     }

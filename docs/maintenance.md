@@ -58,6 +58,13 @@ runs on PRs and before [Pages](../.github/workflows/pages.yml) builds the
 deployment. Only the deployment job receives Pages write permissions. A
 repository administrator controls required checks separately.
 
+The library, site and package checks run in parallel with the case browser
+checks on separate runners. Each runner checks out the event SHA and records
+the commit, tree and parents before installing dependencies. **PR quality checks**
+requires two successful results and matching tree IDs. Inspect both job logs
+for the tested revision and individual failures. Each runner has a 25-minute
+limit. The case runner starts one Vite server at a time to avoid lock conflicts.
+
 Until this harness lands, run its helper tests in the pinned trusted snapshot
 and use the target project's existing checks on the target tree. Do not copy
 Draft code into other candidates or block an older base on a missing new script.
@@ -67,9 +74,11 @@ Once the checks land, removing a gate is a change requiring explicit review.
    `npm run coverage -- --maxWorkers=2`. Library statements, branches, functions
    and lines each require 80%. The maintenance suite enforces 80% for lines,
    branches and functions separately from the library.
-   For each of `perplexity`, `v0`, `codex`, `multica`, `orca` and `langfuse`, run
+   For each of `perplexity`, `v0`, `codex`, `multica`, `orca`, `langfuse`,
+   `opencode`, `cursor` and `n8n`, run
    `npm run coverage -- --config site/cases/<folder>/vitest.config.ts --maxWorkers=2`.
-   Each suite enforces the same four 80% thresholds independently.
+   Each suite enforces the same four 80% thresholds independently. The root
+   suite includes the Stack AI and ChatGPT locale tests via `tests/case-locale.test.ts`.
 2. Run `npm run roadmap` and inspect `git diff --exit-code HEAD -- docs/roadmap.md`
    in a clean candidate. If a change is needed, review and commit the corrected
    file before repeating the check.
@@ -80,10 +89,15 @@ Once the checks land, removing a gate is a change requiring explicit review.
    with networking disabled. In addition, run
    `npm run e2e -- --config site/cases/<folder>/playwright.config.ts --workers=1`
    for each of `linear`, `stack-ai`, `chatgpt`, `perplexity`, `v0`, `codex`,
-   `multica`, `orca` and `langfuse`. Set `MULTICA_INTEGRATED=1` and leave
-   `LUMEN_ISOLATED` and `LUMEN_PORT` unset to test the gallery entry.
-   The bilingual prop tests use each case’s isolated preview.
-   Leave `PATCHWORK_PORT` unset to start the Codex suite's own server.
+   `multica`, `orca`, `langfuse`, `opencode`, `cursor` and `n8n`. Set
+   `MULTICA_INTEGRATED=1` and `OPENCODE_INTEGRATED=1` for gallery entry.
+   Cursor and n8n already open the site. Leave `PATCHWORK_ISOLATED`,
+   `LUMEN_ISOLATED` and `ORCA_LOCALE_ISOLATED` unset for integrated locale checks.
+   Leave `PATCHWORK_PORT`, `LUMEN_PORT` and `SWITCHYARD_PORT` unset so Codex,
+   Langfuse and n8n start their own servers on 57572, 57672 and 57881.
+   Set those ports only when targeting existing servers. CI assigns
+   `OPENCODE_PORT=54928` and `PARCEL_PORT=54929`. Leave `OPENCODE_PREVIEW`
+   and `PARCEL_LOCAL_HOST` unset so both suites start fresh servers.
    For dev entry changes also start a
    private Vite server and run `npm run check:dev` with the matching `LIMO_PORT`.
 4. Run `npm run check:package`. Confirm any new public symbols, declarations

@@ -3,6 +3,15 @@ import {
   ArrowUp,
   Users,
   GitBranch,
+  GitFork,
+  CodeXml,
+  Pin,
+  Braces,
+  Signpost,
+  ShieldCheck,
+  Truck,
+  Zap,
+  X,
   Activity,
   BookOpen,
   FileDiff,
@@ -368,7 +377,154 @@ function Traces() {
   )
 }
 
+function Sessions() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />
+      <GitFork x={32} y={34} width={15} height={15} />
+      <text x="54" y="45" fontWeight="600">
+        src/rank.ts
+      </text>
+      <path d="M18 57H302" stroke="var(--limo-border)" />
+      <path d="M40 78V138Q40 143 45 143H59M40 90H59" stroke="currentColor" strokeWidth="2" fill="none" />
+      <circle cx="40" cy="78" r="4" fill="currentColor" />
+      {(
+        [
+          ["Swift", "b.score - a.score", X, "var(--limo-danger)"],
+          ["Atlas", "a.sku.localeCompare(b.sku)", Check, "var(--limo-success)"],
+        ] as const
+      ).map(([model, code, Icon, color], i) => (
+        <g key={model} transform={`translate(59 ${69 + 53 * i})`}>
+          <rect
+            width="228"
+            height="42"
+            rx="6"
+            fill="currentColor"
+            fillOpacity={i ? 0.12 : 0.025}
+            stroke={i ? "currentColor" : "var(--limo-border)"}
+          />
+          <circle cy="21" r="3" fill="currentColor" />
+          <text x="12" y="16" fontWeight="600">
+            {model}
+          </text>
+          <text x="12" y="32" fontFamily="Geist Mono Variable, monospace">
+            {code}
+          </text>
+          <circle cx="208" cy="21" r="10" fill={color} opacity=".13" />
+          <Icon x={201} y={14} width={14} height={14} color={color} strokeWidth={2.5} />
+        </g>
+      ))}
+    </>
+  )
+}
+
+function InlineEdit() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />
+      <CodeXml x={32} y={34} width={15} height={15} />
+      <text x="54" y="45" fontWeight="600">
+        estimate.ts
+      </text>
+      <path d="M18 57H302M53 57V176" stroke="var(--limo-border)" />
+      <rect x="54" y="90" width="247" height="46" fill="currentColor" opacity=".12" />
+      <rect x="51" y="90" width="3" height="46" rx="1" fill="currentColor" />
+      {[
+        "const days = transit[service]",
+        "",
+        "for (let n = 0; n < days; n++) {",
+        "  date = nextDay(date)",
+        "}",
+      ].map((line, i) => (
+        <g key={line} transform={`translate(32 ${69 + 15 * i})`}>
+          <text y="1" className="secondary">
+            {17 + i}
+          </text>
+          <text x="33" y="1" fontFamily="Geist Mono Variable, monospace" style={{ whiteSpace: "pre" }}>
+            {line}
+          </text>
+        </g>
+      ))}
+      <rect
+        x="64"
+        y="141"
+        width="222"
+        height="25"
+        rx="6"
+        stroke="currentColor"
+        fill="var(--limo-surface)"
+      />
+      <Pin x={74} y={147} width={13} height={13} />
+      <text x="92" y="157" fontWeight="550">
+        calendar.ts
+      </text>
+      <path d="M162 148V159" stroke="currentColor" strokeWidth="1.5" />
+      <Sparkles x={262} y={146} width={15} height={15} />
+    </>
+  )
+}
+
+const routeSteps = [
+  [51, 116, Braces],
+  [113, 116, ShieldCheck],
+  [175, 116, Signpost],
+  [248, 90, Truck, 9],
+  [248, 142, Zap, 3],
+] as const
+
+function Routing() {
+  return (
+    <>
+      <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />
+      <Signpost x={32} y={34} width={15} height={15} />
+      <text x="54" y="45" fontWeight="600">
+        shipping.zip
+      </text>
+      <text x="284" y="45" textAnchor="end" className="secondary">
+        v4
+      </text>
+      <path d="M18 57H302" stroke="var(--limo-border)" />
+      <path
+        d="M51 116H186C210 116 208 90 230 90M186 116C210 116 208 142 230 142"
+        stroke="currentColor"
+        strokeWidth="2"
+        fill="none"
+      />
+      {routeSteps.map(([x, y, Icon, orders]) => (
+        <g key={y + "-" + x} transform={`translate(${x} ${y})`}>
+          <rect
+            x="-18"
+            y="-18"
+            width="36"
+            height="36"
+            rx="8"
+            fill={Icon === Signpost ? "currentColor" : "var(--limo-surface)"}
+            stroke="currentColor"
+          />
+          <Icon
+            width={20}
+            height={20}
+            x={-10}
+            y={-10}
+            color={Icon === Signpost ? "var(--limo-bg)" : "currentColor"}
+          />
+          {orders === undefined ? (
+            <circle cx="18" r="3" fill="currentColor" />
+          ) : (
+            <text x="28" y="4" fontWeight="600" fontSize="12">
+              {orders}
+            </text>
+          )}
+        </g>
+      ))}
+    </>
+  )
+}
+
 const art = {
+  opencode: Sessions,
+  cursor: InlineEdit,
+  n8n: Routing,
   multica: Dispatch,
   orca: Worktrees,
   langfuse: Traces,
@@ -380,6 +536,9 @@ const art = {
   codex: Patch,
 }
 const compact = {
+  opencode: GitFork,
+  cursor: CodeXml,
+  n8n: Signpost,
   multica: Users,
   orca: GitBranch,
   langfuse: Activity,

@@ -27,6 +27,9 @@ const siteRoutes = [
   ["multica", "#/cases/multica"],
   ["orca", "#/cases/orca"],
   ["langfuse", "#/cases/langfuse"],
+  ["opencode", "#/cases/opencode"],
+  ["cursor", "#/cases/cursor"],
+  ["n8n", "#/cases/n8n"],
 ]
 const rows = []
 const browser = await chromium.launch({ headless: true })

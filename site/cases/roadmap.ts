@@ -22,18 +22,6 @@ export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = 
     group: "engineering",
     items: [
       {
-        name: "OpenCode",
-        summary: "Plan a terminal session and approve individual tool calls.",
-        summaryZh: "规划终端会话，逐项审批工具调用。",
-        related: ["AgentPlanEditor", "ToolApproval"],
-      },
-      {
-        name: "Cursor",
-        summary: "Select project context and accept individual code changes.",
-        summaryZh: "选择项目上下文，逐条接受代码改动。",
-        related: ["FileTree", "SuggestedEditReview"],
-      },
-      {
         name: "Sentry",
         summary: "Triage an exception and trace the events that preceded it.",
         summaryZh: "分诊异常，回溯出错前的事件。",
@@ -44,12 +32,6 @@ export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = 
   {
     group: "workflow",
     items: [
-      {
-        name: "n8n",
-        summary: "Connect a webhook to a workflow and replay a failed step.",
-        summaryZh: "将 Webhook 接入工作流，重试失败的步骤。",
-        related: ["WorkflowSurface", "WebhookEditor"],
-      },
       {
         name: "Dify",
         summary: "Test a prompt with variables and inspect the retrieved context.",

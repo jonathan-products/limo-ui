@@ -83,6 +83,33 @@ export const projects = [
     categoryZh: "智能体可观测性",
     summaryZh: "追踪慢调用与高成本模型，对比两次运行并评测回复。",
   },
+  {
+    id: "opencode",
+    group: "engineering",
+    name: "OpenCode",
+    category: "Multi-model coding",
+    summary: "Fork a session, compare model edits and resume after tool approval.",
+    categoryZh: "多模型编程会话",
+    summaryZh: "从历史会话分叉，对比模型改动，批准工具调用后继续执行。",
+  },
+  {
+    id: "cursor",
+    group: "engineering",
+    name: "Cursor",
+    category: "AI code editor",
+    summary: "Pin code context, accept edits by change and test delivery dates.",
+    categoryZh: "AI 代码编辑器",
+    summaryZh: "固定代码上下文，逐段采纳修改，运行检查验证送达日期。",
+  },
+  {
+    id: "n8n",
+    group: "workflow",
+    name: "n8n",
+    category: "Workflow debugging",
+    summary: "Trace a failed order, fix its mapping and retry without duplicates.",
+    categoryZh: "工作流调试",
+    summaryZh: "追踪失败订单，修正字段映射，重试并检查订单去重结果。",
+  },
 ] as const satisfies readonly {
   id: string
   group: Group

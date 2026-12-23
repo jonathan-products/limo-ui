@@ -1,4 +1,12 @@
 import { readFileSync } from "node:fs"
+import {
+  createSourceFile,
+  ScriptTarget,
+  isImportDeclaration,
+  isExportDeclaration,
+  isNamedImports,
+  isStringLiteral,
+} from "typescript"
 import { expect, it } from "vitest"
 import * as library from "@limo-ui/react"
 import { available } from "../site/cases/registry"
@@ -15,6 +23,9 @@ it("enables exactly the reviewed workspaces with portable, matching source and c
     "#/cases/multica",
     "#/cases/orca",
     "#/cases/langfuse",
+    "#/cases/opencode",
+    "#/cases/cursor",
+    "#/cases/n8n",
   ])
   expect(library).toHaveProperty("AdaptiveHeight")
   expect(library).toHaveProperty("useRowSelection")
@@ -24,20 +35,31 @@ it("enables exactly the reviewed workspaces with portable, matching source and c
     expect(paths.every((path) => !/preview|fixture|\.spec\.|playwright|test\./i.test(path))).toBe(true)
     expect(paths[0]).toMatch(/Case\.tsx$/)
     expect((await loadView()).name).toBe(paths[0].slice(0, -4))
-    expect(paths).toContain(id + ".css")
+    const stylesheet = id === "cursor" ? "parcel.css" : id === "n8n" ? "switchyard.css" : id + ".css"
+    expect(paths).toContain(stylesheet)
     const imports = new Set<string>()
     for (const { path, load } of files) {
       const text = await load()
       expect(text).toBe(readFileSync("site/cases/" + id + "/" + path, "utf8"))
       expect(text).not.toContain("../../../src")
-      for (const [, local] of text.matchAll(/import (?:[^"]*?from )?"\.\/([^"]+)"/g)) {
-        expect(
-          paths.some((item) => item === local || item === local + ".tsx" || item === local + ".ts"),
-          local,
-        ).toBe(true)
-      }
-      for (const [, list] of text.matchAll(/import \{([^}]+)\} from "@limo-ui\/react"/g)) {
-        for (const name of list.split(",").map((part) => part.trim())) {
+      if (!/\.tsx?$/.test(path)) continue
+      // Parse declarations only. Parcel also includes simulated TypeScript files in its editor.
+      for (const node of createSourceFile(path, text, ScriptTarget.Latest).statements) {
+        if (!isImportDeclaration(node) && !isExportDeclaration(node)) continue
+        if (!node.moduleSpecifier || !isStringLiteral(node.moduleSpecifier)) continue
+        const specifier = node.moduleSpecifier.text
+        if (specifier.startsWith("./")) {
+          const local = specifier.slice(2)
+          expect(
+            paths.some((item) => item === local || item === local + ".tsx" || item === local + ".ts"),
+            local,
+          ).toBe(true)
+        }
+        if (specifier !== "@limo-ui/react" || !isImportDeclaration(node)) continue
+        const bindings = node.importClause?.namedBindings
+        if (!bindings || !isNamedImports(bindings)) continue
+        for (const part of bindings.elements) {
+          const name = (part.propertyName ?? part.name).text
           if (catalog.some((item) => item.id === name)) imports.add(name)
         }
       }

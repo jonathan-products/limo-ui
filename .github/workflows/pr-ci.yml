@@ -14,10 +14,12 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
-    name: PR quality checks
+  project:
+    name: Library, site and package
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      tree: ${{ steps.candidate.outputs.tree }}
     steps:
       # On pull_request, checkout uses GitHub's candidate merge tree.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,13 +30,17 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Record the candidate before running project code
-        run: git show -s --format='commit %H tree %T parents %P'
+        id: candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git show -s --format='commit %H tree %T parents %P'
+          git show -s --format='tree=%T' >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
       - run: npm run test:maintenance
       - run: npm run coverage -- --maxWorkers=2
-      - name: Enforce coverage for the six case-local Vitest suites
+      - name: Enforce coverage for the nine case-local Vitest suites
         run: |
-          for case_dir in perplexity v0 codex multica orca langfuse; do
+          for case_dir in perplexity v0 codex multica orca langfuse opencode cursor n8n; do
             npm run coverage -- --config "site/cases/$case_dir/vitest.config.ts" --maxWorkers=2 || exit 1
           done
       - name: Verify the generated roadmap
@@ -46,8 +52,35 @@ jobs:
         env:
           LIMO_TEST_LIVE: "0"
         run: npm run e2e -- --workers=2
-      - name: Exercise all nine case Playwright suites
-        # Leave PATCHWORK_PORT unset so Codex starts its own server on 57572.
+      - name: Install and render the packed library in React 18.2 and 19
+        run: npm run check:package
+
+  cases:
+    name: Case workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      tree: ${{ steps.candidate.outputs.tree }}
+    steps:
+      # On pull_request, checkout uses GitHub's candidate merge tree.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Record the candidate before running project code
+        id: candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git show -s --format='commit %H tree %T parents %P'
+          git show -s --format='tree=%T' >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise all twelve case Playwright suites
+        # Leave PATCHWORK_PORT, LUMEN_PORT and SWITCHYARD_PORT unset.
+        # Setting any one tells its suite to attach to a server that already exists.
         env:
           LINEAR_CASE_PORT: "54921"
           STACK_AI_PORT: "54923"
@@ -57,9 +90,34 @@ jobs:
           MULTICA_INTEGRATED: "1"
           MULTICA_PORT: "54926"
           ORCA_PORT: "54927"
+          OPENCODE_INTEGRATED: "1"
+          OPENCODE_PORT: "54928"
+          PARCEL_PORT: "54929"
         run: |
-          for case_dir in linear stack-ai chatgpt perplexity v0 codex multica orca langfuse; do
+          for case_dir in linear stack-ai chatgpt perplexity v0 codex multica orca langfuse opencode cursor n8n; do
             npm run e2e -- --config "site/cases/$case_dir/playwright.config.ts" --workers=1 || exit 1
           done
-      - name: Install and render the packed library in React 18.2 and 19
-        run: npm run check:package
+
+  # Keep the existing required check. A skipped dependency must never pass it.
+  check:
+    name: PR quality checks
+    needs: [project, cases]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Verify both results for the same candidate
+        env:
+          PROJECT_RESULT: ${{ needs.project.result }}
+          CASES_RESULT: ${{ needs.cases.result }}
+          PROJECT_TREE: ${{ needs.project.outputs.tree }}
+          CASES_TREE: ${{ needs.cases.outputs.tree }}
+        run: |
+          echo "commit $GITHUB_SHA"
+          echo "project $PROJECT_RESULT tree $PROJECT_TREE"
+          echo "cases $CASES_RESULT tree $CASES_TREE"
+          test "$PROJECT_RESULT" = success
+          test "$CASES_RESULT" = success
+          test -n "$PROJECT_TREE"
+          test "$PROJECT_TREE" = "$CASES_TREE"

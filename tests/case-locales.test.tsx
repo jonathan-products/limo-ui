@@ -67,7 +67,7 @@ it("keeps group, query, results and native focus while switching case languages"
   expect(screen.getByRole("button", { name: "智能体与工程" })).toBeVisible()
   await user.click(screen.getByRole("button", { name: "清空搜索" }))
   expect(screen.getByRole("heading", { name: "案例路线图" })).toBeVisible()
-  expect(screen.getAllByText("已规划")).toHaveLength(3)
+  expect(screen.getAllByText("已规划")).toHaveLength(1)
   await user.type(input, "Calendly")
   expect(screen.getByText("没有匹配的案例")).toBeVisible()
   await user.click(screen.getByRole("button", { name: "重置筛选" }))

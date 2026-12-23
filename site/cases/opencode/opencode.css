@@ -490,13 +490,25 @@
 }
 @container switchback (width<1140px) {
   .sb-grid {
-    grid-template-columns: 224px minmax(0, 1fr);
+    grid-template-columns: 242px minmax(0, 1fr);
   }
   .sb-right {
     display: none;
   }
   .sb-head .sb-compact {
     display: inline-flex;
+  }
+}
+@container switchback (600px <= width < 840px) {
+  .sb-transcript {
+    padding-block: 16px;
+  }
+  .sb-question {
+    padding-block: 8px;
+  }
+  .sb-entry + .sb-entry,
+  .sb-entry + .limo-adaptive:has(.sb-entry) {
+    margin-top: 16px;
   }
 }
 @container switchback (width<840px) {

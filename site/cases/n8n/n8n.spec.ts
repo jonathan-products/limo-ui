@@ -215,3 +215,23 @@ test("copies the inspected JSON and opens the real case source without losing th
   await expect(button(page, "Source")).toBeFocused()
   await expect(page.locator(".sw-pager")).toContainText("Item 7 of 12")
 })
+
+test("history keeps its search, status and order between sidebar and drawer", async ({ page }) => {
+  const query = page.getByLabel("Find execution", { exact: true })
+  const status = page.getByLabel("Filter by status", { exact: true })
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await query.fill("EX-104")
+  await status.selectOption("failed")
+  await button(page, "Show oldest first").click()
+  const previous = await page.locator(".sw-runs strong").allTextContents()
+  expect(previous).toContain("EX-1042")
+  for (const width of [768, 1024]) {
+    await page.setViewportSize({ width, height: 900 })
+    if (width === 768) await button(page, "Executions").click()
+    await expect(query).toHaveValue("EX-104")
+    await expect(status).toHaveValue("failed")
+    await expect(button(page, "Show newest first")).toBeVisible()
+    await expect(page.locator(".sw-runs strong")).toHaveText(previous)
+    if (width === 768) await page.keyboard.press("Escape")
+  }
+})

@@ -13,6 +13,9 @@ const workspaces = [
   ["multica", "button", "New issue"],
   ["orca", "button", "Run again"],
   ["langfuse", "searchbox", "Search traces"],
+  ["opencode", "textbox", "Prompt"],
+  ["cursor", "button", "Run checks"],
+  ["n8n", "button", "Debug in editor"],
 ] as const
 
 async function checkProjectFiles(page: Page) {

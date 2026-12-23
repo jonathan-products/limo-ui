@@ -10,8 +10,8 @@ Parcel Studio 是虚构商店。两件商品同为 98 分，输入顺序改变�
 - **从规划分叉并试用 Swift** 会建立独立会话，只沿用首轮规划。发送草稿并审阅补丁。批准后在测试期间停止，切换到父会话，再回到分叉继续。Swift 只保护原数组，同分排序仍会失败。用 Atlas 重试并批准 SKU 修复，再对比父会话或原始文件。
 - **Offline model trial** retains its draft. Switch from Nova to Atlas and disable Edit. Send, enable the blocked tool and reject the edit. Undo restores the previous file and prompt. Redo restores the later snapshot. A new run clears redo.
 - **离线模型试用** 保留已有草稿。将 Nova 换为 Atlas，关闭编辑工具并发送，启用被阻止的工具，再拒绝写入。撤销恢复之前的文件和提示词，重做恢复后续快照，重新发送会清除重做记录。
-- **New session** starts in read-only Plan mode. Search for a session by title, model or status. Navigate the tree with arrows and activate with Enter. Use Ctrl/⌘ K or send `/` to see commands. Shift+Enter inserts a line break. Escape closes the current overlay.
-- **新建会话** 默认使用只读规划模式。可按标题、模型或状态查找会话，方向键导航，回车打开。按 Ctrl/⌘ K 或发送 `/` 查看命令，Shift+Enter 换行，Escape 关闭当前弹层。
+- **New session** starts in read-only Plan mode. Search for a session by title, model or status. Navigate the tree with arrows and activate with Enter. In the workspace, use Ctrl/⌘ K or send `/` to see commands. Shift+Enter inserts a line break. Escape closes the current overlay.
+- **新建会话** 默认使用只读规划模式。可按标题、模型或状态查找会话，方向键导航，回车打开。在工作区按 Ctrl/⌘ K 或发送 `/` 查看命令，Shift+Enter 换行，Escape 关闭当前弹层。
 
 Public references include the [OpenCode project](https://github.com/anomalyco/opencode), [session controls](https://opencode.ai/docs/cli/tui/), [key bindings](https://opencode.ai/docs/cli/keybinds/), [models](https://opencode.ai/docs/models/) and [permissions](https://opencode.ai/docs/permissions/). This is an original interaction study. Swift, Atlas and Nova are fictional model profiles. Local branching, comparison, checkpoints and test timing belong to this demo.
 

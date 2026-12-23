@@ -8,6 +8,8 @@ The order IDs, events, UTC clock, latencies and delivery receipts are simulated.
 All changes live in this tab's mounted workspace. Reload to reset. There are no
 external requests, webhooks, queue services or credentials in the case.
 
+Filter execution history by ID and status, then choose oldest first. Resize across 900 px and open **Executions** to resume with the same filters and order.
+
 ## Reproduce a failed delivery
 
 1. Open **Cases → n8n**. In EX-1042, select the seventh input. Validation blocks

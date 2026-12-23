@@ -28,18 +28,24 @@ export function StatusIcon({ status }: { status: keyof typeof icons }) {
   const Icon = icons[status]
   return <Icon size={16} aria-hidden data-state={status} />
 }
+export function useHistoryFilters() {
+  const [query, search] = useState("")
+  const [status, filter] = useState("all")
+  const [asc, reverse] = useState(false)
+  return { query, search, status, filter, asc, reverse }
+}
+
 type Props = {
+  filters: ReturnType<typeof useHistoryFilters>
   t: Copy
   runs: readonly Run[]
   active: string
   choose: (id: string) => void
   compact: boolean
 }
-export function History({ t, runs, active, choose, compact }: Props) {
+export function History({ t, runs, active, choose, compact, filters }: Props) {
   const [open, toggle] = useState(false)
-  const [query, search] = useState("")
-  const [status, filter] = useState("all")
-  const [asc, reverse] = useState(false)
+  const { query, search, status, filter, asc, reverse } = filters
   const field = useRef<HTMLInputElement>(null)
   const matched = runs.filter(
     (run) =>
