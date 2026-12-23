@@ -1,0 +1,318 @@
+.limo-permission-request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: 100%;
+  max-inline-size: 32rem;
+  min-inline-size: 0;
+  padding: var(--limo-space-4);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-xl);
+  background: var(--limo-surface);
+  box-shadow: var(--limo-shadow-sm);
+  color: var(--limo-fg);
+  font: 400 0.875rem / 1.5 var(--limo-font);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  transition:
+    border-color var(--limo-fast) var(--limo-ease),
+    background-color var(--limo-fast) var(--limo-ease);
+}
+
+.limo-permission-request[data-status="granted"] {
+  border-color: color-mix(in srgb, var(--limo-success) 35%, var(--limo-border));
+}
+
+.limo-permission-request[data-status="denied"],
+.limo-permission-request[data-status="revoked"],
+.limo-permission-request[data-status="expired"] {
+  background: var(--limo-subtle);
+}
+
+.limo-permission-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--limo-space-3);
+}
+
+.limo-permission-layout > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--limo-space-2);
+}
+
+.limo-permission-layout > header > svg {
+  flex: none;
+  margin-block-start: 0.2rem;
+  color: var(--limo-accent);
+}
+
+.limo-permission-request[data-risk="destructive"] .limo-permission-layout > header > svg,
+.limo-permission-request[data-risk="high"] .limo-permission-layout > header > svg {
+  color: var(--limo-danger);
+}
+
+.limo-permission-heading {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+}
+
+.limo-permission-agent,
+.limo-permission-target,
+.limo-permission-reason,
+.limo-permission-status,
+.limo-permission-error,
+.limo-permission-impacts-label,
+.limo-permission-scopes > p {
+  margin: 0;
+}
+
+.limo-permission-request.limo-permission-request :is(p, li) {
+  line-height: 1.5;
+  font-size: inherit;
+}
+
+.limo-permission-request .limo-permission-agent {
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.limo-permission-layout > header h2 {
+  margin: 0;
+  font: 600 0.9375rem / 1.35 var(--limo-font);
+  letter-spacing: -0.01em;
+}
+
+.limo-permission-request :is(h2, summary, .limo-permission-more):focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 3px;
+  border-radius: var(--limo-radius-sm);
+}
+
+.limo-permission-risk {
+  padding: var(--limo-space-1) var(--limo-space-2);
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-subtle);
+  color: var(--limo-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.limo-permission-risk[data-risk="medium"] {
+  color: var(--limo-warning);
+}
+
+.limo-permission-risk[data-risk="high"],
+.limo-permission-risk[data-risk="destructive"] {
+  color: var(--limo-danger);
+}
+
+.limo-permission-request .limo-permission-target {
+  color: var(--limo-muted);
+  font-family: var(--limo-font);
+  font-size: 0.8125rem;
+}
+
+.limo-permission-request .limo-permission-reason,
+.limo-permission-request .limo-permission-status {
+  color: var(--limo-muted);
+}
+
+.limo-permission-impacts {
+  display: grid;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-subtle);
+}
+
+.limo-permission-request .limo-permission-impacts-label,
+.limo-permission-request .limo-permission-scopes > p {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--limo-muted);
+}
+
+.limo-permission-impacts ul {
+  display: grid;
+  gap: var(--limo-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limo-permission-request .limo-permission-impacts li {
+  position: relative;
+  padding-inline-start: var(--limo-space-4);
+  color: var(--limo-fg);
+  font-size: 0.875rem;
+}
+
+.limo-permission-impacts li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.35rem;
+  inset-block-start: 0.55em;
+  inline-size: 0.35rem;
+  block-size: 0.35rem;
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-accent);
+}
+
+.limo-permission-more {
+  justify-self: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--limo-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.limo-permission-more:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.limo-permission-details {
+  min-inline-size: 0;
+  padding: var(--limo-space-2) var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-subtle);
+}
+
+.limo-permission-details summary {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-2);
+  min-block-size: var(--limo-control-sm);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.limo-permission-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.limo-permission-details summary svg {
+  flex: none;
+  rotate: -90deg;
+  transition: rotate var(--limo-fast) var(--limo-ease);
+}
+
+.limo-permission-details[open] summary svg {
+  rotate: 0deg;
+}
+
+.limo-permission-details > div {
+  min-inline-size: 0;
+  padding-block-start: var(--limo-space-2);
+  border-block-start: 1px solid var(--limo-border);
+}
+
+.limo-permission-scopes {
+  display: grid;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+}
+
+.limo-permission-scopes .limo-segmented {
+  max-inline-size: 100%;
+}
+
+.limo-permission-scopes .limo-segmented-label > :last-child {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.limo-permission-grant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-2);
+  min-inline-size: 0;
+}
+
+.limo-permission-scope-badge {
+  padding: var(--limo-space-1) var(--limo-space-2);
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-subtle);
+  color: var(--limo-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.limo-permission-countdown {
+  color: var(--limo-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+}
+
+.limo-permission-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-2) var(--limo-space-3);
+  min-block-size: var(--limo-control-md);
+  padding-block-start: var(--limo-space-3);
+  border-block-start: 1px solid var(--limo-border);
+}
+
+.limo-permission-request .limo-permission-status {
+  flex: 1 1 7.5rem;
+  font-size: 0.8125rem;
+}
+
+.limo-permission-status:empty {
+  position: absolute;
+}
+
+.limo-permission-status[data-status] {
+  animation: limo-permission-outcome var(--limo-fast) var(--limo-ease);
+  font-weight: 600;
+}
+
+.limo-permission-request .limo-permission-status[data-status="granted"] {
+  color: var(--limo-success);
+}
+
+.limo-permission-request .limo-permission-status[data-status="denied"],
+.limo-permission-request .limo-permission-status[data-status="revoked"],
+.limo-permission-request .limo-permission-status[data-status="expired"] {
+  color: var(--limo-fg);
+}
+
+.limo-permission-request .limo-permission-error {
+  flex: 1 1 9rem;
+  color: var(--limo-danger);
+  font-size: 0.8125rem;
+}
+
+.limo-permission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+  margin-inline-start: auto;
+}
+
+@keyframes limo-permission-outcome {
+  from {
+    opacity: 0.65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limo-permission-request,
+  .limo-permission-details summary svg,
+  .limo-permission-status[data-status] {
+    transition: none;
+    animation: none;
+  }
+}
