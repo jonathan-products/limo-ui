@@ -396,3 +396,17 @@ inbox items, pass the recorded `decision`, `resolvedArguments` and
 Run authorization and validation on the approved arguments immediately
 before execution. Store a suitable audit reference to both the original
 proposal and the approved snapshot in the host application.
+
+## Featured case gallery at narrow widths
+
+At a 320 × 740 touch viewport with reduced motion, a stable classic scrollbar
+can reserve 15 px inside the gallery. On Linux Chromium this left the original
+Orca, Dify, Airtable and Slack cards at 139.75 px, over the existing 130 px
+readability check. Reserve space for full descriptions and focus without hiding
+content or reducing the height limit; the narrow layout gives the illustration
+column less width. In `e2e/home-cases.spec.ts`, the constrained gallery test
+also removes 15 px from the containing width, checks both languages and themes
+for tall or clipped text, and verifies keyboard access to the final card. Run it
+alongside the existing touch, scroll-edge and return-focus checks. Browser and
+scrollbar implementations vary, so confirm with the Playwright-pinned browser
+in CI as well as any local browser used for diagnosis.

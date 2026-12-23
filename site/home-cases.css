@@ -168,6 +168,9 @@
   }
 }
 @media (max-width: 384px) {
+  .home-case-list article {
+    grid-template-columns: clamp(48px, 15vw, 58px) minmax(0, 1fr);
+  }
   .home.page .home-hero {
     padding: 42px 0 30px;
   }

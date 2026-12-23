@@ -107,6 +107,53 @@ test.describe("narrow case directory", () => {
   })
 })
 
+test.describe("constrained featured gallery", () => {
+  test.use({
+    hasTouch: true,
+    viewport: { width: 320, height: 740 },
+    contextOptions: { reducedMotion: "reduce" },
+  })
+  test("preserves readable cards and keyboard access with a narrower content area", async ({ page }) => {
+    test.setTimeout(90_000)
+    for (const locale of ["en", "zh-CN"]) {
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((mode) => localStorage.setItem("limo:theme", mode), theme)
+        await page.goto(`/?lang=${locale}`)
+        await page.evaluate(() => document.fonts.ready)
+        const gallery = page.locator(".home-case-list")
+        // Reserve another 15px to cover a classic scrollbar or a narrower containing block.
+        await gallery.evaluate((el) => {
+          el.style.width = "calc(100% - 15px)"
+        })
+        const tall = await gallery
+          .locator("article")
+          .evaluateAll((cards) =>
+            cards
+              .filter((card) => card.getBoundingClientRect().height > 130)
+              .map((card) => card.querySelector("h3")?.textContent),
+          )
+        expect(tall, `${locale}, ${theme}`).toEqual([])
+        const clipped = await gallery
+          .locator("article p")
+          .evaluateAll(
+            (nodes) =>
+              nodes.filter(
+                (node) =>
+                  node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1,
+              ).length,
+          )
+        expect(clipped, `${locale}, ${theme}`).toBe(0)
+        const last = gallery.locator("a").last()
+        await gallery.focus()
+        await page.keyboard.press("End")
+        await last.focus()
+        await expect(last).toBeInViewport({ ratio: 1 })
+        await expect(gallery).toHaveCSS("mask-image", "none")
+      }
+    }
+  })
+})
+
 test("the featured collection keeps component browsing near and returns to the last launch", async ({
   page,
 }) => {
