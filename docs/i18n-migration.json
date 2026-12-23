@@ -1,6 +1,11 @@
 {
   "legacyEnglishExampleIds": [],
-  "fullyLocalizedExamples": [],
+  "fullyLocalizedExamples": [
+    {
+      "id": "LiquidGooey",
+      "evidence": "Bilingual Playground demo with English and zh-CN labels, hints, intensity controls and live status. Verified light/dark morph closed, mid-expand and open states plus the move indicator in Chromium."
+    }
+  ],
   "caseInternalLibraryMessagesPending": [
     {
       "id": "AIChat",

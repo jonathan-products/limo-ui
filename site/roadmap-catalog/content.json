@@ -68,5 +68,12 @@
     "Display",
     "Encode text as a scannable QR code with a readable value underneath.",
     "value, label, size, correction, unavailableLabel"
+  ],
+  [
+    "LiquidGooey",
+    "Liquid Gooey",
+    "Display",
+    "Merge nearby controls with a liquid silhouette while keeping labels and focus sharp.",
+    "mode, intensity, strength, paused, disabled, fill, children"
   ]
 ]

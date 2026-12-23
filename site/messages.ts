@@ -559,6 +559,8 @@ const zh = {
   "Describe a failed operation and offer a way to recover.": "解释失败的操作并提供恢复途径。",
   "Announce changing application status without moving focus.": "实时播报应用状态变化，无需移动焦点。",
   "Display a formatted number and fade in each changed value.": "显示格式化数字，并使发生变化的数位淡入。",
+  "Merge nearby controls with a liquid silhouette while keeping labels and focus sharp.":
+    "用液体轮廓连接相邻控件，同时保持标签和焦点清晰。",
   "Encode text as a scannable QR code with a readable value underneath.":
     "将文字编码为可扫描的二维码，下方提供可读的原始值。",
   "Compose navigation, a content region and optional compact navigation in one responsive shell.":

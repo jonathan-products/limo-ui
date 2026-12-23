@@ -1,0 +1,88 @@
+.limo-liquid-gooey {
+  --limo-gooey-fill: var(--limo-primary);
+  --limo-gooey-intensity: 0.72;
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+  max-inline-size: 100%;
+  overflow: visible;
+  vertical-align: middle;
+}
+.limo-liquid-gooey-defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+.limo-liquid-gooey-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.limo-liquid-gooey-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--limo-gooey-gap, var(--limo-space-2));
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.limo-liquid-gooey-item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.limo-liquid-gooey-blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--limo-gooey-item-fill, var(--limo-gooey-fill));
+  border-radius: var(--limo-radius-full);
+  pointer-events: none;
+  transform-origin: top left;
+  transition:
+    transform var(--limo-duration) var(--limo-ease),
+    width var(--limo-duration) var(--limo-ease),
+    height var(--limo-duration) var(--limo-ease),
+    border-radius var(--limo-duration) var(--limo-ease),
+    opacity var(--limo-fast) var(--limo-ease);
+}
+.limo-liquid-gooey-backdrop:not([data-ready="true"]) .limo-liquid-gooey-blob,
+.limo-liquid-gooey[data-paused="true"] .limo-liquid-gooey-blob {
+  transition: none;
+}
+.limo-liquid-gooey[data-mode="move"] .limo-liquid-gooey-blob[data-role="lead"] {
+  transition-duration:
+    var(--limo-fast), var(--limo-fast), var(--limo-fast), var(--limo-fast), var(--limo-fast);
+}
+.limo-liquid-gooey[data-mode="move"] .limo-liquid-gooey-blob[data-role="trail"] {
+  transition-duration:
+    calc(var(--limo-duration) * 1.27), calc(var(--limo-duration) * 1.27), calc(var(--limo-duration) * 1.27),
+    calc(var(--limo-duration) * 1.27), var(--limo-fast);
+}
+.limo-liquid-gooey[data-disabled="true"] .limo-liquid-gooey-backdrop,
+.limo-liquid-gooey-backdrop[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-liquid-gooey-backdrop {
+    filter: none !important;
+  }
+  .limo-liquid-gooey-blob {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .limo-liquid-gooey-blob {
+    background: CanvasText;
+  }
+  .limo-liquid-gooey-backdrop {
+    filter: none !important;
+  }
+}

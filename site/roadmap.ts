@@ -114,6 +114,7 @@ export const roadmap: RoadmapGroup[] = [
       "Live Region",
       "Numeric Ticker",
       "QR Code",
+      "Liquid Gooey",
     ],
   },
   {
