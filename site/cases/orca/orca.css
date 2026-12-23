@@ -1,0 +1,692 @@
+.oc-ide,
+.oc-drawer,
+.oc-launch {
+  --oc-fill: light-dark(#f6f7f9, #191b20);
+  --oc-mute: light-dark(#5c6472, #abb2c0);
+  --oc-active: light-dark(#e5edff, #243351);
+  --oc-accent: light-dark(#2254bc, #a2c0ff);
+  --oc-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+  --limo-radius-sm: 6px;
+  --limo-radius-md: 9px;
+  --limo-muted: var(--oc-mute);
+  font: 400 13px/1.5 var(--limo-font);
+  color: var(--limo-fg);
+  background: var(--limo-bg);
+}
+:is(.oc-ide, .oc-drawer, .oc-launch) * {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+}
+:is(.oc-ide, .oc-drawer, .oc-launch) strong {
+  font-weight: 580;
+}
+.oc-ide.limo-dockable {
+  height: 100%;
+  min-height: 330px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.oc-ide .limo-dockable-primary {
+  min-height: 0;
+}
+.oc-ide[data-compact] .limo-dockable-panel {
+  position: absolute;
+  inset: 54px 0 0;
+  max-block-size: none;
+}
+.oc-ide[data-compact]:has(.limo-dockable-panel:not([hidden])) .oc-stage {
+  visibility: hidden;
+}
+.oc-ide .limo-dockable-body {
+  padding: 8px;
+}
+.oc-body {
+  display: grid;
+  grid-template-columns: clamp(237px, 19%, 275px) minmax(0, 1fr);
+  grid-template-rows: 56px minmax(0, 1fr) 29px;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.oc-body[data-narrow="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.oc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.oc-row > svg {
+  flex: none;
+}
+.oc-end {
+  margin-inline-start: auto;
+}
+.oc-rail {
+  grid-row: 1/3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 13px 14px;
+  background: var(--oc-fill);
+  border-inline-end: 1px solid var(--limo-border);
+  min-height: 0;
+  overflow: auto;
+}
+.oc-brand {
+  min-height: 55px;
+  font-weight: 630;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.oc-brand > span:first-child {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: light-dark(#146e67, #91dfcb);
+  color: light-dark(white, #162928);
+}
+.oc-brand > .oc-end,
+.oc-tabs > .oc-end:not(button) {
+  color: var(--oc-mute);
+  font-size: 12px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.oc-rail .oc-new {
+  margin-top: -7px;
+  justify-content: center;
+}
+.oc-scroll {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 110px;
+  margin-inline: -5px;
+  padding-inline: 4px;
+}
+.oc-scroll h3 {
+  color: var(--oc-mute);
+  font: 550 12px var(--limo-font);
+  padding-inline: 8px;
+  margin: 11px 0 8px;
+}
+.oc-scroll section + section {
+  margin-top: 24px;
+}
+.oc-scroll p {
+  font-size: 13px;
+  text-align: center;
+  color: var(--oc-mute);
+}
+.oc-worker,
+.oc-tabs > button:not(.limo-button),
+.oc-changes button,
+.oc-outcome,
+.oc-mobile-tabs button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: start;
+  padding: 0;
+  transition:
+    background-color var(--limo-fast) var(--limo-ease),
+    color var(--limo-fast) var(--limo-ease);
+}
+.oc-worker {
+  border-radius: 9px;
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 10px;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+.oc-worker .oc-row {
+  gap: 5px;
+}
+.oc-worker[aria-current] {
+  background: var(--oc-active);
+}
+.oc-worker strong {
+  letter-spacing: -0.015em;
+}
+.oc-status {
+  font-size: 11.5px;
+  margin-inline-start: auto;
+  font-weight: 500;
+  gap: 4px;
+}
+.oc-rail [data-state="Complete"],
+.oc-ide [data-state="Complete"] {
+  color: var(--limo-success);
+}
+.oc-rail [data-state="Failed"],
+.oc-ide [data-state="Failed"],
+.oc-status[data-state="Offline"] {
+  color: var(--limo-danger);
+}
+.oc-status[data-state="Paused"] {
+  color: var(--limo-warning);
+}
+.oc-status[data-state="Running"] {
+  color: var(--oc-accent);
+}
+.oc-branch,
+.oc-meta,
+.oc-heading > span,
+.oc-foot,
+.oc-lower > span,
+.oc-chat-model,
+.oc-reply strong > span {
+  font-size: 12px;
+  color: var(--oc-mute);
+}
+.oc-branch,
+.oc-heading > span {
+  font-family: var(--oc-mono);
+  font-size: 11.5px;
+}
+.oc-model {
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  width: 16px;
+  height: 16px;
+  background: light-dark(#d9ddfc, #453f6b);
+  font: 660 10px var(--limo-font);
+  color: light-dark(#4336a3, #ddd6ff);
+}
+.oc-model[data-model="Swift"] {
+  background: light-dark(#ffe3d1, #5a392a);
+  color: light-dark(#9a350d, #ffc9a9);
+}
+.oc-runtime {
+  padding-top: 12px;
+  border-top: 1px solid var(--limo-border);
+  display: grid;
+  gap: 12px;
+}
+.oc-runtime strong {
+  font-size: 12px;
+}
+.oc-launch {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.oc-launch p {
+  margin: 0;
+  color: var(--oc-mute);
+}
+.oc-launch > .oc-row {
+  font: 12px var(--oc-mono);
+}
+.oc-launch .limo-select {
+  width: 100%;
+}
+.oc-drawer .oc-rail {
+  border: none;
+  padding: 0;
+  background: none;
+  overflow: visible;
+}
+.oc-drawer .oc-scroll {
+  overflow: visible;
+  min-height: 0;
+}
+.oc-drawer .oc-worker {
+  font-size: 13px;
+}
+.oc-top {
+  padding-inline: 19px 15px;
+  border-bottom: 1px solid var(--limo-border);
+  gap: 16px;
+}
+.oc-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.oc-heading strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.oc-top .oc-wide {
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--limo-border);
+}
+.oc-top .oc-status {
+  font-size: 12px;
+}
+.oc-foot {
+  grid-column: 1/-1;
+  gap: 17px;
+  padding: 0 15px;
+  border-top: 1px solid var(--limo-border);
+  background: var(--oc-fill);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.oc-stage,
+.oc-session,
+.oc-lower,
+.oc-review {
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+}
+.oc-stage,
+.oc-review {
+  display: flex;
+  flex-direction: column;
+}
+.oc-session,
+.oc-lower {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  overflow: auto;
+}
+.oc-session {
+  container: oc-session / inline-size;
+}
+.oc-lower > span {
+  padding: 5px 14px;
+}
+.oc-tabs,
+.oc-mobile-tabs {
+  gap: 3px;
+  padding-inline: 12px;
+  min-height: 43px;
+  border-bottom: 1px solid var(--limo-border);
+}
+.oc-tabs > button:not(.limo-button),
+.oc-mobile-tabs button {
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--oc-mute);
+  font-weight: 480;
+  gap: 6px;
+}
+.oc-tabs > button[aria-pressed="true"]:not(.limo-button),
+.oc-mobile-tabs button[aria-pressed="true"] {
+  background: var(--limo-subtle);
+  color: var(--limo-fg);
+  font-weight: 580;
+}
+.oc-stage:is([data-compact="true"], [data-short="true"]) .oc-split-btn {
+  display: none;
+}
+.oc-mobile-tabs button {
+  flex: 1;
+  justify-content: center;
+}
+.oc-ide .limo-resizable-panels {
+  height: 100%;
+  --limo-resize-track: 9px;
+}
+.oc-stage > .limo-resizable-panels {
+  grid-template-rows: minmax(0, 1fr);
+}
+.oc-ide .limo-resize-handle:before {
+  background: var(--limo-border);
+}
+.oc-ide .limo-resize-handle[data-orientation],
+.oc-ide .limo-resize-handle:hover::before {
+  background: var(--oc-accent);
+}
+.oc-ide .limo-chat {
+  height: 100%;
+  min-height: 0;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 clamp(13px, 4cqi, 26px) 16px;
+}
+.oc-ide .limo-chat .limo-history {
+  height: auto !important;
+  flex: 1;
+  min-height: 0;
+  transition: none;
+}
+.oc-ide :is(.limo-history-content, .limo-chat-viewport, .limo-chat-log) {
+  height: 100%;
+  max-height: none;
+}
+.oc-ide .limo-chat-log {
+  padding: 22px 3px 10px;
+}
+.oc-ide .limo-chat-messages {
+  gap: 24px;
+}
+.oc-ide .limo-message {
+  animation: none;
+}
+.oc-ide .limo-message[data-role="user"] {
+  background: var(--oc-fill);
+  border-radius: 12px;
+  padding: 12px 15px;
+}
+.oc-ide .limo-composer {
+  width: 100%;
+  --limo-composer-radius: 14px;
+}
+.oc-ide .limo-composer textarea {
+  max-height: 5em;
+}
+.oc-reply {
+  display: grid;
+  gap: 12px;
+  line-height: 1.65;
+}
+.oc-reply p {
+  margin: 0;
+}
+.oc-reply strong svg {
+  color: var(--oc-accent);
+}
+.oc-reply strong > span {
+  font-weight: 400;
+}
+.oc-changes {
+  border-radius: 9px;
+  border: 1px solid var(--limo-border);
+  overflow: hidden;
+}
+.oc-changes button {
+  width: 100%;
+  padding: 10px 12px;
+  font: 12px var(--oc-mono);
+}
+.oc-changes button + button {
+  border-top: 1px solid var(--limo-border);
+}
+.oc-outcome {
+  font-size: 12.5px;
+  padding: 4px;
+  border-radius: 6px;
+  justify-self: start;
+}
+.oc-trace {
+  padding: 12px;
+  overflow: auto;
+}
+.oc-trace p {
+  margin: 0 0 14px;
+}
+.oc-ide
+  :is(.oc-outcome, .oc-worker, .oc-changes button, .oc-tabs button, .oc-mobile-tabs button):focus-visible,
+.oc-drawer .oc-worker:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .oc-worker:not([aria-current]):hover,
+  .oc-tabs > button:not(.limo-button):hover,
+  .oc-changes button:hover,
+  .oc-outcome:hover,
+  .oc-mobile-tabs button:hover {
+    background: var(--limo-hover);
+  }
+}
+@container oc-session (width < 370px) {
+  .oc-tabs > button:not(.limo-button) {
+    padding-inline: 6px;
+  }
+  .oc-tabs {
+    padding-inline: 7px;
+  }
+}
+@container workspace (width < 620px) {
+  .oc-top {
+    padding-inline: 6px;
+    gap: 7px;
+  }
+  .oc-heading {
+    display: grid;
+    gap: 0;
+  }
+  .oc-heading strong {
+    font-size: 13px;
+  }
+  .oc-heading > span {
+    font-size: 11px;
+  }
+  .oc-top > .oc-end {
+    gap: 4px;
+  }
+  .oc-wide {
+    display: none;
+  }
+  .oc-foot {
+    padding-inline: 8px;
+    gap: 9px;
+    font-size: 11px;
+  }
+  .oc-ide .limo-composer textarea {
+    font-size: 16px;
+  }
+}
+@media (pointer: coarse) {
+  .oc-ide .limo-resizable-panels {
+    --limo-resize-track: 18px;
+  }
+  .oc-tabs,
+  .oc-mobile-tabs {
+    min-height: 48px;
+  }
+  .oc-tabs > button:not(.limo-button),
+  .oc-mobile-tabs button {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oc-ide *,
+  .oc-drawer * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .oc-worker[aria-current],
+  .oc-tabs > button[aria-pressed="true"],
+  .oc-mobile-tabs button[aria-pressed="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+.oc-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.oc-main .oc-stage {
+  height: auto;
+  flex: 1;
+}
+.oc-small {
+  display: none;
+}
+.oc-worker[aria-current] .oc-status[data-state="Complete"] {
+  color: light-dark(#09633f, #82deb6);
+}
+.oc-worker[aria-current] .oc-status[data-state="Failed"],
+.oc-worker[aria-current] .oc-status[data-state="Offline"] {
+  color: light-dark(#a81e35, #ff99a6);
+}
+.oc-worker[aria-current] .oc-status[data-state="Paused"] {
+  color: light-dark(#874607, #ffc175);
+}
+.oc-frozen {
+  padding: 8px 16px;
+  background: color-mix(in srgb, var(--limo-warning) 8%, var(--limo-bg));
+  font-size: 12px;
+  color: var(--limo-warning);
+  border-bottom: 1px solid var(--limo-border);
+}
+.oc-changes button[aria-current] {
+  background: var(--oc-active);
+  color: var(--oc-accent);
+}
+.oc-delta {
+  color: light-dark(#09633f, #82deb6);
+  font-size: 11.5px;
+}
+.oc-delta > span + span {
+  color: light-dark(#a81e35, #ff99a6);
+}
+.oc-parallel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+.oc-parallel > .oc-row {
+  padding: 12px 14px;
+  justify-content: space-between;
+  background: var(--oc-fill);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.oc-parallel > .oc-row + .oc-row {
+  padding-top: 0;
+  border-bottom: 1px solid var(--limo-border);
+}
+.oc-parallel .limo-select {
+  min-width: 110px;
+  flex: 1;
+}
+.oc-session[data-split="true"] .limo-composer {
+  padding-block: 7px;
+}
+.oc-session[data-split="true"] .limo-composer textarea {
+  min-height: 2.25em;
+  max-height: 3.5em;
+}
+.oc-session[data-split="true"] .limo-chat-log {
+  padding-top: 10px;
+}
+.oc-session[data-split="true"] .limo-chat-messages {
+  gap: 10px;
+}
+.oc-session[data-split="true"] .oc-reply {
+  gap: 7px;
+}
+.oc-session[data-split="true"] .limo-chat {
+  padding-bottom: 9px;
+}
+.oc-ide .oc-monitor {
+  color: var(--oc-mute);
+}
+.oc-ide .oc-agent {
+  font-size: 13px;
+}
+.oc-ide .limo-agent-network-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.oc-review {
+  container: oc-review / inline-size;
+}
+@container oc-review (width<360px) {
+  .oc-review .oc-tabs {
+    padding-inline: 6px;
+  }
+  .oc-review .oc-tabs > button:not(.limo-button) {
+    padding-inline: 7px;
+  }
+}
+@container workspace (width<620px) {
+  .oc-small {
+    display: inline-flex;
+  }
+  .oc-top .oc-monitor {
+    padding: 0;
+    width: 30px;
+  }
+  .oc-ide .limo-composer textarea {
+    min-height: 2.25em;
+    max-height: 4.8em;
+  }
+  .oc-ide .limo-composer {
+    padding: 8px;
+  }
+  .oc-ide .limo-chat {
+    padding-bottom: 10px;
+  }
+  .oc-ide .limo-chat-messages {
+    gap: 16px;
+  }
+  .oc-ide .limo-chat-log {
+    padding-top: 14px;
+  }
+  .oc-ide .oc-reply {
+    gap: 10px;
+  }
+  .oc-ide .limo-message[data-role="user"] {
+    max-width: 96%;
+    padding: 9px 12px;
+  }
+  .oc-top .limo-button {
+    min-height: 36px;
+  }
+  .oc-foot .oc-status {
+    font-size: 11px;
+  }
+  .oc-drawer .oc-brand .oc-end {
+    display: none;
+  }
+}
+@container workspace (width<365px) {
+  .oc-top {
+    gap: 4px;
+  }
+  .oc-top .oc-end {
+    gap: 2px;
+  }
+  .oc-heading strong {
+    font-size: 12px;
+  }
+  .oc-top .oc-heading > span {
+    font-size: 10px;
+    gap: 2px;
+  }
+  .oc-top .limo-button:not(.oc-monitor) {
+    padding-inline: 7px;
+  }
+  .oc-foot > span:nth-child(2) {
+    display: none;
+  }
+  .oc-ide .limo-chat {
+    font-size: 13px;
+  }
+  .oc-ide .limo-chat-log {
+    padding-top: 9px;
+  }
+  .oc-ide .oc-reply {
+    gap: 6px;
+    line-height: 1.5;
+  }
+  .oc-ide .limo-chat-messages {
+    gap: 10px;
+  }
+  .oc-ide .limo-composer textarea {
+    font-size: 16px;
+    min-height: 2em;
+  }
+  .oc-ide .limo-composer textarea::placeholder {
+    font-size: 14px;
+  }
+  .oc-ide .oc-changes button {
+    padding-inline: 8px;
+  }
+}

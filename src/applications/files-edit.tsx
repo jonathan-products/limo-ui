@@ -1,12 +1,79 @@
 "use client"
 
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { clsx } from "clsx"
 import { Pencil } from "lucide-react"
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { CopyButton } from "../foundations/content.js"
+
+type FilesEditLabels = {
+  placeholder: string
+  required: string
+  saveError: string
+  save: string
+  cancel: string
+  edit: (label: string) => string
+  copyCode: string
+  copied: string
+  copyFailed: string
+  code: string
+  languageCode: (language: string) => string
+  changes: string
+  noLines: string
+  old: string
+  new: string
+  content: string
+  added: string
+  removed: string
+}
+
+const filesEditLabels = {
+  en: {
+    placeholder: "Add a value",
+    required: "Enter a value.",
+    saveError: "Could not save this change. Try again.",
+    save: "Save",
+    cancel: "Cancel",
+    edit: (label) => "Edit " + label,
+    copyCode: "Copy code",
+    copied: "Copied",
+    copyFailed: "Copy failed",
+    code: "Code",
+    languageCode: (language) => language + " code",
+    changes: "Changes",
+    noLines: "No lines to compare.",
+    old: "Old",
+    new: "New",
+    content: "Content",
+    added: "added: ",
+    removed: "removed: ",
+  },
+  "zh-CN": {
+    placeholder: "添加内容",
+    required: "请输入内容。",
+    saveError: "无法保存更改，请重试。",
+    save: "保存",
+    cancel: "取消",
+    edit: (label) => "编辑 " + label,
+    copyCode: "复制代码",
+    copied: "已复制",
+    copyFailed: "复制失败",
+    code: "代码",
+    languageCode: (language) => language + " 代码",
+    changes: "更改",
+    noLines: "没有可比较的代码行。",
+    old: "原行号",
+    new: "新行号",
+    content: "内容",
+    added: "新增：",
+    removed: "删除：",
+  },
+} satisfies Record<LimoLocale, FilesEditLabels>
+
+type EditError = { kind: "required" | "saveError" } | { kind: "custom"; message: string }
 
 export interface InlineEditProps {
   label: string
@@ -27,15 +94,17 @@ export function InlineEdit({
   onSave,
   validate,
   required = true,
-  placeholder = "Add a value",
+  placeholder,
   disabled,
   className,
 }: InlineEditProps) {
+  const { locale } = useLimoLocale()
+  const copy = filesEditLabels[locale]
   const [local, setLocal] = useState(defaultValue)
   const [draft, setDraft] = useState("")
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string>()
+  const [error, setError] = useState<EditError>()
   const pending = useRef(false)
   const shouldRestore = useRef(false)
   const input = useRef<HTMLInputElement>(null)
@@ -61,9 +130,13 @@ export function InlineEdit({
   async function save() {
     if (pending.current || disabled) return
     const next = draft.trim()
-    const message = required && !next ? "Enter a value." : validate?.(next)
+    if (required && !next) {
+      setError({ kind: "required" })
+      return
+    }
+    const message = validate?.(next)
     if (message) {
-      setError(message)
+      setError({ kind: "custom", message })
       return
     }
     if (next === current) {
@@ -78,7 +151,7 @@ export function InlineEdit({
       if (value === undefined) setLocal(next)
       close()
     } catch {
-      setError("Could not save this change. Try again.")
+      setError({ kind: "saveError" })
     } finally {
       pending.current = false
       setSaving(false)
@@ -114,15 +187,15 @@ export function InlineEdit({
               }}
             />
             <Button size="sm" loading={saving} disabled={disabled} onClick={save}>
-              Save
+              {copy.save}
             </Button>
             <Button size="sm" variant="ghost" disabled={saving} onClick={close}>
-              Cancel
+              {copy.cancel}
             </Button>
           </div>
           {error && (
             <span className="limo-inline-edit-error" role="alert">
-              {error}
+              {error.kind === "custom" ? error.message : copy[error.kind]}
             </span>
           )}
         </>
@@ -130,14 +203,14 @@ export function InlineEdit({
         <Button
           ref={trigger}
           variant="ghost"
-          aria-label={"Edit " + label}
+          aria-label={copy.edit(label)}
           disabled={disabled}
           onClick={() => {
             setDraft(current)
             setEditing(true)
           }}
         >
-          {current || placeholder} <Pencil size={14} aria-hidden="true" />
+          {current || (placeholder ?? copy.placeholder)} <Pencil size={14} aria-hidden="true" />
         </Button>
       )}
     </AdaptiveHeight>
@@ -149,6 +222,7 @@ export interface CodeBlockProps {
   language?: string
   filename?: string
   copyLabel?: string
+  labels?: { code?: string; copied?: string; error?: string }
   onCopy?: (code: string) => Promise<void>
   className?: string
 }
@@ -157,19 +231,29 @@ export function CodeBlock({
   code,
   language,
   filename,
-  copyLabel = "Copy code",
+  copyLabel,
+  labels,
   onCopy,
   className,
 }: CodeBlockProps) {
+  const { locale } = useLimoLocale()
+  const copy = filesEditLabels[locale]
   const block = (
     <figure className={clsx("limo-app-code", className)}>
       <figcaption>
-        <span>{filename ?? language ?? "Code"}</span>
-        <CopyButton variant="ghost" size="sm" text={code} copy={onCopy}>
-          {copyLabel}
+        <span>{filename ?? language ?? copy.code}</span>
+        <CopyButton
+          variant="ghost"
+          size="sm"
+          text={code}
+          copy={onCopy}
+          copiedLabel={labels?.copied ?? copy.copied}
+          errorLabel={labels?.error ?? copy.copyFailed}
+        >
+          {copyLabel ?? copy.copyCode}
         </CopyButton>
       </figcaption>
-      <pre tabIndex={0} aria-label={language ? language + " code" : "Code"}>
+      <pre tabIndex={0} aria-label={labels?.code ?? (language ? copy.languageCode(language) : copy.code)}>
         <code>{code}</code>
       </pre>
     </figure>
@@ -245,24 +329,21 @@ export interface DiffViewerProps {
   className?: string
 }
 
-export function DiffViewer({
-  before,
-  after,
-  label = "Changes",
-  emptyMessage = "No lines to compare.",
-  className,
-}: DiffViewerProps) {
+export function DiffViewer({ before, after, label, emptyMessage, className }: DiffViewerProps) {
+  const { locale } = useLimoLocale()
+  const copy = filesEditLabels[locale]
+  const name = label ?? copy.changes
   const lines = useMemo(() => diffLines(before, after), [before, after])
   let oldLine = 0
   let newLine = 0
   const comparison = (
-    <div className={clsx("limo-diff-wrapper", className)} role="region" aria-label={label} tabIndex={0}>
-      <table className="limo-diff-table" aria-label={label}>
+    <div className={clsx("limo-diff-wrapper", className)} role="region" aria-label={name} tabIndex={0}>
+      <table className="limo-diff-table" aria-label={name}>
         <thead>
           <tr>
-            <th scope="col">Old</th>
-            <th scope="col">New</th>
-            <th scope="col">Content</th>
+            <th scope="col">{copy.old}</th>
+            <th scope="col">{copy.new}</th>
+            <th scope="col">{copy.content}</th>
           </tr>
         </thead>
         <tbody>
@@ -274,14 +355,16 @@ export function DiffViewer({
                 <span className="limo-diff-marker" aria-hidden="true">
                   {line.kind === "added" ? "+" : line.kind === "removed" ? "−" : " "}
                 </span>
-                {line.kind !== "same" && <span className="limo-file-visually-hidden">{line.kind}: </span>}
+                {line.kind !== "same" && (
+                  <span className="limo-file-visually-hidden">{copy[line.kind]}</span>
+                )}
                 <code>{line.text}</code>
               </td>
             </tr>
           ))}
           {!lines.length && (
             <tr>
-              <td colSpan={3}>{emptyMessage}</td>
+              <td colSpan={3}>{emptyMessage === undefined ? copy.noLines : emptyMessage}</td>
             </tr>
           )}
         </tbody>

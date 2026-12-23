@@ -1,0 +1,63 @@
+.case-art[data-project="perplexity"] {
+  color: light-dark(#0e7486, #67cdd6);
+}
+.case-art[data-project="v0"] {
+  color: light-dark(#3464cf, #9abaff);
+}
+.case-art[data-project="codex"] {
+  color: light-dark(#9f5824, #f7b273);
+}
+.case-art {
+  color: light-dark(#6152cc, #b7afff);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, currentColor 17%, var(--limo-bg)),
+    color-mix(in srgb, currentColor 5%, var(--limo-bg))
+  );
+}
+.case-art[data-project="stack-ai"] {
+  color: light-dark(#2369bf, #8abcff);
+  background:
+    radial-gradient(color-mix(in srgb, currentColor 19%, transparent) 0.8px, transparent 1px) center/10px
+      10px,
+    color-mix(in srgb, currentColor 9%, var(--limo-bg));
+}
+.case-art[data-project="chatgpt"] {
+  color: light-dark(#197b69, #77d4bd);
+}
+.case-art > svg:first-child {
+  width: 100%;
+  max-width: 420px;
+  font-size: 10px;
+  direction: ltr;
+}
+.case-art > svg:last-child {
+  display: none;
+}
+.case-art .sheet {
+  fill: var(--limo-surface);
+  stroke: color-mix(in srgb, currentColor 21%, transparent);
+  filter: drop-shadow(0px 5px 5px rgb(0 0 0 / 8%));
+}
+.case-art text {
+  fill: var(--limo-fg);
+}
+.case-art .secondary {
+  fill: var(--limo-muted);
+  font-size: 9px;
+}
+.case-art[data-project="multica"] {
+  color: light-dark(#9f4887, #efa2d5);
+}
+.case-art[data-project="orca"] {
+  color: light-dark(#3e58ba, #9abaff);
+}
+.case-art[data-project="langfuse"] {
+  color: light-dark(#086c62, #6fd3bd);
+}

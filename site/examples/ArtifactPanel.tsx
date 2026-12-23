@@ -1,4 +1,22 @@
+import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
 import { ArtifactPanel, type ArtifactRecord } from "@limo-ui/react"
+
+const en = {
+  summary: "Research summary",
+  tokens: "Token values",
+  content:
+    "Three themes passed the first review. Focus rings stayed visible across the light and dark samples.",
+  label: "Research artifacts",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    summary: "研究摘要",
+    tokens: "令牌值",
+    content: "三个主题通过初次评审。浅色及深色示例中的焦点环始终可见。",
+    label: "研究制品",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 const artifacts: ArtifactRecord[] = [
   {
@@ -19,5 +37,16 @@ const artifacts: ArtifactRecord[] = [
 ]
 
 export default function ArtifactPanelExample() {
-  return <ArtifactPanel label="Research artifacts" artifacts={artifacts} />
+  const { locale } = useLimoLocale()
+  const text = copy[locale]
+  return (
+    <ArtifactPanel
+      label={text.label}
+      artifacts={artifacts.map((artifact) =>
+        artifact.kind === "text"
+          ? { ...artifact, title: text.summary, content: text.content }
+          : { ...artifact, title: text.tokens },
+      )}
+    />
+  )
 }

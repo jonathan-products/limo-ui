@@ -2,6 +2,8 @@ import { defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
 import { fileURLToPath } from "node:url"
 
+const libraryRoot = fileURLToPath(new URL("./src/", import.meta.url)).replaceAll("\\", "/")
+
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   base: "./",
@@ -29,6 +31,12 @@ export default defineConfig(({ mode }) => ({
             ? false
             : {
                 groups: [
+                  // Keep common controls and icons in one request as case entry points grow.
+                  {
+                    name: "ui",
+                    test: (id) => id.startsWith(libraryRoot) || id.includes("/node_modules/lucide-react/"),
+                    minShareCount: 3,
+                  },
                   { name: "react", test: /node_modules\/(react|react-dom|scheduler)\// },
                   { name: "base", test: /node_modules\/(@base-ui|@floating-ui)\// },
                   {

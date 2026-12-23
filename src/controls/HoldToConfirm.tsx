@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { clsx } from "clsx"
 import {
   forwardRef,
@@ -14,6 +16,21 @@ import {
 } from "react"
 import { Dialog } from "../overlays/surfaces.js"
 import { Button, type ControlSize } from "./actions.js"
+
+const holdMessages = {
+  en: {
+    confirm: "Confirm",
+    cancel: "Cancel",
+    release: "Release to confirm",
+    instructions: "Hold until ready, then release. Use Enter or Space for a confirmation dialog.",
+  },
+  "zh-CN": {
+    confirm: "确认",
+    cancel: "取消",
+    release: "松开以确认",
+    instructions: "按住直至就绪后松开。按 Enter 或空格键打开确认对话框。",
+  },
+} satisfies Record<LimoLocale, { confirm: string; cancel: string; release: string; instructions: string }>
 
 export interface HoldToConfirmProps {
   children: ReactNode
@@ -119,10 +136,10 @@ export const HoldToConfirm = forwardRef<HTMLButtonElement, HoldToConfirmProps>(f
     onConfirm,
     confirmTitle,
     confirmDescription,
-    confirmLabel = "Confirm",
-    cancelLabel = "Cancel",
-    releaseLabel = "Release to confirm",
-    instructions = "Hold until ready, then release. Use Enter or Space for a confirmation dialog.",
+    confirmLabel,
+    cancelLabel,
+    releaseLabel,
+    instructions,
     duration = 800,
     disabled = false,
     size,
@@ -131,6 +148,8 @@ export const HoldToConfirm = forwardRef<HTMLButtonElement, HoldToConfirmProps>(f
   ref,
 ) {
   const milliseconds = duration >= 250 && duration <= 10_000 ? duration : 800
+  const { locale } = useLimoLocale()
+  const copy = holdMessages[locale]
   const { phase, cancel, pointerHandlers } = useHold(milliseconds, disabled, onConfirm)
   const [open, setOpen] = useState(false)
   const dialogPending = useRef(false)
@@ -152,7 +171,7 @@ export const HoldToConfirm = forwardRef<HTMLButtonElement, HoldToConfirmProps>(f
   return (
     <>
       <span id={helpId} className="limo-visually-hidden">
-        {instructions}
+        {instructions ?? copy.instructions}
       </span>
       <Dialog
         open={!disabled && open}
@@ -165,7 +184,7 @@ export const HoldToConfirm = forwardRef<HTMLButtonElement, HoldToConfirmProps>(f
         footer={
           <>
             <Button ref={cancelButton} variant="secondary" onClick={close}>
-              {cancelLabel}
+              {cancelLabel ?? copy.cancel}
             </Button>
             <Button
               variant="danger"
@@ -176,7 +195,7 @@ export const HoldToConfirm = forwardRef<HTMLButtonElement, HoldToConfirmProps>(f
                 onConfirm()
               }}
             >
-              {confirmLabel}
+              {confirmLabel ?? copy.confirm}
             </Button>
           </>
         }
@@ -206,7 +225,7 @@ export const HoldToConfirm = forwardRef<HTMLButtonElement, HoldToConfirmProps>(f
             <span className="limo-hold-confirm-fill" aria-hidden="true" />
             <span className="limo-hold-confirm-label">{children}</span>
             <span className="limo-hold-confirm-release" aria-hidden="true">
-              {releaseLabel}
+              {releaseLabel ?? copy.release}
             </span>
           </Button>
         }

@@ -3,6 +3,7 @@
 import { clsx } from "clsx"
 import { File, Folder, FolderOpen } from "lucide-react"
 import { useMemo } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { TreeView, type TreeViewItem, type TreeViewProps } from "./TreeView.js"
 
 interface FileTreeIdentity {
@@ -52,7 +53,11 @@ interface IndexedEntry {
   parent?: FileTreeDirectory
 }
 
-const defaultTypeLabels = { file: "File", directory: "Folder" }
+type FileTreeMessages = { label: string; types: Record<FileTreeEntry["kind"], string> }
+const fileTreeMessages = {
+  en: { label: "Files", types: { file: "File", directory: "Folder" } },
+  "zh-CN": { label: "文件", types: { file: "文件", directory: "文件夹" } },
+} satisfies Record<LimoLocale, FileTreeMessages>
 
 function fileIcon(kind: FileTreeEntry["kind"]) {
   if (kind === "file") return <File size={16} data-file-kind="file" />
@@ -64,7 +69,11 @@ function fileIcon(kind: FileTreeEntry["kind"]) {
   )
 }
 
-function fileModel(entries: readonly FileTreeEntry[], typeLabels: FileTreeProps["typeLabels"]) {
+function fileModel(
+  entries: readonly FileTreeEntry[],
+  typeLabels: FileTreeProps["typeLabels"],
+  defaultTypeLabels: FileTreeMessages["types"],
+) {
   const byId = new Map<string, IndexedEntry>()
   function convert(entries: readonly FileTreeEntry[], parent?: FileTreeDirectory): TreeViewItem[] {
     const items: TreeViewItem[] = []
@@ -98,17 +107,22 @@ function fileSelection(indexed: IndexedEntry, byId: ReadonlyMap<string, IndexedE
 
 export function FileTree({
   entries,
-  label = "Files",
+  label,
   typeLabels,
   onSelectedChange,
   className,
   ...props
 }: FileTreeProps) {
-  const { items, byId } = useMemo(() => fileModel(entries, typeLabels), [entries, typeLabels])
+  const { locale } = useLimoLocale()
+  const messages = fileTreeMessages[locale]
+  const { items, byId } = useMemo(
+    () => fileModel(entries, typeLabels, messages.types),
+    [entries, typeLabels, messages],
+  )
   return (
     <TreeView
       {...props}
-      label={label}
+      label={label ?? messages.label}
       items={items}
       className={clsx("limo-file-tree", className)}
       onSelectedChange={(id) => {

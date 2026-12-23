@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
-import { SankeyChart, type SankeyLink, type SankeyNode } from "@limo-ui/react"
+import { LimoLocaleProvider, SankeyChart, type SankeyLink, type SankeyNode } from "@limo-ui/react"
 
 const nodes = [
   { id: "orders", label: "Orders", layer: 0 },
@@ -156,4 +156,34 @@ describe("SankeyChart", () => {
     expect(container.querySelectorAll("path")).toHaveLength(1)
     expect(linkNode(container, "ot").getAttribute("d")).not.toMatch(/NaN|Infinity/)
   })
+})
+
+it("keeps selected flow/node IDs when labels and built-in text change locale", () => {
+  const { rerender } = render(
+    <LimoLocaleProvider locale="en">
+      <SankeyChart title="Host flow" nodes={nodes} links={links} />
+    </LimoLocaleProvider>,
+  )
+  const node = screen.getByRole("button", { name: "Triage" })
+  fireEvent.click(node)
+  expect(node).toHaveAttribute("aria-pressed", "true")
+  expect(screen.getByRole("status")).toHaveTextContent("2 incoming · 2 outgoing")
+  const translated = nodes.map((item) => ({ ...item, label: item.id === "triage" ? "分类" : item.label }))
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <SankeyChart
+        title="Host flow"
+        nodes={translated}
+        links={links}
+        formatValue={(value) => value + " raw"}
+      />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("button", { name: "分类" })).toBe(node)
+  expect(node).toHaveAttribute("aria-pressed", "true")
+  expect(screen.getByRole("status")).toHaveTextContent("2 条流入 · 2 条流出")
+  expect(screen.getByRole("list", { name: "节点" })).toBeVisible()
+  fireEvent.click(screen.getByText("流向数值"))
+  expect(screen.getByRole("list", { name: "流向" })).toBeVisible()
+  expect(screen.getByRole("button", { name: /Orders → 分类.*30 raw/ })).toBeVisible()
 })

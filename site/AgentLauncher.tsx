@@ -1,3 +1,4 @@
+import { useLocale, type Locale } from "./i18n"
 import { Menu } from "@base-ui/react/menu"
 import { Check, ChevronDown, SquareTerminal } from "lucide-react"
 import { useState } from "react"
@@ -29,7 +30,9 @@ const agents: readonly Agent[] = [
   { name: "WorkBuddy", icon: workbuddyIcon, homeUrl: "workbuddy://home" },
 ]
 
-function actionLabel(agent: Agent) {
+function actionLabel(agent: Agent, locale: Locale) {
+  if (locale === "zh-CN")
+    return "homeUrl" in agent ? `复制提示词并打开 ${agent.name}` : `在 ${agent.name} 中打开`
   return "homeUrl" in agent ? `Copy prompt and open ${agent.name}` : `Open in ${agent.name}`
 }
 
@@ -48,6 +51,7 @@ function AgentIcon({ agent }: { agent: Agent }) {
 }
 
 export function AgentLauncher({ text }: { text: string }) {
+  const { t, locale } = useLocale()
   const [selected, setSelected] = useState<Agent>(codex)
   const [copyFailed, setCopyFailed] = useState(false)
   const encoded = encodeURIComponent(text)
@@ -73,7 +77,7 @@ export function AgentLauncher({ text }: { text: string }) {
           <a
             className="site-btn agent-main"
             href={href(selected)}
-            aria-label={actionLabel(selected)}
+            aria-label={actionLabel(selected, locale)}
             onClick={() => void prepare(selected)}
           >
             <AgentIcon agent={selected} />
@@ -81,8 +85,8 @@ export function AgentLauncher({ text }: { text: string }) {
           </a>
           <Menu.Trigger
             className="site-btn agent-picker"
-            aria-label="Choose an agent"
-            title="Choose an agent"
+            aria-label={t("Choose an agent")}
+            title={t("Choose an agent")}
           >
             <ChevronDown size={15} aria-hidden="true" />
           </Menu.Trigger>
@@ -97,7 +101,7 @@ export function AgentLauncher({ text }: { text: string }) {
                   closeOnClick
                   className="limo-action-item"
                   label={agent.name}
-                  aria-label={"homeUrl" in agent ? undefined : actionLabel(agent)}
+                  aria-label={"homeUrl" in agent ? undefined : actionLabel(agent, locale)}
                   onClick={() => {
                     setSelected(agent)
                     void prepare(agent)
@@ -105,7 +109,7 @@ export function AgentLauncher({ text }: { text: string }) {
                 >
                   <AgentIcon agent={agent} />
                   <span>{agent.name}</span>
-                  {"homeUrl" in agent && <small>Copy &amp; open</small>}
+                  {"homeUrl" in agent && <small>{t("Copy & open")}</small>}
                   {agent === selected && <Check className="agent-selected" aria-hidden="true" />}
                 </Menu.LinkItem>
               ))}
@@ -114,7 +118,7 @@ export function AgentLauncher({ text }: { text: string }) {
         </Menu.Portal>
       </Menu.Root>
       <span role="status" className={copyFailed ? "agent-copy-error" : "limo-visually-hidden"}>
-        {copyFailed && "Copy the prompt and paste it into WorkBuddy."}
+        {copyFailed && t("Copy the prompt and paste it into WorkBuddy.")}
       </span>
     </div>
   )

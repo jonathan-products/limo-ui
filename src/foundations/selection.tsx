@@ -6,6 +6,7 @@ import { clsx } from "clsx"
 import { Check, ChevronDown, X } from "lucide-react"
 import { useId, type ReactNode } from "react"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { usePopupMotion } from "../usePopupMotion.js"
 
@@ -82,21 +83,30 @@ export interface ComboboxProps extends SearchableOptions {
   onValueChange?: (value: string | null) => void
 }
 
+const selectionEn = {
+  empty: "No matching options",
+  suggestions: "No matching suggestions",
+  show: "Show options",
+  remove: "Remove ",
+}
+const selectionMessages = {
+  en: selectionEn,
+  "zh-CN": { empty: "没有匹配的选项", suggestions: "没有匹配的建议", show: "显示选项", remove: "移除 " },
+} satisfies Record<LimoLocale, typeof selectionEn>
+
 const equalOption = (a: SelectionOption, b: SelectionOption) => a.value === b.value
 
-function OptionsPopup({
-  emptyMessage = "No matching options",
-  instant,
-}: {
-  emptyMessage?: ReactNode
-  instant?: string
-}) {
+function OptionsPopup({ emptyMessage, instant }: { emptyMessage?: ReactNode; instant?: string }) {
+  const { locale } = useLimoLocale()
+  const copy = selectionMessages[locale]
   return (
     <BaseCombobox.Portal>
       <BaseCombobox.Positioner sideOffset={5} align="start" className="limo-selection-positioner">
         <BaseCombobox.Popup className="limo-selection-popup" data-limo-instant={instant}>
           <AdaptiveHeight>
-            <BaseCombobox.Empty className="limo-selection-empty">{emptyMessage}</BaseCombobox.Empty>
+            <BaseCombobox.Empty className="limo-selection-empty">
+              {emptyMessage === undefined ? copy.empty : emptyMessage}
+            </BaseCombobox.Empty>
             <BaseCombobox.List className="limo-selection-list">
               {(option: SelectionOption) => (
                 <BaseCombobox.Item
@@ -130,6 +140,8 @@ export function Combobox({
   className,
   ...props
 }: ComboboxProps) {
+  const { locale } = useLimoLocale()
+  const copy = selectionMessages[locale]
   const id = useId()
   const { change, instant } = usePopupMotion()
   return (
@@ -151,7 +163,7 @@ export function Combobox({
           <BaseCombobox.Trigger
             className="limo-selection-trigger"
             data-limo-instant={instant}
-            aria-label="Show options"
+            aria-label={copy.show}
           >
             <ChevronDown size={15} aria-hidden="true" />
           </BaseCombobox.Trigger>
@@ -174,11 +186,13 @@ export function Autocomplete({
   label,
   options,
   placeholder,
-  emptyMessage = "No matching suggestions",
+  emptyMessage,
   className,
   onSelect,
   ...props
 }: AutocompleteProps) {
+  const { locale } = useLimoLocale()
+  const copy = selectionMessages[locale]
   const id = useId()
   const { change, instant } = usePopupMotion()
   return (
@@ -194,7 +208,7 @@ export function Autocomplete({
           <BaseAutocomplete.Popup className="limo-selection-popup" data-limo-instant={instant}>
             <AdaptiveHeight>
               <BaseAutocomplete.Empty className="limo-selection-empty">
-                {emptyMessage}
+                {emptyMessage === undefined ? copy.suggestions : emptyMessage}
               </BaseAutocomplete.Empty>
               <BaseAutocomplete.List className="limo-selection-list">
                 {(option: string) => (
@@ -224,8 +238,6 @@ export interface MultiSelectProps extends SearchableOptions {
   removeLabel?: (option: SelectionOption) => string
 }
 
-const defaultRemoveLabel = (option: SelectionOption) => "Remove " + option.label
-
 function selectedOptions(options: readonly SelectionOption[], ids: readonly string[] | undefined) {
   return ids?.flatMap((id) => options.find((option) => option.value === id) ?? [])
 }
@@ -239,10 +251,12 @@ export function MultiSelect({
   placeholder,
   emptyMessage,
   className,
-  removeLabel = defaultRemoveLabel,
+  removeLabel,
   disabled,
   ...props
 }: MultiSelectProps) {
+  const { locale } = useLimoLocale()
+  const copy = selectionMessages[locale]
   const id = useId()
   const { change, instant } = usePopupMotion()
   return (
@@ -273,7 +287,7 @@ export function MultiSelect({
                   <BaseCombobox.Chip key={option.value} className="limo-selection-chip">
                     {option.label}
                     <BaseCombobox.ChipRemove
-                      aria-label={removeLabel(option)}
+                      aria-label={removeLabel ? removeLabel(option) : copy.remove + option.label}
                       disabled={disabled}
                       className="limo-selection-chip-remove"
                     >
@@ -288,7 +302,7 @@ export function MultiSelect({
           <BaseCombobox.Trigger
             className="limo-selection-trigger"
             data-limo-instant={instant}
-            aria-label="Show options"
+            aria-label={copy.show}
           >
             <ChevronDown size={15} aria-hidden="true" />
           </BaseCombobox.Trigger>

@@ -1,3 +1,4 @@
+import { useLocale } from "./i18n"
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from "react"
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react"
 import {
@@ -81,6 +82,7 @@ const Sync = createContext<boolean | undefined>(undefined)
 type Demo = (typeof demos)[number]
 type Preset = (typeof presets)[number]
 function Preferences({ feel, speed }: { feel: Feel; speed: number }) {
+  const { t, text } = useLocale()
   const card = useRef<HTMLDivElement>(null)
   const release = useRef(0)
   useEffect(() => () => cancelAnimationFrame(release.current), [])
@@ -110,8 +112,8 @@ function Preferences({ feel, speed }: { feel: Feel; speed: number }) {
     <div className="pref-card" ref={card}>
       <div className="pref-title">
         <Bell size={17} />
-        <strong>Notifications</strong>
-        <Switch aria-label="Notifications" checked={enabled} onCheckedChange={setEnabled} />
+        <strong>{t("Notifications")}</strong>
+        <Switch aria-label={t("Notifications")} checked={enabled} onCheckedChange={setEnabled} />
       </div>
       <AnimatePresence initial={false}>
         {enabled && (
@@ -126,23 +128,26 @@ function Preferences({ feel, speed }: { feel: Feel; speed: number }) {
           >
             <div className="pref-body">
               <div className="pref-choice">
-                Notify me
+                {t("Notify me")}
                 <DropdownMenu
                   align="end"
                   trigger={
                     <Button size="sm" variant="secondary">
-                      {label}
+                      {text(label)}
                       <ChevronDown className="limo-menu-chevron" size={13} />
                     </Button>
                   }
-                  items={["All activity", "Mentions", "Direct messages"].map((id) => ({ id, label: id }))}
+                  items={["All activity", "Mentions", "Direct messages"].map((id) => ({
+                    id,
+                    label: text(id),
+                  }))}
                   onSelect={setLabel}
                 />
               </div>
               <Slider
                 label={
                   <span className="editor-label">
-                    Volume <span>{volume}%</span>
+                    {t("Volume")} <span>{volume}%</span>
                   </span>
                 }
                 value={volume}
@@ -156,17 +161,22 @@ function Preferences({ feel, speed }: { feel: Feel; speed: number }) {
   )
 }
 function Sample({ demo, feel, speed }: { demo: Demo; feel: Feel; speed: number }) {
+  const { t } = useLocale()
   const [run, setRun] = useState(0)
   if (demo.id === "Preferences") return <Preferences feel={feel} speed={speed} />
   if (demo.id === "AnimatedText")
     return (
       <div className="word-demo">
         <p>
-          <AnimatedText key={run} text="Great design is in the details." highlight={["details."]} />
+          <AnimatedText key={run} text={t("Great design is in the details.")} highlight={[t("details.")]} />
         </p>
-        <Button variant="secondary" onClick={() => setRun((r) => r + 1)} aria-label="Replay animated text">
+        <Button
+          variant="secondary"
+          onClick={() => setRun((r) => r + 1)}
+          aria-label={t("Replay animated text")}
+        >
           <RotateCcw size={14} />
-          <AnimatedText effect="roll" text="Replay" alternate="Again" />
+          <AnimatedText effect="roll" text={t("Replay")} alternate={t("Again")} />
         </Button>
       </div>
     )
@@ -193,6 +203,7 @@ function Frame({
   compare: boolean
   theme: ThemeSettings
 }) {
+  const { t, text, locale } = useLocale()
   const [reset, setReset] = useState(0)
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -232,8 +243,12 @@ function Frame({
           <button
             className="micro expand"
             aria-expanded={open}
-            aria-label={(open ? "Collapse " : "Expand ") + demo.name}
-            title={open ? "Collapse preview" : "Expand preview"}
+            aria-label={
+              locale === "zh-CN"
+                ? `${open ? "收起" : "展开"} ${text(demo.name)}`
+                : (open ? "Collapse " : "Expand ") + demo.name
+            }
+            title={t(open ? "Collapse preview" : "Expand preview")}
             onClick={() => setOpen(!open)}
           >
             {open ? <Minimize2 size={16} /> : <Maximize2 size={15} />}
@@ -241,29 +256,30 @@ function Frame({
         )}
       </div>
       <div className="caption">
-        <strong>{compare ? preset.name : demo.name}</strong>
+        <strong>{text(compare ? preset.name : demo.name)}</strong>
         <button
           className="micro"
-          aria-label={"Reset " + demo.name}
-          title="Reset demo"
+          aria-label={locale === "zh-CN" ? `重置 ${text(demo.name)}` : "Reset " + demo.name}
+          title={t("Reset demo")}
           onClick={() => setReset((n) => n + 1)}
         >
           <RotateCcw size={15} />
         </button>
       </div>
-      {compare && <p>{preset.description}</p>}
-      {open && <p>{demo.hint}</p>}
+      {compare && <p>{text(preset.description)}</p>}
+      {open && <p>{text(demo.hint)}</p>}
     </motion.article>
   )
 }
 
 function PresetSelect({ selected, choose }: { selected: string; choose: (p: Preset) => void }) {
+  const { t, text } = useLocale()
   return (
-    <div className="preset-bar" role="group" aria-label="Design style">
+    <div className="preset-bar" role="group" aria-label={t("Design style")}>
       <LayoutGroup>
         {presets.map((p) => (
           <button
-            key={p.name}
+            key={text(p.name)}
             aria-pressed={selected === p.name}
             className="site-btn"
             onClick={() => choose(p)}
@@ -276,7 +292,7 @@ function PresetSelect({ selected, choose }: { selected: string; choose: (p: Pres
               />
             )}
             <i data-shape={p.name} />
-            {p.name}
+            {text(p.name)}
           </button>
         ))}
       </LayoutGroup>
@@ -285,6 +301,7 @@ function PresetSelect({ selected, choose }: { selected: string; choose: (p: Pres
 }
 
 export default function Playground({ theme }: { theme: ThemeSettings }) {
+  const { t, text, locale } = useLocale()
   const [compare, setCompare] = useState(false)
   const [sample, setSample] = useState(demos[1])
   const [sync, setSync] = useState(true)
@@ -311,9 +328,9 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
     <main className="page playground" style={{ "--demo-width": width + "px" } as CSSProperties}>
       <div className="intro">
         <div>
-          <p className="page-kicker">Workspace</p>
-          <h1>Design playground</h1>
-          <p className="subtitle">Compare styles, resize components, and try each interaction.</p>
+          <p className="page-kicker">{t("Workspace")}</p>
+          <h1>{t("Design playground")}</h1>
+          <p className="subtitle">{t("Compare styles, resize components, and try each interaction.")}</p>
         </div>
         <Wave />
       </div>
@@ -324,12 +341,12 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
           <DropdownMenu
             trigger={
               <button className="site-btn bordered">
-                {sample.name} <ChevronDown className="limo-menu-chevron" size={15} />
+                {text(sample.name)} <ChevronDown className="limo-menu-chevron" size={15} />
               </button>
             }
             items={comparisonDemos.map((d) => ({
               id: d.id,
-              label: d.name,
+              label: text(d.name),
               onSelect: () => {
                 setSample(d)
                 setSync(true)
@@ -338,11 +355,11 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
           />
         )}
         <div className="filter-actions">
-          <label className="size-control" title="Resize previews">
+          <label className="size-control" title={t("Resize previews")}>
             <MoveHorizontal size={16} />
             <input
               type="range"
-              aria-label="Preview width"
+              aria-label={t("Preview width")}
               min={224}
               max={364}
               step={4}
@@ -360,22 +377,22 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
             }}
           >
             <Columns3 size={16} />
-            Compare
+            {t("Compare")}
           </button>
           {compare && sample.id === "Preferences" && (
             <button className="site-btn bordered" onClick={() => setSync(!sync)}>
               <Play size={14} />
-              Play motion
+              {t("Play motion")}
             </button>
           )}
           {!compare && (
             <Drawer
-              title="Customize"
-              description="Fine-tune the active style."
+              title={t("Customize")}
+              description={t("Fine-tune the active style.")}
               trigger={
                 <button className="site-btn bordered customize">
                   <SlidersHorizontal size={16} />
-                  Customize
+                  {t("Customize")}
                 </button>
               }
             >
@@ -383,7 +400,7 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
               <div className="custom-actions">
                 <a href="#/tokens">
                   <Expand size={14} />
-                  Open token editor
+                  {t("Open token editor")}
                 </a>
               </div>
             </Drawer>
@@ -402,7 +419,8 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
           <div className="compare-choose">
             {presets.map((p) => (
               <Button variant="secondary" key={p.name} onClick={() => choose(p)}>
-                {selected === p && <Check size={14} />}Use {p.name}
+                {selected === p && <Check size={14} />}
+                {locale === "zh-CN" ? `使用 ${text(p.name)}` : `Use ${p.name}`}
               </Button>
             ))}
           </div>

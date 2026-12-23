@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createRef, useState } from "react"
+import { LimoLocaleProvider } from "../src/locale"
 import { describe, expect, it, vi } from "vitest"
 import {
   CommandPalette,
@@ -342,4 +343,32 @@ describe("Toasts", () => {
     expect(screen.queryByRole("heading", { name: "Try again" })).toBeNull()
     expect(screen.getAllByRole("button", { name: "Close alert" })).toHaveLength(1)
   })
+})
+
+it.each([Dialog, Drawer])("localizes the default close action but respects caller text", (Surface) => {
+  const { rerender } = render(
+    <LimoLocaleProvider locale="zh-CN">
+      <Surface title="Provided title" defaultOpen>
+        Provided content
+      </Surface>
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("button", { name: "关闭" })).toBeVisible()
+  expect(screen.getByText("Provided content")).toBeVisible()
+  rerender(
+    <LimoLocaleProvider locale="en">
+      <Surface title="Provided title" defaultOpen>
+        Provided content
+      </Surface>
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("button", { name: "Close" })).toBeVisible()
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <Surface title="Provided title" closeLabel="Dismiss manually" defaultOpen>
+        Provided content
+      </Surface>
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("button", { name: "Dismiss manually" })).toBeVisible()
 })

@@ -1,0 +1,309 @@
+.oc-inspection {
+  --oc-sea: light-dark(#00685e, #7adcc4);
+  --oc-ink: light-dark(#123d40, #e6faf4);
+  --oc-dim: light-dark(#506566, #adc5c0);
+  min-inline-size: 0;
+  min-block-size: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+  color: var(--limo-fg);
+  background: var(--limo-bg);
+  font: 400 13px/1.45 var(--limo-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.oc-no-changes {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--limo-space-2);
+  min-height: 100%;
+  padding: var(--limo-space-5);
+  color: var(--limo-muted);
+  text-align: center;
+}
+
+.oc-no-changes strong {
+  color: var(--limo-fg);
+}
+
+.oc-patch > strong {
+  display: block;
+  margin: 14px var(--limo-space-4) var(--limo-space-1);
+  font-weight: 550;
+}
+
+.oc-patch .limo-file-tree {
+  border: 0;
+  border-radius: 0;
+  font:
+    12px/1.5 ui-monospace,
+    Menlo,
+    monospace;
+  background: transparent;
+}
+
+.oc-patch .limo-tree-spacer {
+  display: none;
+}
+
+.oc-patch .limo-tree-row {
+  min-block-size: 34px;
+  padding-inline-start: var(--limo-space-2);
+  border-radius: var(--limo-radius-sm);
+}
+
+.oc-patch .limo-diff-wrapper {
+  border-inline: none;
+  border-radius: 0;
+  font-size: 12px;
+}
+
+.oc-patch .limo-diff-table {
+  color: var(--limo-fg);
+  font: inherit;
+}
+
+.oc-patch .limo-diff-table :is(th, td) {
+  padding: 5px 6px;
+  vertical-align: top;
+}
+
+.oc-patch .limo-diff-table td:last-child {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-inline-start: 1.7em;
+  text-indent: -1.4em;
+}
+
+.oc-patch .limo-diff-table code {
+  font:
+    12px/1.6 ui-monospace,
+    Menlo,
+    monospace;
+}
+
+.oc-patch .limo-diff-marker {
+  inline-size: 1.4em;
+  text-indent: 0;
+}
+
+.oc-inspection:has(.oc-ticket) {
+  background: color-mix(in srgb, var(--oc-sea) 4%, var(--limo-subtle));
+}
+
+.oc-preview-bar,
+.oc-preview-bar > span,
+.oc-ticket-brand,
+.oc-ticket-row,
+.oc-ticket-row > span:first-child,
+.oc-sailing,
+.oc-stepper,
+.oc-ticket li {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-2);
+}
+
+.oc-preview-bar {
+  box-sizing: border-box;
+  justify-content: space-between;
+  padding: 7px 14px;
+  min-block-size: 48px;
+  background: var(--limo-bg);
+  border-block-end: 1px solid var(--limo-border);
+  color: var(--limo-muted);
+  font:
+    12px/1.4 ui-monospace,
+    Menlo,
+    monospace;
+  flex-wrap: wrap;
+}
+
+.oc-preview-bar .limo-segmented {
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.oc-preview-bar .limo-check-label {
+  border-radius: var(--limo-radius-sm);
+  min-block-size: 28px;
+  min-inline-size: 64px;
+  padding: 2px var(--limo-space-1);
+  font: 12px/1.3 var(--limo-font);
+}
+
+.oc-ticket {
+  --oc-gutter: clamp(14px, 5cqi, 24px);
+  --limo-switch-bg: var(--oc-sea);
+  margin: var(--oc-gutter) auto;
+  inline-size: calc(100% - 2 * var(--oc-gutter));
+  max-inline-size: 420px;
+  border-radius: 18px;
+  border: 1px solid var(--limo-border);
+  background: var(--limo-surface);
+  color: var(--oc-ink);
+  box-shadow: var(--limo-shadow-md);
+  font-size: 14px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.oc-ticket-brand {
+  padding: 14px var(--oc-gutter);
+  color: var(--oc-sea);
+}
+
+.oc-ticket-brand strong {
+  font-size: 19px;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  font-weight: 720;
+}
+
+.oc-ticket-brand span {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--oc-dim);
+}
+
+.oc-coast {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.oc-ticket-body {
+  padding: 0 var(--oc-gutter) var(--oc-gutter);
+}
+
+.oc-sailing {
+  justify-content: space-between;
+  border-block-end: 1px solid var(--limo-border);
+  padding-block: var(--oc-gutter);
+  color: var(--oc-dim);
+  font-size: 12px;
+}
+
+.oc-sailing span {
+  display: grid;
+  gap: 3px;
+}
+
+.oc-sailing span:nth-child(2) {
+  justify-items: center;
+  color: var(--oc-sea);
+}
+
+.oc-sailing span:last-child {
+  text-align: end;
+}
+
+.oc-sailing strong,
+.oc-ticket-total output {
+  font-size: clamp(21px, 6.5cqi, 27px);
+  letter-spacing: -0.045em;
+  font-weight: 650;
+  line-height: 1.15;
+  color: var(--oc-ink);
+}
+
+.oc-ticket-row {
+  justify-content: space-between;
+  margin-block-start: var(--oc-gutter);
+  flex-wrap: wrap;
+}
+
+.oc-ticket-row > span:first-child {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.oc-ticket-row:has(.oc-stepper) > span:first-child {
+  display: grid;
+}
+
+.oc-ticket-row small {
+  color: var(--oc-dim);
+  font-weight: 450;
+  font-size: 12px;
+}
+
+.oc-stepper output {
+  inline-size: 1.5em;
+  text-align: center;
+}
+
+.oc-stepper .limo-button {
+  color: var(--oc-sea);
+  border-radius: 50%;
+}
+
+.oc-ticket .limo-switch[data-checked] .limo-switch-thumb {
+  background: var(--limo-bg);
+}
+
+.oc-ticket-total {
+  padding-block-start: var(--oc-gutter);
+  border-block-start: 1px dashed var(--limo-control-border);
+}
+
+.oc-sailing + .oc-ticket-total {
+  border: 0;
+  padding-block-start: 0;
+}
+
+.oc-ticket-total output {
+  color: var(--oc-sea);
+}
+
+.oc-port-search,
+.oc-boarding {
+  display: grid;
+  gap: 8px;
+  margin-block-start: var(--oc-gutter);
+}
+
+.oc-boarding input {
+  accent-color: var(--oc-sea);
+  margin: 0;
+  min-inline-size: 0;
+  height: 36px;
+}
+
+.oc-ticket ul {
+  padding: 0;
+  margin: 0;
+}
+
+.oc-ticket li {
+  margin-block-start: 14px;
+  font-size: 13px;
+}
+
+.oc-ticket li svg {
+  color: var(--oc-sea);
+}
+
+.oc-inspection:dir(rtl) .lucide-arrow-right {
+  transform: scaleX(-1);
+}
+
+@container (max-width: 330px) {
+  .oc-ticket {
+    --oc-gutter: 12px;
+    font-size: 13px;
+  }
+
+  .oc-ticket-row > span:first-child {
+    gap: 4px;
+    row-gap: 0;
+  }
+
+  .oc-stepper {
+    gap: var(--limo-space-1);
+  }
+}

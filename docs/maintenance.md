@@ -67,7 +67,7 @@ Once the checks land, removing a gate is a change requiring explicit review.
    `npm run coverage -- --maxWorkers=2`. Library statements, branches, functions
    and lines each require 80%. The maintenance suite enforces 80% for lines,
    branches and functions separately from the library.
-   For each of `perplexity`, `v0` and `codex`, run
+   For each of `perplexity`, `v0`, `codex`, `multica`, `orca` and `langfuse`, run
    `npm run coverage -- --config site/cases/<folder>/vitest.config.ts --maxWorkers=2`.
    Each suite enforces the same four 80% thresholds independently.
 2. Run `npm run roadmap` and inspect `git diff --exit-code HEAD -- docs/roadmap.md`
@@ -79,7 +79,10 @@ Once the checks land, removing a gate is a change requiring explicit review.
    the library, site and offline page. The offline tests open isolated HTML copies
    with networking disabled. In addition, run
    `npm run e2e -- --config site/cases/<folder>/playwright.config.ts --workers=1`
-   for each of `linear`, `stack-ai`, `chatgpt`, `perplexity`, `v0` and `codex`.
+   for each of `linear`, `stack-ai`, `chatgpt`, `perplexity`, `v0`, `codex`,
+   `multica`, `orca` and `langfuse`. Set `MULTICA_INTEGRATED=1` and leave
+   `LUMEN_ISOLATED` and `LUMEN_PORT` unset to test the gallery entry.
+   The bilingual prop tests use each case’s isolated preview.
    Leave `PATCHWORK_PORT` unset to start the Codex suite's own server.
    For dev entry changes also start a
    private Vite server and run `npm run check:dev` with the matching `LIMO_PORT`.

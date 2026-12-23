@@ -208,6 +208,9 @@
   .case-reader:has(.case-expand[aria-expanded="true"]) {
     grid-template-rows: minmax(120px, 1fr) clamp(120px, 54dvh, calc(100% - 120px));
   }
+  .case-reader:has(.case-expand[aria-expanded="true"]):has(.case-links a:nth-child(17)) {
+    grid-template-rows: minmax(120px, 1fr) clamp(120px, 68dvh, calc(100% - 120px));
+  }
   .case-expand {
     position: absolute;
     inset-inline-end: 10px;
