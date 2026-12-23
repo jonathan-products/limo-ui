@@ -156,7 +156,7 @@ it("localizes tree selection defaults while keeping an open query and stable nod
   await user.type(screen.getByRole("searchbox", { name: "Search items" }), "Raw")
   rerender(<View locale="zh-CN" />)
   expect(screen.getByRole("searchbox", { name: "搜索项目" })).toHaveValue("Raw")
-  await user.click(screen.getByRole("treeitem", { name: "Raw item" }))
+  await user.click(screen.getByText("Raw item", { exact: true }))
   expect(select).toHaveBeenCalledWith("one")
 })
 

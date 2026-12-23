@@ -48,7 +48,8 @@ it("uses caller command-palette labels verbatim even with a Chinese provider", (
   const panel = screen.getByRole("dialog", { name: "Host title" })
   expect(within(panel).getByRole("combobox", { name: "Host search" })).toBeVisible()
   expect(within(panel).getByRole("button", { name: "Host dismiss" })).toBeVisible()
-  expect(within(panel).getByText("Host empty")).toBeVisible()
+  expect(within(panel).getByRole("status")).toBeVisible()
+  expect(within(panel).getByRole("status")).toHaveTextContent("Host empty")
 })
 
 it("localizes an open confirmation and invokes its host action only once", async () => {
