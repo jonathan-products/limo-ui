@@ -51,7 +51,8 @@ async function capture(page, locator, id, details, errors) {
   const rect = await locator.boundingBox()
   const body = await locator.innerText()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
-  await locator.screenshot({ path: file, animations: "disabled", timeout: 10000 })
+  if (details.kind === "site") await page.screenshot({ path: file, animations: "disabled", timeout: 10000 })
+  else await locator.screenshot({ path: file, animations: "disabled", timeout: 10000 })
   rows.push({
     ...details,
     rect,
