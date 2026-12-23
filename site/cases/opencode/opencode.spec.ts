@@ -20,13 +20,16 @@ async function fits(page: Page) {
         const root = document.querySelector(".sb-case")!
         return [
           ...document.querySelectorAll<HTMLElement>(
-            ".sb-grid,.sb-center,.sb-log,.sb-bottom,.sb-actions,.sb-nav,.sb-inspector,.sb-composer,.sb-panel,.sb-panel .limo-diff-wrapper",
+            ".sb-title,.sb-grid,.sb-center,.sb-log,.sb-bottom,.sb-actions,.sb-nav,.sb-inspector,.sb-composer,.sb-panel,.sb-panel .limo-diff-wrapper",
           ),
         ]
           .filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.className)
           .concat(
-            root.getBoundingClientRect().bottom > innerHeight + 1 || document.body.scrollWidth > innerWidth
+            root.getBoundingClientRect().bottom > innerHeight + 1 ||
+              document.body.scrollWidth > innerWidth ||
+              document.body.scrollHeight > innerHeight + 1 ||
+              document.documentElement.scrollHeight > innerHeight + 1
               ? "page"
               : ([] as string[]),
           )
@@ -65,6 +68,14 @@ test("fork a plan, approve one patch, interrupt the test and retry the failed fo
 test("command palette, keyboard tree, offline recovery and per-session permissions", async ({ page }) => {
   await open(page)
   const tree = page.getByRole("tree")
+  await expect
+    .poll(() =>
+      tree.locator(".limo-tree-row[data-selected]").evaluate((e) => {
+        const row = e.closest("[data-limo-row-selection]")
+        return row && getComputedStyle(e).backgroundColor === "rgba(0, 0, 0, 0)"
+      }),
+    )
+    .toBe(true)
   await tree.focus()
   await tree.press("ArrowDown")
   await tree.press("Enter")
@@ -98,6 +109,7 @@ test.describe("touch", () => {
     await button(page, "Apply the fix").tap()
     await button(page, "Send prompt").tap()
     await expect(button(page, "Approve")).toBeInViewport()
+    await fits(page)
     await prompt(page).fill("用户草稿")
     await page.locator(".site-language select").selectOption("zh-CN")
     await expect(prompt(page)).toHaveValue("用户草稿")

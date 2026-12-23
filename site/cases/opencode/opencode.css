@@ -159,6 +159,15 @@
   color: var(--sb-accent);
   font-weight: 550;
 }
+@media (forced-colors: none) {
+  .sb-nav .limo-tree-items[data-limo-row-selection]::before {
+    background: var(--sb-tint);
+    border-color: transparent;
+  }
+  .sb-nav [data-limo-row-selection] .limo-tree-row[data-selected] {
+    background: transparent;
+  }
+}
 .sb-nav .limo-tree-row[data-selected] .limo-tree-icon {
   color: inherit;
 }
@@ -290,6 +299,10 @@
   font-size: 12px;
   gap: 4px;
   font-weight: 520;
+}
+.sb-log,
+.sb-inspector {
+  position: relative;
 }
 .sb-log {
   overflow-anchor: none;
@@ -511,6 +524,8 @@
     grid-template-rows: 49px minmax(0, 1fr) auto;
   }
   .sb-title {
+    white-space: normal;
+    line-height: 1.25;
     font-size: 13px;
   }
   .sb-transcript,
