@@ -53,6 +53,8 @@ export interface ToolApprovalProps {
   request: ToolApprovalRequest
   /** Validate authorization and persist the decision in your application. */
   onDecision: (action: ToolApprovalAction) => ToolApprovalOutcome | Promise<ToolApprovalOutcome>
+  /** Optionally format host-supplied error codes for display; built-in errors are unaffected. */
+  formatError?: (error: string) => string
   /** Apply a decision from the host. A different request ID starts a fresh review. */
   resolvedDecision?: ToolApprovalDecision
   /** Pass the persisted arguments when displaying a decision supplied by the host. */
@@ -225,7 +227,12 @@ function ApprovalCard(props: ToolApprovalProps) {
     decision === "approve" ? (resolvedDecision ? resolvedArguments : resolved?.arguments) : undefined
   const edited = resolvedDecision ? resolvedEdited : resolved?.edited
   const working = state.phase === "submitting"
-  const error = !decision && state.phase === "error" ? state.message || copy.error : undefined
+  const error =
+    !decision && state.phase === "error"
+      ? state.message
+        ? props.formatError?.(state.message) || state.message
+        : copy.error
+      : undefined
 
   return (
     <section className={clsx("limo-tool-approval", className)} aria-labelledby={titleId}>

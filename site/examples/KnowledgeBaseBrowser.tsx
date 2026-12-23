@@ -11,6 +11,8 @@ const en = {
   release: "Release checklist",
   releaseDescription: "Review prototypes before promoting them.",
   selected: "Selected",
+  design: "Design",
+  operations: "Operations",
 }
 const copy = {
   en,
@@ -23,6 +25,8 @@ const copy = {
     release: "发布检查清单",
     releaseDescription: "推广前先审查原型。",
     selected: "已选择",
+    design: "设计",
+    operations: "运营",
   },
 } satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
@@ -53,6 +57,34 @@ export default function KnowledgeBaseBrowserExample() {
   const [selectedId, setSelectedId] = useState<string>()
   const localized = documents.map((doc) => ({
     ...doc,
+    collectionLabel: doc.collection === "Design" ? text.design : text.operations,
+    searchAliases:
+      doc.id === "motion"
+        ? [
+            copy.en.motion,
+            copy.en.motionDescription,
+            copy["zh-CN"].motion,
+            copy["zh-CN"].motionDescription,
+            copy.en.design,
+            copy["zh-CN"].design,
+          ]
+        : doc.id === "a11y"
+          ? [
+              copy.en.a11y,
+              copy.en.a11yDescription,
+              copy["zh-CN"].a11y,
+              copy["zh-CN"].a11yDescription,
+              copy.en.design,
+              copy["zh-CN"].design,
+            ]
+          : [
+              copy.en.release,
+              copy.en.releaseDescription,
+              copy["zh-CN"].release,
+              copy["zh-CN"].releaseDescription,
+              copy.en.operations,
+              copy["zh-CN"].operations,
+            ],
     title: doc.id === "motion" ? text.motion : doc.id === "a11y" ? text.a11y : text.release,
     description:
       doc.id === "motion"

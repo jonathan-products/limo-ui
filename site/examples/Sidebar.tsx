@@ -29,10 +29,12 @@ export default function Example() {
       label={t("Library shortcuts")}
       sections={[
         {
+          id: "library",
           title: t("Library"),
           links: [{ id: "components", label: t("Components"), href: "#/components", current: true }],
         },
         {
+          id: "resources",
           title: t("Resources"),
           links: [
             { id: "docs", label: t("Documentation"), href: "#/docs" },

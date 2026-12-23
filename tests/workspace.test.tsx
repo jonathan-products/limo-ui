@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
+import { LimoLocaleProvider } from "../src/locale"
 import {
   AccountMenu,
   AppShell,
@@ -146,4 +147,48 @@ describe("ResizablePanels", () => {
     expect(separator).toHaveAttribute("aria-valuenow", "50")
     expect(change.mock.calls).toEqual([[70], [50]])
   })
+})
+
+it("keeps the sidebar link and workspace selection stable under locale changes", async () => {
+  const user = userEvent.setup()
+  const change = vi.fn()
+  function View({ chinese }: { chinese: boolean }) {
+    return (
+      <LimoLocaleProvider locale={chinese ? "zh-CN" : "en"}>
+        <AppShell
+          navigation={
+            <Sidebar
+              label="Host navigation"
+              sections={[
+                {
+                  id: "library",
+                  title: chinese ? "组件库" : "Library",
+                  links: [{ id: "notes", label: chinese ? "笔记" : "Notes", href: "/notes" }],
+                },
+              ]}
+            />
+          }
+        >
+          <WorkspaceSwitcher
+            workspaces={[
+              { id: "studio", name: "Raw studio" },
+              { id: "personal", name: "Personal" },
+            ]}
+            value="studio"
+            onValueChange={change}
+          />
+        </AppShell>
+      </LimoLocaleProvider>
+    )
+  }
+  const { rerender } = render(<View chinese={false} />)
+  const link = screen.getByRole("link", { name: "Notes" })
+  link.focus()
+  rerender(<View chinese />)
+  expect(screen.getByRole("link", { name: "笔记" })).toBe(link)
+  expect(link).toHaveFocus()
+  expect(screen.getByRole("link", { name: "跳至内容" })).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "切换工作区：Raw studio" }))
+  await user.click(screen.getByRole("menuitem", { name: "Personal" }))
+  expect(change).toHaveBeenCalledWith("personal")
 })

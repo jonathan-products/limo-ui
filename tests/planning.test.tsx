@@ -247,3 +247,39 @@ it("localizes collaboration controls while preserving comment reply target and d
   expect(screen.getByRole("combobox", { name: "Host assignee" })).toBeVisible()
   expect(screen.getByText("Host unassigned")).toBeVisible()
 })
+
+it("preserves meeting selection and unread filter while translating planning controls", async () => {
+  const user = userEvent.setup()
+  const schedule = vi.fn()
+  const read = vi.fn()
+  const slots = [
+    { id: "morning", start: "2026-12-19T01:30:00Z", end: "2026-12-19T02:00:00Z" },
+    { id: "afternoon", start: "2026-12-19T07:00:00Z", end: "2026-12-19T07:30:00Z" },
+  ]
+  const items = [
+    { id: "unread", title: "Raw unread", read: false },
+    { id: "read", title: "Raw read", read: true },
+  ]
+  function View({ chinese }: { chinese: boolean }) {
+    return (
+      <LimoLocaleProvider locale={chinese ? "zh-CN" : "en"}>
+        <MeetingScheduler timeZone="Asia/Shanghai" slots={slots} onSchedule={schedule} />
+        <NotificationCenter items={items} onMarkRead={read} />
+      </LimoLocaleProvider>
+    )
+  }
+  const { rerender } = render(<View chinese={false} />)
+  const meeting = screen.getByRole("group", { name: "Meeting times" })
+  const [first] = within(meeting).getAllByRole("button")
+  await user.click(first)
+  await user.click(screen.getByRole("button", { name: "Unread" }))
+  rerender(<View chinese />)
+  expect(screen.getByRole("group", { name: "会议时段" })).toBe(meeting)
+  expect(first).toHaveAttribute("aria-pressed", "true")
+  await user.click(screen.getByRole("button", { name: "安排会议" }))
+  expect(schedule).toHaveBeenCalledWith("morning")
+  expect(screen.getByRole("button", { name: "未读" })).toHaveAttribute("aria-pressed", "true")
+  expect(screen.queryByText("Raw read")).not.toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "将 Raw unread 标为已读" }))
+  expect(read).toHaveBeenCalledWith("unread")
+})

@@ -1,5 +1,6 @@
 import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
-import { RichTextEditor } from "@limo-ui/react"
+import { useState } from "react"
+import { RichTextEditor, type RichTextRun } from "@limo-ui/react"
 
 const en = {
   "Project notes": "Project notes",
@@ -18,13 +19,17 @@ const copy = {
 export default function Example() {
   const { locale } = useLimoLocale()
   const t = (key: keyof typeof en) => copy[locale][key]
+  const [edited, setEdited] = useState<readonly RichTextRun[] | null>(null)
   return (
     <RichTextEditor
       label={t("Project notes")}
-      defaultValue={[
-        { text: t("Review notes"), marks: ["bold"] },
-        { text: t("\nSelect a phrase to apply formatting.") },
-      ]}
+      value={
+        edited ?? [
+          { text: t("Review notes"), marks: ["bold"] },
+          { text: t("\nSelect a phrase to apply formatting.") },
+        ]
+      }
+      onValueChange={setEdited}
     />
   )
 }

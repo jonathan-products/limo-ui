@@ -283,6 +283,54 @@ export function AssigneePicker({
   )
 }
 
+type PresenceLabels = {
+  live: string
+  nobody: string
+  online: string
+  away: string
+  offline: string
+  notifications: string
+  filter: string
+  all: string
+  unread: string
+  markRead: string
+  markTitle: (title: string) => string
+  noUnread: string
+  noNotifications: string
+}
+const presenceMessages = {
+  en: {
+    live: "Live presence",
+    nobody: "Nobody is here",
+    online: "Online",
+    away: "Away",
+    offline: "Offline",
+    notifications: "Notifications",
+    filter: "Filter notifications",
+    all: "All",
+    unread: "Unread",
+    markRead: "Mark read",
+    markTitle: (title) => `Mark ${title} as read`,
+    noUnread: "No unread notifications",
+    noNotifications: "No notifications",
+  },
+  "zh-CN": {
+    live: "在线状态",
+    nobody: "当前无人在线",
+    online: "在线",
+    away: "离开",
+    offline: "离线",
+    notifications: "通知",
+    filter: "筛选通知",
+    all: "全部",
+    unread: "未读",
+    markRead: "标为已读",
+    markTitle: (title) => `将 ${title} 标为已读`,
+    noUnread: "没有未读通知",
+    noNotifications: "暂无通知",
+  },
+} satisfies Record<LimoLocale, PresenceLabels>
+
 export interface PresencePerson {
   id: string
   name: string
@@ -298,24 +346,19 @@ export interface LivePresenceProps {
   className?: string
 }
 
-const presenceNames = { online: "Online", away: "Away", offline: "Offline" } as const
 const presenceTones = { online: "success", away: "warning", offline: "neutral" } as const
 
-export function LivePresence({
-  people,
-  label = "Live presence",
-  statusLabels,
-  emptyLabel = "Nobody is here",
-  className,
-}: LivePresenceProps) {
+export function LivePresence({ people, label, statusLabels, emptyLabel, className }: LivePresenceProps) {
+  const { locale } = useLimoLocale()
+  const copy = presenceMessages[locale]
   if (!people.length)
     return (
       <Text size="sm" tone="muted" className={className}>
-        {emptyLabel}
+        {emptyLabel ?? copy.nobody}
       </Text>
     )
   return (
-    <ul aria-label={label} className={clsx("limo-live-presence", className)}>
+    <ul aria-label={label ?? copy.live} className={clsx("limo-live-presence", className)}>
       {people.map((person) => (
         <li key={person.id}>
           <Avatar size="sm" aria-hidden="true" src={person.avatar} fallback={person.name.slice(0, 1)} />
@@ -323,7 +366,7 @@ export function LivePresence({
             {person.name}
           </Text>
           <Badge tone={presenceTones[person.status]}>
-            {statusLabels?.[person.status] ?? presenceNames[person.status]}
+            {statusLabels?.[person.status] ?? copy[person.status]}
           </Badge>
         </li>
       ))}
@@ -347,25 +390,25 @@ export interface NotificationCenterProps {
   className?: string
 }
 
-export function NotificationCenter({
-  items,
-  onMarkRead,
-  label = "Notifications",
-  className,
-}: NotificationCenterProps) {
+export function NotificationCenter({ items, onMarkRead, label, className }: NotificationCenterProps) {
+  const { locale } = useLimoLocale()
+  const copy = presenceMessages[locale]
   const [unreadOnly, setUnreadOnly] = useState(false)
   const unreadButton = useRef<HTMLButtonElement>(null)
   const filtered = unreadOnly ? items.filter(({ read }) => !read) : items
   return (
-    <section aria-label={label} className={clsx("limo-notification-center", className)}>
-      <div role="group" aria-label="Filter notifications" className="limo-notification-filters">
+    <section
+      aria-label={label ?? copy.notifications}
+      className={clsx("limo-notification-center", className)}
+    >
+      <div role="group" aria-label={copy.filter} className="limo-notification-filters">
         <Button
           size="sm"
           variant={unreadOnly ? "ghost" : "secondary"}
           aria-pressed={!unreadOnly}
           onClick={() => setUnreadOnly(false)}
         >
-          All
+          {copy.all}
         </Button>
         <Button
           size="sm"
@@ -374,7 +417,7 @@ export function NotificationCenter({
           aria-pressed={unreadOnly}
           onClick={() => setUnreadOnly(true)}
         >
-          Unread
+          {copy.unread}
         </Button>
       </div>
       <AdaptiveHeight>
@@ -402,24 +445,24 @@ export function NotificationCenter({
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label={`Mark ${item.title} as read`}
+                      aria-label={copy.markTitle(item.title)}
                       onClick={(event) => {
                         if (unreadOnly) unreadButton.current?.focus()
                         else event.currentTarget.closest("li")?.focus()
                         onMarkRead(item.id)
                       }}
                     >
-                      Mark read
+                      {copy.markRead}
                     </Button>
                   ) : (
-                    <Badge tone="accent">Unread</Badge>
+                    <Badge tone="accent">{copy.unread}</Badge>
                   ))}
               </li>
             ))}
           </ul>
         ) : (
           <Text size="sm" tone="muted" role="status">
-            {unreadOnly ? "No unread notifications" : "No notifications"}
+            {unreadOnly ? copy.noUnread : copy.noNotifications}
           </Text>
         )}
       </AdaptiveHeight>

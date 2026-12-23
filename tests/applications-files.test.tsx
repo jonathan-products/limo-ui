@@ -320,3 +320,60 @@ it("keeps inline edit drafts and host validation strings during a locale switch"
   expect(screen.getByRole("button", { name: "保存" })).toBeVisible()
   expect(screen.getByRole("button", { name: "取消" })).toBeVisible()
 })
+
+it("localizes file controls and paused log presentation without changing the raw snapshot", async () => {
+  const user = userEvent.setup()
+  const initial = {
+    id: "one",
+    level: "warning" as const,
+    time: "09:00",
+    message: "Raw warning",
+    searchAliases: ["原始警告"],
+  }
+  const next = { id: "two", level: "warning" as const, time: "09:01", message: "New warning" }
+  const opened = vi.fn()
+  function View({ chinese, added }: { chinese: boolean; added: boolean }) {
+    return (
+      <LimoLocaleProvider locale={chinese ? "zh-CN" : "en"}>
+        <FileBrowser
+          label="Drive"
+          items={[
+            {
+              id: "folder",
+              kind: "folder",
+              name: chinese ? "文档" : "Documents",
+              children: [{ id: "file", kind: "file", name: "Raw.txt" }],
+            },
+          ]}
+          onFileOpen={opened}
+        />
+        <LogExplorer
+          label="Logs"
+          entries={added ? [initial, next] : [initial]}
+          renderMessage={(entry) => (chinese && entry.id === "one" ? "原始警告" : entry.message)}
+        />
+      </LimoLocaleProvider>
+    )
+  }
+  const { rerender } = render(<View chinese={false} added={false} />)
+  await user.click(screen.getByRole("button", { name: "Documents" }))
+  const raw = screen.getByRole("button", { name: "Raw.txt" })
+  await user.selectOptions(screen.getByRole("combobox", { name: "Level" }), "warning")
+  await user.click(screen.getByRole("button", { name: "Pause" }))
+  await user.type(screen.getByRole("searchbox", { name: "Search logs" }), "Raw warning")
+  rerender(<View chinese added />)
+  expect(screen.getByRole("navigation", { name: "文件夹路径" })).toHaveTextContent("文档")
+  expect(raw).toBe(screen.getByRole("button", { name: "Raw.txt" }))
+  expect(raw).toHaveAccessibleDescription("文件")
+  await user.click(raw)
+  expect(opened).toHaveBeenCalledWith({ id: "file", kind: "file", name: "Raw.txt" })
+  expect(screen.getByRole("combobox", { name: "级别" })).toHaveValue("warning")
+  expect(screen.getByRole("searchbox", { name: "搜索日志" })).toHaveValue("Raw warning")
+  expect(screen.getByRole("button", { name: "继续" })).toBeVisible()
+  expect(screen.getByText("原始警告")).toBeVisible()
+  await user.clear(screen.getByRole("searchbox", { name: "搜索日志" }))
+  expect(screen.queryByText("New warning")).not.toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "继续" }))
+  expect(screen.getByText("New warning")).toBeVisible()
+  expect(initial.message).toBe("Raw warning")
+})

@@ -3,6 +3,23 @@
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useEffect, useRef, useState } from "react"
 import { Button } from "../controls/actions.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
+const en = {
+  formatting: "Text formatting",
+  bold: "Bold",
+  italic: "Italic",
+  underline: "Underline",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    formatting: "文本格式",
+    bold: "加粗",
+    italic: "斜体",
+    underline: "下划线",
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 const markElements = { bold: "strong", italic: "em", underline: "u" } as const
 export type RichTextMark = keyof typeof markElements
@@ -96,6 +113,8 @@ export function RichTextEditor({
   onValueChange,
   readOnly,
 }: RichTextEditorProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [local, setLocal] = useState(defaultValue)
   const [selection, setSelection] = useState(false)
   const [revision, setRevision] = useState(0)
@@ -153,7 +172,7 @@ export function RichTextEditor({
   const editor = (
     <div className="limo-editor-stack">
       {!readOnly && (
-        <div className="limo-editor-actions" role="group" aria-label="Text formatting">
+        <div className="limo-editor-actions" role="group" aria-label={copy.formatting}>
           {marks.map((mark) => (
             <Button
               key={mark}
@@ -163,7 +182,7 @@ export function RichTextEditor({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => format(mark)}
             >
-              {mark[0].toUpperCase() + mark.slice(1)}
+              {copy[mark]}
             </Button>
           ))}
         </div>

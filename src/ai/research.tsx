@@ -277,7 +277,11 @@ export function ResearchProgress({
 export interface KnowledgeDocument {
   id: string
   title: string
+  /** Stable collection identifier; use collectionLabel for translated presentation. */
   collection?: string
+  collectionLabel?: string
+  /** Stable alternate search words, including other supported languages. */
+  searchAliases?: readonly string[]
   description?: string
 }
 
@@ -304,15 +308,25 @@ export function KnowledgeBaseBrowser({
   const selectId = useId()
   const [query, setQuery] = useState("")
   const [collection, setCollection] = useState("")
-  const collections = [...new Set(documents.flatMap((document) => document.collection || []))]
+  const collectionLabels = new Map<string, string>()
+  for (const document of documents) {
+    if (document.collection && !collectionLabels.has(document.collection)) {
+      collectionLabels.set(document.collection, document.collectionLabel ?? document.collection)
+    }
+  }
+  const collections = [...collectionLabels.keys()]
   const current = collections.includes(collection) ? collection : ""
   const needle = query.trim().toLocaleLowerCase()
   const results = documents.filter(
     (document) =>
       (!current || document.collection === current) &&
-      [document.title, document.description ?? "", document.collection ?? ""].some((text) =>
-        text.toLocaleLowerCase().includes(needle),
-      ),
+      [
+        document.title,
+        document.description ?? "",
+        document.collection ?? "",
+        document.collectionLabel ?? "",
+        ...(document.searchAliases ?? []),
+      ].some((text) => text.toLocaleLowerCase().includes(needle)),
   )
   return (
     <section className={clsx("limo-knowledge-browser", className)} aria-label={label}>
@@ -338,7 +352,7 @@ export function KnowledgeBaseBrowser({
               <option value="">{copy.allCollections}</option>
               {collections.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {collectionLabels.get(item)}
                 </option>
               ))}
             </select>
@@ -356,7 +370,7 @@ export function KnowledgeBaseBrowser({
                     <strong>{document.title}</strong>
                     {document.description && <small>{document.description}</small>}
                   </span>
-                  {document.collection && <Badge>{document.collection}</Badge>}
+                  {document.collection && <Badge>{document.collectionLabel ?? document.collection}</Badge>}
                 </Button>
               </li>
             ))}

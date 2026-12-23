@@ -146,8 +146,8 @@
     },
     {
       "id": "AgentNetwork",
-      "status": "partial",
-      "remaining": "shared AgentNetwork built-in labels",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -397,10 +397,10 @@
     },
     {
       "id": "CodeEditor",
-      "status": "partial",
-      "remaining": "src/editors/code.tsx: indentation actions/group; raw JavaScript and language name intentionally unchanged",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "stock-only-or-neutral",
-      "technicalException": "Raw JavaScript and language names are technical source, not UI."
+      "technicalException": "Code language names, code text, JSON property paths, and raw data remain unchanged."
     },
     {
       "id": "CollaborationStream",
@@ -494,8 +494,8 @@
     },
     {
       "id": "ContrastPreview",
-      "status": "partial",
-      "remaining": "src/foundations/ContrastPreview.tsx stock sample text, contrast ratio and status; ColorField stock validation",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -530,9 +530,10 @@
     },
     {
       "id": "DateField",
-      "status": "partial",
-      "remaining": "native date input/browser calendar and validation message locale may follow browser rather than app locale (src/foundations/native-date-field.tsx)",
-      "sourceLocalization": "static"
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
+      "sourceLocalization": "static",
+      "technicalException": "Native browser/OS picker and native validation use browser language; exact ISO submitted values and caller labels remain unchanged."
     },
     {
       "id": "DatePicker",
@@ -554,9 +555,10 @@
     },
     {
       "id": "DateTimeField",
-      "status": "partial",
-      "remaining": "native date-time input/browser and validation message locale may follow browser rather than app locale (src/foundations/native-date-field.tsx)",
-      "sourceLocalization": "static"
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
+      "sourceLocalization": "static",
+      "technicalException": "Native browser/OS picker and native validation use browser language; exact ISO submitted values and caller labels remain unchanged."
     },
     {
       "id": "DescriptionList",
@@ -608,8 +610,8 @@
     },
     {
       "id": "DurationField",
-      "status": "partial",
-      "remaining": "src/foundations/DurationField.tsx stock Enter whole minutes, Equivalent, Duration equivalent and duration unit formatting",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -662,8 +664,8 @@
     },
     {
       "id": "FileBrowser",
-      "status": "partial",
-      "remaining": "src/applications/files.tsx stock Folder path accessible label; other file/folder/empty labels overridden in demo",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -728,8 +730,8 @@
     },
     {
       "id": "GeneratedImageGallery",
-      "status": "partial",
-      "remaining": "src/ai/artifacts-images.tsx stock Image options and nested image loading/error captions",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -843,10 +845,10 @@
     },
     {
       "id": "JsonTreeEditor",
-      "status": "partial",
-      "remaining": "No example-owned text; JSON fixture unchanged; stock src/editors/json-tree.tsx contains JSON tree/value/expand-edit/add/remove etc.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "stock-only-or-neutral",
-      "technicalException": "Raw JSON field names/data/code are intentionally unchanged."
+      "technicalException": "Code language names, code text, JSON property paths, and raw data remain unchanged."
     },
     {
       "id": "KanbanBoard",
@@ -862,8 +864,8 @@
     },
     {
       "id": "KnowledgeBaseBrowser",
-      "status": "partial",
-      "remaining": "fixture collection labels retained as stable filters",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static",
       "technicalException": "Collection matching tokens remain canonical; display collection labels should be localized independently when stock API supports it."
     },
@@ -905,8 +907,8 @@
     },
     {
       "id": "LogExplorer",
-      "status": "partial",
-      "remaining": "src/applications/files-log.tsx — search/level/filter/table labels; own empty override done",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -925,8 +927,8 @@
     },
     {
       "id": "MeetingScheduler",
-      "status": "partial",
-      "remaining": "src/applications/planning-schedule.tsx — Times/Meeting times labels and Calendar localization; date/time locale and confirm/empty/unavailable overrides done",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -997,9 +999,10 @@
     },
     {
       "id": "MultiStepForm",
-      "status": "partial",
-      "remaining": "src/workflows/MultiStepForm.tsx and Stepper.tsx — internal exception message, Progress aria; validation stored from caller at submit; back/next/submit localized",
-      "sourceLocalization": "static"
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
+      "sourceLocalization": "static",
+      "technicalException": "Caller-supplied validation strings remain unchanged; internal fallback and progress labels localized."
     },
     {
       "id": "NavigationMenu",
@@ -1009,8 +1012,8 @@
     },
     {
       "id": "NotificationCenter",
-      "status": "partial",
-      "remaining": "src/applications/planning-collaboration.tsx — Filter notifications, All/Unread, Mark read/empty",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1256,9 +1259,10 @@
     },
     {
       "id": "RichTextEditor",
-      "status": "partial",
-      "remaining": "rich-text.tsx formatting controls and Text formatting group aria remain English; initial editable sample translated on fresh mount, user content retained.",
-      "sourceLocalization": "static"
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
+      "sourceLocalization": "static",
+      "technicalException": "Previously edited rich text and signature data are user-owned and preserved."
     },
     {
       "id": "RunCheckpoints",
@@ -1346,21 +1350,22 @@
     },
     {
       "id": "SignIn",
-      "status": "partial",
-      "remaining": "PasswordField visibility control still pending in inputs.tsx (next wave).",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "SignUp",
-      "status": "partial",
-      "remaining": "PasswordField visibility control still pending in inputs.tsx (next wave).",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "SignaturePad",
-      "status": "partial",
-      "remaining": "signature.tsx Draw signature, Type signature, Signature name, Drawing area, Undo stroke and Clear signature stock; accessible group label translated.",
-      "sourceLocalization": "static"
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
+      "sourceLocalization": "static",
+      "technicalException": "Previously edited rich text and signature data are user-owned and preserved."
     },
     {
       "id": "Skeleton",
@@ -1558,10 +1563,10 @@
     },
     {
       "id": "ToolApproval",
-      "status": "partial",
-      "remaining": "The demo-generated simulated host error is retained as caller-owned text by the component; the example must translate a stable synthetic error code without altering real host errors. Built-in validation and error messages already localized.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static",
-      "technicalException": "Actual input/output arguments and caller-supplied error strings must remain exactly as supplied; only demo-generated error state may be localized before submission."
+      "technicalException": "Caller error strings remain exact by default; demo maps its synthetic stable error identifier at render time."
     },
     {
       "id": "ToolCallInspector",
@@ -1607,8 +1612,8 @@
     },
     {
       "id": "TreeView",
-      "status": "partial",
-      "remaining": "src/patterns/TreeView.tsx: No items (unreachable in fixed nonempty fixture, still a stock residual).",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1632,8 +1637,8 @@
     },
     {
       "id": "UploadQueue",
-      "status": "partial",
-      "remaining": "src/applications/files.tsx: internal upload status labels, retry/cancel accessibility labels.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1687,14 +1692,14 @@
     },
     {
       "id": "WheelPicker",
-      "status": "partial",
-      "remaining": "src/controls/WheelPicker.tsx: Previous/Next accessible labels.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
       "id": "WorkflowCanvas",
-      "status": "partial",
-      "remaining": "shared WorkflowCanvas built-in labels",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     },
     {
@@ -1705,8 +1710,8 @@
     },
     {
       "id": "WorkspaceSwitcher",
-      "status": "partial",
-      "remaining": "src/applications/workspace.tsx: Current workspace accessible icon label.",
+      "status": "awaiting-acceptance",
+      "remaining": "Shared defaults localized; verify bilingual live UI, keyboard/accessibility, and state-preserving error/empty/action paths.",
       "sourceLocalization": "static"
     }
   ]

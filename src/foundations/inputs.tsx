@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field"
 import { Slider as BaseSlider } from "@base-ui/react/slider"
 import { clsx } from "clsx"
@@ -107,14 +109,17 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   )
 })
 
+const passwordVisibility = { en: "Show password", "zh-CN": "显示密码" } satisfies Record<LimoLocale, string>
+
 export interface PasswordFieldProps extends Omit<InputProps, "type"> {
   visibilityLabel?: string
 }
 
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
-  { visibilityLabel = "Show password", size = "md", autoComplete = "current-password", disabled, ...props },
+  { visibilityLabel, size = "md", autoComplete = "current-password", disabled, ...props },
   ref,
 ) {
+  const { locale } = useLimoLocale()
   const [visible, setVisible] = useState(false)
   const Icon = visible ? EyeOff : Eye
   return (
@@ -132,7 +137,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
         variant="ghost"
         size="sm"
         className="limo-input-action"
-        aria-label={visibilityLabel}
+        aria-label={visibilityLabel ?? passwordVisibility[locale]}
         aria-pressed={visible}
         disabled={disabled}
         onClick={() => setVisible((previous) => !previous)}

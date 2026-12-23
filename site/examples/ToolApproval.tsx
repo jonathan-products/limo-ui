@@ -28,6 +28,8 @@ const copy = {
   },
 } satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
+const unavailableAudience = "sample-unavailable-audience"
+
 export default function Example() {
   const { locale } = useLimoLocale()
   const messages = copy[locale]
@@ -77,10 +79,13 @@ export default function Example() {
   return (
     <ToolApproval
       request={request}
+      formatError={(error) => (error === unavailableAudience ? messages.error : error)}
       onDecision={({ signal, arguments: submitted }) =>
         new Promise<void | { error: string }>((resolve, reject) => {
           const timer = setTimeout(() => {
-            resolve(submitted?.audience === "Unavailable group" ? { error: messages.error } : undefined)
+            resolve(
+              submitted?.audience === "Unavailable group" ? { error: unavailableAudience } : undefined,
+            )
           }, 450)
           signal.addEventListener(
             "abort",

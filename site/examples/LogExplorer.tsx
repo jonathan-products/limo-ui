@@ -27,6 +27,13 @@ const entries: LogEntry[] = [
   { id: "4", time: "09:18:07", level: "info", message: "Preview published" },
 ]
 
+const entryCopy: Readonly<Record<string, keyof typeof en>> = {
+  "1": "started",
+  "2": "loaded",
+  "3": "skipped",
+  "4": "published",
+}
+
 export default function LogExplorerExample() {
   const { locale } = useLimoLocale()
   const m = copy[locale]
@@ -34,10 +41,14 @@ export default function LogExplorerExample() {
     <LogExplorer
       label={m.title}
       emptyMessage={m.empty}
-      entries={entries.map((entry, index) => ({
-        ...entry,
-        message: m[(["started", "loaded", "skipped", "published"] as const)[index]],
-      }))}
+      entries={entries.map((entry) => {
+        const key = entryCopy[entry.id]
+        return { ...entry, searchAliases: [en[key], copy["zh-CN"][key]] }
+      })}
+      renderMessage={(entry) => {
+        const key = entryCopy[entry.id]
+        return key ? m[key] : entry.message
+      }}
     />
   )
 }
