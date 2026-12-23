@@ -1,0 +1,243 @@
+@container prism (max-width:1100px) {
+  .pr-work {
+    grid-template-columns: 196px minmax(0, 1fr) 196px;
+  }
+  .pr-design {
+    padding: 12px;
+  }
+  .pr-rail {
+    padding: 0 6px;
+  }
+  .pr-themes button {
+    padding: 8px;
+  }
+  .pr-themes i {
+    width: 10px;
+    height: 10px;
+  }
+}
+@container pr-stage (max-width:460px) {
+  .pr-actions button > span {
+    display: none;
+  }
+  .pr-text {
+    padding: 4px;
+  }
+}
+@container prism (max-width:930px) {
+  .pr-work {
+    grid-template-columns: 174px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .pr-rail {
+    grid-row: span 2;
+  }
+  .pr-design {
+    border-inline-start: none;
+    border-top: 1px solid var(--pr-border);
+    display: flex;
+    gap: 20px;
+    align-items: start;
+    padding: 14px 18px;
+  }
+  .pr-design h2,
+  .pr-option > small {
+    display: none;
+  }
+  .pr-option {
+    flex: 1;
+    border: none;
+    padding: 0;
+    min-width: 0;
+  }
+  .pr-option h3 {
+    margin-bottom: 8px;
+  }
+  .pr-themes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .pr-themes button {
+    flex-direction: column;
+    padding: 5px;
+    gap: 4px;
+  }
+  .pr-themes b,
+  .pr-layouts small {
+    font-size: 11px;
+    margin: 0;
+  }
+  .pr-themes i {
+    display: none;
+  }
+  .pr-layouts button > span {
+    height: 40px;
+  }
+  .pr-bar {
+    padding: 8px;
+    gap: 5px;
+    min-height: 54px;
+  }
+  .pr-bar .limo-button {
+    padding: 0 8px;
+  }
+  .pr-brand {
+    font-size: 0;
+    gap: 0;
+    padding-inline-end: 10px;
+  }
+  .pr-line {
+    font-size: 12px;
+  }
+}
+@container prism (max-width:660px) {
+  .pr-name,
+  .pr-rail-head > :not(button),
+  .pr-rail > small,
+  .pr-view > span {
+    display: none;
+  }
+  .pr-brand {
+    padding: 0;
+    margin: 0;
+    border: none;
+  }
+  .pr-work {
+    overflow: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(max-content, 1fr) auto;
+  }
+  .pr-rail {
+    flex-direction: row;
+    grid-row: auto;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--pr-border);
+    padding: 0;
+  }
+  .pr-rail-head {
+    order: 1;
+    padding: 4px;
+  }
+  .pr-rail-head button {
+    border: 1px solid var(--pr-border);
+  }
+  .pr-list.limo-sortable-list {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    overflow: auto;
+    gap: 4px;
+    padding: 6px;
+  }
+  .pr-list.limo-sortable-list > li {
+    flex: 0 0 137px;
+    padding: 5px;
+    grid-template-columns: minmax(0, 1fr) 30px;
+  }
+  .pr-list li > div:first-child {
+    display: block;
+  }
+  .pr-list li > div:first-child > :first-child {
+    display: none;
+  }
+  .pr-list .limo-sortable-actions {
+    gap: 0;
+  }
+  .pr-list .limo-sortable-actions .limo-button {
+    width: 30px;
+    height: 30px;
+  }
+  .pr-list .limo-sortable-actions svg {
+    transform: rotate(-90deg);
+  }
+  .pr-stage {
+    padding: 12px;
+    container-type: inline-size;
+    overflow: visible;
+  }
+  .pr-page {
+    width: 100%;
+  }
+  .pr-app[data-preview="true"] .pr-stage {
+    container-type: size;
+    overflow: auto;
+  }
+  .pr-line {
+    margin-bottom: 10px;
+    min-height: 36px;
+  }
+  .pr-actions {
+    gap: 1px;
+    padding: 2px;
+  }
+  .pr-notes {
+    margin-top: 14px;
+    padding: 10px;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .pr-design {
+    padding: 12px;
+    gap: 12px;
+  }
+  .pr-layouts {
+    gap: 4px;
+  }
+}
+@container prism (max-width:460px) {
+  .pr-bar .pr-show-trigger > span,
+  .pr-bar .pr-generate > span {
+    display: none;
+  }
+  .pr-bar .limo-button {
+    width: 36px;
+    height: 36px;
+  }
+  .pr-icon,
+  .pr-text {
+    min-width: 34px;
+    min-height: 36px;
+  }
+  .pr-design {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .pr-option h3 {
+    font-size: 12px;
+  }
+  .pr-layouts button {
+    flex-direction: row;
+  }
+  .pr-layouts button > span {
+    width: 42%;
+    height: 32px;
+  }
+  .pr-themes button {
+    flex-direction: row;
+  }
+  .pr-themes span {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+  .pr-layouts button > span {
+    padding-inline: 4%;
+  }
+  .pr-layouts i {
+    height: 1px;
+  }
+  .pr-layouts [data-layout="inset"]::after {
+    inset: 4px 3px 4px 52%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-app button:not(.limo-button) {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .pr-app :is([aria-pressed="true"], [aria-current="true"]) {
+    outline: 2px solid Highlight;
+  }
+}
