@@ -144,7 +144,7 @@ export const words = {
     file: "暮色 · 第 3 版",
     manage: "消息操作",
     summarize: "生成摘要",
-    digest: "生成频道摘要",
+    digest: "生成摘要 · 频道",
     short: "生成讨论串摘要",
     summary: "摘要",
     refresh: "更新摘要",

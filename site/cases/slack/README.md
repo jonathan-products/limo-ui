@@ -4,9 +4,9 @@ A fictional magazine team is checking its night train cover before the printer's
 
 The interaction references were Slack's public [channel overview](https://slack.com/features/channels), [thread guide](https://slack.com/help/articles/115000769927-Use-threads-to-organize-discussions), [saved messages guide](https://slack.com/help/articles/360042650274-Save-messages-and-files-for-later) and [conversation summary guide](https://slack.com/help/articles/25076892548883-Guide-to-AI-features-in-Slack). Canopy is independent and uses no Slack SDK, branding assets, real workspaces or user data.
 
-## Integration handoff
+## Site registration
 
-Register in Data & collaboration and remove Slack from the roadmap. Supply directory artwork at integration. The site already provides locale and theme. No new public API or dependencies.
+Open [Cases → Slack](http://127.0.0.1:5188/#/cases/slack) under Data & collaboration. The site provides locale and theme.
 
 ```ts
 const project = {
@@ -44,7 +44,7 @@ Use these entries in the existing raw source glob. The component also uses Limo'
 
 ```text
 ./slack/{SlackCase,Message,Sidebar,Recap,Composer,Artwork}.tsx
-./slack/{model,fixtures,words}.ts
+./slack/{model,messages,words}.ts
 ./slack/{canopy,stream}.css
 ```
 
@@ -70,7 +70,7 @@ The page holds all changes in memory until unmount. The connection switch exerci
 
 The composer anchors each scrolling feed. Narrow layouts show one conversation pane at a time. Message actions stay operable on focus and touch. Reduced motion removes hover transitions and the shared overlays handle dismissal. The same UI state survives language and theme changes.
 
-Run from the repository root. The browser suite requires the above Cases registration. For isolated verification, the development server applied registration and gallery placeholders in memory only. Set `CANOPY_LOCAL_HOST=1` to use an already mounted local server and optionally set `CANOPY_PORT` (default 57693).
+Run from the repository root. Playwright starts the site and opens Slack through Cases. For an existing local preview, set `CANOPY_LOCAL_HOST=1` and `CANOPY_PORT` to the preview port.
 
 ```sh
 npm run typecheck

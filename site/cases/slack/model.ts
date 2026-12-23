@@ -1,5 +1,5 @@
 import type { Locale } from "../../i18n"
-import { channels, seed, type Message, type Text } from "./fixtures"
+import { channels, seed, type Message, type Text } from "./messages"
 
 export const translate = (body: Text, locale: Locale) => (typeof body === "string" ? body : body[locale])
 export const resolve = (id: string) => seed.find((m) => m.id === id)

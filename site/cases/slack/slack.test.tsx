@@ -94,6 +94,7 @@ it("opens drafts and threads, prepends a task and protects unsent work", async (
   expect(reply).toHaveValue("[] check cover")
   click("Drafts")
   click(/check cover/)
+  expect(box("Reply in thread")).toHaveFocus()
   fireEvent.click(screen.getByRole("switch"))
   const draft = box("Reply in thread")
   fireEvent.keyDown(draft, { key: "Enter" })

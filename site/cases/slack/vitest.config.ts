@@ -15,7 +15,7 @@ export default defineConfig({
     include: ["site/cases/slack/*.test.{ts,tsx}"],
     coverage: {
       include: [
-        "site/cases/slack/{SlackCase,Message,Sidebar,Recap,Composer,model,fixtures,words,Artwork}.{tsx,ts}",
+        "site/cases/slack/{SlackCase,Message,Sidebar,Recap,Composer,model,messages,words,Artwork}.{tsx,ts}",
       ],
       reportsDirectory: "test-results/slack-coverage",
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },

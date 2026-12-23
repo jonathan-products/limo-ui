@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Checkbox, CopyButton, Textarea } from "@limo-ui/react"
 import { ArrowUpRight, RefreshCw, RotateCcw, Sparkles } from "lucide-react"
 import { scope, translate, type Row } from "./model"
-import { team } from "./fixtures"
+import { team } from "./messages"
 import type { Desk } from "./SlackCase"
 function Line({ d, row, index, id }: { d: Desk; row: Row; index: number; id: string }) {
   const { t, locale, s, update } = d
@@ -63,9 +63,13 @@ export function Recap({ d, id }: { d: Desk; id: string }) {
   const { t, s, locale } = d
   const [checked, confirm] = useState(false)
   const rows = d.recaps[id]
-  const tasks = rows.filter((row) => row.task)
+  const sections = [false, true].map((task) => ({
+    task,
+    lines: rows.filter((row) => row.task === task),
+  }))
   const changed = rows.length < scope(s.messages, id).length
-  const text = rows
+  const text = sections
+    .flatMap(({ lines }) => lines)
     .map(
       (row) => (row.task ? (row.done ? "[x] " : "[ ] ") : "") + (row.text ?? translate(row.body, locale)),
     )
@@ -77,20 +81,18 @@ export function Recap({ d, id }: { d: Desk; id: string }) {
         {t.private}
       </div>
       {changed && <p role="status">{t.stale}</p>}
-      {[false, true].map((task) => (
+      {sections.map(({ task, lines }) => (
         <section key={String(task)}>
           <h3>
             {task ? t.tasks : t.notes}
             <small>
-              {task ? tasks.filter((r) => r.done).length + " / " + tasks.length + " " + t.progress : ""}
+              {task ? lines.filter((r) => r.done).length + " / " + lines.length + " " + t.progress : ""}
             </small>
           </h3>
-          {rows
-            .filter((row) => row.task === task)
-            .map((row, index) => (
-              <Line key={row.id} d={d} row={row} index={index} id={id} />
-            ))}
-          {task && !tasks.length && <p>{t.emptyTasks}</p>}
+          {lines.map((row, index) => (
+            <Line key={row.id} d={d} row={row} index={index} id={id} />
+          ))}
+          {task && !lines.length && <p>{t.emptyTasks}</p>}
         </section>
       ))}
       <div className="cp-recap-tools">

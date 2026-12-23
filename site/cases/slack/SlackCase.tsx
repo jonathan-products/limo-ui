@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react"
 import { Button, Drawer, Switch } from "@limo-ui/react"
 import { ArrowLeft, CheckCheck, Hash, Menu, MountainSnow, Search, Sparkles, X } from "lucide-react"
 import { useLocale, type Locale } from "../../i18n"
-import { channels, team, type Message } from "./fixtures"
+import { channels, team, type Message } from "./messages"
 import { reduce, resolve, scope, start, summary, translate, type Row } from "./model"
 import { words } from "./words"
 import { Composer } from "./Composer"
@@ -38,7 +38,15 @@ function useDesk(locale: Locale) {
   const t = words[locale]
   const current = channels.find((c) => c.id === channel)!
   const posts = s.messages.filter((m) => m.channel === channel && !m.parent)
-  const open = (id: string) => {
+  const resumeDraft = useRef(false)
+  useLayoutEffect(() => {
+    if (!resumeDraft.current || section) return
+    resumeDraft.current = false
+    const pane = panel ? ".cp-panel" : ".cp-channel"
+    root.current?.querySelector<HTMLTextAreaElement>(pane + " .cp-compose textarea")?.focus()
+  }, [section, panel])
+  const open = (id: string, fromDraft = false) => {
+    resumeDraft.current = fromDraft
     origin.current = null
     select(id)
     menu(false)
@@ -353,7 +361,16 @@ export function SlackCase({ locale }: { locale?: Locale } = {}) {
       {d.invalid && (
         <div className="cp-warning" role="alert">
           {t.invalid}
-          <Button size="sm" variant="secondary" onClick={() => d.warn(false)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              const heading = d.root.current?.querySelector<HTMLElement>(".cp-channel-title")
+              const destination = heading?.getClientRects().length ? heading : d.searchButton.current
+              destination?.focus()
+              d.warn(false)
+            }}
+          >
             {t.dismiss}
           </Button>
         </div>

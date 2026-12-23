@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { Bookmark, ChevronRight, Hash, Inbox, MessagesSquare, PencilLine, X } from "lucide-react"
 import { Dialog, SearchField } from "@limo-ui/react"
-import { channels, team, type Message } from "./fixtures"
+import { channels, team, type Message } from "./messages"
 import { channelOf, translate } from "./model"
 import { Face } from "./Message"
 import { title, type Desk, type Section } from "./SlackCase"
@@ -126,7 +126,7 @@ export function Collection({ d, section }: { d: Desk; section: Section }) {
                   className="cp-result"
                   key={key}
                   onClick={(e) => {
-                    d.open(channelOf(s.messages, key)!)
+                    d.open(channelOf(s.messages, key)!, true)
                     if (parent) d.thread(key, e.currentTarget)
                   }}
                 >

@@ -10,7 +10,7 @@ import {
 } from "@limo-ui/react"
 import { Bookmark, Link2, Mail, MessageSquare, SmilePlus, ZoomIn } from "lucide-react"
 import { Cover, Portrait } from "./Artwork"
-import { team, type Message } from "./fixtures"
+import { team, type Message } from "./messages"
 import { address, resolve, translate } from "./model"
 import type { Desk } from "./SlackCase"
 

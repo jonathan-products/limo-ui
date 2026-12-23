@@ -1,7 +1,7 @@
 import { useRef } from "react"
 import { AdaptiveHeight, Button, ChatComposer } from "@limo-ui/react"
 import { AtSign, ListTodo, Smile } from "lucide-react"
-import { team } from "./fixtures"
+import { team } from "./messages"
 import { title, type Desk } from "./SlackCase"
 import { Picker } from "./Message"
 

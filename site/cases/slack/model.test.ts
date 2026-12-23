@@ -1,6 +1,6 @@
 import { it, expect } from "vitest"
 import { start, reduce, scope, resolve, address, summary, translate, channelOf } from "./model"
-import { seed, channels } from "./fixtures"
+import { seed, channels } from "./messages"
 import { words } from "./words"
 it("keeps selection, drafts, unread and failures scoped even with a newer draft", () => {
   const s = start()
