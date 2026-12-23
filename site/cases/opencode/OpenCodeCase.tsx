@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react"
 import { useLocale, type Locale } from "../../i18n"
-import { copy, nameOf, promptText, status } from "./copy"
+import { copy, nameOf, promptText } from "./copy"
 import { change, create, fork, fresh, type Session, type Action } from "./session"
 import { Inspector, Navigation, Preferences, type Controls } from "./Panels"
 import { Transcript } from "./Transcript"
@@ -72,7 +72,7 @@ function Composer({ s, t, act, focus, settings, send, error }: ComposerProps) {
           {run ? (
             <>
               <span role="status">
-                {status(s, t)} · {t[run.phase]}
+                {run.paused ? t.paused : run.model} · {run.phase === "ask" ? t.edit : t[run.phase]}
               </span>
               {run.phase !== "ask" && !run.blocked && (
                 <Button size="sm" onClick={() => act({ type: run.paused ? "resume" : "pause" })}>
@@ -132,7 +132,7 @@ function Composer({ s, t, act, focus, settings, send, error }: ComposerProps) {
           <i />
           {t.local}
         </span>
-        <span>{s.active ? status(s, t) : s.mode === "plan" ? t.planHint : t.buildHint}</span>
+        <span>{s.mode === "plan" ? t.planHint : t.buildHint}</span>
       </div>
     </div>
   )
@@ -142,20 +142,42 @@ function useSessions() {
   const [id, select] = useState("1")
   const [q, filter] = useState("")
   const [expanded, expand] = useState(["1"])
+  const [matches, showMatches] = useState<string[]>([])
+  function search(value: string) {
+    filter(value)
+    showMatches(list.map((item) => item.id))
+  }
+  function reveal(id: string) {
+    const ancestors = (key: string): string[] => {
+      const item = list.find((item) => item.id === key)
+      return item?.parent ? [key, ...ancestors(item.parent)] : [key]
+    }
+    expand((prev) => [...new Set([...prev, ...ancestors(id)])])
+  }
   const s = list.find((item) => item.id === id)!
   const update = useCallback(
     (id: string, a: Action) => set((prev) => prev.map((item) => (item.id === id ? change(item, a) : item))),
     [],
   )
-  function add(count?: number) {
+  function add(count?: number, swift = false) {
     const next = String(list.length + 1)
     const entry = count ? fork(s, count, next) : fresh(next)
-    set((prev) => [...prev, entry])
+    set((prev) => [...prev, swift ? { ...entry, model: "Swift", draft: { key: "fast" } } : entry])
     select(next)
     filter("")
-    if (count) expand((prev) => [...new Set([...prev, s.id])])
+    if (count) reveal(s.id)
   }
-  return { list, s, select, q, filter, expand, expanded, update, add }
+  return {
+    list,
+    s,
+    select,
+    q,
+    filter: search,
+    expand: q.trim() ? showMatches : expand,
+    expanded: q.trim() ? matches : expanded,
+    update,
+    add,
+  }
 }
 export function OpenCodeCase({ locale }: { locale?: Locale }) {
   const site = useLocale()
@@ -165,7 +187,14 @@ export function OpenCodeCase({ locale }: { locale?: Locale }) {
   const [compare, setCompare] = useState(true)
   const [error, setError] = useState(false)
   const focus = useRef<HTMLTextAreaElement>(null)
-  const stable = useRef<HTMLButtonElement>(null)
+  function focusPrompt() {
+    const node = focus.current
+    if (!node) return
+    if (window.matchMedia?.("(pointer: coarse)").matches) {
+      node.blur()
+      node.closest(".sb-center")?.querySelector<HTMLElement>(".sb-log")?.focus({ preventScroll: true })
+    } else node.focus({ preventScroll: true })
+  }
   const parent = list.find((item) => item.id === s.parent)
   const close = () => {
     show(null)
@@ -174,27 +203,29 @@ export function OpenCodeCase({ locale }: { locale?: Locale }) {
   const act = (action: Action) => {
     setError(false)
     update(s.id, action)
+    if (["enable", "send", "fix", "cancel", "approve", "reject"].includes(action.type)) focusPrompt()
   }
-  const controls = { s, t, act, focus }
+  const controls = { s, t, act }
   function go(id: string) {
     close()
     select(id)
     setCompare(true)
   }
-  function branch(count?: number) {
+  function branch(count?: number, swift = false) {
     close()
-    add(count)
+    add(count, swift)
     setCompare(true)
-    focus.current?.focus()
+    focusPrompt()
   }
   function suggest(build: boolean) {
+    if (build) act({ type: "model", value: "Atlas" })
     act({ type: "mode", value: build ? "build" : "plan" })
-    act({ type: "draft", value: build ? t.patch : t.question })
-    focus.current?.focus()
+    act({ type: "draft", value: { key: build ? "patch" : "question" } })
+    focusPrompt()
   }
   function restore(type: "undo" | "redo") {
     act({ type })
-    focus.current?.focus()
+    focusPrompt()
   }
   const items = [
     { id: "new", label: t.new, icon: <Plus />, onSelect: () => branch() },
@@ -238,6 +269,7 @@ export function OpenCodeCase({ locale }: { locale?: Locale }) {
   ].map((item) => ({ ...item, shortcut: "/" + item.id, keywords: ["/" + item.id] }))
   function send() {
     const text = promptText(s.draft, t).trim()
+    if (!text) return
     if (!text.startsWith("/")) {
       act({ type: "send" })
       return
@@ -299,7 +331,7 @@ export function OpenCodeCase({ locale }: { locale?: Locale }) {
             >
               <PanelLeft size={17} />
             </Button>
-            <div className="sb-title">
+            <div className="sb-title" title={nameOf(s, t)}>
               <span>
                 Parcel Studio <b>/</b>{" "}
               </span>
@@ -320,6 +352,7 @@ export function OpenCodeCase({ locale }: { locale?: Locale }) {
               size="sm"
               iconOnly
               variant="ghost"
+              className="sb-redo"
               aria-label={t.redo}
               title={t.redo}
               disabled={!!s.active || !s.future.length}
@@ -328,12 +361,12 @@ export function OpenCodeCase({ locale }: { locale?: Locale }) {
               <Redo2 size={16} />
             </Button>
             <CommandPalette
+              className="sb-palette"
               items={items}
               open={panel === "commands"}
               onOpenChange={(open) => show(open ? "commands" : null)}
               trigger={
                 <Button
-                  ref={stable}
                   size="sm"
                   variant="ghost"
                   aria-label={t.commands}
@@ -356,7 +389,7 @@ export function OpenCodeCase({ locale }: { locale?: Locale }) {
             </Button>
           </div>
           <Transcript {...controls} branch={branch} suggest={suggest} />
-          <Composer {...controls} settings={() => show("models")} send={send} error={error} />
+          <Composer focus={focus} {...controls} settings={() => show("models")} send={send} error={error} />
         </section>
         <aside className="sb-right" aria-label={t.changes}>
           <div className="sb-head">

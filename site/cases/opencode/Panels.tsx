@@ -24,6 +24,7 @@ import {
 import { type Copy, nameOf, status } from "./copy"
 import {
   allTools,
+  checkRanking,
   code,
   file,
   rank,
@@ -44,17 +45,16 @@ type Nav = Omit<Controls, "act"> & {
   expanded: string[]
   expand: (v: string[]) => void
 }
+function matches(s: Session, t: Copy, q: string) {
+  return [nameOf(s, t), s.model, status(s, t)].join(" ").toLowerCase().includes(q.trim().toLowerCase())
+}
 function items({ list, q, t }: Pick<Nav, "list" | "q" | "t">, parent?: string): TreeViewItem[] {
   return list
     .filter((s) => s.parent === parent)
     .flatMap((s) => {
       const label = nameOf(s, t)
       const children = items({ list, q, t }, s.id)
-      if (
-        !children.length &&
-        ![label, s.model, status(s, t)].join(" ").toLowerCase().includes(q.trim().toLowerCase())
-      )
-        return []
+      if (!children.length && !matches(s, t, q)) return []
       const Icon = s.active?.paused
         ? CirclePause
         : s.active?.phase === "ask"
@@ -69,7 +69,14 @@ function items({ list, q, t }: Pick<Nav, "list" | "q" | "t">, parent?: string): 
           id: s.id,
           label,
           description: s.model + " · " + status(s, t),
-          icon: <Icon size={15} className={Icon === CircleAlert ? "sb-error" : undefined} />,
+          icon: (
+            <>
+              <Icon size={15} className={Icon === CircleAlert ? "sb-error" : undefined} />
+              <span className="sb-meta">
+                {s.model} · {status(s, t)}
+              </span>
+            </>
+          ),
           children,
         },
       ]
@@ -93,7 +100,7 @@ export function Navigation(props: Nav) {
       />
       <div className="sb-eyebrow">
         {t.sessions}
-        <span>{list.length}</span>
+        <span>{q.trim() ? list.filter((item) => matches(item, t, q)).length : list.length}</span>
       </div>
       <AdaptiveHeight>
         {nodes.length ? (
@@ -160,7 +167,13 @@ export function Inspector({ s, t, parent, compare, onCompare, select }: Omit<Con
   const now = revision(s)
   const before = parent && compare ? revision(parent) : "base"
   const rows = rank(now)
-  const checked = !s.active && ["passed", "failed"].includes(s.turns.at(-1)?.phase ?? "")
+  const target = rank("Atlas")
+  const testing = s.active?.phase === "test"
+  const last = [...s.turns]
+    .reverse()
+    .find((r) => r.phase === "passed" || r.phase === "failed" || (r.stoppedAt === "test" && !r.unchanged))
+  const checked = !testing && last?.file === now && last.stoppedAt !== "test"
+  const result = checkRanking(now)
   return (
     <div className="sb-inspector">
       {parent && (
@@ -203,7 +216,7 @@ export function Inspector({ s, t, parent, compare, onCompare, select }: Omit<Con
       </div>
       <AdaptiveHeight>
         {before === now ? (
-          <p className="sb-muted">{compare && parent ? t.same : t.noEdit}</p>
+          <p className="sb-muted">{compare && parent && before !== "base" ? t.same : t.noEdit}</p>
         ) : (
           <DiffViewer before={code[before]} after={code[now]} label={t.changes + " · " + file} />
         )}
@@ -212,7 +225,7 @@ export function Inspector({ s, t, parent, compare, onCompare, select }: Omit<Con
       <table className="sb-sample" aria-label={t.sample}>
         <thead>
           <tr>
-            <th>#</th>
+            <th aria-label={t.position}>#</th>
             <th>{t.actual}</th>
             <th>{t.score}</th>
             <th>{t.expected}</th>
@@ -225,8 +238,8 @@ export function Inspector({ s, t, parent, compare, onCompare, select }: Omit<Con
               <td>{sku}</td>
               <td>{score}</td>
               <td>
-                {rank("Atlas")[i].sku}{" "}
-                {sku === rank("Atlas")[i].sku ? (
+                {target[i].sku}{" "}
+                {sku === target[i].sku ? (
                   <Check size={13} aria-label={t.ok} />
                 ) : (
                   <X className="sb-error" size={13} aria-label={t.fail} />
@@ -240,7 +253,7 @@ export function Inspector({ s, t, parent, compare, onCompare, select }: Omit<Con
       <AdaptiveHeight>
         {checked ? (
           [t.copy, t.tie].map((label, i) => {
-            const valid = i === 0 || now === "Atlas"
+            const valid = i === 0 ? result.copied : result.stable
             return (
               <div key={i} className="sb-line sb-result">
                 {label}
@@ -252,7 +265,7 @@ export function Inspector({ s, t, parent, compare, onCompare, select }: Omit<Con
             )
           })
         ) : (
-          <span className="sb-muted">{s.active?.phase === "test" ? t.running : t.pending}</span>
+          <span className="sb-muted">{testing ? status(s, t) : t.pending}</span>
         )}
       </AdaptiveHeight>
     </div>

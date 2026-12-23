@@ -5,7 +5,13 @@ export type Revision = "base" | "Atlas" | "Swift"
 type Stage = "read" | "search" | "ask" | "test"
 type Result = "planned" | "passed" | "failed" | "denied" | "canceled"
 type Prompt = string | { key: "question" | "patch" | "fast" | "check" }
-type Request = { prompt: Prompt; model: Exclude<Model, "Nova">; mode: "plan" | "build"; id: string }
+type Request = {
+  unchanged?: boolean
+  prompt: Prompt
+  model: Exclude<Model, "Nova">
+  mode: "plan" | "build"
+  id: string
+}
 export type Run = Request & { phase: Stage; paused?: boolean; blocked?: Tool }
 export type Turn = Request & { phase: Result; file: Revision; stoppedAt?: Stage }
 export interface Session {
@@ -18,7 +24,7 @@ export interface Session {
   mode: Request["mode"]
   draft: Prompt
   turns: Turn[]
-  future: Turn[]
+  future: { turn: Turn; draft: Prompt; mode: Request["mode"]; model: Model }[]
   active?: Run
   serial: number
 }
@@ -35,10 +41,17 @@ export const products = [
   { sku: "PX-02", score: 98 },
   { sku: "PX-11", score: 91 },
 ]
-export function rank(file: Revision) {
-  return [...products].sort(
-    (a, b) => b.score - a.score || (file === "Atlas" ? a.sku.localeCompare(b.sku) : 0),
-  )
+export function rank(file: Revision, input = products) {
+  return [...input].sort((a, b) => b.score - a.score || (file === "Atlas" ? a.sku.localeCompare(b.sku) : 0))
+}
+export function checkRanking(file: Revision) {
+  const input = [...products]
+  const sorted = rank(file, input)
+  const reverse = rank(file, [...input].reverse())
+  return {
+    copied: sorted !== input && input.every((p, i) => p === products[i]),
+    stable: sorted.every((p, i) => p.sku === reverse[i].sku),
+  }
 }
 export function revision(s: Session): Revision {
   return s.active?.phase === "test" ? s.active.model : (s.turns.at(-1)?.file ?? "base")
@@ -90,13 +103,20 @@ export function create(): Session[] {
       ...fresh("3"),
       title: "audit",
       serial: 1,
-      active: { ...plan, id: "3.1", phase: "search", paused: true, prompt: { key: "check" } },
+      active: {
+        mode: "plan",
+        model: "Atlas",
+        id: "3.1",
+        phase: "search",
+        paused: true,
+        prompt: { key: "check" },
+      },
     },
     { ...fresh("4"), title: "sandbox", model: "Nova", draft: { key: "patch" }, mode: "build" },
   ]
 }
 export type Action =
-  | { type: "draft"; value: string }
+  | { type: "draft"; value: Prompt }
   | { type: "model"; value: Model }
   | { type: "mode"; value: Session["mode"] }
   | { type: "tools"; value: Tool[] }
@@ -139,12 +159,16 @@ function advance(s: Session, run: Run, action: Action): Session {
     return { ...s, active: { ...run, paused: action.type === "pause" } }
   if (action.type !== "tick" || run.paused) return s
   if (run.phase === "read") return move(s, { ...run, phase: "search" })
-  if (run.phase === "search")
-    return run.mode === "plan" ? finish(s, run, "planned") : move(s, { ...run, phase: "ask" })
-  return finish(s, run, rank(run.model)[0].sku === "PX-02" ? "passed" : "failed")
+  if (run.phase === "search") {
+    if (run.mode === "plan") return finish(s, run, "planned")
+    if (run.model === revision(s)) return move(s, { ...run, phase: "test", unchanged: true })
+    return move(s, { ...run, phase: "ask" })
+  }
+  return finish(s, run, checkRanking(run.model).stable ? "passed" : "failed")
 }
 export function change(s: Session, action: Action): Session {
-  if (action.type === "draft") return { ...s, draft: action.value.slice(0, 1200) }
+  if (action.type === "draft")
+    return { ...s, draft: typeof action.value === "string" ? action.value.slice(0, 1200) : action.value }
   if (s.active) return advance(s, s.active, action)
   const last = s.turns.at(-1)
   const redo = s.future[0]
@@ -167,15 +191,15 @@ export function change(s: Session, action: Action): Session {
             draft: last.prompt,
             mode: last.mode,
             model: last.model,
-            future: [last, ...s.future],
+            future: [{ turn: last, draft: s.draft, mode: s.mode, model: s.model }, ...s.future],
           }
         : s
     case "redo":
       return redo
         ? {
             ...s,
-            turns: [...s.turns, redo],
-            draft: s.future[1]?.prompt ?? "",
+            turns: [...s.turns, redo.turn],
+            draft: redo.draft,
             mode: redo.mode,
             model: redo.model,
             future: s.future.slice(1),

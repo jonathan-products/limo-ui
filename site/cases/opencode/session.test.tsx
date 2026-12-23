@@ -20,7 +20,7 @@ it("asks before each edit and ignores duplicate decisions", () => {
   expect(change(reject, { type: "approve" })).toBe(reject)
   const edited = change(ask, { type: "approve" })
   expect(revision(edited)).toBe("Atlas")
-  expect(tick(tick(run(tick(edited)))).active?.phase).toBe("ask")
+  expect(tick(tick(run({ ...tick(edited), model: "Swift" }))).active?.phase).toBe("ask")
 })
 it("checks actual fixture order, pauses and retries a failed test without replaying edits", () => {
   const start = change(fork(initial(), 1, "7"), { type: "model", value: "Swift" })
@@ -51,4 +51,24 @@ it("can unblock every tool, stop a blocked run and plan without editing", () => 
   const plan = tick(tick(run({ ...initial(), mode: "plan" })))
   expect(plan.turns.at(-1)?.phase).toBe("planned")
   expect(revision(plan)).toBe("Atlas")
+})
+it("never treats pending work as validated or requests a no-op edit", () => {
+  expect(create()[2].active).not.toHaveProperty("file")
+  const retest = tick(tick(run(initial())))
+  expect(retest.active?.phase).toBe("test")
+  expect(tick(retest).turns.at(-1)?.phase).toBe("passed")
+})
+it("preserves the user's draft and model across undo and redo", () => {
+  const draft = change({ ...initial(), model: "Swift" }, { type: "draft", value: "draft" })
+  const undo = change(draft, { type: "undo" })
+  const redo = change(change(change(undo, { type: "undo" }), { type: "redo" }), { type: "redo" })
+  expect(redo.draft).toBe("draft")
+  expect(redo.model).toBe("Swift")
+})
+it("ignores stale approval IDs after a rejection and independent retry", () => {
+  const ask = tick(tick(run(fork(initial(), 1, "8"))))
+  const second = tick(tick(run(change(ask, { type: "reject" }))))
+  expect(second.active?.id).not.toBe(ask.active?.id)
+  expect(change(second, { type: "approve", id: ask.active?.id })).toBe(second)
+  expect(revision(second)).toBe("base")
 })

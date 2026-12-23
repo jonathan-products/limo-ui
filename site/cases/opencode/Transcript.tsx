@@ -11,9 +11,9 @@ import {
   SquareTerminal,
   Terminal,
 } from "lucide-react"
-import { type RefObject, useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef } from "react"
 import { promptText, status, type Copy } from "./copy"
-import { code, file, revision, type Run, type Turn, type Tool } from "./session"
+import { code, file, revision, type Run, type Turn } from "./session"
 import type { Controls } from "./Panels"
 
 const phases = ["read", "search", "ask", "test"]
@@ -35,6 +35,7 @@ function Steps({ r, t }: { r: Run | Turn; t: Copy }) {
   return (
     <div className="sb-steps">
       {entries.slice(0, count).map(({ tool, Icon, detail }, i) => {
+        if (r.unchanged && tool === "edit") return null
         const failed = tool === "test" && r.phase === "failed"
         const active = pending && i === count - 1 && stage !== "ask" && !r.blocked
         return (
@@ -63,21 +64,21 @@ function Steps({ r, t }: { r: Run | Turn; t: Copy }) {
 }
 function answer(r: Turn, t: Copy) {
   if (r.phase === "planned" && r.file !== "base") return r.file === "Swift" ? t.partial : t.verified
-  if (r.stoppedAt === "test") return t.kept
+  if (r.stoppedAt === "test") return r.unchanged ? t.repeatStopped : t.kept
+  if (r.unchanged) return t.unchanged + " " + t[r.phase]
   return t[r.phase]
 }
 type Props = Controls & {
-  branch: (index: number) => void
+  branch: (index: number, swift?: boolean) => void
   suggest: (build: boolean) => void
-  focus: RefObject<HTMLTextAreaElement | null>
 }
-function Active({ s, t, act, focus }: Props) {
+function Active({ s, t, act }: Props) {
   const r = s.active!
   if (r.blocked)
     return (
       <div className="sb-warning">
         <p>
-          {t.blocked} · {t[r.blocked as Tool]}
+          {t.blocked} · {t[r.blocked]}
         </p>
         <Button size="sm" onClick={() => act({ type: "enable" })}>
           {t.enable}
@@ -97,7 +98,6 @@ function Active({ s, t, act, focus }: Props) {
       onDecision={({ requestId, decision, signal }) => {
         if (!signal.aborted) {
           act({ type: decision, id: requestId })
-          focus.current?.focus()
         }
       }}
     />
@@ -112,7 +112,7 @@ function Entry({ r, index, controls }: { r: Turn | Run; index: number; controls:
         <Terminal size={16} aria-label={t.you} />
         <span>{promptText(r.prompt, t)}</span>
       </div>
-      <div className="sb-line sb-agent">
+      <div className="sb-line sb-agent" data-mode={r.mode}>
         <i />
         {t[r.mode]}
         <span>{r.model}</span>
@@ -132,6 +132,18 @@ function Entry({ r, index, controls }: { r: Turn | Run; index: number; controls:
       {"file" in r ? (
         <>
           <p>{answer(r, t)}</p>
+          {last && r.phase === "passed" && s.turns[0].phase === "planned" && (
+            <div className="sb-try">
+              <div>
+                <strong>{t.compareSwift}</strong>
+                <span>{t.reviewHint}</span>
+              </div>
+              <Button size="sm" variant="secondary" onClick={() => branch(1, true)}>
+                <GitFork size={14} />
+                {t.trySwift}
+              </Button>
+            </div>
+          )}
           {last && r.phase === "failed" && (
             <Button size="sm" onClick={() => act({ type: "fix" })}>
               <RotateCw size={14} />
@@ -154,6 +166,7 @@ export function Transcript(props: Props) {
   const { s, t, suggest } = props
   const list = useRef<HTMLDivElement>(null)
   const tail = useRef(true)
+  const top = useRef(0)
   useLayoutEffect(() => {
     const node = list.current!
     const observer =
@@ -167,9 +180,18 @@ export function Transcript(props: Props) {
   }, [])
   useLayoutEffect(() => {
     const node = list.current!
-    tail.current = true
-    node.scrollTop = node.scrollHeight
-  }, [s.id, s.active?.id, s.turns.length])
+    // Start at the question on the example. New work follows the latest turn.
+    tail.current =
+      s.title !== "stable" ||
+      !!s.active ||
+      s.turns.some((turn) => typeof turn.prompt === "string") ||
+      s.future.length > 0
+    node.scrollTop = tail.current ? node.scrollHeight : 0
+    top.current = node.scrollTop
+  }, [s.id, s.serial, s.future.length])
+  useLayoutEffect(() => {
+    if (tail.current) list.current!.scrollTop = list.current!.scrollHeight
+  }, [s.active?.phase, s.turns.length])
   return (
     <div
       className="sb-log"
@@ -179,7 +201,9 @@ export function Transcript(props: Props) {
       tabIndex={0}
       onScroll={(e) => {
         const el = e.currentTarget
-        tail.current = el.scrollTop + el.clientHeight >= el.scrollHeight - 30
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 30) tail.current = true
+        else if (el.scrollTop < top.current) tail.current = false
+        top.current = el.scrollTop
       }}
     >
       <div className="sb-transcript">
