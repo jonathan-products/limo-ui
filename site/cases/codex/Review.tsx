@@ -1,5 +1,5 @@
 import { AdaptiveHeight, Button, Dialog, DiffViewer, Segmented, Textarea } from "@limo-ui/react"
-import { useId, useRef, useState, type KeyboardEvent } from "react"
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react"
 import { Check, ChevronDown, FileCode2, MessageSquare, MessageSquarePlus, Undo2 } from "lucide-react"
 import type { Session } from "./Agent"
 import { proposal, type Issue } from "./model"
@@ -88,9 +88,11 @@ export function Comments({ notes, update }: Notes) {
 type DiffProps = Notes & { file: File; revision: number }
 function useLines({ file, revision }: DiffProps) {
   const root = useRef<HTMLDivElement>(null)
+  const focus = useRef<HTMLElement>(null)
   const [cursor, setCursor] = useState(0)
   const [line, setLine] = useState<Line>()
   function select(row: HTMLTableRowElement) {
+    focus.current = row.closest<HTMLElement>('[role="region"]')
     const number = row.cells[1].textContent
     setCursor(row.sectionRowIndex)
     setLine({
@@ -119,23 +121,54 @@ function useLines({ file, revision }: DiffProps) {
     setCursor(next)
     rows[next]?.scrollIntoView({ block: "nearest" })
   }
-  return { root, cursor, line, setLine, open, navigate, select }
+  return { root, cursor, line, setLine, open, navigate, select, focus }
+}
+
+// Highlight text ranges without modifying the shared diff or copying its line algorithm.
+function useSyntax(root: React.RefObject<HTMLDivElement | null>, scope: string) {
+  const key = "pw-" + scope.replace(/[^a-z0-9]/gi, "")
+  const keyword = key + "-keyword",
+    literal = key + "-literal",
+    member = key + "-member"
+  useEffect(() => {
+    if (typeof Highlight === "undefined" || !CSS.highlights) return
+    const groups = [new Highlight(), new Highlight(), new Highlight()]
+    const pattern =
+      /(\b(?:function|import|export|from|type|const|let|return|for|of)\b)|("[^"]*"|\b(?:null|number|boolean|string|true|false|\d+)\b)|(\b\w+(?=\())/g
+    for (const code of root.current?.querySelectorAll("code") ?? []) {
+      const text = code.firstChild
+      if (!text) continue
+      for (const match of (text.textContent ?? "").matchAll(pattern)) {
+        const range = new Range()
+        range.setStart(text, match.index)
+        range.setEnd(text, match.index + match[0].length)
+        groups[match[1] ? 0 : match[2] ? 1 : 2].add(range)
+      }
+    }
+    const names = [keyword, literal, member]
+    names.forEach((name, index) => CSS.highlights.set(name, groups[index]))
+    return () => names.forEach((name) => CSS.highlights.delete(name))
+  }, [root, keyword, literal, member])
+  return `@media(forced-colors:none){
+ .pw-diff ::highlight(${keyword}){color:light-dark(#8c315d,#ff9cbb)}
+ .pw-diff ::highlight(${literal}){color:light-dark(#085398,#9bceff)}
+ .pw-diff ::highlight(${member}){color:light-dark(#5934a1,#cbb8ff)}}`
 }
 
 function AnnotatedDiff(props: DiffProps) {
   const { file, revision, notes, update } = props
-  const { root, cursor, line, setLine, open, navigate, select } = useLines(props)
+  const { root, cursor, line, setLine, open, navigate, select, focus } = useLines(props)
   const [draft, setDraft] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
   const scope = useId()
+  const syntax = useSyntax(root, scope)
   const rows = notes.filter((n) => n.path === file.path && n.revision === revision && !n.resolved)
-  const rowSelector = (i: number) =>
-    '[data-diff="' + scope + '"]:focus-within tbody tr:nth-child(' + (i + 1) + ")"
+  const rowSelector = (i: number, active = false) =>
+    '[data-diff="' + scope + '"]' + (active ? ":focus-within" : "") + " tbody tr:nth-child(" + (i + 1) + ")"
   function close() {
     setLine(undefined)
     setDraft("")
   }
-  const focus = useRef<HTMLDivElement>(null)
   return (
     <>
       <div
@@ -149,14 +182,11 @@ function AnnotatedDiff(props: DiffProps) {
         }}
       >
         <style>
-          {rowSelector(cursor) +
+          {syntax +
+            rowSelector(cursor, true) +
             " {outline:2px solid var(--limo-ring);outline-offset:-2px}" +
             rows
-              .map(
-                (n) =>
-                  rowSelector(n.row).replace(":focus-within", "") +
-                  " td:first-child{box-shadow:inset 4px 0 var(--limo-ring)}",
-              )
+              .map((n) => rowSelector(n.row) + " td:first-child{box-shadow:inset 4px 0 var(--limo-ring)}")
               .join("")}
         </style>
         <DiffViewer
@@ -165,7 +195,7 @@ function AnnotatedDiff(props: DiffProps) {
           after={proposal(file, revision)}
         />
       </div>
-      <div className="pw-diff-foot pw-flex" tabIndex={-1} ref={focus}>
+      <div className="pw-diff-foot pw-flex">
         <span aria-live="polite">Row {cursor + 1}</span>
         <span className="pw-keys">↑ ↓ navigate · Enter to comment</span>
         <Button size="sm" variant="ghost" className="pw-end" onClick={open}>
@@ -217,7 +247,7 @@ function AnnotatedDiff(props: DiffProps) {
 }
 
 type ReviewProps = Session &
-  Notes & { tree: boolean; setTree: (tree: boolean) => void; path: string; select: (path: string) => void }
+  Notes & { tree: boolean; setTree: (tree: boolean) => void; select: (path: string) => void }
 function FilePanel(props: ReviewProps & { file: File }) {
   const { file, job, tree, select } = props
   const [expanded, setExpanded] = useState(true)
@@ -271,14 +301,19 @@ export function Review(props: ReviewProps) {
             {job.step === 3 && job.phase !== "review" && job.phase !== "rejected" ? "Applied" : "Original"}
           </small>
         ) : (
-          job.step === 3 && <Counts files={issue.files} revision={job.revision} />
+          job.step === 3 && (
+            <div className="pw-summary">
+              <small>{issue.files.length} files changed</small>
+              <Counts files={issue.files} revision={job.revision} />
+            </div>
+          )
         )}
       </div>
       <div className="pw-scroll" key={String(tree) + job.revision}>
         {!tree && job.step !== 3 ? (
           <div className="pw-empty">
             <FileCode2 size={32} />
-            <h3>No patch yet</h3>
+            <h2>No patch yet</h2>
             <p>
               {job.phase === "idle"
                 ? "Start the agent or inspect the working tree."

@@ -199,3 +199,41 @@
   font-size: 13px;
   white-space: nowrap;
 }
+.pw-diff .limo-diff-table tr[data-change] td:not(:last-child) {
+  color: light-dark(#4c5765, #c1c9d3);
+}
+.pw-review-head .limo-segmented {
+  border-radius: 11px;
+  padding: 3px;
+}
+.pw-review-head .limo-segmented .limo-check-label {
+  border-radius: 8px;
+}
+.pw-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+.pw-diff .limo-diff-table td:last-child {
+  direction: ltr;
+  text-align: left;
+}
+.pw-diff .limo-diff-table td:first-child {
+  padding-inline-start: 4px;
+}
+@media (max-width: 550px) {
+  .pw-summary small {
+    display: none;
+  }
+}
+@media (max-width: 1120px), (pointer: coarse) {
+  .pw-review .limo-segmented > .limo-check-label {
+    min-block-size: 44px;
+  }
+}
+@media (hover: none) {
+  .pw-diff tr:hover {
+    box-shadow: none;
+  }
+}

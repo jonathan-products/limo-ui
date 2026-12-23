@@ -12,7 +12,7 @@ import {
   PanelLeft,
   SquareCode,
 } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { type Dispatch, type SetStateAction, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Action, Agent, labels } from "./Agent"
 import { Comments, Review, type Note } from "./Review"
 import { createJob, issues, transition, type Command, type Job, type Issue } from "./model"
@@ -47,12 +47,12 @@ const icons = {
 function nextTask(issue: Issue, task: Task, command: Command) {
   if (command === "reset") return newTask(issue)
   const job = transition(issue, task.job, command)
-  const reviewing = job.phase === "review"
+  const reviewing = job.phase === "review" && !task.tree
   return {
     ...task,
     job,
-    tree: reviewing ? false : task.tree,
-    agent: reviewing ? false : job.phase === "running" && command === "tick" ? task.agent : true,
+    tree: command === "revise" ? false : task.tree,
+    agent: reviewing ? false : command === "tick" ? task.agent : true,
   }
 }
 function useTasks() {
@@ -65,24 +65,33 @@ function useTasks() {
   function run(command: Command) {
     setAll((prev) => ({ ...prev, [issue.id]: nextTask(issue, prev[issue.id], command) }))
   }
+  return { all, issue, choose, task, patch, run, setAll }
+}
+
+// A view change or a ticking sibling must never reset this task's deadline.
+function TaskClock({
+  item,
+  job,
+  setAll,
+}: {
+  item: Issue
+  job: Job
+  setAll: Dispatch<SetStateAction<Tasks>>
+}) {
   useEffect(() => {
-    const timers = issues.flatMap((item) => {
-      const task = all[item.id]
-      if (!["testing", "running"].includes(task.job.phase)) return []
-      return [
-        window.setTimeout(
-          () =>
-            setAll((prev) => {
-              if (prev[item.id].job !== task.job) return prev
-              return { ...prev, [item.id]: nextTask(item, prev[item.id], "tick") }
-            }),
-          task.job.phase === "testing" ? 1000 : 1200,
-        ),
-      ]
-    })
-    return () => timers.forEach((timer) => window.clearTimeout(timer))
-  }, [all])
-  return { all, issue, choose, task, patch, run }
+    if (job.phase !== "running" && job.phase !== "testing") return
+    const timer = window.setTimeout(
+      () =>
+        setAll((prev) => {
+          const current = prev[item.id]
+          if (current.job !== job) return prev
+          return { ...prev, [item.id]: nextTask(item, current, "tick") }
+        }),
+      job.phase === "testing" ? 1000 : 1200,
+    )
+    return () => window.clearTimeout(timer)
+  }, [item, job, setAll])
+  return null
 }
 type SidebarProps = {
   all: Tasks
@@ -119,6 +128,12 @@ function TaskRow({
 }
 function Sidebar({ all, issue, choose, jump }: SidebarProps) {
   const [query, setQuery] = useState("")
+  // FileTree forwards TreeView activation, including the already selected file.
+  const activation = {
+    onItemActivate: (id: string) => {
+      if (issue.files.some((file) => file.path === id)) jump(id)
+    },
+  }
   const matches = issues.filter((item) =>
     ("#" + item.id + " " + item.title + " " + item.branch)
       .toLowerCase()
@@ -139,13 +154,13 @@ function Sidebar({ all, issue, choose, jump }: SidebarProps) {
         value={query}
         onValueChange={setQuery}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && matches.length) choose(matches[0])
+          if (e.key === "Enter" && !e.nativeEvent.isComposing && matches.length) choose(matches[0])
         }}
       />
       <nav aria-label="Tasks">
-        <h3>
+        <h2>
           Tasks <small>{matches.length}</small>
-        </h3>
+        </h2>
         {matches.map((item) => (
           <TaskRow
             key={item.id}
@@ -158,9 +173,9 @@ function Sidebar({ all, issue, choose, jump }: SidebarProps) {
         {!matches.length && <p role="status">No matching tasks</p>}
       </nav>
       <div className="pw-tree">
-        <h3>
+        <h2>
           Files <small>{issue.files.length}</small>
-        </h3>
+        </h2>
         <FileTree
           key={issue.id}
           label="Task files"
@@ -172,9 +187,7 @@ function Sidebar({ all, issue, choose, jump }: SidebarProps) {
             kind: "directory",
             children: [{ id: path, name: path.split("/")[1], kind: "file" }],
           }))}
-          onSelectedChange={(id, { entry }) => {
-            if (entry.kind === "file") jump(id)
-          }}
+          {...activation}
         />
       </div>
       <footer>
@@ -189,12 +202,22 @@ function Sidebar({ all, issue, choose, jump }: SidebarProps) {
 }
 
 export function CodexCase() {
-  const { all, issue, choose, task, patch, run } = useTasks()
+  const { all, issue, choose, task, patch, run, setAll } = useTasks()
   const [drawer, showDrawer] = useState(false)
   const [collapsed, collapse] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const action = useRef<HTMLDivElement>(null)
   const { job, notes } = task
+  const followAction = useRef(false)
+  // Keep keyboard focus on the next action only when the old one was removed.
+  useLayoutEffect(() => {
+    const node = action.current
+    if (!node || !followAction.current) return
+    if (document.activeElement === node || document.activeElement === document.body) {
+      const next = node.querySelector<HTMLButtonElement>("button:not(:disabled)")
+      ;(next ?? node).focus({ preventScroll: true })
+    }
+  }, [job.phase])
   function jump(path: string) {
     patch({ path, agent: false, tree: task.tree || job.step !== 3 })
     showDrawer(false)
@@ -220,6 +243,7 @@ export function CodexCase() {
     issue,
     job,
     run: (command: Command) => {
+      followAction.current = true
       run(command)
       requestAnimationFrame(() => {
         const node = action.current
@@ -233,9 +257,15 @@ export function CodexCase() {
     <div
       ref={root}
       className="pw-case"
+      onFocusCapture={(event) => {
+        followAction.current = action.current?.contains(event.target) ?? false
+      }}
       data-collapsed={collapsed}
       data-panel={task.agent ? "agent" : "files"}
     >
+      {issues.map((item) => (
+        <TaskClock key={item.id} item={item} job={all[item.id].job} setAll={setAll} />
+      ))}
       <aside>
         <Sidebar {...sidebar} />
       </aside>
@@ -268,7 +298,10 @@ export function CodexCase() {
           <GitBranch size={14} />
           {issue.branch}
         </span>
-        <span className="pw-mobile">#{issue.id}</span>
+        <span className="pw-mobile pw-mobile-id">
+          #{issue.id}
+          <small>Local demo</small>
+        </span>
         <div className="pw-end pw-flex">
           <Comments {...review} />
           <div className="pw-action" tabIndex={-1} ref={action}>
@@ -292,7 +325,6 @@ export function CodexCase() {
         {...review}
         tree={task.tree}
         setTree={(tree) => patch({ tree })}
-        path={task.path}
         select={(path) => {
           if (task.path !== path) patch({ path })
         }}

@@ -127,7 +127,7 @@ export function Agent({ issue, job }: Session) {
                     ? "Your files are unchanged. " +
                       (revision === 1
                         ? "Revise the implementation and add an edge case."
-                        : "Recheck this revision or reset the task.")
+                        : "Recheck this revision to review it again.")
                     : step === 3
                       ? job.rechecking
                         ? "Rechecked revision 2. No new edits."
@@ -167,7 +167,8 @@ function Approval({ job, issue, run, openNotes }: Session & { openNotes: number 
       </div>
       {openNotes > 0 && (
         <p role="status">
-          {openNotes} open {openNotes === 1 ? "comment" : "comments"} will remain on this revision.
+          {openNotes} open {openNotes === 1 ? "comment remains" : "comments remain"} in the local review
+          history.
         </p>
       )}
       <ToolApproval
