@@ -88,6 +88,19 @@ prototype as a released API.
 - Documentation-only PRs still run typecheck and the unit suite. They skip
   Playground screenshots only when no rendered UI changed.
 
+## Requirement-to-harness definition of done
+
+For each requirement, acceptance finding or defect, record the user-visible
+trigger and expected result; identify its owning specification, existing or
+new behavioral regression, CI job that runs it, and evidence tied to the exact
+candidate commit and tree. Exercise the relevant entry point and an unaffected
+neighbor; prove a bug regression fails on the old behavior when feasible.
+For a newly added safeguard, challenge it with a meaningful counterexample,
+not a keyword or checkbox. Preserve existing gates. If no reusable spec, test,
+or CI change is appropriate, explain why and name any remaining owner or
+follow-up in the PR. Distinguish local simulations, CI, deployment and public
+acceptance; none alone proves the others.
+
 ## Harness-first habit
 
 Whenever a PR introduces a reusable architectural pattern, visual standard,

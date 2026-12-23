@@ -99,9 +99,11 @@ Use purposeful arrival feedback when a value actually changes:
 - Running-state motion on existing AI components is opt-in. Calm defaults
   stay calm. `AIOrb` defaults `active` to `false`. Hosts wrap a surface
   with `BorderBeam` or `VoiceAura` only when the run should be visible.
-- Pause the effect when the host pauses. `ThinkingOrb` accepts `paused`.
-  `AITask` stops its running indicator on pause. `BorderBeam` and
-  `VoiceAura` expose `active` so the host can halt the loop.
+- Pause the effect when the host confirms the relevant state. `ThinkingOrb`
+  accepts `paused`; `AITask` stops its running indicator when its controlled
+  `paused` prop is true. `BorderBeam` and `VoiceAura` expose `active` so the
+  host can halt the loop. These visual controls do not confirm that backend
+  work has paused or stopped; follow the state contract in [DESIGN.md](DESIGN.md).
 - Subside when the run completes or returns to idle. `BorderBeam` fades
   out and can report `onFadeOutEnd`. Do not leave a looping glow on a
   finished or idle surface.

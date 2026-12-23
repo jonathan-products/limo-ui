@@ -32,3 +32,52 @@ See [the browser test](../e2e/tree-view.spec.ts).
 covers selectable endpoints with a disabled day between them. Check the
 calendar, Apply button, error message and submitted value against the same
 calendar-day rule. See [the regression cases](../tests/date-range-picker.test.tsx).
+
+## Constrain the featured gallery without clipping its content
+
+Trigger: a 320 × 740 touch viewport with reduced motion and a stable scrollbar
+slot. In [#106](https://github.com/jonathan-products/limo-ui/pull/106), Orca,
+Dify, Airtable and Slack exceeded the existing 130 px card limit on Linux.
+[Home gallery regressions](../e2e/home-cases.spec.ts) cover a further 15 px
+narrowing, both languages and themes, text overflow and the final keyboard
+focus target. Keep the slot and the limit; do not hide text to pass the test.
+
+## Check actions and contrast during the interaction
+
+In [#105](https://github.com/jonathan-products/limo-ui/pull/105), a short
+phone viewport clipped Airtable actions; the original PostHog theme-switch
+first frame also fell to 1.03:1 contrast despite acceptable settled colors.
+[Airtable's short-phone test](../site/cases/airtable/airtable.spec.ts) checks
+both actions and focus at 320 × 640 and 320 × 480. The
+[PostHog transition test](../site/cases/posthog/posthog.spec.ts) samples the
+actual color transitions and requires 4.5:1. Test interruption and reduced
+motion separately; delays or relaxed thresholds would not fix the transient.
+
+## Keep release evidence tied to the same candidate
+
+For case releases such as [#105](https://github.com/jonathan-products/limo-ui/pull/105),
+missing suites or mixed job revisions could otherwise masquerade as a green
+release. [The CI harness](../tests/ci.rb) runs the real workflow loops with
+omitted, duplicated and failing suites and exercises missing, skipped,
+cancelled and mismatched candidate outputs. The final gate and its source SHA
+are evidence of CI, not evidence of a successful Pages deployment or a public
+interaction. Check those separately.
+
+## Static language links need a visitor journey
+
+The bilingual guide generator from [#100](https://github.com/jonathan-products/limo-ui/pull/100)
+has [static output checks](../tests/seo.test.mjs) for reciprocal canonical and
+hreflang links, sitemap membership and Chinese demo hrefs. These string checks
+alone do not prove that every guide-to-app route preserves the selected locale.
+The separate SEO work owns the known static-to-SPA link correction and must add
+a browser journey for both locales; do not claim this is already covered by the
+static test or that Search Console submission means indexing.
+
+## Separate transport failure from write outcome
+
+In the cloud work around [#90](https://github.com/jonathan-products/limo-ui/pull/90)
+and [#91](https://github.com/jonathan-products/limo-ui/pull/91), a 503 left a
+write outcome uncertain and the browser download encountered a policy 403.
+Follow the read-back and bounded-retry procedure in
+[maintenance](maintenance.md#ambiguous-writes-and-network-policy); a denied
+download is not a passed Playwright run. Record the browser and version used.

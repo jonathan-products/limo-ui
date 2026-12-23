@@ -62,12 +62,17 @@ Design and test the states that apply to the control:
 | Idle | The resting control is named, reachable and visually quiet |
 | Loading | Busy state is announced. The previous layout does not collapse. Duplicate actions stay blocked |
 | Streaming / active | Live output remains readable. Follow the tail only when the reader is already there |
-| Paused / cancel | Pause and Stop halt the run. Completed evidence stays. Resume or restart is explicit |
+| Pause / stop requested | Show a request without claiming the host has paused or cancelled work. A confirmed terminal result wins and remains inspectable; offer Resume only after the host confirms a resumable pause. Restart is explicit |
 | Empty | `EmptyState` or an equivalent named empty region offers the next action |
 | Error + retry | `ErrorState` or an inline alert keeps Retry available and does not steal an unrelated draft |
 
 `AIChat` already exposes `loading`, `onStop`, `emptyState`, `error` and
 `onRetry`. `AITask` exposes `paused`, `onPause`, `onResume` and `onRetry`.
+These are controlled presentation callbacks: the host owns execution and confirms
+its state. A click or an accepted request is not proof of a durable pause or
+cancellation. If completion races a request, display completion and retain the
+result; never offer Resume for a terminal run. A locally paused timer or stopped
+stream demonstrates only that local behavior, not a backend task protocol.
 Match that completeness when a new surface can wait, fail or be cancelled.
 
 - Keep native semantic controls. Support pointer, keyboard and touch.
