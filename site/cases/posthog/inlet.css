@@ -63,10 +63,8 @@
   border-radius: 6px;
   padding: 0;
   cursor: pointer;
-  transition:
-    color var(--limo-fast),
-    background-color var(--limo-fast),
-    border-color var(--limo-fast);
+  /* Switch ink and surface together when the surrounding theme changes. */
+  transition: border-color var(--limo-fast);
 }
 :is(.it-app, .it-overlay) button:focus-visible {
   outline: 2px solid var(--it-blue);

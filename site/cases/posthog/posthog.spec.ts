@@ -259,3 +259,75 @@ test("ending comparison restores keyboard focus to the date range", async ({ pag
   await expect(p.locator(".it-reference")).toHaveCount(0)
   await expect(p.locator(".it-controls > button").first()).toBeFocused()
 })
+
+// Sample real CSS transitions inside the click task, before even a slow runner can miss a frame.
+async function sampleReportLinks(trigger: HTMLElement | SVGElement) {
+  const nav = Array.from(
+    document.querySelectorAll<HTMLElement>(".it-nav .it-link, .it-mobile-tabs button"),
+  ).filter((el) => el.offsetWidth)
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!
+  function paint(color: string) {
+    ctx.fillStyle = color
+    ctx.fillRect(0, 0, 1, 1)
+  }
+  function luminance() {
+    const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (value) => {
+      const c = value / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05
+  }
+  function measure(el: HTMLElement) {
+    const bg: string[] = []
+    for (let node: HTMLElement | null = el; node; node = node.parentElement)
+      bg.unshift(getComputedStyle(node).backgroundColor)
+    ctx.clearRect(0, 0, 1, 1)
+    bg.forEach(paint)
+    const background = luminance()
+    const fg = getComputedStyle(el).color
+    paint(fg)
+    const text = luminance()
+    return {
+      fg,
+      bg: bg.filter((c) => c !== "rgba(0, 0, 0, 0)"),
+      ratio: Math.max(background / text, text / background),
+    }
+  }
+  if (!(trigger instanceof HTMLButtonElement)) throw new Error("Expected a report or theme button")
+  trigger.click()
+  await Promise.resolve()
+  const effects = nav.flatMap((el) => el.getAnimations()).filter((a) => a instanceof CSSTransition)
+  effects.forEach((a) => a.pause())
+  const frames = [0, 0.25, 0.5, 0.75, 1].flatMap((f) => {
+    effects.forEach((a) => (a.currentTime = Number(a.effect!.getTiming().duration) * f))
+    return nav.map(measure)
+  })
+  effects.forEach((a) => a.finish())
+  return frames
+}
+
+test("keeps navigation text legible through both theme changes and a report switch", async ({ page }) => {
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    await enter(page)
+    const links = page.locator(".it-nav .it-link:visible, .it-mobile-tabs button:visible")
+    await expect(links).toHaveCount(2)
+    for (const action of ["dark", "Retention", "light", "Activation"]) {
+      const trigger =
+        action === "dark" || action === "light"
+          ? page.locator(".case-toolbar button.micro")
+          : links.filter({ hasText: action })
+      const samples = await trigger.evaluate(sampleReportLinks)
+      await expect(links.nth(action === "Retention" || action === "light" ? 1 : 0)).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      )
+      if (action === "light" || action === "dark")
+        await expect(page.locator(".case-toolbar button.micro")).toHaveAccessibleName(
+          action === "dark" ? "Switch to light theme" : "Switch to dark theme",
+        )
+      const worst = samples.reduce((a, b) => (a.ratio < b.ratio ? a : b))
+      expect.soft(worst.ratio, JSON.stringify({ width, action, worst })).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})

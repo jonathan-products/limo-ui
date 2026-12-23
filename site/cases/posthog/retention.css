@@ -50,10 +50,8 @@
   color: var(--it-sub);
   font: inherit;
   font-size: 12px;
-  transition:
-    background-color var(--limo-fast),
-    color var(--limo-fast),
-    border-color var(--limo-fast);
+  /* Switch ink and surface together when the surrounding theme changes. */
+  transition: border-color var(--limo-fast);
 }
 .it-ret-weeks button strong {
   font-size: 21px;
