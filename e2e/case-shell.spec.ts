@@ -27,6 +27,9 @@ test("returning to Cases restores keyboard position on the launch card", async (
     "Sentry",
     "PostHog",
     "Airtable",
+    "Notion",
+    "Slack",
+    "Calendly",
   ]) {
     const card = page.getByRole("link", { name, exact: true })
     await card.press("Enter")
@@ -88,6 +91,9 @@ test.describe("compact shell", () => {
     "Sentry",
     "PostHog",
     "Airtable",
+    "Notion",
+    "Slack",
+    "Calendly",
   ]
   test("keeps fifteen rows above the fold and every launch and reference reachable by touch", async ({
     page,

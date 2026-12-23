@@ -38,9 +38,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run test:maintenance
       - run: npm run coverage -- --maxWorkers=2
-      - name: Enforce coverage for the fifteen case-local Vitest suites
+      - name: Enforce coverage for the eighteen case-local Vitest suites
         run: |
-          for case_dir in perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable; do
+          for case_dir in perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable notion slack calendly; do
             npm run coverage -- --config "site/cases/$case_dir/vitest.config.ts" --maxWorkers=2 || exit 1
           done
       - name: Verify the generated roadmap
@@ -80,8 +80,8 @@ jobs:
           git show -s --format='tree=%T' >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
       - run: ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Exercise all eighteen case Playwright suites
-        # Leave PATCHWORK_PORT, LUMEN_PORT, SWITCHYARD_PORT, GROVE_PORT and ATLAS_PORT unset.
+      - name: Exercise all twenty-one case Playwright suites
+        # Leave PATCHWORK_PORT, LUMEN_PORT, SWITCHYARD_PORT, GROVE_PORT, ATLAS_PORT and RELAYTIME_PORT unset.
         # Setting any one tells its suite to attach to a server that already exists.
         env:
           LINEAR_CASE_PORT: "54921"
@@ -101,8 +101,11 @@ jobs:
           SENTRY_INTEGRATED: "1"
           SENTRY_PORT: "54932"
           INLET_PORT: "54933"
+          NOTION_INTEGRATED: "1"
+          NOTION_PORT: "54934"
+          CANOPY_PORT: "54935"
         run: |
-          for case_dir in linear stack-ai chatgpt perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable; do
+          for case_dir in linear stack-ai chatgpt perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable notion slack calendly; do
             npm run e2e -- --config "site/cases/$case_dir/playwright.config.ts" --workers=1 || exit 1
           done
 

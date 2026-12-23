@@ -42,7 +42,7 @@ Limo UI gives those decisions a shared home.
 - **Change the feel.** Compare three presets, resize a preview, or tune spacing, corners, shadows, color, and motion independently. Copy the resulting CSS from the Tokens page.
 - **Bring your own data.** The [chat](site/examples/AIChat.tsx) and [task](site/examples/AITask.tsx) demos run locally. Your application controls messages, files, progress, cancellation, and permissions.
 
-Launch [eighteen local product cases](docs/README.md#product-cases) from the home page or [browse by workflow](https://limoui.com/#/cases). Search for a task or component, inspect the source of a working example and explore [8 upcoming scenarios](docs/README.md#case-roadmap).
+Launch [twenty-one local product cases](docs/README.md#product-cases) from the home page or [browse by workflow](https://limoui.com/#/cases). Search for a task or component, inspect the source of a working example and explore [5 upcoming scenarios](docs/README.md#case-roadmap).
 
 This is a design preview. The [roadmap](docs/roadmap.md) distinguishes working examples from proposed components and patterns. APIs may change before a stable release.
 

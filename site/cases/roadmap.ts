@@ -19,23 +19,6 @@ export type Proposal = {
 
 export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = [
   {
-    group: "data",
-    items: [
-      {
-        name: "Notion",
-        summary: "Organize a project brief and resolve comments in context.",
-        summaryZh: "整理项目简报，在原文中处理评论。",
-        related: ["RichTextEditor", "CommentThread"],
-      },
-      {
-        name: "Slack",
-        summary: "Catch up on channel activity and reply in a thread.",
-        summaryZh: "查看频道动态，在讨论串中回复。",
-        related: ["CollaborationStream", "MessageActions"],
-      },
-    ],
-  },
-  {
     group: "creation",
     items: [
       {
@@ -61,12 +44,6 @@ export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = 
         summary: "Review a meeting transcript and edit the action notes.",
         summaryZh: "核对会议转录，编辑待办事项。",
         related: ["LiveTranscript", "RichTextEditor"],
-      },
-      {
-        name: "Calendly",
-        summary: "Find a time across time zones, reschedule a meeting and review its history.",
-        summaryZh: "跨时区查找空档，改约会议并查看变更记录。",
-        related: ["MeetingScheduler", "EventCalendar", "ActivityTimeline"],
       },
       {
         name: "Raycast",

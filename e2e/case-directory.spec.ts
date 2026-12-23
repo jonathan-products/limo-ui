@@ -45,7 +45,7 @@ test("planning data loads with the directory and never creates a case route", as
   })
   const proposals = async () =>
     (await Promise.all(assets)).some(
-      (text) => text.includes("Notion") && text.includes("Granola") && text.includes("Calendly"),
+      (text) => text.includes("Figma") && text.includes("Granola") && text.includes("ElevenLabs"),
     )
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
@@ -63,6 +63,9 @@ test("planning data loads with the directory and never creates a case route", as
     "SentryCase.tsx",
     "PostHogCase.tsx",
     "AirtableCase.tsx",
+    "NotionCase.tsx",
+    "SlackCase.tsx",
+    "CalendlyCase.tsx",
   ]) {
     expect(
       (await Promise.all(assets)).some((text) => text.includes(entry)),
@@ -74,7 +77,7 @@ test("planning data loads with the directory and never creates a case route", as
   await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
   await expect(launch(page, "Linear")).toBeVisible()
   expect(await proposals()).toBe(true)
-  for (const path of ["notion", "granola", "calendly"]) {
+  for (const path of ["figma", "granola", "elevenlabs"]) {
     await page.goto("/#/cases/" + path)
     await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
     await expect(page.locator('main a[href="#/cases/' + path + '"]')).toHaveCount(0)
@@ -96,24 +99,24 @@ test.describe("touch search", () => {
     await expect(search(page)).toBeVisible({ timeout: 1500 })
     await expect(search(page)).toHaveCSS("font-size", "16px")
     await group(page).selectOption("engineering")
-    await search(page).fill("Calendly")
+    await search(page).fill("ElevenLabs")
     await expect(page.getByText("No matching cases")).toBeVisible()
     await page.getByRole("button", { name: "Reset filters" }).tap()
     await expect(search(page)).toBeFocused()
     await expect(group(page)).toHaveValue("")
-    await search(page).fill("Calendly")
-    await expect(page.locator("#case-roadmap h3")).toHaveText(["Calendly"])
+    await search(page).fill("ElevenLabs")
+    await expect(page.locator("#case-roadmap h3")).toHaveText(["ElevenLabs"])
     await expect(page.locator(".case-card")).toHaveCount(0)
-    await expect(launch(page, "Meeting Scheduler")).toBeVisible()
+    await expect(launch(page, "Waveform Player")).toBeVisible()
     await search(page).press("Escape")
     await expect(search(page)).toBeFocused()
-    await expect(page.locator(".case-card")).toHaveCount(18)
+    await expect(page.locator(".case-card")).toHaveCount(21)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   })
 
   test("returns from a roadmap component to the exact documentation link", async ({ page }) => {
     await page.goto("/#/cases")
-    await page.getByRole("button", { name: "8 upcoming" }).tap()
+    await page.getByRole("button", { name: "5 upcoming" }).tap()
     const reference = page.locator("#case-roadmap a").last()
     const href = await reference.getAttribute("href")
     await reference.tap()

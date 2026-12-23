@@ -88,3 +88,12 @@
 .case-art[data-project="airtable"] {
   color: light-dark(#6544b5, #c6b0ff);
 }
+.case-art[data-project="notion"] {
+  color: light-dark(#216558, #89d7bd);
+}
+.case-art[data-project="slack"] {
+  color: light-dark(#1466a6, #92cfff);
+}
+.case-art[data-project="calendly"] {
+  color: light-dark(#3953bf, #aabaff);
+}

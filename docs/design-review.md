@@ -74,6 +74,9 @@ Repeat these sequences with reduced motion. The selection and focus must move im
 | Faultline | Use the keyboard to drill into a release. The active button announces All releases. Clear an empty interval and return to the interval picker. Reset a failed search to refocus the issue detail. Reverse a frame expansion midway. Reduced motion keeps the selected frame and error line in view. |
 | Inlet | Open the largest loss, inspect a creator on page two and switch languages. Search by ID and verify the same event times. Escape returns to the chart. Empty filters and ending comparison return focus to the visible filter and date controls. Reduced motion shows final values immediately. |
 | Atlas | Move a story on the board, switch language and undo from the grid. Verify keyboard focus and stable record identity while switching views. Enter on an untouched translated headline adds no undo step. Reduced motion keeps the same board, draft and selection without transition. |
+| Fieldnotes | Open a rewrite, edit the paragraph and refresh the stale diff. Keep comments and drafts attached to the block through undo. Escape returns to the discussion trigger on phones. Reduced motion skips the drawer slide. |
+| Canopy | Open a thread, summarize and follow a source. Preserve the channel draft and focus the exact reply. Closing a panel mid-transition leaves one keyboard target. With reduced motion the final panel appears immediately. |
+| Meridian | Change display zone and hold a time. Check that both local clocks describe one slot. Escape returns to the selected time. With reduced motion show the new availability immediately and keep hold expiry under manual control. |
 
 
 ## Acceptance checklist

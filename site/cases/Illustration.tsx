@@ -1,6 +1,9 @@
 import "./illustration.css"
 import {
   ArrowUp,
+  CalendarClock,
+  MessagesSquare,
+  NotebookPen,
   ChartColumnDecreasing,
   TriangleAlert,
   Kanban,
@@ -36,6 +39,7 @@ import {
   Sparkles,
   TextCursorInput,
 } from "lucide-react"
+import { Appointment, Brief, CoverThread } from "./TeamArt"
 import { Incident, Conversion, Editorial } from "./WorkspaceArt"
 import type { Project } from "./registry"
 
@@ -668,6 +672,9 @@ function Policies() {
 }
 
 const art = {
+  notion: Brief,
+  slack: CoverThread,
+  calendly: Appointment,
   sentry: Incident,
   posthog: Conversion,
   airtable: Editorial,
@@ -688,6 +695,9 @@ const art = {
   codex: Patch,
 }
 const compact = {
+  notion: NotebookPen,
+  slack: MessagesSquare,
+  calendly: CalendarClock,
   sentry: TriangleAlert,
   posthog: ChartColumnDecreasing,
   airtable: Kanban,

@@ -164,6 +164,33 @@ export const projects = [
     summary: "Plan stories, save filtered views and move assignments from grid to board.",
     summaryZh: "排期稿件、保存筛选视图，在表格与看板间协同分派。",
   },
+  {
+    id: "notion",
+    group: "data",
+    name: "Notion",
+    category: "Team documentation",
+    categoryZh: "团队文档",
+    summary: "Edit a team brief, assign tasks and resolve comments in context.",
+    summaryZh: "编辑团队简报，关联任务并就地解决评论。",
+  },
+  {
+    id: "slack",
+    group: "data",
+    name: "Slack",
+    category: "Team messaging",
+    categoryZh: "团队消息",
+    summary: "Review a night train cover, reply in a thread and turn decisions into editable tasks.",
+    summaryZh: "在讨论串中审核夜车封面，将会话决策整理成可编辑的待办。",
+  },
+  {
+    id: "calendly",
+    group: "creation",
+    name: "Calendly",
+    category: "Scheduling",
+    categoryZh: "预约排期",
+    summary: "Compare time zones, hold a slot and restore a canceled appointment.",
+    summaryZh: "跨时区查找空档，临时保留时段并恢复已取消的预约。",
+  },
 ] as const satisfies readonly {
   id: string
   group: Group
