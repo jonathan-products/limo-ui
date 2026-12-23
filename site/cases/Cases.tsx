@@ -1,115 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type RefObject } from "react"
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  ChevronDown,
-  ChevronsUpDown,
-  Code2,
-  Moon,
-  Sun,
-  WrapText,
-} from "lucide-react"
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
+import { ArrowLeft, ChevronDown, ChevronsUpDown, Code2, Moon, Sun, WrapText } from "lucide-react"
 import { Button, Drawer } from "@limo-ui/react"
-import { LanguageControl, useLocale, type Locale } from "../i18n"
-import { catalog } from "../catalog"
+import { LanguageControl, useLocale } from "../i18n"
 import { CodeText, CopyButton } from "../CodeBlock"
-import { available, caseGroups, priorities, type Implementation } from "./registry"
-import { Illustration } from "./Illustration"
-
-function ComponentLinks({ ids, newTab = false }: { ids: readonly string[]; newTab?: boolean }) {
-  const { href } = useLocale()
-  return (
-    <div className="case-links">
-      {ids.map((id) => {
-        const item = catalog.find((entry) => entry.id === id)
-        if (!item) throw new Error("Unknown case component: " + id)
-        return (
-          <a
-            key={id}
-            href={newTab ? href(item.url) : item.url}
-            target={newTab ? "_blank" : undefined}
-            rel={newTab ? "noopener" : undefined}
-          >
-            {item.title}
-            <ArrowUpRight size={13} aria-hidden />
-          </a>
-        )
-      })}
-    </div>
-  )
-}
+import type { available, Implementation, Project } from "./registry"
+import { ComponentLinks } from "./ComponentLinks"
+import type { CaseLocale } from "./projects"
+import "./source.css"
 
 type CaseEntry = (typeof available)[number]
-
-function CaseCard({ project }: { project: CaseEntry }) {
-  const { text } = useLocale()
-  return (
-    <article className="case-card">
-      <Illustration id={project.id} />
-      <div className="case-copy">
-        <div className="case-meta">{text(project.category)}</div>
-        <h3>
-          <a id={"launch-" + project.id} href={project.url}>
-            {project.name}
-            <ArrowRight size={17} aria-hidden />
-          </a>
-        </h3>
-        <p>{text(project.summary)}</p>
-      </div>
-      <ComponentLinks ids={project.components.slice(0, 2)} />
-    </article>
-  )
-}
-
-export function Cases({ returnTo }: { returnTo?: string }) {
-  const { t, text } = useLocale()
-  useEffect(() => {
-    if (!returnTo) return
-    const link = document.getElementById("launch-" + returnTo)
-    link?.focus({ preventScroll: true })
-    link?.scrollIntoView?.({ block: "center" })
-  }, [returnTo])
-  return (
-    <main className="page cases">
-      <h1>{t("Cases")}</h1>
-      <p className="subtitle">{t("Local examples inspired by real products.")}</p>
-      {caseGroups.map(({ id, title }) => (
-        <section
-          key={id}
-          className="case-group"
-          tabIndex={-1}
-          id={"case-" + id}
-          aria-labelledby={"group-" + id}
-        >
-          <h2 id={"group-" + id}>{text(title)}</h2>
-          <div className="case-grid">
-            {available
-              .filter((project) => project.group === id)
-              .map((project) => (
-                <CaseCard key={project.id} project={project} />
-              ))}
-          </div>
-        </section>
-      ))}
-      <section tabIndex={-1} id="case-roadmap" aria-labelledby="case-roadmap-title">
-        <h2 id="case-roadmap-title">{t("Case roadmap")}</h2>
-        <p>{t("Planned examples, ranked by component reuse and the new workflows they introduce.")}</p>
-        <ol>
-          {priorities.map((item) => (
-            <li key={item.name}>
-              <div>
-                <h3>{item.name}</h3>
-                <p>{text(item.summary)}</p>
-              </div>
-              <ComponentLinks ids={item.related} />
-            </li>
-          ))}
-        </ol>
-      </section>
-    </main>
-  )
-}
 
 type ReadingPositions = Record<string, { top: number; left: number }>
 
@@ -172,7 +71,10 @@ function FileContent({
         ref={code}
         onScroll={({ currentTarget }) => {
           const { scrollTop: top, scrollLeft: left } = currentTarget
-          positions.current = { ...positions.current, [file.path]: { top, left } }
+          positions.current = {
+            ...positions.current,
+            [file.path]: { top, left },
+          }
         }}
         dir="ltr"
         lang="en"
@@ -259,12 +161,23 @@ function CaseSource({ files, components }: Implementation) {
   )
 }
 
-function WorkspaceContent({ name, loadView }: Pick<CaseEntry, "name" | "loadView">) {
-  const { t, locale } = useLocale()
-  const [view, setView] = useState<{ View: ComponentType<{ locale?: Locale }> } | null>()
+function WorkspaceContent({
+  name,
+  implementation,
+  locale,
+}: {
+  name: string
+  implementation: Implementation | null | undefined
+  locale: CaseLocale
+}) {
+  const { t } = useLocale()
+  const [view, setView] = useState<{
+    View: Awaited<ReturnType<Implementation["loadView"]>>
+  } | null>()
   useEffect(() => {
+    if (!implementation) return
     let current = true
-    loadView().then(
+    implementation.loadView().then(
       (View) => {
         if (current) setView({ View })
       },
@@ -275,15 +188,15 @@ function WorkspaceContent({ name, loadView }: Pick<CaseEntry, "name" | "loadView
     return () => {
       current = false
     }
-  }, [loadView])
+  }, [implementation])
 
-  if (view === undefined)
+  if (view === undefined && implementation !== null)
     return (
       <div className="case-message" role="status">
         {locale === "zh-CN" ? `正在加载 ${name}…` : `Loading ${name}…`}
       </div>
     )
-  if (view === null)
+  if (!view)
     return (
       <div className="case-message">
         <span role="alert">{locale === "zh-CN" ? `无法加载 ${name}。` : `Could not load ${name}.`}</span>
@@ -296,13 +209,33 @@ function WorkspaceContent({ name, loadView }: Pick<CaseEntry, "name" | "loadView
 }
 
 export function CaseWorkspace({
+  locale = "en",
   entry,
   theme,
 }: {
-  entry: CaseEntry
+  locale?: CaseLocale
+  entry: Project | CaseEntry
   theme: { dark: boolean; toggle: () => void }
 }) {
   const { t } = useLocale()
+  const [implementation, setImplementation] = useState<Implementation | null | undefined>(
+    "loadView" in entry ? entry : undefined,
+  )
+  useEffect(() => {
+    if ("loadView" in entry) return
+    let current = true
+    import("./registry").then(
+      ({ available }) => {
+        if (current) setImplementation(available.find((item) => item.id === entry.id) ?? null)
+      },
+      () => {
+        if (current) setImplementation(null)
+      },
+    )
+    return () => {
+      current = false
+    }
+  }, [entry])
   const Title = entry.id === "chatgpt" ? "span" : "h1"
   return (
     <div className="case-workspace">
@@ -319,10 +252,16 @@ export function CaseWorkspace({
           {theme.dark ? <Sun size={18} /> : <Moon size={18} />}
         </button>
         <LanguageControl />
-        <CaseSource {...entry} />
+        {implementation ? (
+          <CaseSource {...implementation} />
+        ) : (
+          <button className="site-btn" disabled>
+            <Code2 size={15} /> {t("Source")}
+          </button>
+        )}
       </header>
       <main aria-label={entry.name}>
-        <WorkspaceContent name={entry.name} loadView={entry.loadView} />
+        <WorkspaceContent locale={locale} name={entry.name} implementation={implementation} />
       </main>
     </div>
   )

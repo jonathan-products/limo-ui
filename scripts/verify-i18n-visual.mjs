@@ -24,6 +24,9 @@ const siteRoutes = [
   ["perplexity", "#/cases/perplexity"],
   ["v0", "#/cases/v0"],
   ["codex", "#/cases/codex"],
+  ["multica", "#/cases/multica"],
+  ["orca", "#/cases/orca"],
+  ["langfuse", "#/cases/langfuse"],
 ]
 const rows = []
 const browser = await chromium.launch({ headless: true })
@@ -79,7 +82,8 @@ try {
             const language = page.locator(".site-language select")
             await language.waitFor()
             if (!["home", "installation", "cases"].includes(id))
-              await page.locator(".case-workspace main > *").first().waitFor()
+              await page.locator(".case-workspace main > :not(.case-message)").first().waitFor()
+            if (id === "cases") await page.locator("#launch-linear").waitFor()
             await page.evaluate(() => document.fonts.ready)
             for (const theme of ["light", "dark"]) {
               if ((await page.locator("html").getAttribute("data-limo-theme")) !== theme) {

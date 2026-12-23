@@ -12,14 +12,9 @@ import {
   PanelsTopLeft,
 } from "lucide-react"
 import { useLocale } from "./i18n"
-import { caseGroups } from "./cases/registry"
 import { catalog, categories } from "./catalog"
 
 const sections: Record<string, readonly [string, string][]> = {
-  cases: [
-    ...caseGroups.map(({ id, title }): [string, string] => ["case-" + id, title]),
-    ["case-roadmap", "Case roadmap"],
-  ],
   docs: [
     ["manual-installation", "Manual installation"],
     ["customize-theme", "Customize the theme"],
@@ -45,10 +40,12 @@ export default function LibraryIndex({
   route,
   current,
   onSearch,
+  caseSections,
 }: {
   route: string
   current?: string
   onSearch: () => void
+  caseSections?: readonly [string, string][]
 }) {
   const { t, text } = useLocale()
   const [collapsed, setCollapsed] = useState(false)
@@ -207,7 +204,7 @@ export default function LibraryIndex({
       {!collapsed && route !== "components" && (
         <nav className="library-index page-index" aria-label={t("Page sections")}>
           <p>{t("On this page")}</p>
-          {sections[route]?.map(([id, label]) => (
+          {(route === "cases" ? caseSections : sections[route])?.map(([id, label]) => (
             <button
               key={id}
               onClick={() => {
@@ -219,7 +216,7 @@ export default function LibraryIndex({
                 })
               }}
             >
-              {text(label)}
+              {route === "cases" ? label : text(label)}
             </button>
           ))}
         </nav>

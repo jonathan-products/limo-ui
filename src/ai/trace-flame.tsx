@@ -44,6 +44,19 @@ export interface TraceFlameGraphProps {
   spans: readonly FlameSpan[]
   selectedId?: string | null
   onSelect?: (id: string) => void
+  labels?: {
+    empty?: string
+    spans?: (label: string) => string
+    timing?: (label: string) => string
+    /** Selected span's start time, including the ms unit. */
+    startedAt?: (start: string) => string
+    viewSpans?: string
+    span?: string
+    /** Table column heading, including the ms unit. */
+    start?: string
+    /** Table column heading, including the ms unit. */
+    duration?: string
+  }
 }
 
 function layout(spans: readonly FlameSpan[]) {
@@ -87,7 +100,7 @@ function layout(spans: readonly FlameSpan[]) {
   return { rows, first, extent: last - first || 1 }
 }
 
-export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFlameGraphProps) {
+export function TraceFlameGraph({ label, spans, selectedId, onSelect, labels }: TraceFlameGraphProps) {
   const { locale } = useLimoLocale()
   const copy = messages[locale]
   const [local, setLocal] = useState<string | null>(null)
@@ -97,14 +110,14 @@ export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFla
   if (!rows.length)
     return (
       <AdaptiveHeight>
-        <EmptyState title={copy.empty} />
+        <EmptyState title={labels?.empty ?? copy.empty} />
       </AdaptiveHeight>
     )
   const graph = (
     <figure className="limo-flame">
       <figcaption>{label}</figcaption>
       <div className="limo-flame-scroll">
-        <ol aria-label={label + " " + copy.spans}>
+        <ol aria-label={labels?.spans?.(label) ?? label + " " + copy.spans}>
           {rows.map((row, index) => (
             <li key={index} data-tone={row.depth % 3}>
               {row.spans.map((span) => (
@@ -136,19 +149,23 @@ export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFla
         <p role="status">
           {selected.label} · {selected.duration} {copy.unit} ·{" "}
           <span>
-            {copy.started} {selected.start} {copy.unit}
+            {labels?.startedAt?.(selected.start + " " + copy.unit) ??
+              copy.started + " " + selected.start + " " + copy.unit}
           </span>
         </p>
       )}
       <details>
-        <summary>{copy.view}</summary>
+        <summary>{labels?.viewSpans ?? copy.view}</summary>
         <div className="limo-ops-scroll">
-          <table className="limo-ops-table" aria-label={label + " " + copy.timing}>
+          <table
+            className="limo-ops-table"
+            aria-label={labels?.timing?.(label) ?? label + " " + copy.timing}
+          >
             <thead>
               <tr>
-                <th scope="col">{copy.span}</th>
-                <th scope="col">{copy.startMs}</th>
-                <th scope="col">{copy.durationMs}</th>
+                <th scope="col">{labels?.span ?? copy.span}</th>
+                <th scope="col">{labels?.start ?? copy.startMs}</th>
+                <th scope="col">{labels?.duration ?? copy.durationMs}</th>
               </tr>
             </thead>
             <tbody>

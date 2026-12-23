@@ -222,11 +222,20 @@ export interface CodeBlockProps {
   language?: string
   filename?: string
   copyLabel?: string
+  labels?: { code?: string; copied?: string; error?: string }
   onCopy?: (code: string) => Promise<void>
   className?: string
 }
 
-export function CodeBlock({ code, language, filename, copyLabel, onCopy, className }: CodeBlockProps) {
+export function CodeBlock({
+  code,
+  language,
+  filename,
+  copyLabel,
+  labels,
+  onCopy,
+  className,
+}: CodeBlockProps) {
   const { locale } = useLimoLocale()
   const copy = filesEditLabels[locale]
   const block = (
@@ -238,13 +247,13 @@ export function CodeBlock({ code, language, filename, copyLabel, onCopy, classNa
           size="sm"
           text={code}
           copy={onCopy}
-          copiedLabel={copy.copied}
-          errorLabel={copy.copyFailed}
+          copiedLabel={labels?.copied ?? copy.copied}
+          errorLabel={labels?.error ?? copy.copyFailed}
         >
           {copyLabel ?? copy.copyCode}
         </CopyButton>
       </figcaption>
-      <pre tabIndex={0} aria-label={language ? copy.languageCode(language) : copy.code}>
+      <pre tabIndex={0} aria-label={labels?.code ?? (language ? copy.languageCode(language) : copy.code)}>
         <code>{code}</code>
       </pre>
     </figure>

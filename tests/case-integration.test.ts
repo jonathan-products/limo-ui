@@ -12,6 +12,9 @@ it("enables exactly the reviewed workspaces with portable, matching source and c
     "#/cases/perplexity",
     "#/cases/v0",
     "#/cases/codex",
+    "#/cases/multica",
+    "#/cases/orca",
+    "#/cases/langfuse",
   ])
   expect(library).toHaveProperty("AdaptiveHeight")
   expect(library).toHaveProperty("useRowSelection")

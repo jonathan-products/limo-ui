@@ -1,77 +1,11 @@
 import type { ComponentType } from "react"
-import type { Locale } from "../i18n"
 
-export const projects = [
-  {
-    id: "linear",
-    group: "engineering",
-    name: "Linear",
-    category: "Issue tracking",
-    summary: "Triage issues, assign owners and follow the discussion.",
-  },
-  {
-    id: "stack-ai",
-    group: "engineering",
-    name: "Stack AI",
-    category: "Workflow builder",
-    summary: "Connect steps, run a workflow and trace the results.",
-  },
-  {
-    id: "chatgpt",
-    group: "creation",
-    name: "ChatGPT",
-    category: "Conversation",
-    summary: "Build a color palette in chat and copy the CSS.",
-  },
-  {
-    id: "perplexity",
-    group: "creation",
-    name: "Perplexity",
-    category: "Research",
-    summary: "Compare tools and trace each claim to a source.",
-  },
-  {
-    id: "v0",
-    group: "creation",
-    name: "v0",
-    category: "UI builder",
-    summary: "Describe a dashboard, edit design.json and restore a version.",
-  },
-  {
-    id: "codex",
-    group: "engineering",
-    name: "Codex",
-    category: "Code review",
-    summary: "Review a patch, leave a note and approve or reject edits.",
-  },
-] as const
-
-export const caseGroups = [
-  { id: "creation", title: "Research & creation" },
-  { id: "engineering", title: "Engineering & automation" },
-] as const
-
-export const priorities = [
-  {
-    name: "Airtable",
-    summary: "Filter a table, edit records in bulk and save the view for later.",
-    related: ["DataGrid", "FilterBuilder", "SavedViews"],
-  },
-  {
-    name: "PostHog",
-    summary: "Compare two periods and track where customers drop out or return.",
-    related: ["DateRangeComparison", "FunnelChart", "RetentionCohortTable"],
-  },
-  {
-    name: "Calendly",
-    summary: "Find a time across time zones, reschedule a meeting and review its history.",
-    related: ["MeetingScheduler", "EventCalendar", "ActivityTimeline"],
-  },
-] as const
+import { projects, type CaseLocale } from "./projects"
+export { projects }
 
 export type Project = (typeof projects)[number]
 export type Implementation = {
-  loadView: () => Promise<ComponentType<{ locale?: Locale }>>
+  loadView: () => Promise<ComponentType<{ locale?: CaseLocale }>>
   files: readonly [SourceFile, ...SourceFile[]]
   components: readonly [string, ...string[]]
 }
@@ -100,6 +34,15 @@ const sources = import.meta.glob<string>(
     "./codex/{CodexCase,Agent,Review}.tsx",
     "./codex/{model,copy}.ts",
     "./codex/{codex,review}.css",
+    "./multica/{MulticaCase,Board,Inspector,RunDetails,Team}.tsx",
+    "./multica/{dispatch,teamWords,words}.ts",
+    "./multica/{multica,team}.css",
+    "./orca/{OrcaCase,Session,Worktrees,CommandTerminal,Inspection}.tsx",
+    "./orca/{copy,runtime,runtimeCopy,ticketCopy}.ts",
+    "./orca/{orca,terminal,inspection}.css",
+    "./langfuse/{LangfuseCase,Inspector,Compare}.tsx",
+    "./langfuse/{model,scenarios,copy,compare-copy}.ts",
+    "./langfuse/{langfuse,inspector}.css",
   ],
   { query: "?raw", import: "default" },
 )
@@ -117,6 +60,70 @@ function files(id: Project["id"], entry: string): Implementation["files"] {
 }
 
 const implementations: Record<Project["id"], Implementation> = {
+  multica: {
+    loadView: async () => (await import("./multica/MulticaCase")).MulticaCase,
+    files: files("multica", "MulticaCase.tsx"),
+    components: [
+      "KanbanBoard",
+      "AgentNetwork",
+      "AITask",
+      "AppShell",
+      "Button",
+      "Collapsible",
+      "Dialog",
+      "DiffViewer",
+      "Drawer",
+      "EmptyState",
+      "Field",
+      "Input",
+      "RunTrace",
+      "SearchField",
+      "Segmented",
+      "Select",
+    ],
+  },
+  orca: {
+    loadView: async () => (await import("./orca/OrcaCase")).OrcaCase,
+    files: files("orca", "OrcaCase.tsx"),
+    components: [
+      "DockablePanel",
+      "DiffViewer",
+      "AIChat",
+      "AgentNetwork",
+      "Button",
+      "Dialog",
+      "Drawer",
+      "FileTree",
+      "Input",
+      "ResizablePanels",
+      "RunTrace",
+      "SearchField",
+      "Segmented",
+      "Select",
+      "Switch",
+    ],
+  },
+  langfuse: {
+    loadView: async () => (await import("./langfuse/LangfuseCase")).LangfuseCase,
+    files: files("langfuse", "LangfuseCase.tsx"),
+    components: [
+      "TraceFlameGraph",
+      "RunTrace",
+      "BarChart",
+      "Button",
+      "CodeBlock",
+      "DataGrid",
+      "Dialog",
+      "Drawer",
+      "FilterBuilder",
+      "MetricCard",
+      "SearchField",
+      "Segmented",
+      "Select",
+      "Textarea",
+      "TreeView",
+    ],
+  },
   linear: {
     loadView: async () => (await import("./linear/LinearCase")).LinearCase,
     files: files("linear", "LinearCase.tsx"),

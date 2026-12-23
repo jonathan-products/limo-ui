@@ -16,6 +16,8 @@ export interface TraceSpan {
   id: string
   parentId?: string
   name: string
+  /** Search-only aliases, for example localized names and statuses. */
+  keywords?: readonly string[]
   /** Milliseconds from the start of the run. */
   startMs: number
   durationMs: number
@@ -27,7 +29,24 @@ export interface RunTraceProps {
   title: ReactNode
   spans: readonly TraceSpan[]
   className?: string
+  labels?: {
+    /** Both these labels and the default English statuses are searchable. */
+    status?: Partial<Record<TraceSpanStatus, string>>
+    /** Includes empty traces (total = 0) and filters without matches (visible = 0). */
+    count?: (total: number, visible: number) => string
+    filter?: string
+    filterPlaceholder?: string
+    elapsed?: string
+    spans?: string
+    details?: string
+    start?: string
+    duration?: string
+    parent?: string
+    /** Accessible row description. Times include their ms or s unit. */
+    timing?: (start: string, duration: string, parent?: string) => string
+  }
 }
+type Labels = RunTraceProps["labels"]
 
 interface SpanRow {
   span: TraceSpan
@@ -95,7 +114,11 @@ function orderSpans(spans: readonly TraceSpan[]) {
   const byId = new Map<string, TraceSpan>()
   for (const span of spans) {
     if (byId.has(span.id)) continue
-    byId.set(span.id, { ...span, startMs: elapsed(span.startMs), durationMs: elapsed(span.durationMs) })
+    byId.set(span.id, {
+      ...span,
+      startMs: elapsed(span.startMs),
+      durationMs: elapsed(span.durationMs),
+    })
   }
 
   const sorted = [...byId.values()].sort((a, b) => a.startMs - b.startMs)
@@ -131,19 +154,20 @@ function orderSpans(spans: readonly TraceSpan[]) {
   return rows
 }
 
-function filterSpans(rows: readonly SpanRow[], query: string, locale: keyof typeof traceCopy) {
+function filterSpans(rows: readonly SpanRow[], query: string, statuses: NonNullable<Labels>["status"]) {
   const term = query.toLowerCase().trim()
   if (!term) return rows
 
   const visible = new Set<string>()
   for (let i = rows.length - 1; i >= 0; i -= 1) {
     const { span, parent } = rows[i]
+    const translated = statuses?.[span.status]
     if (
       visible.has(span.id) ||
-      (span.name + " " + traceCopy[locale][span.status]).toLowerCase().includes(term) ||
-      (span.name + " " + traceCopy[locale === "en" ? "zh-CN" : "en"][span.status])
-        .toLowerCase()
-        .includes(term)
+      (span.name + " " + traceCopy.en[span.status]).toLowerCase().includes(term) ||
+      (span.name + " " + traceCopy["zh-CN"][span.status]).toLowerCase().includes(term) ||
+      (translated && (span.name + " " + translated).toLowerCase().includes(term)) ||
+      span.keywords?.some((keyword) => keyword.toLowerCase().includes(term))
     ) {
       visible.add(span.id)
       if (parent) visible.add(parent.id)
@@ -165,17 +189,18 @@ function navigateSpans(event: KeyboardEvent<HTMLButtonElement>, index: number, c
   event.currentTarget.closest("ol")?.querySelectorAll("button")[target]?.focus()
 }
 
-function Status({ status }: { status: TraceSpanStatus }) {
+function Status({ status, labels }: { status: TraceSpanStatus; labels: Labels }) {
   const { locale } = useLimoLocale()
   return (
     <span className="limo-trace-status" data-status={status}>
       <span aria-hidden />
-      {traceCopy[locale][status]}
+      {labels?.status?.[status] ?? traceCopy[locale][status]}
     </span>
   )
 }
 
 interface SpanButtonProps {
+  labels: Labels
   row: SpanRow
   range: number
   selected: boolean
@@ -187,6 +212,7 @@ interface SpanButtonProps {
 
 function SpanButton({
   row,
+  labels,
   range,
   selected,
   inspectId,
@@ -214,11 +240,15 @@ function SpanButton({
     "--limo-trace-start": (span.startMs / scale) * 100 + "%",
     "--limo-trace-width": (span.durationMs / scale) * 100 + "%",
   } as CSSProperties
-  const summary = [
-    copy.started + timeLabel(span.startMs, locale),
-    copy.durationPrefix + timeLabel(span.durationMs, locale),
-    ...(parent ? [copy.child + parent.name] : []),
-  ].join(locale === "en" ? ", " : "，")
+  const start = timeLabel(span.startMs, locale)
+  const duration = timeLabel(span.durationMs, locale)
+  const summary =
+    labels?.timing?.(start, duration, parent?.name) ??
+    [
+      copy.started + start,
+      copy.durationPrefix + duration,
+      ...(parent ? [copy.child + parent.name] : []),
+    ].join(locale === "en" ? ", " : "，")
 
   return (
     <button
@@ -236,7 +266,7 @@ function SpanButton({
         className="limo-trace-label"
         style={{ "--limo-trace-depth": Math.min(depth, 4) } as CSSProperties}
       >
-        <span>{span.name}</span> <Status status={span.status} />
+        <span>{span.name}</span> <Status status={span.status} labels={labels} />
       </span>
       <span className="limo-trace-lane" aria-hidden>
         <span
@@ -253,25 +283,25 @@ function SpanButton({
   )
 }
 
-function SpanDetails({ id, row: { span, parent } }: { id: string; row: SpanRow }) {
+function SpanDetails({ id, row: { span, parent }, labels }: { id: string; row: SpanRow; labels: Labels }) {
   const { locale } = useLimoLocale()
   const copy = traceCopy[locale]
   return (
-    <section id={id} aria-label={copy.details} className="limo-trace-details">
+    <section id={id} aria-label={labels?.details ?? copy.details} className="limo-trace-details">
       <strong>{span.name}</strong>
-      <Status status={span.status} />
+      <Status status={span.status} labels={labels} />
       <dl>
         <div>
-          <dt>{copy.start}</dt>
+          <dt>{labels?.start ?? copy.start}</dt>
           <dd>{timeLabel(span.startMs, locale)}</dd>
         </div>
         <div>
-          <dt>{copy.duration}</dt>
+          <dt>{labels?.duration ?? copy.duration}</dt>
           <dd>{timeLabel(span.durationMs, locale)}</dd>
         </div>
         {parent && (
           <div>
-            <dt>{copy.parent}</dt>
+            <dt>{labels?.parent ?? copy.parent}</dt>
             <dd>{parent.name}</dd>
           </div>
         )}
@@ -290,7 +320,7 @@ function spanCount(total: number, visible: number, locale: keyof typeof traceCop
   return total === 1 ? "1 span" : total + " spans"
 }
 
-export function RunTrace({ title, spans, className }: RunTraceProps) {
+export function RunTrace({ title, spans, className, labels }: RunTraceProps) {
   const { locale } = useLimoLocale()
   const copy = traceCopy[locale]
   const id = useId()
@@ -310,7 +340,7 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
     })
   }, [])
   const rows = useMemo(() => orderSpans(spans), [spans])
-  const filtered = useMemo(() => filterSpans(rows, query, locale), [rows, query, locale])
+  const filtered = useMemo(() => filterSpans(rows, query, labels?.status), [rows, query, labels?.status])
   const selected = filtered.find(({ span }) => span.id === selectedId) ?? filtered[0]
   useRowSelection(list, '.limo-trace-row[aria-pressed="true"]', selected?.span.id, filtered)
   const duration = rows.reduce((max, { span }) => Math.max(max, span.startMs + span.durationMs), 0)
@@ -321,14 +351,19 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
         <strong ref={heading} id={id} tabIndex={-1}>
           {title}
         </strong>
-        <span role="status">{spanCount(rows.length, filtered.length, locale)}</span>
+        <span role="status">
+          {labels?.count?.(rows.length, filtered.length) ?? spanCount(rows.length, filtered.length, locale)}
+        </span>
       </div>
       <AdaptiveHeight contentClassName="limo-trace-content">
         {rows.length > 0 && (
           <Input
             type="search"
-            aria-label={copy.filter}
-            placeholder={copy.filterPlaceholder}
+            aria-label={labels?.filter ?? copy.filter}
+            placeholder={
+              labels?.filterPlaceholder ??
+              (labels?.filter !== undefined ? labels.filter + "…" : copy.filterPlaceholder)
+            }
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -337,16 +372,22 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
           <div className="limo-trace-body">
             <div>
               <div className="limo-trace-axis" aria-hidden>
-                <span>{copy.elapsed}</span>
+                <span>{labels?.elapsed ?? copy.elapsed}</span>
                 <span className="limo-trace-ticks">
                   <span>{timeLabel(0, locale)}</span>
                   {duration > 0 && <span>{timeLabel(duration, locale)}</span>}
                 </span>
               </div>
-              <ol ref={list} className="limo-trace-list" role="list" aria-label={copy.spans}>
+              <ol
+                ref={list}
+                className="limo-trace-list"
+                role="list"
+                aria-label={labels?.spans ?? copy.spans}
+              >
                 {filtered.map((row, index) => (
                   <li key={row.span.id}>
                     <SpanButton
+                      labels={labels}
                       row={row}
                       range={duration}
                       selected={row === selected}
@@ -360,7 +401,7 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
               </ol>
             </div>
             <AdaptiveHeight>
-              <SpanDetails key={selected.span.id} id={inspectId} row={selected} />
+              <SpanDetails key={selected.span.id} id={inspectId} row={selected} labels={labels} />
             </AdaptiveHeight>
           </div>
         )}

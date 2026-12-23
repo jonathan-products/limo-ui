@@ -1,0 +1,96 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { it, expect, afterEach, beforeEach } from "vitest"
+import { OrcaCase } from "./OrcaCase"
+
+beforeEach(() => {
+  render(<OrcaCase />)
+})
+afterEach(cleanup)
+// Keep role queries inside the pane being exercised, including when two terminals are mounted.
+function btn(name: string | RegExp, scope = ".oc-session") {
+  const region = document.querySelector<HTMLElement>(scope)
+  if (!region) throw new Error("Missing region " + scope)
+  return within(region).getByRole("button", { name })
+}
+const click = (name: string | RegExp, scope?: string) => fireEvent.click(btn(name, scope))
+function fill(label: string, text: string) {
+  const field = screen.getByLabelText(label)
+  fireEvent.change(field, { target: { value: text } })
+  return field
+}
+it("filters, switches and restores the right change and both drafts", () => {
+  fill("Search worktrees", "empty")
+  expect(screen.getByText("No worktrees found")).toBeVisible()
+  fill("Search worktrees", "")
+  fill("Ask agent", "status")
+  click("Add passenger", ".oc-review")
+  click("Terminal")
+  fill("Local command", "check")
+  click(/Port search/, ".oc-rail")
+  expect(screen.getByLabelText("Ask agent")).toHaveValue("")
+  click(/Bike fares/, ".oc-rail")
+  expect(screen.getByLabelText("Local command")).toHaveValue("check")
+  expect(screen.getByLabelText("Total fare")).toHaveTextContent("$40.00")
+  click("Chat")
+  fireEvent.keyDown(screen.getByLabelText("Ask agent"), { key: "Enter" })
+  expect(screen.getByText(/fix\/fare-1 · Local Mac/)).toBeVisible()
+})
+it("keeps disconnected runtime evidence visible and restores the task controls", () => {
+  click(/Port search/, ".oc-rail")
+  click("Resume", ".oc-top")
+  click("Disconnect remote", ".oc-rail")
+  expect(screen.getByLabelText("Ask agent")).toBeDisabled()
+  click("Reconnect", ".oc-top")
+  click("Pause", ".oc-top")
+  expect(btn("Resume", ".oc-top")).toBeEnabled()
+})
+it("keeps failed checks accessible during recovery", () => {
+  click(/Boarding time/, ".oc-rail")
+  click("Retry checks", ".oc-top")
+  click("Trace")
+  expect(screen.getByText(/Retrying checks/)).toBeVisible()
+})
+it("opens the fleet and selects a worker before docking", () => {
+  click(/Agent monitor/, ".oc-top")
+  const dialog = screen.getByRole("complementary", { name: "Agent monitor" })
+  fireEvent.click(within(dialog).getByRole("button", { name: /fix\/route-2/ }))
+  expect(btn("Resume", ".oc-top")).toBeEnabled()
+  click("Close panel", ".limo-dockable-panel")
+})
+it("opens a new failing run using a fresh branch and can split the terminal", async () => {
+  click("New task", ".oc-rail")
+  const dialog = await screen.findByRole("dialog")
+  fireEvent.click(within(dialog).getByRole("switch", { name: "Fail the first check" }))
+  click("Launch agent", ".oc-launch")
+  expect(screen.getAllByText("fix/fare-4").length).toBeGreaterThan(0)
+  click("Split terminal")
+  expect(screen.getByLabelText("Local command")).toBeVisible()
+  fireEvent.keyDown(fill("Local command", "status"), { key: "Enter" })
+  expect(screen.getByText(/fix\/fare-4 · Local Mac/)).toBeVisible()
+  click("Close split")
+  click("Diff", ".oc-review")
+  expect(screen.getByRole("region", { name: "File changes" })).toBeVisible()
+})
+it("keeps a visible character limit and the active input after shortcuts", () => {
+  const field = fill("Ask agent", "x".repeat(534))
+  expect(field).toHaveValue("x".repeat(500))
+  expect(screen.getByText("500/500")).toBeVisible()
+  fireEvent.keyDown(field, { key: "j", ctrlKey: true, shiftKey: true })
+  expect(screen.getByLabelText("Local command")).toHaveFocus()
+  fireEvent.keyDown(screen.getByLabelText("Local command"), { key: "j", metaKey: true, shiftKey: true })
+  expect(screen.getByLabelText("Ask agent")).toHaveFocus()
+  click(/Checks passed/)
+  expect(btn("Trace")).toHaveFocus()
+})
+it("can control two branches and inspect a file without sending to the wrong terminal", async () => {
+  click("Parallel", ".oc-review")
+  const other = within(screen.getByRole("region", { name: "Parallel worktree" }))
+  fireEvent.click(other.getByRole("button", { name: "Resume" }))
+  fireEvent.click(other.getByRole("button", { name: "status" }))
+  expect(other.getByRole("log")).toHaveTextContent("fix/route-2 · Cloud 01")
+  click("tests/fare.test.ts")
+  expect(screen.queryByRole("region", { name: "Parallel worktree" })).toBeNull()
+  click("Parallel", ".oc-review")
+  click("Disconnect remote", ".oc-rail")
+  expect(screen.getByLabelText("Local command")).toBeDisabled()
+})

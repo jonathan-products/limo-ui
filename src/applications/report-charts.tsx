@@ -63,6 +63,15 @@ export interface ChartDatum {
 export interface ChartProps<T extends ChartDatum = ChartDatum> {
   label: string
   data: readonly T[]
+  labels?: {
+    empty?: string
+    view?: string
+    item?: string
+    value?: string
+    comparison?: string
+    table?: (label: string) => string
+    plot?: (label: string) => string
+  }
   formatValue?: (value: number) => string
   onSelect?: (datum: T, index: number) => void
   className?: string
@@ -177,6 +186,7 @@ function markProps<T extends ChartDatum>(
 
 function ChartFigure<T extends ChartDatum>({
   label,
+  labels,
   rows,
   format,
   className,
@@ -187,6 +197,7 @@ function ChartFigure<T extends ChartDatum>({
   inspection,
 }: {
   label: string
+  labels?: ChartProps["labels"]
   rows: readonly { datum: T; index: number }[]
   format: (value: number) => string
   className?: string
@@ -210,7 +221,7 @@ function ChartFigure<T extends ChartDatum>({
             {format(datum.value)}
             {combined &&
               Number.isFinite(datum.comparison) &&
-              " · " + copy.comparison + copy.colon + format(datum.comparison!)}
+              " · " + (labels?.comparison ?? copy.comparison) + copy.colon + format(datum.comparison!)}
             {scatter && Number.isFinite(datum.x) && " · " + copy.x + copy.colon + format(datum.x!)}
             {share && " · " + percentFormats[locale].format(share(active))}
           </span>
@@ -218,19 +229,19 @@ function ChartFigure<T extends ChartDatum>({
       </figcaption>
       <AdaptiveHeight contentClassName="limo-report-body">
         {rows.length === 0 ? (
-          <p>{copy.noData}</p>
+          <p>{labels?.empty ?? copy.noData}</p>
         ) : (
           <>
             {children}
             <details>
-              <summary>{copy.view}</summary>
-              <table aria-label={copy.table(label)}>
+              <summary>{labels?.view ?? copy.view}</summary>
+              <table aria-label={labels?.table?.(label) ?? copy.table(label)}>
                 <thead>
                   <tr>
-                    <th scope="col">{copy.item}</th>
+                    <th scope="col">{labels?.item ?? copy.item}</th>
                     {scatter && <th scope="col">{copy.x}</th>}
-                    <th scope="col">{copy.value}</th>
-                    {combined && <th scope="col">{copy.comparison}</th>}
+                    <th scope="col">{labels?.value ?? copy.value}</th>
+                    {combined && <th scope="col">{labels?.comparison ?? copy.comparison}</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -256,6 +267,7 @@ function ChartFigure<T extends ChartDatum>({
 
 function Cartesian({
   label,
+  labels,
   data,
   mode,
   className,
@@ -327,6 +339,7 @@ function Cartesian({
   ).path
   return (
     <ChartFigure
+      labels={labels}
       inspection={inspection}
       label={label}
       rows={rows}
@@ -335,7 +348,12 @@ function Cartesian({
       combined={mode === "combined"}
       scatter={mode === "scatter"}
     >
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label={copy.plot(label)} data-mode={mode}>
+      <svg
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        role="group"
+        aria-label={labels?.plot?.(label) ?? copy.plot(label)}
+        data-mode={mode}
+      >
         <line
           x1={PAD}
           x2={WIDTH - PAD}
@@ -412,6 +430,7 @@ export function WaterfallChart(props: ChartProps) {
 
 function Proportions({
   label,
+  labels,
   data,
   className,
   formatValue: providedFormat,
@@ -433,6 +452,7 @@ function Proportions({
   }
   return (
     <ChartFigure
+      labels={labels}
       inspection={inspection}
       share={mode === "donut" ? ({ datum }) => datum.value / max / total : undefined}
       label={label}
@@ -440,7 +460,7 @@ function Proportions({
       format={formatValue}
       className={className}
     >
-      <svg viewBox="0 0 320 156" role="group" aria-label={copy.plot(label)}>
+      <svg viewBox="0 0 320 156" role="group" aria-label={labels?.plot?.(label) ?? copy.plot(label)}>
         {mode === "radar" && (
           <>
             <polygon
@@ -519,6 +539,7 @@ export interface RegionMapProps extends Omit<ChartProps<MapRegion>, "data"> {
 }
 export function RegionMap({
   label,
+  labels,
   regions,
   viewBox,
   className,
@@ -531,13 +552,14 @@ export function RegionMap({
   const formatValue = providedFormat ?? defaultFormat(inspection.locale)
   return (
     <ChartFigure
+      labels={labels}
       inspection={inspection}
       label={label}
       rows={rows}
       format={formatValue}
       className={className}
     >
-      <svg viewBox={viewBox} role="group" aria-label={copy.map(label)}>
+      <svg viewBox={viewBox} role="group" aria-label={labels?.plot?.(label) ?? copy.map(label)}>
         {rows.map((row, index) => (
           <g
             key={renderKey(row)}

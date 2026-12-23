@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 
 import { MotionConfig } from "motion/react"
 import { Search, Sun, Moon, Menu } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
-import { Cases, CaseWorkspace, available } from "./cases"
+import { featuredCopy, projects } from "./cases/projects"
+import { CaseRoute } from "./cases/Route"
 import { catalog } from "./catalog"
 import { Gallery, Detail, useGallery } from "./Gallery"
 import { useTheme, TokenStudio } from "./theme"
@@ -19,7 +20,10 @@ const githubApi = "https://api.github.com/repos/jonathan-products/limo-ui"
 
 function GitHubLink() {
   const { locale, t } = useLocale()
-  const compactStars = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 })
+  const compactStars = new Intl.NumberFormat(locale, {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  })
   const [stars, setStars] = useState<number>()
   useEffect(() => {
     // The same site is also shipped as an offline playground.
@@ -88,11 +92,11 @@ const searchItems = [
           ? ["examples", "products"]
           : [],
   })),
-  ...available.map((entry) => ({
-    id: entry.url,
+  ...projects.map((entry) => ({
+    id: "#/cases/" + entry.id,
     label: entry.name,
     group: "Cases",
-    keywords: [entry.category, entry.summary],
+    keywords: [entry.category, entry.categoryZh, entry.summary, entry.summaryZh],
   })),
   ...catalog.map((c) => ({
     id: c.url,
@@ -118,19 +122,27 @@ function SiteApp() {
     keywords: [...item.keywords, item.label, ...item.keywords.map(text)],
   }))
   const [hash, setHash] = useState(location.hash)
+  const lastHash = useRef(hash)
   const [, route = "", id, tab] = hash.split("/")
+  const filters = useRef({ query: "", group: "" })
+  const [caseSections, setCaseSections] = useState<[string, string][]>([])
   const [returnTo, setReturnTo] = useState<string>()
   const [search, setSearch] = useState(false)
   const [menu, setMenu] = useState(false)
   const theme = useTheme()
   const gallery = useGallery()
   const item = catalog.find((c) => c.id === id)
-  const activeCase = available.find((entry) => entry.url === hash)
+  const activeCase = projects.find((entry) => "#/cases/" + entry.id === hash)
   const workspace = Object.hasOwn(pageLabels, route)
   const pageLabel = text(pageLabels[route] ?? "")
   useEffect(() => {
     function change() {
-      setReturnTo(location.hash === "#/cases" ? activeCase?.id : undefined)
+      // Back can cross language queries without firing hashchange. Handle each route once.
+      if (location.hash === lastHash.current) return
+      const previous = projects.find((entry) => "#/cases/" + entry.id === lastHash.current)
+      lastHash.current = location.hash
+      setReturnTo(["", "#/", "#/cases"].includes(location.hash) ? previous?.id : undefined)
+      if (!location.hash || location.hash === "#/") filters.current = { query: "", group: "" }
       setHash(location.hash)
       setMenu(false)
       setSearch(false)
@@ -142,28 +154,38 @@ function SiteApp() {
         setSearch(true)
       }
     }
+    window.addEventListener("popstate", change)
     window.addEventListener("hashchange", change)
     if (!activeCase) window.addEventListener("keydown", shortcut)
     return () => {
+      window.removeEventListener("popstate", change)
       window.removeEventListener("hashchange", change)
       window.removeEventListener("keydown", shortcut)
     }
   }, [activeCase])
   useEffect(() => {
     document.title =
-      (activeCase?.name ?? document.querySelector("h1")?.textContent ?? t("Playground")) + " · Limo UI"
+      (activeCase?.name ??
+        (route === "cases" ? featuredCopy[locale].cases : document.querySelector("h1")?.textContent) ??
+        t("Playground")) + " · Limo UI"
     document
       .querySelector<HTMLMetaElement>('meta[name="description"]')
       ?.setAttribute(
         "content",
         t("Explore interactive React components for everyday interfaces and AI workflows."),
       )
-  }, [hash, activeCase, locale, t])
+  }, [hash, activeCase, route, locale, t])
+  useEffect(() => {
+    if (route || !returnTo) return
+    const card = document.getElementById("home-launch-" + returnTo)
+    card?.focus({ preventScroll: true })
+    card?.scrollIntoView?.({ block: "center" })
+  }, [returnTo, route])
   if (activeCase) {
     return (
       <MotionConfig reducedMotion="user">
         <style>{theme.css}</style>
-        <CaseWorkspace key={activeCase.id} entry={activeCase} theme={theme} />
+        <CaseRoute locale={locale} key={activeCase.id} project={activeCase} theme={theme} />
       </MotionConfig>
     )
   }
@@ -193,6 +215,7 @@ function SiteApp() {
         {workspace && (
           <LibraryIndex
             route={route}
+            caseSections={caseSections}
             current={route === "components" ? item?.id : undefined}
             onSearch={() => setSearch(true)}
           />
@@ -272,7 +295,7 @@ function SiteApp() {
             <Gallery g={gallery} theme={theme} />
           )
         ) : route === "cases" ? (
-          <Cases returnTo={returnTo} />
+          <CaseRoute locale={locale} returnTo={returnTo} filters={filters} onSections={setCaseSections} />
         ) : route === "tokens" ? (
           <TokenStudio theme={theme} />
         ) : route === "docs" ? (

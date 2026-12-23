@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-limo-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lumen · Langfuse-inspired local simulation</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--limo-bg);
+        color: var(--limo-fg);
+        font-family: var(--limo-font);
+      }
+      header.preview {
+        display: flex;
+        padding: 0 12px;
+        align-items: center;
+        justify-content: space-between;
+        height: 44px;
+        border-bottom: 1px solid var(--limo-border);
+      }
+      header.preview h1 {
+        font-size: 14px;
+      }
+      @media (max-width: 410px) {
+        header.preview h1 {
+          display: none;
+        }
+      }
+      main {
+        height: calc(100dvh - 44px);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./preview.tsx"></script>
+  </body>
+</html>

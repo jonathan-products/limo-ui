@@ -1,7 +1,8 @@
 import { expect, it } from "vitest"
 import { catalog } from "../site/catalog"
 import { roadmap } from "../site/roadmap"
-import { available, caseGroups, priorities } from "../site/cases/registry"
+import { available } from "../site/cases/registry"
+import { groups, roadmap as caseRoadmap } from "../site/cases/roadmap"
 import { messages } from "../site/messages"
 import { readFileSync, readdirSync } from "node:fs"
 
@@ -21,13 +22,21 @@ it("translates every catalog description, roadmap group and case metadata", () =
   const source = [
     ...catalog.flatMap((entry) => [entry.category, entry.description]),
     ...roadmap.map((entry) => entry.group),
-    ...available.flatMap((entry) => [entry.category, entry.summary]),
-    ...caseGroups.map((group) => group.title),
-    ...priorities.map((entry) => entry.summary),
   ]
   for (const key of new Set(source)) {
     expect(Object.hasOwn(messages["zh-CN"], key), key).toBe(true)
   }
+  const scenarios = [...available, ...caseRoadmap.flatMap(({ items }) => items)]
+  expect(new Set(scenarios.map(({ name }) => name)).size).toBe(scenarios.length)
+  for (const item of available) {
+    expect(item.category.trim()).not.toBe("")
+    expect(item.summary.trim()).not.toBe("")
+    expect(item.categoryZh).toMatch(/\p{Script=Han}/u)
+    expect(item.summaryZh).toMatch(/\p{Script=Han}/u)
+  }
+  for (const group of groups) expect(group.titleZh).toMatch(/\p{Script=Han}/u)
+  for (const proposal of caseRoadmap.flatMap(({ items }) => items))
+    expect(proposal.summaryZh).toMatch(/\p{Script=Han}/u)
 })
 
 it("accounts for every site example and requires evidence for new localized examples", () => {

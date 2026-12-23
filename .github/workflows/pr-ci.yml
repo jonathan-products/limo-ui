@@ -32,9 +32,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run test:maintenance
       - run: npm run coverage -- --maxWorkers=2
-      - name: Enforce coverage for the three case-local Vitest suites
+      - name: Enforce coverage for the six case-local Vitest suites
         run: |
-          for case_dir in perplexity v0 codex; do
+          for case_dir in perplexity v0 codex multica orca langfuse; do
             npm run coverage -- --config "site/cases/$case_dir/vitest.config.ts" --maxWorkers=2 || exit 1
           done
       - name: Verify the generated roadmap
@@ -46,7 +46,7 @@ jobs:
         env:
           LIMO_TEST_LIVE: "0"
         run: npm run e2e -- --workers=2
-      - name: Exercise all six standalone Playwright suites
+      - name: Exercise all nine case Playwright suites
         # Leave PATCHWORK_PORT unset so Codex starts its own server on 57572.
         env:
           LINEAR_CASE_PORT: "54921"
@@ -54,8 +54,11 @@ jobs:
           FOLIO_PORT: "54922"
           QUARRY_PORT: "54924"
           V0_PORT: "54925"
+          MULTICA_INTEGRATED: "1"
+          MULTICA_PORT: "54926"
+          ORCA_PORT: "54927"
         run: |
-          for case_dir in linear stack-ai chatgpt perplexity v0 codex; do
+          for case_dir in linear stack-ai chatgpt perplexity v0 codex multica orca langfuse; do
             npm run e2e -- --config "site/cases/$case_dir/playwright.config.ts" --workers=1 || exit 1
           done
       - name: Install and render the packed library in React 18.2 and 19
