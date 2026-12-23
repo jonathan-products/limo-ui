@@ -21,6 +21,13 @@
     "nodes, edges, onNodeMove, onConnect"
   ],
   [
+    "WorkflowSurface",
+    "Workflow Surface",
+    "Application",
+    "Position custom node cards in pixels. Drag or use arrow keys to move a card, then choose an outgoing port and a destination. Escape cancels the connection.",
+    "nodes, edges, selectedId, onSelect, sourceId, onSourceChange, onConnect, onNodeMove, nodeSize, orientation, label, className, style"
+  ],
+  [
     "JsonTreeEditor",
     "JSON Tree Editor",
     "Application",

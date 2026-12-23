@@ -18,7 +18,10 @@ export function Roadmap() {
     <main className="page inner-page roadmap">
       <p className="page-kicker">Project</p>
       <h1>Roadmap</h1>
-      <p className="subtitle">Open a linked component to try its prototype and see the React example.</p>
+      <p className="subtitle">
+        Open a linked component to try its prototype and see the React example.{" "}
+        <a href="#/cases">Explore product cases and their roadmap</a>.
+      </p>
       <div className="filters" id="roadmap-filters">
         <nav>
           {["All", ...phases].map((name, i) => (

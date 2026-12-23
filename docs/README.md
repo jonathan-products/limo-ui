@@ -16,6 +16,35 @@ Every push to `main` runs the [Pages workflow](../.github/workflows/pages.yml). 
 
 After installing Playwright Chromium, run `LIMO_TEST_LIVE=1 npm run e2e` to check the public playground, asset loading, [installation guide](https://limoui.com/#/docs) and [Select demo](https://limoui.com/#/components/Select).
 
+## Product cases
+
+Open **Cases** from the home page, library sidebar or mobile navigation. Search for “examples” with ⌘K or Ctrl+K. Choose a workspace, then open **Source** to inspect its React, data and CSS files or open a component reference in a new tab while keeping the workspace open. Escape closes the drawer. Leaving or reloading the workspace page resets the simulation. The desktop and mobile views use the same fictional data. They need no accounts, network services or model keys.
+
+| Example and guide | Named export | Local route | Try this |
+| --- | --- | --- | --- |
+| [Linear · Relay](../site/cases/linear/README.md) | `LinearCase` | [#/cases/linear](http://127.0.0.1:5188/#/cases/linear) | Create and assign an issue, filter the list and add a comment. |
+| [Stack AI · Feedback digest](../site/cases/stack-ai/README.md) | `StackAICase` | [#/cases/stack-ai](http://127.0.0.1:5188/#/cases/stack-ai) | Connect a new input, simulate a failure, retry and inspect the trace. |
+| [ChatGPT · Folio](../site/cases/chatgpt/README.md) | `ChatGPTCase` | [#/cases/chatgpt](http://127.0.0.1:5188/#/cases/chatgpt) | Request a palette, stop and regenerate, then copy the output as CSS or JSON. |
+
+Each folder exports a view with no required props. The shell owns the main landmark, theme, back link and Source drawer. Register a reviewed module in [registry.ts](../site/cases/registry.ts) with its catalog IDs and an explicit allowlist of source paths. Vite loads the selected file as text on demand and bundles the same files into the offline HTML. Keep test fixtures, previews and credentials out of that list. Unknown case IDs return to the collection.
+
+### Reusing the editing components
+
+Open [Workflow Surface](../site/examples/WorkflowSurface.tsx) in Components or select **Playground → Compare → Workflow Surface**. Each preset has independent edits. The existing [Workflow Canvas](../site/examples/WorkflowCanvas.tsx) uses percentage positions and a built-in connection picker. Use `WorkflowSurface` for custom node cards, pixel coordinates and application-controlled selection.
+
+- Pass `nodes` with stable IDs, accessible labels, optional non-interactive `content` and unscaled top-left coordinates. Each axis has an 18 CSS pixel minimum inset for ports and focus outlines. Pass `edges` as `{ from, to }` pairs. Use `nodeSize` for shared dimensions, `orientation` for port placement and a scrolling parent for overflow.
+- Keep `selectedId` and `sourceId` in the parent. Respond to `onSelect`, `onNodeMove` and `onSourceChange`. Validate destinations in `onConnect`. Clear the source after accepting a link or keep it active to explain a rejected connection. Input and output flags control port visibility. Dragging, arrow keys and Escape work without a workflow engine.
+- `AdaptiveHeight` measures its children and animates the outer height. Use `className` on the shell or `contentClassName` on the measured box. The [inspector](../site/cases/stack-ai/Inspector.tsx) uses this for changing settings and results.
+- `useRowSelection(listRef, selector, selectedId, rows)` positions one decorative marker behind the matching row. Use a positioned parent and stable row IDs. Keep focus and selection on the real controls as in the [issue list](../site/cases/linear/IssueList.tsx). Import both helpers and the stylesheet through the package entry points.
+
+### Case roadmap
+
+1. **v0 / Lovable** can reuse the composer and artifact views to compare and restore design revisions.
+2. **Perplexity** adds evidence checking to the chat flow using research progress, citations and source previews.
+3. **GitHub / Codex** combines issue context, file navigation, diff review and approvals. It requires keeping file changes and review decisions consistent across several views.
+
+Run `npm run e2e` for production routes. With the dev server stopped, run each standalone suite separately using `npm run e2e -- --config site/cases/<folder>/playwright.config.ts` with `linear`, `stack-ai` or `chatgpt` as the folder.
+
 ## Try the local package
 
 Run `npm pack` in this project. In a React app, install the resulting tarball with `npm install /path/to/limo-ui-react-0.1.0.tgz`. No registry release is assumed. The peer range targets React 18.2 and 19.

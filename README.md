@@ -18,7 +18,7 @@ Built with TypeScript, Base UI, and plain CSS.
 [![TypeScript](https://img.shields.io/badge/TypeScript-typed-3178c6?logo=typescript&logoColor=white)](src/index.ts)
 [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 
-**[Playground](https://limoui.com/)** &nbsp;·&nbsp; **[Components](https://limoui.com/#/components)** &nbsp;·&nbsp; **[Design tokens](https://limoui.com/#/tokens)** &nbsp;·&nbsp; **[Docs](https://limoui.com/#/docs)** &nbsp;·&nbsp; **[Roadmap](docs/roadmap.md)**
+**[Playground](https://limoui.com/)** &nbsp;·&nbsp; **[Components](https://limoui.com/#/components)** &nbsp;·&nbsp; **[Cases](docs/README.md#product-cases)** &nbsp;·&nbsp; **[Design tokens](https://limoui.com/#/tokens)** &nbsp;·&nbsp; **[Docs](https://limoui.com/#/docs)** &nbsp;·&nbsp; **[Roadmap](docs/roadmap.md)**
 
 <br>
 
@@ -41,6 +41,8 @@ Limo UI gives those decisions a shared home.
 - **Try the interaction.** Open the role picker in [Team Access](site/examples/TeamAccess.tsx), then try the [standalone Select](site/examples/Select.tsx). They share a popup, keyboard controls, and a checkmark for the current value.
 - **Change the feel.** Compare three presets, resize a preview, or tune spacing, corners, shadows, color, and motion independently. Copy the resulting CSS from the Tokens page.
 - **Bring your own data.** The [chat](site/examples/AIChat.tsx) and [task](site/examples/AITask.tsx) demos run locally. Your application controls messages, files, progress, cancellation, and permissions.
+
+Open **Cases** to try a complete [issue tracker, workflow builder or palette assistant](docs/README.md#product-cases). Each includes its local source and links to the controls it uses.
 
 This is a design preview. The [roadmap](docs/roadmap.md) distinguishes working examples from proposed components and patterns. APIs may change before a stable release.
 

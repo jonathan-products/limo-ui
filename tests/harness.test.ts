@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { expect, it } from "vitest"
-import { catalog } from "../site/catalog"
+import { catalog, categories } from "../site/catalog"
 
 const sorted = (names: readonly string[]) => [...names].sort()
 
@@ -8,6 +8,10 @@ it("gives every example exactly one catalog entry and a unique route", () => {
   const files = readdirSync("site/examples").filter((file) => file.endsWith(".tsx"))
   expect(sorted(catalog.map(({ id }) => id + ".tsx"))).toEqual(sorted(files))
   expect(new Set(catalog.map(({ url }) => url)).size).toBe(catalog.length)
+  for (const item of catalog) {
+    expect(categories.slice(1), item.id).toContain(item.category)
+    expect(item.props, item.id).toBeTruthy()
+  }
 })
 
 it("includes every library stylesheet exactly once in the packed CSS entry", () => {

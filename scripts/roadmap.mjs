@@ -29,6 +29,8 @@ try {
     "",
     "The interactive version lives under Roadmap in the playground. Update the catalog and roadmap data, then run `npm run roadmap` to refresh this document.",
     "",
+    "The [product case roadmap](README.md#product-cases) tracks complete workflows separately from this component inventory.",
+    "",
     "See the [component research](component-research.md) for the comparison with ten reference sites and the first implementation briefs.",
   ]
   const content = phases.flatMap((name, i) => {
