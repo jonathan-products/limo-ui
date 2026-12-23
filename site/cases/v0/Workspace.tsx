@@ -11,6 +11,7 @@ import {
 } from "@limo-ui/react"
 import { ArrowRight, FileCode2 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { useV0 } from "./locale"
 import { Dashboard } from "./Dashboard"
 import { type Builder } from "./builder"
 import { changes, parseDesign, type Revision } from "./model"
@@ -21,6 +22,7 @@ const sources = import.meta.glob<string>(["./Dashboard.tsx", "./dashboard.css", 
 })
 
 function EditDesign({ state }: { state: Builder }) {
+  const { t, display, locale } = useV0()
   const [open, setOpen] = useState(false)
   const [text, write] = useState("")
   const [error, report] = useState("")
@@ -34,7 +36,7 @@ function EditDesign({ state }: { state: Builder }) {
   }
   return (
     <Dialog
-      title={"Edit design.json · " + state.shown.id}
+      title={(locale === "zh-CN" ? "编辑 design.json · " : "Edit design.json · ") + state.shown.id}
       open={open}
       onOpenChange={(value) => {
         if (value) {
@@ -45,12 +47,12 @@ function EditDesign({ state }: { state: Builder }) {
       }}
       trigger={
         <Button size="sm" variant="secondary" disabled={!!state.build}>
-          Edit design
+          {t("Edit design")}
         </Button>
       }
     >
       <div className="vb-edit">
-        <Field label="Design JSON">
+        <Field label={t("Design JSON")}>
           <Textarea
             rows={10}
             value={text}
@@ -63,17 +65,19 @@ function EditDesign({ state }: { state: Builder }) {
           />
         </Field>
         {error ? (
-          <p role="alert">{error}</p>
+          <p role="alert">{display(error)}</p>
         ) : (
           <p>
-            Choose blue, teal, orange or violet, line or bars, and 7, 14 or 30 days. Save as a new version.
+            {t(
+              "Choose blue, teal, orange or violet, line or bars, and 7, 14 or 30 days. Save as a new version.",
+            )}
           </p>
         )}
         <div className="vb-row">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
-          <Button onClick={save}>Save version</Button>
+          <Button onClick={save}>{t("Save version")}</Button>
         </div>
       </div>
     </Dialog>
@@ -82,6 +86,7 @@ function EditDesign({ state }: { state: Builder }) {
 
 // Share the site's lazy raw modules. Discard late results after navigation.
 function useSources(file: string) {
+  const { locale } = useV0()
   const [loaded, setLoaded] = useState<Record<string, string | null>>({})
   const path = "./" + file
   const content = loaded[path]
@@ -106,7 +111,10 @@ function useSources(file: string) {
       : {
           ...meta,
           kind: "text",
-          content: value === null ? "Could not load " + name : "Loading " + name + "…",
+          content:
+            value === null
+              ? (locale === "zh-CN" ? "无法加载 " : "Could not load ") + name
+              : (locale === "zh-CN" ? "正在加载 " : "Loading ") + name + "…",
         }
   })
   return { files, failed: content === null }
@@ -121,6 +129,7 @@ export function Files({
   file: string
   choose: (name: string) => void
 }) {
+  const { t, locale } = useV0()
   const { shown, versions } = state
   const base = versions.find((item) => item.id === shown.base)
   const source = useSources(file)
@@ -138,32 +147,35 @@ export function Files({
     <div className="vb-files">
       <h3 className="vb-row">
         <FileCode2 size={17} />
-        Project files · {shown.id}
+        {t("Project files")} · {shown.id}
       </h3>
-      <p>The preview passes design.json to Dashboard. Filters in the running app are temporary.</p>
+      <p>{t("The preview passes design.json to Dashboard. Filters in the running app are temporary.")}</p>
       <div className="vb-browser">
         <FileTree
-          label="Source files"
+          label={t("Source files")}
+          typeLabels={locale === "zh-CN" ? { file: "文件", directory: "文件夹" } : undefined}
           entries={files.map((item) => ({ kind: "file", name: item.title, id: item.id }))}
           selectedId={file}
           onSelectedChange={choose}
         />
         <div className="vb-document">
           <ArtifactPanel
-            label="Project files"
+            label={t("Project files")}
             value={file}
             onValueChange={choose}
             artifacts={files.map((item) => ({ ...item, filename: item.title }))}
           />
           {source.failed && (
             <p role="alert">
-              File unavailable. Your versions are intact. Select design.json to keep editing.
+              {t("File unavailable. Your versions are intact. Select design.json to keep editing.")}
             </p>
           )}
           {file === "design.json" && (
             <>
               <div className="vb-row vb-edit-row">
-                <strong>{base ? "Changes from " + base.id : "Initial design"}</strong>
+                <strong>
+                  {base ? (locale === "zh-CN" ? "基于 " : "Changes from ") + base.id : t("Initial design")}
+                </strong>
                 <EditDesign state={state} />
               </div>
               {base && <Differences base={base} shown={shown} />}
@@ -176,6 +188,7 @@ export function Files({
 }
 
 function Differences({ base, shown }: { base: Revision; shown: Revision }) {
+  const { t, display, diffValue } = useV0()
   const differences = changes(base.design, shown.design)
   return (
     <>
@@ -183,20 +196,25 @@ function Differences({ base, shown }: { base: Revision; shown: Revision }) {
         {differences.length ? (
           differences.map(({ label, before, after }) => (
             <div key={label}>
-              <strong>{label}</strong>
-              <span data-accent={label === "Accent" ? base.design.accent : undefined}>{before}</span>
-              <ArrowRight size={14} aria-label="to" />
-              <b data-accent={label === "Accent" ? shown.design.accent : undefined}>{after}</b>
+              <strong>{display(label)}</strong>
+              <span data-accent={label === "Accent" ? base.design.accent : undefined}>
+                {diffValue(label, before)}
+              </span>
+              <ArrowRight size={14} aria-label={t("to")} />
+              <b data-accent={label === "Accent" ? shown.design.accent : undefined}>
+                {diffValue(label, after)}
+              </b>
             </div>
           ))
         ) : (
-          <p>Both versions have the same design.</p>
+          <p>{t("Both versions have the same design.")}</p>
         )}
       </div>
     </>
   )
 }
 function Compare({ base, shown }: { base: Revision; shown: Revision }) {
+  const { t, display } = useV0()
   const [reset, refresh] = useState(0)
   const [side, setSide] = useState("after")
   const activePreview = useRef<HTMLDivElement>(null)
@@ -204,14 +222,14 @@ function Compare({ base, shown }: { base: Revision; shown: Revision }) {
   return (
     <>
       <div className="vb-row vb-reset">
-        Filters are temporary.
+        {t("Filters are temporary.")}
         <Button size="sm" variant="ghost" onClick={() => refresh(reset + 1)}>
-          Reset filters
+          {t("Reset filters")}
         </Button>
       </div>
       <Segmented
         className="vb-sides"
-        aria-label="Comparison preview"
+        aria-label={t("Comparison preview")}
         value={side}
         onValueChange={setSide}
         onBlur={({ currentTarget, relatedTarget }) => {
@@ -219,22 +237,22 @@ function Compare({ base, shown }: { base: Revision; shown: Revision }) {
           if (!relatedTarget && !currentTarget.offsetHeight) activePreview.current?.focus()
         }}
         options={[
-          { value: "before", label: "Before " + base.id },
-          { value: "after", label: "After " + shown.id },
+          { value: "before", label: t("Before") + " " + base.id },
+          { value: "after", label: t("After") + " " + shown.id },
         ]}
       />
       <div className="vb-pair" key={reset} data-side={side}>
         {[base, shown].map((item) => (
           <div key={item.id}>
             <h4>
-              {item.id} · {item.design.title}
+              {item.id} · {display(item.design.title)}
             </h4>
             <div
               ref={item === selected ? activePreview : undefined}
               className="vb-sample"
               tabIndex={0}
               role="region"
-              aria-label={"Compare " + item.id}
+              aria-label={t("Compare") + " " + item.id}
               onFocusCapture={() => setSide(item === base ? "before" : "after")}
             >
               <Dashboard design={item.design} />
@@ -247,45 +265,50 @@ function Compare({ base, shown }: { base: Revision; shown: Revision }) {
 }
 
 export function History({ state, restore }: { state: Builder; restore: () => void }) {
+  const { t, summary, locale } = useV0()
   const { versions, latest, shown, select, build } = state
   const [against, setAgainst] = useState("")
   const others = versions.filter((v) => v !== shown)
   const base = others.find((v) => v.id === against) ?? others.at(-1)!
   return (
     <div className="vb-history">
-      <h3>Version history</h3>
+      <h3>{t("Version history")}</h3>
       <div className="vb-revisions">
         <div>
           <ArtifactVersionHistory
-            label="Version history"
+            label={t("Version history")}
             currentId={latest.id}
             value={shown.id}
             versions={[...versions].reverse().map((item) => ({
               id: item.id,
-              title: item === latest ? item.id + " · Current" : item.id,
+              title: item === latest ? item.id + " · " + t("Current") : item.id,
               timestamp: "",
               body: (
                 <div className="vb-description">
                   <strong>
-                    {item.base ? "From " + item.base + " · " : "Original · "}
-                    {item.prompt}
+                    {item.base
+                      ? (locale === "zh-CN" ? "基于 " : "From ") + item.base + " · "
+                      : locale === "zh-CN"
+                        ? "原始 · "
+                        : "Original · "}
+                    {summary(item.prompt)}
                   </strong>
-                  <p>{item.summary}</p>
+                  <p>{summary(item.summary)}</p>
                 </div>
               ),
             }))}
             onValueChange={select}
             onRestore={build ? undefined : restore}
           />
-          {build && <p>Finish or discard the request in chat to restore a version.</p>}
+          {build && <p>{t("Finish or discard the request in chat to restore a version.")}</p>}
         </div>
         <div>
           <div className="vb-compare vb-row">
             <label>
-              Compare{" "}
+              {t("Compare")}{" "}
               <select
                 value={base.id}
-                aria-label="Compare from"
+                aria-label={t("Compare from")}
                 onChange={(e) => setAgainst(e.target.value)}
               >
                 {others.map((item) => (
@@ -300,7 +323,7 @@ export function History({ state, restore }: { state: Builder; restore: () => voi
       </div>
       <Compare key={base.id + shown.id} base={base} shown={shown} />
       <Button variant="secondary" size="sm" onClick={() => select(base.id)}>
-        Inspect {base.id}
+        {t("Inspect")} {base.id}
       </Button>
     </div>
   )

@@ -1,3 +1,5 @@
+import { useLocale, type Locale } from "../../i18n"
+import { LinearLocale, useLinearLocale } from "./locale"
 import { AppShell, CommandPalette } from "@limo-ui/react"
 import { CheckCircle, Pencil, Plus, Star, UserCheck, ListFilter } from "lucide-react"
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
@@ -28,7 +30,8 @@ import "./relay-actions.css"
 
 interface BatchUndo {
   previous: Issue[]
-  message: string
+  count: number
+  action: BatchAction
   checked: string[]
   view: View
   query: string
@@ -36,7 +39,17 @@ interface BatchUndo {
   order: (typeof orders)[number]
 }
 
-export function LinearCase() {
+export function LinearCase({ locale }: { locale?: Locale } = {}) {
+  const site = useLocale()
+  return (
+    <LinearLocale.Provider value={locale ?? site.locale}>
+      <LinearWorkspace />
+    </LinearLocale.Provider>
+  )
+}
+
+function LinearWorkspace() {
+  const { locale, t, text, field } = useLinearLocale()
   const [issues, setIssues] = useState(initialIssues)
   const [view, setView] = useState<View>("All issues")
   const [query, setQuery] = useState("")
@@ -55,8 +68,8 @@ export function LinearCase() {
   const [editing, setEditing] = useState(false)
   const [comments, setComments] = useState<Record<string, string>>({})
   const rows = useMemo(
-    () => results(issues, view, query, filters, order),
-    [issues, view, query, filters, order],
+    () => results(issues, view, query, filters, order, locale),
+    [issues, view, query, filters, order, locale],
   )
   const checked = rows.filter((row) => batch?.includes(row.id))
   const current = selection === undefined ? rows[0] : issues.find((issue) => issue.id === selection)
@@ -89,7 +102,6 @@ export function LinearCase() {
     if (!canApply(checked, action)) return
     const next = applyBatch(issues, checked, action, Date.now())
     const count = next.filter((item, i) => item !== issues[i]).length
-    const verb = action === "assign" ? "assigned to you" : "completed"
     setUndo({
       previous: issues,
       checked: checked.map((issue) => issue.id),
@@ -97,7 +109,8 @@ export function LinearCase() {
       query,
       filters,
       order,
-      message: count + " issue" + (count === 1 ? "" : "s") + " " + verb,
+      count,
+      action,
     })
     setIssues(next)
     setBatch(null)
@@ -277,21 +290,26 @@ export function LinearCase() {
   }
 
   const actions = [
-    { id: "create", label: "Create issue", shortcut: "C", icon: <Plus />, onSelect: () => start() },
-    { id: "clear", label: "Clear search and filters", icon: <ListFilter />, onSelect: () => change(view) },
+    { id: "create", label: t("Create issue"), shortcut: "C", icon: <Plus />, onSelect: () => start() },
+    {
+      id: "clear",
+      label: t("Clear search and filters"),
+      icon: <ListFilter />,
+      onSelect: () => change(view),
+    },
   ]
   const contextual = batch
     ? [
         {
           id: "bulk-assign",
-          label: "Assign selected to me",
+          label: t("Assign selected to me"),
           icon: <UserCheck />,
           disabled: !canApply(checked, "assign"),
           onSelect: () => runBatch("assign"),
         },
         {
           id: "bulk-done",
-          label: "Complete selected",
+          label: t("Complete selected"),
           icon: <CheckCircle />,
           disabled: !canApply(checked, "complete"),
           onSelect: () => runBatch("complete"),
@@ -301,7 +319,7 @@ export function LinearCase() {
       ? [
           {
             id: "edit",
-            label: "Edit issue",
+            label: t("Edit issue"),
             icon: <Pencil />,
             onSelect: () => {
               select(commandIssue.id)
@@ -310,13 +328,13 @@ export function LinearCase() {
           },
           {
             id: "finish",
-            label: commandIssue.status === "Done" ? "Reopen issue" : "Mark done",
+            label: t(commandIssue.status === "Done" ? "Reopen issue" : "Mark done"),
             icon: <CheckCircle />,
             onSelect: () => finish(commandIssue),
           },
           {
             id: "favorite",
-            label: commandIssue.favorite ? "Remove from favorites" : "Add to favorites",
+            label: t(commandIssue.favorite ? "Remove from favorites" : "Add to favorites"),
             icon: <Star />,
             onSelect: () => favorite(commandIssue),
           },
@@ -325,7 +343,7 @@ export function LinearCase() {
             : [
                 {
                   id: "assign",
-                  label: "Assign to me",
+                  label: t("Assign to me"),
                   icon: <UserCheck />,
                   onSelect: () =>
                     update(
@@ -337,13 +355,14 @@ export function LinearCase() {
         ]
       : []
   return (
-    <div className="relay-case" ref={root} onKeyDown={shortcuts}>
+    <div className="relay-case" lang={locale} ref={root} onKeyDown={shortcuts}>
       <AppShell
         contentAs="section"
+        skipLabel={t("Skip to content")}
         navigation={<Navigation jump={jump} view={view} change={change} issues={issues} />}
       >
         <div className="relay-workspace" data-open={Boolean(selection)} data-details={Boolean(current)}>
-          <section className="relay-list" aria-label="Issue browser">
+          <section className="relay-list" aria-label={t("Issue browser")}>
             <Toolbar
               multi={batch !== null}
               selectMany={() => setBatch(batch ? null : [])}
@@ -374,7 +393,17 @@ export function LinearCase() {
               batch={batch}
               setBatch={setBatch}
               run={runBatch}
-              message={undo?.message}
+              message={
+                undo
+                  ? locale === "zh-CN"
+                    ? `${undo.count} 个问题${undo.action === "assign" ? "已分配给你" : "已完成"}`
+                    : undo.count +
+                      " issue" +
+                      (undo.count === 1 ? "" : "s") +
+                      " " +
+                      (undo.action === "assign" ? "assigned to you" : "completed")
+                  : undefined
+              }
               restore={restoreBatch}
               dismiss={() => {
                 setUndo(null)
@@ -427,32 +456,39 @@ export function LinearCase() {
         open={commands}
         onOpenChange={setCommands}
         className="relay-commands"
-        title="Commands"
-        placeholder="Find an issue or run a command…"
+        title={t("Commands")}
+        empty={t("No matching commands")}
+        closeLabel={t("Close")}
+        placeholder={t("Find an issue or run a command…")}
         items={
           commands
             ? [
                 ...contextual.map((item) => ({
                   ...item,
-                  group: batch ? checked.length + " selected" : "Issue actions",
+                  group: batch
+                    ? locale === "zh-CN"
+                      ? `已选择 ${checked.length} 项`
+                      : checked.length + " selected"
+                    : t("Issue actions"),
                   shortcut: batch ? undefined : commandId,
                 })),
-                ...actions.map((item) => ({ ...item, group: "Workspace" })),
+                ...actions.map((item) => ({ ...item, group: t("Workspace") })),
                 ...issues
                   .filter((issue) => issue.favorite)
                   .concat(issues.filter((issue) => !issue.favorite))
                   .map((issue) => ({
                     id: issue.id,
-                    group: issue.favorite ? "Favorites" : "Issues",
+                    group: t(issue.favorite ? "Favorites" : "Issues"),
                     icon: <StatusMark status={issue.status} />,
-                    label: issue.id + " · " + issue.title,
-                    keywords: [issue.project],
+                    label: issue.id + " · " + field(issue, "title"),
+                    keywords: [issue.project, text(issue.project), issue.title],
                     onSelect: () => jump(issue),
                   })),
                 ...views.map((name) => ({
                   id: name,
-                  group: "Go to",
-                  label: name,
+                  group: t("Go to"),
+                  label: text(name),
+                  keywords: [name],
                   onSelect: () => change(name),
                 })),
               ]

@@ -1,3 +1,4 @@
+import { useLocale } from "./i18n"
 import { useEffect, useState } from "react"
 import { Button, Card, Checkbox, Input, Progress, Slider, Switch } from "@limo-ui/react"
 import { Check, RotateCcw } from "lucide-react"
@@ -91,20 +92,21 @@ export function useTheme() {
 export type ThemeSettings = ReturnType<typeof useTheme>
 
 export function Editor({ theme }: { theme: ThemeSettings }) {
+  const { t, text } = useLocale()
   const { values, setValues, dark } = theme
   return (
     <div className="editor">
       <div className="editor-heading">
-        Accent color{" "}
+        {t("Accent color")}{" "}
         <button className="site-btn" onClick={() => setValues(defaults)}>
-          <RotateCcw size={13} /> Reset
+          <RotateCcw size={13} /> {t("Reset")}
         </button>
       </div>
       <div className="swatches">
         {(Object.keys(accents) as (keyof typeof accents)[]).map((color) => (
           <button
             key={color}
-            aria-label={color}
+            aria-label={text(color)}
             aria-pressed={values.color === color}
             style={{ backgroundColor: accents[color][Number(dark)] }}
             onClick={() => setValues({ ...values, color })}
@@ -114,16 +116,16 @@ export function Editor({ theme }: { theme: ThemeSettings }) {
         ))}
       </div>
       <div className="feel">
-        <span>Motion feel</span>
-        <div role="group" aria-label="Motion feel">
+        <span>{t("Motion feel")}</span>
+        <div role="group" aria-label={t("Motion feel")}>
           {(Object.keys(curves) as Feel[]).map((feel) => (
             <button
               className="site-btn"
-              key={feel}
+              key={text(feel)}
               aria-pressed={values.feel === feel}
               onClick={() => setValues({ ...values, feel })}
             >
-              {feel}
+              {text(feel)}
             </button>
           ))}
         </div>
@@ -136,7 +138,7 @@ export function Editor({ theme }: { theme: ThemeSettings }) {
           onValueChange={(next) => setValues((prev) => ({ ...prev, [field]: next }))}
           label={
             <span className="editor-label">
-              {name}{" "}
+              {text(name)}{" "}
               <span>
                 {values[field]}
                 {field === "unit" ? "px" : "×"}
@@ -150,39 +152,51 @@ export function Editor({ theme }: { theme: ThemeSettings }) {
 }
 
 export function TokenStudio({ theme }: { theme: ThemeSettings }) {
+  const { t, locale } = useLocale()
   return (
     <main className="page inner-page">
-      <p className="page-kicker">Design system</p>
-      <h1>Design tokens</h1>
+      <p className="page-kicker">{t("Design system")}</p>
+      <h1>{t("Design tokens")}</h1>
       <p className="subtitle">
-        Tune the library across every preview. Your theme is saved in this browser.
+        {t("Tune the library across every preview. Your theme is saved in this browser.")}
       </p>
       <div className="split">
         <div id="token-editor">
           <Editor theme={theme} />
-          <h2 id="theme-css">Theme CSS</h2>
-          <p>Import these overrides after the Limo UI stylesheet.</p>
+          <h2 id="theme-css">{t("Theme CSS")}</h2>
+          <p>{t("Import these overrides after the Limo UI stylesheet.")}</p>
           <CodeBlock text={theme.css} label="theme.css" />
         </div>
         <div className="stage token-preview">
           <Card>
-            <h2>Notifications</h2>
-            <Input type="email" aria-label="Email" placeholder="Your email address" />
-            <Checkbox label="Product announcements" defaultChecked />
-            <Switch label="Weekly summary" defaultChecked />
-            <Progress label="Storage · 65%" value={65} />
-            <Button onClick={theme.toggle}>Preview {theme.dark ? "light" : "dark"} theme</Button>
+            <h2>{t("Notifications")}</h2>
+            <Input type="email" aria-label={t("Email")} placeholder={t("Your email address")} />
+            <Checkbox label={t("Product announcements")} defaultChecked />
+            <Switch label={t("Weekly summary")} defaultChecked />
+            <Progress label={t("Storage · 65%")} value={65} />
+            <Button onClick={theme.toggle}>
+              {t(theme.dark ? "Preview light theme" : "Preview dark theme")}
+            </Button>
           </Card>
         </div>
       </div>
-      <h2 id="token-layers">Token layers</h2>
+      <h2 id="token-layers">{t("Token layers")}</h2>
       <p>
-        Set a primitive like <code>--limo-unit</code> to change the scale, a semantic role like{" "}
-        <code>--limo-surface</code> to restyle panels, or a component variable like{" "}
-        <code>--limo-button-radius</code> for a single control.
+        {locale === "zh-CN" ? (
+          <>
+            通过 <code>--limo-unit</code> 等基础令牌修改整体尺寸，通过 <code>--limo-surface</code>{" "}
+            等语义令牌调整面板样式，也可使用 <code>--limo-button-radius</code> 等组件变量调整单个控件。
+          </>
+        ) : (
+          <>
+            Set a primitive like <code>--limo-unit</code> to change the scale, a semantic role like{" "}
+            <code>--limo-surface</code> to restyle panels, or a component variable like{" "}
+            <code>--limo-button-radius</code> for a single control.
+          </>
+        )}
       </p>
       <CodeBlock
-        label="Overrides"
+        label={t("Overrides")}
         text={
           ":root {\n  --limo-unit: 4px;\n  --limo-surface: var(--limo-white);\n}\n\n.toolbar {\n  --limo-button-radius: 999px;\n}"
         }

@@ -22,6 +22,7 @@ import {
   type Scope,
   type Thread,
 } from "./desk"
+import { useQuarry } from "./locale"
 import { Report } from "./Report"
 import { Sources } from "./Sources"
 import "./perplexity.css"
@@ -37,9 +38,12 @@ function History({
   choose: (id: number) => void
   create: () => void
 }) {
+  const { t, display } = useQuarry()
   const [filter, setFilter] = useState("")
   const nav = useRef<HTMLElement>(null)
-  const rows = threads.filter((thread) => thread.title.toLowerCase().includes(filter.toLowerCase().trim()))
+  const rows = threads.filter((thread) =>
+    (thread.title + " " + display(thread.title)).toLowerCase().includes(filter.toLowerCase().trim()),
+  )
   useRowSelection(nav, "[aria-current]", String(id), rows)
   return (
     <div className="quarry-history">
@@ -49,21 +53,21 @@ function History({
       </div>
       <Button variant="secondary" onClick={create}>
         <Plus size={16} />
-        New research
+        {t("New research")}
       </Button>
-      <nav aria-label="Research history">
+      <nav aria-label={t("Research history")}>
         <div className="quarry-search">
           <Search size={15} />
           <Input
             type="search"
             maxLength={320}
-            placeholder="Search history"
-            aria-label="Search history"
+            placeholder={t("Search history")}
+            aria-label={t("Search history")}
             value={filter}
             onValueChange={setFilter}
           />
         </div>
-        <h2>Recent research</h2>
+        <h2>{t("Recent research")}</h2>
         <section ref={nav}>
           {rows.map((row) => (
             <button
@@ -71,21 +75,21 @@ function History({
               aria-current={row.id === id ? "page" : undefined}
               onClick={() => choose(row.id)}
             >
-              <span title={row.title}>{row.title}</span>
+              <span title={display(row.title)}>{display(row.title)}</span>
               {pending(row.turns.at(-1)) && (
-                <small>{row.turns.at(-1)?.paused ? "Paused" : "Running"}</small>
+                <small>{row.turns.at(-1)?.paused ? t("Paused") : t("Running")}</small>
               )}
             </button>
           ))}
-          {!rows.length && <p role="status">No matching threads</p>}
+          {!rows.length && <p role="status">{t("No matching threads")}</p>}
         </section>
       </nav>
       <div className="quarry-foot">
         <Telescope size={18} />
         <div>
-          <strong>Local simulation</strong>
+          <strong>{t("Local simulation")}</strong>
           <br />
-          Perplexity-inspired
+          {t("Perplexity-inspired")}
         </div>
       </div>
     </div>
@@ -103,8 +107,9 @@ function Composer({
   update: (next: Thread) => void
   ask: (text: string) => void
 }) {
+  const { t } = useQuarry()
   const busy = pending(thread.turns.at(-1))
-  const label = thread.turns.length ? "Ask a follow-up" : "Start research"
+  const label = thread.turns.length ? t("Ask a follow-up") : t("Start research")
   return (
     <form
       className="quarry-compose"
@@ -117,9 +122,9 @@ function Composer({
         ref={input}
         rows={1}
         maxLength={320}
-        aria-label="Research question"
+        aria-label={t("Research question")}
         value={thread.draft}
-        placeholder={busy ? "Draft your next question…" : label + "…"}
+        placeholder={busy ? t("Draft your next question…") : label + "…"}
         onValueChange={(draft) => update({ ...thread, draft })}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -132,8 +137,8 @@ function Composer({
         <SlidersHorizontal size={15} />
         <Select
           size="sm"
-          aria-label="Search scope"
-          options={scopes.map((value) => ({ value, label: value }))}
+          aria-label={t("Search scope")}
+          options={scopes.map((value) => ({ value, label: t(value) }))}
           value={thread.scope}
           onValueChange={(scope) => update({ ...thread, scope: scope as Scope })}
         />
@@ -152,6 +157,7 @@ function Composer({
 }
 
 export function PerplexityCase() {
+  const { t, display } = useQuarry()
   const [threads, setThreads] = useState(initial)
   const [id, setId] = useState(0)
   const [panel, setPanel] = useState(true)
@@ -281,7 +287,7 @@ export function PerplexityCase() {
             size="sm"
             iconOnly
             className="quarry-menu"
-            aria-label="Open history"
+            aria-label={t("Open history")}
             onClick={(e) => {
               destination.current = e.currentTarget
               setOverlay("history")
@@ -289,18 +295,18 @@ export function PerplexityCase() {
           >
             <Menu size={17} />
           </Button>
-          <span>Research</span>
+          <span>{t("Research")}</span>
           <span className="quarry-path">/</span>
-          <strong>{thread.title}</strong>
+          <strong>{display(thread.title)}</strong>
           <Button
             variant="ghost"
             size="sm"
             ref={showSources}
-            aria-label="Show sources"
+            aria-label={t("Show sources")}
             onClick={(e) => inspect(thread.selected, thread.source, e.currentTarget)}
           >
             <BookOpenText size={16} />
-            <span>Sources</span>
+            <span>{t("Sources")}</span>
           </Button>
         </header>
         <div
@@ -308,17 +314,17 @@ export function PerplexityCase() {
           ref={scroll}
           tabIndex={0}
           role="region"
-          aria-label="Research answers"
+          aria-label={t("Research answers")}
         >
           <div className="quarry-paper" key={id}>
             {!latest && (
               <section className="quarry-welcome">
                 <Telescope size={34} />
-                <h2>What would you like to explore?</h2>
-                <p>Search five fictional records from an eight-person design team’s AI pilot.</p>
+                <h2>{t("What would you like to explore?")}</h2>
+                <p>{t("Search five fictional records from an eight-person design team’s AI pilot.")}</p>
                 {questions.map((q) => (
                   <button key={q} onClick={() => ask(q)}>
-                    {q}
+                    {display(q)}
                     <Plus size={16} />
                   </button>
                 ))}
@@ -360,7 +366,7 @@ export function PerplexityCase() {
         </div>
         <div className="quarry-dock">
           <Composer thread={thread} input={input} update={update} ask={(text) => ask(text, false)} />
-          <p>Local simulation · Fictional sources only</p>
+          <p>{t("Local simulation · Fictional sources only")}</p>
         </div>
       </div>
       {panel && (
@@ -383,7 +389,7 @@ export function PerplexityCase() {
       )}
       <Drawer
         className="quarry-sheet"
-        title="Research history"
+        title={t("Research history")}
         open={overlay === "history"}
         side="left"
         finalFocus={destination}
@@ -398,7 +404,7 @@ export function PerplexityCase() {
       </Drawer>
       <Drawer
         className="quarry-sheet"
-        title="Source library"
+        title={t("Source library")}
         open={overlay === "sources"}
         finalFocus={destination}
         onOpenChange={(open) => {

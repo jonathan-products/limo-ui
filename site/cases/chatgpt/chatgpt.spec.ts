@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/#/cases/chatgpt")
+  await page.goto("/?lang=en#/cases/chatgpt")
   await expect(page.getByRole("log")).toBeVisible()
   await page.evaluate(async () => {
     await document.fonts.ready
@@ -331,4 +331,45 @@ test("switching mid-stream keeps the stopped reply and tool evidence with its or
   await page.clock.runFor(500)
   await expect(page.getByRole("region", { name: "Tool calls" })).toContainText("Cancelled")
   await page.screenshot({ animations: "disabled", path: info.outputPath("switch-stopped.png") })
+})
+
+test("switches to Chinese without losing the selected conversation, draft, or code", async ({ page }) => {
+  await page.getByRole("button", { name: "Code", exact: true }).click()
+  const code = await page.locator(".folio-result code").innerText()
+  const input = page.getByRole("textbox", { name: "Message" })
+  await input.fill("My unsent draft")
+  await page.getByRole("combobox", { name: "Language" }).selectOption("zh-CN")
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN")
+  await expect(page.getByRole("heading", { name: "海岸配色", exact: true })).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "消息" })).toHaveValue("My unsent draft")
+  await expect(page.locator(".folio-result code")).toHaveText(code)
+  await expect(page.getByRole("button", { name: "已使用 2 个工具", exact: true })).toBeVisible()
+  await expect(
+    page.getByText("标题采用深蓝色，页面背景使用雾蓝色，并用珊瑚色突出地图上的地点标记。", {
+      exact: false,
+    }),
+  ).toBeVisible()
+  await expect(page.getByRole("button", { name: "海岸笔记", exact: true })).toBeVisible()
+  await page.getByRole("combobox", { name: "语言" }).selectOption("en")
+  await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("My unsent draft")
+  await expect(page.locator(".folio-result code")).toHaveText(code)
+})
+
+test("Chinese suggestions generate the intended palette and local attachment errors", async ({ page }) => {
+  await page.goto("/?lang=zh-CN#/cases/chatgpt")
+  await page.getByRole("button", { name: "新对话", exact: true }).click()
+  await expect(page.getByRole("heading", { name: "我们今天设计些什么？" })).toBeVisible()
+  await page
+    .getByLabel("配色文件")
+    .setInputFiles({ name: "invalid.txt", mimeType: "text/plain", buffer: Buffer.from("none") })
+  await expect(page.getByRole("alert")).toContainText("请包含六位十六进制颜色值")
+  await page.getByRole("button", { name: "关闭错误提示" }).click()
+  await page.getByRole("button", { name: "暮色海报系列" }).click()
+  const draft = page.getByRole("textbox", { name: "消息" })
+  await expect(draft).toHaveValue("让暮色音乐会海报更有亲密氛围。")
+  await draft.press("Enter")
+  await expect(page.getByText("在深紫色背景上叠加淡丁香色标题", { exact: false })).toBeVisible({
+    timeout: 10000,
+  })
+  await expect(page.getByRole("group", { name: "复制颜色" })).toContainText("#292345")
 })
