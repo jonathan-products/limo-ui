@@ -1,6 +1,16 @@
+import { LimoLocaleProvider } from "@limo-ui/react"
 import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import { expect, it, vi, afterEach } from "vitest"
 import { MulticaCase } from "./MulticaCase"
+
+function Workspace({ locale = "en" }: { locale?: "en" | "zh-CN" }) {
+  return (
+    <LimoLocaleProvider locale={locale}>
+      <MulticaCase locale={locale} />
+    </LimoLocaleProvider>
+  )
+}
+
 const button = (name: string | RegExp) => screen.getByRole("button", { name })
 const click = (name: string | RegExp) => fireEvent.click(button(name))
 const drawer = () => within(screen.getByRole("dialog"))
@@ -96,37 +106,42 @@ it("decides in the inbox and keeps that decision in the log", async () => {
   expect(button(/^Run 12 /)).toHaveTextContent("Queued")
 })
 it("keeps typed issue data, draft, filter, selection and paused work across locale changes", () => {
-  const view = render(<MulticaCase />)
+  const view = render(<Workspace />)
   click("New issue")
   fireEvent.change(screen.getByRole("textbox", { name: "Issue title" }), { target: { value: "Checkout" } })
-  view.rerender(<MulticaCase locale="zh-CN" />)
+  view.rerender(<Workspace locale="zh-CN" />)
   expect(screen.getByRole("textbox", { name: "任务标题" })).toHaveValue("Checkout")
   click("创建任务")
   expect(button(/^TD-215/)).toHaveTextContent("Checkout")
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "TD-212" } })
   click(/^TD-212/)
   click("暂停任务")
-  view.rerender(<MulticaCase locale="en" />)
+  view.rerender(<Workspace locale="en" />)
   expect(button("Resume task")).toBeVisible()
   expect(drawer().getByText("Polish the express checkout sheet")).toBeVisible()
   click("Close issue")
   expect(screen.getByRole("searchbox")).toHaveValue("TD-212")
 })
 it("keeps the trace query, focused stage and timing across language changes", () => {
-  const { rerender } = render(<MulticaCase />)
+  const { rerender } = render(<Workspace />)
   click(/^TD-208/)
+  const summary = drawer().getByText("Read issue context", { selector: "summary" })
+  fireEvent.click(summary)
   const search = drawer().getByRole("searchbox", { name: "Filter spans" })
   fireEvent.change(search, { target: { value: "complete" } })
   const stage = drawer().getByRole("button", { name: "Draft acceptance plan Complete" })
   act(() => stage.focus())
-  rerender(<MulticaCase locale="zh-CN" />)
+  rerender(<Workspace locale="zh-CN" />)
   expect(drawer().getByLabelText("筛选阶段")).toHaveValue("complete")
+  expect(summary).toHaveTextContent("读取任务背景")
+  expect(summary.closest("details")).toHaveAttribute("open")
+  expect(drawer().getByRole("columnheader", { name: "原行号" })).toBeInTheDocument()
   expect(stage).toHaveFocus()
   expect(stage).toHaveAccessibleName("起草验收方案 已完成")
-  expect(stage).toHaveAccessibleDescription("开始于 10 s，耗时 10 s")
+  expect(stage).toHaveAccessibleDescription("开始于 10 秒，耗时 10 秒")
   expect(drawer().getByRole("region", { name: "阶段详情" })).toHaveTextContent("起草验收方案")
   fireEvent.change(search, { target: { value: "验收方案" } })
-  rerender(<MulticaCase />)
+  rerender(<Workspace />)
   expect(search).toHaveValue("验收方案")
   expect(drawer().getByText("1 of 3 spans")).toBeVisible()
   expect(stage).toHaveAttribute("aria-pressed", "true")
@@ -135,7 +150,7 @@ it("keeps the trace query, focused stage and timing across language changes", ()
 })
 it("localizes the review, stage filter and recovery plan while preserving the run", () => {
   vi.useFakeTimers()
-  render(<MulticaCase locale="zh-CN" />)
+  render(<Workspace locale="zh-CN" />)
   click(/^TD-208/)
   click("驳回并重做")
   act(() => vi.advanceTimersByTime(60000))

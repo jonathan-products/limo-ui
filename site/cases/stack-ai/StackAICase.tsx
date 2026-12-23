@@ -15,9 +15,12 @@ import {
   type Run,
   type Step,
 } from "./workflow"
+import { StackLocale, useStackLocale, translatedGraph } from "./locale"
+import type { Locale } from "../../i18n"
 import "./stack-ai.css"
 
 function useWorkflow() {
+  const { locale, t, step: localized } = useStackLocale()
   const [graph, setGraph] = useState(initial)
   const [run, setRun] = useState<Run>()
   const [selected, setSelected] = useState("digest")
@@ -50,7 +53,14 @@ function useWorkflow() {
   function add(kind: Kind, copy?: Step) {
     const step = newStep(graph, kind, ++serial.current)
     const node = copy
-      ? { ...step, label: (copy.label + " copy").slice(0, 50), text: copy.text, format: copy.format }
+      ? {
+          ...step,
+          label: (localized(copy).label + t(" copy")).slice(0, 50),
+          text: localized(copy).text,
+          format: copy.format,
+          labelEdited: true,
+          textEdited: true,
+        }
       : step
     const edges = copy
       ? graph.edges.filter((e) => e.to === copy.id).map((e) => ({ ...e, to: node.id }))
@@ -59,14 +69,28 @@ function useWorkflow() {
     choose(node.id)
   }
   function start(target?: string) {
-    setRun(begin(graph, target))
+    setRun({ ...begin(translatedGraph(graph, locale), target), locale })
     show("results")
   }
   function toggle() {
     if (running) {
       setRun((latest) => (latest ? { ...latest, stopped: true } : latest))
     } else if (run?.error) {
-      setRun({ ...begin(graph, run.target), index: run.index, outputs: run.outputs })
+      setRun({
+        ...begin(
+          {
+            ...run.graph,
+            nodes: run.graph.nodes.map((n) => ({
+              ...n,
+              fail: graph.nodes.find((current) => current.id === n.id)?.fail,
+            })),
+          },
+          run.target,
+        ),
+        locale: run.locale,
+        index: run.index,
+        outputs: run.outputs,
+      })
     } else start()
     show("results")
   }
@@ -95,11 +119,14 @@ const descriptions = {
   output: "Collect a brief or checklist",
 }
 function Library({ add, running }: { add: (kind: Kind) => void; running: boolean }) {
+  const { t, text } = useStackLocale()
   const [query, search] = useState("")
   const [open, setOpen] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const choices = (Object.keys(kinds) as Kind[]).filter((k) =>
-    (kinds[k] + " " + descriptions[k]).toLowerCase().includes(query.toLowerCase().trim()),
+    (kinds[k] + " " + descriptions[k] + " " + text(kinds[k]) + " " + text(descriptions[k]))
+      .toLowerCase()
+      .includes(query.toLowerCase().trim()),
   )
   function select(kind: Kind) {
     add(kind)
@@ -122,13 +149,13 @@ function Library({ add, running }: { add: (kind: Kind) => void; running: boolean
         setOpen(value)
       }}
       initialFocus={input}
-      title="Add a node"
+      title={t("Add a node")}
       className="sa-library"
       align="end"
       trigger={
         <Button variant="secondary" disabled={running}>
           <Plus size={16} />
-          Add node
+          {t("Add node")}
         </Button>
       }
     >
@@ -137,13 +164,13 @@ function Library({ add, running }: { add: (kind: Kind) => void; running: boolean
           <Search size={15} />
           <Input
             ref={input}
-            placeholder="Search nodes"
-            aria-label="Search nodes"
+            placeholder={t("Search nodes")}
+            aria-label={t("Search nodes")}
             value={query}
             onValueChange={search}
           />
         </div>
-        <div role="menu" aria-label="Node types">
+        <div role="menu" aria-label={t("Node types")}>
           {choices.map((kind) => {
             const Icon = icons[kind]
             return (
@@ -151,22 +178,22 @@ function Library({ add, running }: { add: (kind: Kind) => void; running: boolean
                 type="button"
                 role="menuitem"
                 key={kind}
-                aria-label={kinds[kind]}
+                aria-label={text(kinds[kind])}
                 onClick={() => select(kind)}
               >
                 <span className="sa-icon" data-kind={kind}>
                   <Icon size={18} />
                 </span>
                 <span>
-                  <strong>{kinds[kind]}</strong>
-                  <small>{descriptions[kind]}</small>
+                  <strong>{text(kinds[kind])}</strong>
+                  <small>{text(descriptions[kind])}</small>
                 </span>
                 <Plus size={15} />
               </button>
             )
           })}
         </div>
-        {!choices.length && <p role="status">No matching nodes. Try “text” or “AI”.</p>}
+        {!choices.length && <p role="status">{t("No matching nodes. Try “text” or “AI”.")}</p>}
       </div>
     </Popover>
   )
@@ -177,6 +204,7 @@ function RunStatus({
   running,
   current,
 }: Pick<ReturnType<typeof useWorkflow>, "run" | "running" | "current">) {
+  const { t } = useStackLocale()
   const status = running
     ? "running"
     : run?.error
@@ -187,11 +215,11 @@ function RunStatus({
           ? "complete"
           : "idle"
   const label = {
-    running: "Running · " + current?.label,
-    error: "Run failed · " + current?.label,
-    stopped: "Run stopped",
-    complete: "Run complete",
-    idle: "Ready to run",
+    running: t("Running · ") + current?.label,
+    error: t("Run failed · ") + current?.label,
+    stopped: t("Run stopped"),
+    complete: t("Run complete"),
+    idle: t("Ready to run"),
   }[status]
   return (
     <span className="sa-row" role="status" data-state={status}>
@@ -201,7 +229,16 @@ function RunStatus({
   )
 }
 
-export function StackAICase() {
+export function StackAICase({ locale }: { locale?: Locale } = {}) {
+  return (
+    <StackLocale locale={locale}>
+      <Builder />
+    </StackLocale>
+  )
+}
+
+function Builder() {
+  const { t, locale } = useStackLocale()
   const { node, add, toggle, current, setGraph, start, setSelected, ...state } = useWorkflow()
   const root = useRef<HTMLElement>(null)
   const [inspect, setInspect] = useState(false)
@@ -223,16 +260,16 @@ export function StackAICase() {
   }
   const Trigger = running ? Square : run?.error ? RotateCw : Play
   return (
-    <section ref={root} className="stack-ai-case" aria-label="Workflow builder" data-inspect={inspect}>
+    <section ref={root} className="stack-ai-case" aria-label={t("Workflow builder")} data-inspect={inspect}>
       <header className="sa-header sa-row">
         <div className="sa-brand sa-row">
           <span className="sa-mark">
             <Workflow size={20} />
           </span>
-          <h2>Feedback digest</h2>
+          <h2>{t("Feedback digest")}</h2>
           <span className="sa-local">
             <FlaskConical size={13} />
-            Sandbox
+            {t("Sandbox")}
           </span>
         </div>
         <div className="sa-row sa-actions">
@@ -252,7 +289,7 @@ export function StackAICase() {
             variant={running ? "secondary" : "accent"}
           >
             <Trigger size={14} fill={run?.error ? "none" : "currentColor"} />
-            {running ? "Stop run" : run?.error ? "Retry" : "Run workflow"}
+            {t(running ? "Stop run" : run?.error ? "Retry" : "Run workflow")}
           </Button>
         </div>
       </header>
@@ -284,18 +321,20 @@ export function StackAICase() {
       <footer className="sa-row sa-bottom">
         <RunStatus run={run} running={running} current={current} />
         <span className="sa-count">
-          {graph.nodes.length} nodes · {graph.edges.length} connections
+          {locale === "zh-CN"
+            ? `${graph.nodes.length} 个节点 · ${graph.edges.length} 条连接`
+            : `${graph.nodes.length} nodes · ${graph.edges.length} connections`}
         </span>
-        <span className="sa-credit">Stack AI-inspired · Local simulation</span>
+        <span className="sa-credit">{t("Stack AI-inspired · Local simulation")}</span>
         <Button
           variant="secondary"
           size="sm"
           className="sa-jump"
-          aria-label="Show inspector"
+          aria-label={t("Show inspector")}
           onClick={() => switchView(true)}
         >
           <PanelRightOpen size={15} />
-          Inspector
+          {t("Inspector")}
         </Button>
       </footer>
     </section>

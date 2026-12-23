@@ -9,6 +9,64 @@ import { Field, Textarea } from "../controls/fields.js"
 import { CopyButton } from "../foundations/content.js"
 import { SearchField } from "../foundations/inputs.js"
 import { PromptSuggestions } from "./prompts.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
+const en = {
+  conversationHistory: "Conversation history",
+  searchConversations: "Search conversations",
+  clearSearch: "Clear search",
+  noMatchingConversations: "No matching conversations.",
+  noConversations: "No conversations yet.",
+  messageActions: "Message actions",
+  edit: "Edit",
+  retry: "Retry",
+  messageBranch: "Message branch",
+  previousBranch: "Previous branch",
+  nextBranch: "Next branch",
+  branchPosition: (current: number, total: number) => `${current} of ${total}`,
+  followUpQuestions: "Follow-up questions",
+  responseFeedback: "Response feedback",
+  helpful: "Helpful",
+  notHelpful: "Not helpful",
+  detail: "What could be better?",
+  sendFeedback: "Send feedback",
+  feedbackSent: "Feedback sent.",
+  compareResponses: "Compare responses",
+  noResponses: "No responses to compare.",
+  collaborationActivity: "Collaboration activity",
+  recipient: "to ",
+  noActivity: "No activity yet.",
+}
+type Messages = typeof en
+const messagesByLocale = {
+  en,
+  "zh-CN": {
+    conversationHistory: "对话记录",
+    searchConversations: "搜索对话",
+    clearSearch: "清除搜索",
+    noMatchingConversations: "没有匹配的对话。",
+    noConversations: "暂无对话。",
+    messageActions: "消息操作",
+    edit: "编辑",
+    retry: "重试",
+    messageBranch: "消息分支",
+    previousBranch: "上一分支",
+    nextBranch: "下一分支",
+    branchPosition: (current: number, total: number) => `第 ${current} / ${total} 个`,
+    followUpQuestions: "后续问题",
+    responseFeedback: "回复反馈",
+    helpful: "有帮助",
+    notHelpful: "没有帮助",
+    detail: "还有哪些地方可以改进？",
+    sendFeedback: "发送反馈",
+    feedbackSent: "反馈已发送。",
+    compareResponses: "比较回复",
+    noResponses: "暂无可比较的回复。",
+    collaborationActivity: "协作动态",
+    recipient: "发给 ",
+    noActivity: "暂无动态。",
+  },
+} satisfies Record<LimoLocale, Messages>
 
 export * from "./conversation-markdown.js"
 export * from "./conversation-selection.js"
@@ -26,12 +84,9 @@ export interface ConversationHistoryProps {
   label?: string
 }
 
-export function ConversationHistory({
-  items,
-  currentId,
-  onSelect,
-  label = "Conversation history",
-}: ConversationHistoryProps) {
+export function ConversationHistory({ items, currentId, onSelect, label }: ConversationHistoryProps) {
+  const { locale } = useLimoLocale()
+  const messages = messagesByLocale[locale]
   const [query, setQuery] = useState("")
   const normalized = query.trim().toLowerCase()
   const visible = items.filter((item) =>
@@ -40,9 +95,9 @@ export function ConversationHistory({
   const history = useRef<HTMLUListElement>(null)
   useRowSelection(history, "li:has([aria-current=true])", currentId, visible)
   return (
-    <nav className="limo-prompt-stack" aria-label={label}>
-      <Field label="Search conversations">
-        <SearchField value={query} onValueChange={setQuery} />
+    <nav className="limo-prompt-stack" aria-label={label ?? messages.conversationHistory}>
+      <Field label={messages.searchConversations}>
+        <SearchField clearLabel={messages.clearSearch} value={query} onValueChange={setQuery} />
       </Field>
       <AdaptiveHeight className="limo-history-results">
         {visible.length > 0 ? (
@@ -62,7 +117,9 @@ export function ConversationHistory({
             ))}
           </ul>
         ) : (
-          <div role="status">{normalized ? "No matching conversations." : "No conversations yet."}</div>
+          <div role="status">
+            {normalized ? messages.noMatchingConversations : messages.noConversations}
+          </div>
         )}
       </AdaptiveHeight>
     </nav>
@@ -78,18 +135,20 @@ export interface MessageActionsProps {
 }
 
 export function MessageActions({ copyText, copy, onEdit, onRetry, disabled }: MessageActionsProps) {
+  const { locale } = useLimoLocale()
+  const messages = messagesByLocale[locale]
   if (copyText === undefined && !onEdit && !onRetry) return null
   return (
-    <div className="limo-prompt-actions" role="group" aria-label="Message actions">
+    <div className="limo-prompt-actions" role="group" aria-label={messages.messageActions}>
       {copyText !== undefined && <CopyButton size="sm" text={copyText} copy={copy} disabled={disabled} />}
       {onEdit && (
         <Button variant="ghost" size="sm" onClick={onEdit} disabled={disabled}>
-          Edit
+          {messages.edit}
         </Button>
       )}
       {onRetry && (
         <Button variant="ghost" size="sm" onClick={onRetry} disabled={disabled}>
-          Retry
+          {messages.retry}
         </Button>
       )}
     </div>
@@ -109,6 +168,8 @@ export interface MessageBranchesProps {
 }
 
 export function MessageBranches({ branches, value, defaultValue, onValueChange }: MessageBranchesProps) {
+  const { locale } = useLimoLocale()
+  const messages = messagesByLocale[locale]
   const [local, setLocal] = useState(defaultValue)
   const index = Math.max(
     0,
@@ -131,25 +192,27 @@ export function MessageBranches({ branches, value, defaultValue, onValueChange }
           {branch.content}
         </div>
       </AdaptiveHeight>
-      <div className="limo-prompt-actions limo-message-branches" role="group" aria-label="Message branch">
+      <div
+        className="limo-prompt-actions limo-message-branches"
+        role="group"
+        aria-label={messages.messageBranch}
+      >
         <Button
           size="sm"
           variant="ghost"
           iconOnly
-          aria-label="Previous branch"
+          aria-label={messages.previousBranch}
           disabled={index === 0}
           onClick={() => navigate(index - 1)}
         >
           <ChevronLeft size={15} aria-hidden="true" />
         </Button>
-        <span role="status">
-          {index + 1} of {branches.length}
-        </span>
+        <span role="status">{messages.branchPosition(index + 1, branches.length)}</span>
         <Button
           size="sm"
           variant="ghost"
           iconOnly
-          aria-label="Next branch"
+          aria-label={messages.nextBranch}
           disabled={index === branches.length - 1}
           onClick={() => navigate(index + 1)}
         >
@@ -172,9 +235,11 @@ export interface FollowUpQuestionsProps {
 }
 
 export function FollowUpQuestions({ questions, onAsk }: FollowUpQuestionsProps) {
+  const { locale } = useLimoLocale()
+  const messages = messagesByLocale[locale]
   return (
     <PromptSuggestions
-      label="Follow-up questions"
+      label={messages.followUpQuestions}
       suggestions={questions.map(({ question, ...item }) => ({
         ...item,
         prompt: question,
@@ -193,6 +258,8 @@ export interface ResponseFeedbackProps {
 }
 
 export function ResponseFeedback({ value, onValueChange, onDetailSubmit }: ResponseFeedbackProps) {
+  const { locale } = useLimoLocale()
+  const messages = messagesByLocale[locale]
   const [local, setLocal] = useState<ResponseRating>(null)
   const [comment, setComment] = useState("")
   const [sent, setSent] = useState(false)
@@ -206,7 +273,11 @@ export function ResponseFeedback({ value, onValueChange, onDetailSubmit }: Respo
   }
 
   return (
-    <div className="limo-prompt-stack limo-response-feedback" aria-label="Response feedback" role="group">
+    <div
+      className="limo-prompt-stack limo-response-feedback"
+      aria-label={messages.responseFeedback}
+      role="group"
+    >
       <div className="limo-prompt-actions">
         <Button
           size="sm"
@@ -214,7 +285,7 @@ export function ResponseFeedback({ value, onValueChange, onDetailSubmit }: Respo
           aria-pressed={rating === "positive"}
           onClick={() => choose("positive")}
         >
-          <ThumbsUp size={15} aria-hidden="true" /> Helpful
+          <ThumbsUp size={15} aria-hidden="true" /> {messages.helpful}
         </Button>
         <Button
           size="sm"
@@ -223,13 +294,13 @@ export function ResponseFeedback({ value, onValueChange, onDetailSubmit }: Respo
           aria-pressed={rating === "negative"}
           onClick={() => choose("negative")}
         >
-          <ThumbsDown size={15} aria-hidden="true" /> Not helpful
+          <ThumbsDown size={15} aria-hidden="true" /> {messages.notHelpful}
         </Button>
       </div>
       <AdaptiveHeight className="limo-feedback-detail" contentClassName="limo-prompt-stack">
         {rating === "negative" && onDetailSubmit && !sent && (
           <>
-            <Field label="What could be better?">
+            <Field label={messages.detail}>
               <Textarea rows={2} value={comment} onValueChange={setComment} maxLength={1000} />
             </Field>
             <Button
@@ -244,11 +315,11 @@ export function ResponseFeedback({ value, onValueChange, onDetailSubmit }: Respo
                 setSent(true)
               }}
             >
-              Send feedback
+              {messages.sendFeedback}
             </Button>
           </>
         )}
-        {sent && rating === "negative" && <div role="status">Feedback sent.</div>}
+        {sent && rating === "negative" && <div role="status">{messages.feedbackSent}</div>}
       </AdaptiveHeight>
     </div>
   )
@@ -273,11 +344,13 @@ export function ResponseComparison({
   defaultValue,
   onValueChange,
 }: ResponseComparisonProps) {
+  const { locale } = useLimoLocale()
+  const messages = messagesByLocale[locale]
   const id = useId()
   const [local, setLocal] = useState(defaultValue)
   const comparison = (
     <fieldset className="limo-comparison">
-      <legend>Compare responses</legend>
+      <legend>{messages.compareResponses}</legend>
       {variants.map((variant, index) => {
         const labelId = id + "-" + index
         return (
@@ -298,7 +371,7 @@ export function ResponseComparison({
           </section>
         )
       })}
-      {!variants.length && <div role="status">No responses to compare.</div>}
+      {!variants.length && <div role="status">{messages.noResponses}</div>}
     </fieldset>
   )
   return <AdaptiveHeight>{comparison}</AdaptiveHeight>
@@ -319,12 +392,16 @@ export interface CollaborationStreamProps {
   label?: string
 }
 
-export function CollaborationStream({
-  events,
-  label = "Collaboration activity",
-}: CollaborationStreamProps) {
+export function CollaborationStream({ events, label }: CollaborationStreamProps) {
+  const { locale } = useLimoLocale()
+  const messages = messagesByLocale[locale]
   return (
-    <div role="log" aria-label={label} aria-relevant="additions text" className="limo-prompt-stack">
+    <div
+      role="log"
+      aria-label={label ?? messages.collaborationActivity}
+      aria-relevant="additions text"
+      className="limo-prompt-stack"
+    >
       <AdaptiveHeight className="limo-collaboration-stream">
         {events.length ? (
           <ol className="limo-prompt-list limo-collaboration-list">
@@ -332,7 +409,12 @@ export function CollaborationStream({
               <li key={event.id}>
                 <div className="limo-collaboration-meta">
                   <strong>{event.author}</strong>
-                  {event.recipient && <span>to {event.recipient}</span>}
+                  {event.recipient && (
+                    <span>
+                      {messages.recipient}
+                      {event.recipient}
+                    </span>
+                  )}
                   {event.kind && <span>{event.kind}</span>}
                   {event.time && <time dateTime={event.dateTime}>{event.time}</time>}
                 </div>
@@ -341,7 +423,7 @@ export function CollaborationStream({
             ))}
           </ol>
         ) : (
-          <div>No activity yet.</div>
+          <div>{messages.noActivity}</div>
         )}
       </AdaptiveHeight>
     </div>

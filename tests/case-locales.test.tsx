@@ -1,10 +1,15 @@
-import { render, screen, within } from "@testing-library/react"
-import { expect, it, vi } from "vitest"
+import { fireEvent, render, screen, within } from "@testing-library/react"
+import { afterEach, expect, it, vi } from "vitest"
 import userEvent from "@testing-library/user-event"
 import { App } from "../site/App"
-import Home from "../site/Home"
 import { projects, featuredCopy } from "../site/cases/projects"
 import { groups, roadmap, directoryCopy } from "../site/cases/roadmap"
+
+afterEach(() => {
+  localStorage.removeItem("limo-site-language")
+  history.replaceState(null, "", "/")
+  document.documentElement.lang = "en"
+})
 
 it("keeps both case dictionaries and every workflow description complete", () => {
   for (const copy of [featuredCopy, directoryCopy]) {
@@ -19,11 +24,23 @@ it("keeps both case dictionaries and every workflow description complete", () =>
   for (const group of groups) expect(group.titleZh).toMatch(/\p{Script=Han}/u)
 })
 
+function switchLanguage(next: "en" | "zh-CN") {
+  const name = next === "zh-CN" ? "Website language" : "网站语言"
+  fireEvent.change(screen.getByRole("combobox", { name }), {
+    target: { value: next },
+  })
+  expect(document.documentElement.lang).toBe(next)
+  expect(localStorage.getItem("limo-site-language")).toBe(next)
+  expect(new URLSearchParams(location.search).get("lang")).toBe(next)
+}
+
 it("localizes featured scenarios in place without replacing the focused project", () => {
-  const { rerender } = render(<Home />)
+  vi.spyOn(window, "fetch").mockResolvedValue(new Response(null, { status: 404 }))
+  history.replaceState(null, "", "/?lang=en#/")
+  render(<App />)
   const link = screen.getByRole("link", { name: "Linear" })
   link.focus()
-  rerender(<Home locale="zh-CN" />)
+  switchLanguage("zh-CN")
   const area = within(screen.getByRole("region", { name: "精选案例" }))
   expect(area.getByRole("link", { name: "Linear" })).toBe(link)
   expect(link).toHaveFocus()
@@ -34,13 +51,13 @@ it("localizes featured scenarios in place without replacing the focused project"
 
 it("keeps group, query, results and native focus while switching case languages", async () => {
   vi.spyOn(window, "fetch").mockResolvedValue(new Response(null, { status: 404 }))
-  history.replaceState(null, "", "/#/cases")
+  history.replaceState(null, "", "/?lang=en#/cases")
   const user = userEvent.setup()
-  const { rerender } = render(<App />)
+  render(<App />)
   await user.selectOptions(await screen.findByRole("combobox", { name: "Filter by group" }), "engineering")
   const input = screen.getByRole("searchbox", { name: "Search cases" })
   await user.type(input, "补丁")
-  rerender(<App locale="zh-CN" />)
+  switchLanguage("zh-CN")
   expect(screen.getByRole("searchbox", { name: "搜索案例" })).toBe(input)
   expect(input).toHaveFocus()
   expect(input).toHaveValue("补丁")
@@ -55,7 +72,7 @@ it("keeps group, query, results and native focus while switching case languages"
   expect(screen.getByText("没有匹配的案例")).toBeVisible()
   await user.click(screen.getByRole("button", { name: "重置筛选" }))
   expect(input).toHaveFocus()
-  rerender(<App />)
+  switchLanguage("en")
   expect(screen.getByRole("combobox", { name: "Filter by group" })).toHaveValue("")
   expect(screen.getByRole("link", { name: "Codex" })).toHaveAttribute("href", "#/cases/codex")
 })
@@ -65,15 +82,15 @@ it.each([
   ["orca", "Ask agent", "询问智能体"],
   ["langfuse", "Search traces", "搜索追踪"],
 ])("keeps the %s input and focus across locale changes on a direct route", async (id, en, zh) => {
-  history.replaceState(null, "", "/#/cases/" + id)
-  const { rerender } = render(<App />)
+  history.replaceState(null, "", "/?lang=en#/cases/" + id)
+  render(<App />)
   const input = await screen.findByLabelText(en)
   await userEvent.setup().type(input, "TD")
-  rerender(<App locale="zh-CN" />)
+  switchLanguage("zh-CN")
   expect(screen.getByLabelText(zh)).toBe(input)
   expect(input).toHaveFocus()
   expect(input).toHaveValue("TD")
-  rerender(<App locale="en" />)
+  switchLanguage("en")
   expect(screen.getByLabelText(en)).toBe(input)
   expect(input).toHaveValue("TD")
 })

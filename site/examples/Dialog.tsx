@@ -1,13 +1,20 @@
 import { useState } from "react"
-import { Dialog, Button, Input, Field } from "@limo-ui/react"
+import { Dialog, Button, Input, Field, useLimoLocale, type LimoLocale } from "@limo-ui/react"
+
+const messages = {
+  en: { title: "Edit profile", displayName: "Display name", save: "Save changes" },
+  "zh-CN": { title: "编辑个人资料", displayName: "显示名称", save: "保存更改" },
+} satisfies Record<LimoLocale, { title: string; displayName: string; save: string }>
 
 export default function Example() {
-  const [name, setName] = useState("Edit profile")
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  const [name, setName] = useState<string>()
   const [open, setOpen] = useState(false)
   return (
     <Dialog
-      title="Edit profile"
-      trigger={<Button variant="secondary">{name}</Button>}
+      title={copy.title}
+      trigger={<Button variant="secondary">{name ?? copy.title}</Button>}
       open={open}
       onOpenChange={setOpen}
     >
@@ -21,11 +28,11 @@ export default function Example() {
           }
         }}
       >
-        <Field label="Display name">
-          <Input name="name" defaultValue={name} maxLength={40} required />
+        <Field label={copy.displayName}>
+          <Input name="name" defaultValue={name ?? copy.title} maxLength={40} required />
         </Field>
         <Button type="submit" style={{ marginTop: 16 }}>
-          Save changes
+          {copy.save}
         </Button>
       </form>
     </Dialog>

@@ -1,3 +1,4 @@
+import type { Locale } from "../i18n"
 import type { Group } from "./roadmap"
 
 export const projects = [
@@ -92,7 +93,7 @@ export const projects = [
   summary: string
 }[]
 
-export type CaseLocale = "en" | "zh-CN"
+export type CaseLocale = Locale
 const en = {
   title: "Featured cases",
   all: "View all cases",

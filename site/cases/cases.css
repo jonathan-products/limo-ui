@@ -120,16 +120,21 @@
     justify-content: center;
   }
 }
-@media (max-width: 310px) {
-  .case-toolbar a span,
+@media (max-width: 359px) {
+  .case-toolbar {
+    gap: 2px;
+    padding-inline: 3px;
+  }
   .case-toolbar .site-btn svg {
     display: none;
   }
-  .case-toolbar a {
-    justify-content: center;
-  }
   .case-toolbar > :is(h1, span) {
     padding-inline-start: 5px;
+  }
+}
+@media (max-width: 310px) {
+  .case-toolbar a {
+    justify-content: center;
   }
   .case-toolbar {
     gap: 0;

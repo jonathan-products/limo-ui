@@ -1,9 +1,9 @@
-import { StrictMode, useState } from "react"
+import { StrictMode, useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import "@fontsource-variable/geist"
 import "@fontsource-variable/geist-mono"
 import "@limo-ui/react/styles.css"
-import { Button } from "@limo-ui/react"
+import { Button, LimoLocaleProvider } from "@limo-ui/react"
 import { copy, type Locale } from "./copy"
 import { LangfuseCase } from "./LangfuseCase"
 
@@ -12,10 +12,13 @@ function Preview() {
   const [locale, setLocale] = useState<Locale>(
     new URLSearchParams(location.search).get("lang") === "zh-CN" ? "zh-CN" : "en",
   )
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
   const t = copy[locale]
   const next = dark ? "light" : "dark"
   return (
-    <>
+    <LimoLocaleProvider locale={locale}>
       <header className="preview">
         <h1>Langfuse</h1>
         <Button size="sm" variant="ghost" onClick={() => setLocale(locale === "en" ? "zh-CN" : "en")}>
@@ -34,7 +37,7 @@ function Preview() {
       <main>
         <LangfuseCase locale={locale} />
       </main>
-    </>
+    </LimoLocaleProvider>
   )
 }
 createRoot(document.getElementById("root")!).render(

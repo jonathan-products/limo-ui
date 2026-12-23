@@ -72,30 +72,8 @@
 .td-inbox .limo-collapsible-content {
   padding-inline: 0;
 }
-.td-handoffs .limo-tab-list {
-  inline-size: 100%;
-}
-.td-handoffs .limo-tab {
-  min-width: 0;
-  flex: 1;
-}
-.td-handoffs .limo-tab > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-.td-handoffs .limo-tab small {
-  color: var(--limo-muted);
-  font-weight: 400;
-}
-.td-handoffs .limo-activity-timeline .limo-button {
-  margin-block-start: 6px;
-}
 @media (pointer: coarse) {
-  .td-inbox .limo-check-label,
-  .td-handoffs .limo-tab {
+  .td-inbox .limo-check-label {
     min-block-size: 44px;
   }
 }

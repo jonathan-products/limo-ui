@@ -1,10 +1,40 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { EmptyState } from "../foundations/content.js"
 import { Dialog } from "../overlays/surfaces.js"
+
+const en = {
+  "No images": "No images",
+  carousel: "carousel",
+  "Previous image": "Previous image",
+  "Next image": "Next image",
+  " images": " images",
+  "Image unavailable": "Image unavailable",
+  Zoom: "Zoom",
+  "Horizontal position": "Horizontal position",
+  "Vertical position": "Vertical position",
+  "Apply crop": "Apply crop",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    "No images": "暂无图片",
+    carousel: "轮播图",
+    "Previous image": "上一张图片",
+    "Next image": "下一张图片",
+    " images": " 图片",
+    "Image unavailable": "图片不可用",
+    Zoom: "缩放",
+    "Horizontal position": "水平位置",
+    "Vertical position": "垂直位置",
+    "Apply crop": "应用裁剪",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface GalleryImage {
   id: string
@@ -75,6 +105,8 @@ function CarouselContent({
   onIndexChange,
   focusRef,
 }: CarouselProps & { focusRef?: RefObject<HTMLElement | null> }) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const [local, setLocal] = useState(defaultIndex)
   const touch = useRef<number | null>(null)
   const current = imageIndex(index ?? local, images.length)
@@ -85,13 +117,13 @@ function CarouselContent({
     if (index === undefined) setLocal(safe)
     onIndexChange?.(safe)
   }
-  if (!image) return <EmptyState title="No images" />
+  if (!image) return <EmptyState title={m["No images"]} />
   return (
     <section
       ref={focusRef}
       tabIndex={focusRef ? -1 : undefined}
       aria-label={label}
-      aria-roledescription="carousel"
+      aria-roledescription={m.carousel}
       className="limo-carousel"
       onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
@@ -124,7 +156,7 @@ function CarouselContent({
           aria-disabled={current === 0 || undefined}
           onClick={() => change(current - 1)}
         >
-          Previous image
+          {m["Previous image"]}
         </Button>
         <span aria-live="polite">
           {current + 1} / {images.length}
@@ -135,7 +167,7 @@ function CarouselContent({
           aria-disabled={current + 1 >= images.length || undefined}
           onClick={() => change(current + 1)}
         >
-          Next image
+          {m["Next image"]}
         </Button>
       </div>
     </section>
@@ -153,6 +185,8 @@ export interface ImageLightboxProps extends Omit<CarouselProps, "label"> {
   onOpenChange?: (open: boolean) => void
 }
 export function ImageLightbox({ title, trigger, open, onOpenChange, ...props }: ImageLightboxProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const focus = useRef<HTMLElement>(null)
   return (
     <Dialog
@@ -163,7 +197,7 @@ export function ImageLightbox({ title, trigger, open, onOpenChange, ...props }: 
       initialFocus={focus}
       className="limo-lightbox"
     >
-      <CarouselContent label={title + " images"} {...props} focusRef={focus} />
+      <CarouselContent label={title + m[" images"]} {...props} focusRef={focus} />
     </Dialog>
   )
 }
@@ -184,6 +218,8 @@ export function ImageGalleryPicker({
   maxSelected,
   onValueChange,
 }: ImageGalleryPickerProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const [local, setLocal] = useState(defaultValue)
   const ids = new Set(images.map(({ id }) => id))
   const selected = [...new Set(value ?? local)].filter((id) => ids.has(id))
@@ -211,7 +247,7 @@ export function ImageGalleryPicker({
           <span>{alt}</span>
         </button>
       ))}
-      {images.length === 0 && <EmptyState title="No images" />}
+      {images.length === 0 && <EmptyState title={m["No images"]} />}
     </div>
   )
   return <AdaptiveHeight>{gallery}</AdaptiveHeight>
@@ -230,6 +266,7 @@ export interface ImageCropperProps {
   onCrop: (crop: ImageCrop) => void
 }
 function rangeValue(
+  key: string,
   value: number,
   label: string,
   min: number,
@@ -238,7 +275,7 @@ function rangeValue(
   onChange: (value: number) => void,
 ) {
   return (
-    <label key={label}>
+    <label key={key}>
       {label}
       <input
         type="range"
@@ -252,6 +289,8 @@ function rangeValue(
   )
 }
 function LoadedCropper({ src, alt, aspect = 1, onCrop }: ImageCropperProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>()
   const [error, setError] = useState(false)
   const [zoom, setZoom] = useState(1)
@@ -290,14 +329,14 @@ function LoadedCropper({ src, alt, aspect = 1, onCrop }: ImageCropperProps) {
           }
         />
       </div>
-      {error && <p role="alert">Image unavailable</p>}
+      {error && <p role="alert">{m["Image unavailable"]}</p>}
       <div className="limo-media-controls">
-        {rangeValue(zoom, "Zoom", 1, 4, 0.05, setZoom)}
-        {rangeValue(horizontal, "Horizontal position", 0, 100, 1, setHorizontal)}
-        {rangeValue(vertical, "Vertical position", 0, 100, 1, setVertical)}
+        {rangeValue("zoom", zoom, m.Zoom, 1, 4, 0.05, setZoom)}
+        {rangeValue("horizontal", horizontal, m["Horizontal position"], 0, 100, 1, setHorizontal)}
+        {rangeValue("vertical", vertical, m["Vertical position"], 0, 100, 1, setVertical)}
       </div>
       <Button size="sm" disabled={!dimensions} onClick={() => onCrop({ x, y, width, height })}>
-        Apply crop
+        {m["Apply crop"]}
       </Button>
     </div>
   )

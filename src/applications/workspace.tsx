@@ -1,6 +1,7 @@
 "use client"
 
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { clsx } from "clsx"
 import { Check, ChevronsUpDown } from "lucide-react"
 import { useId, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react"
@@ -12,6 +13,26 @@ import { SkipLink } from "../foundations/navigation.js"
 import { DropdownMenu, type DropdownMenuItem } from "../overlays/anchored.js"
 
 export { ResizablePanels, type ResizablePanelsProps } from "./workspace-panels.js"
+
+const en = {
+  skip: "Skip to content",
+  choose: "Choose workspace",
+  switch: "Switch workspace",
+  current: "Current workspace",
+  account: "Account menu",
+  separator: ": ",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    skip: "跳至内容",
+    choose: "选择工作区",
+    switch: "切换工作区",
+    current: "当前工作区",
+    account: "账户菜单",
+    separator: "：",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface AppShellProps extends ComponentPropsWithoutRef<"div"> {
   header?: ReactNode
@@ -34,11 +55,12 @@ export function AppShell({
   children,
   ...props
 }: AppShellProps) {
+  const { locale } = useLimoLocale()
   const generatedId = useId()
   const id = contentId ?? generatedId
   return (
     <div className={clsx("limo-app-shell", className)} {...props}>
-      <SkipLink targetId={id}>{skipLabel}</SkipLink>
+      <SkipLink targetId={id}>{skipLabel ?? messages[locale].skip}</SkipLink>
       <AdaptiveHeight>
         {header != null && <div className="limo-app-shell-header">{header}</div>}
         <div className="limo-app-shell-layout" data-navigation={navigation != null ? "" : undefined}>
@@ -69,6 +91,8 @@ export interface WorkspaceLink {
 }
 
 export interface SidebarSection {
+  /** Stable section identity when the translated title changes. */
+  id?: string
   title?: string
   links: readonly WorkspaceLink[]
 }
@@ -95,7 +119,7 @@ export function Sidebar({ label, sections, className }: SidebarProps) {
   return (
     <nav ref={nav} aria-label={label} className={clsx("limo-sidebar", className)}>
       {sections.map((section, index) => (
-        <div key={section.title ?? index}>
+        <div key={section.id ?? section.title ?? index}>
           {section.title && <p className="limo-sidebar-label">{section.title}</p>}
           <ul>
             {section.links.map((link) => (
@@ -154,15 +178,18 @@ export function WorkspaceSwitcher({
   workspaces,
   value,
   onValueChange,
-  placeholder = "Choose workspace",
-  label = "Switch workspace",
+  placeholder,
+  label,
 }: WorkspaceSwitcherProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  const switchLabel = label ?? copy.switch
   const selected = workspaces.find(({ id }) => id === value)
   const items = workspaces.map((workspace) => ({
     id: workspace.id,
     label: workspace.name,
     disabled: workspace.disabled,
-    icon: workspace.id === value ? <Check size={16} aria-label="Current workspace" /> : workspace.icon,
+    icon: workspace.id === value ? <Check size={16} aria-label={copy.current} /> : workspace.icon,
   }))
   return (
     <DropdownMenu
@@ -173,10 +200,10 @@ export function WorkspaceSwitcher({
           variant="secondary"
           className="limo-workspace-trigger"
           disabled={!items.length}
-          aria-label={selected ? `${label}: ${selected.name}` : label}
+          aria-label={selected ? switchLabel + copy.separator + selected.name : switchLabel}
         >
           <span key={selected?.id} className="limo-workspace-name">
-            {selected?.name ?? placeholder}
+            {selected?.name ?? placeholder ?? copy.choose}
           </span>
           <ChevronsUpDown aria-hidden size={15} />
         </Button>
@@ -194,14 +221,9 @@ export interface AccountMenuProps {
   label?: string
 }
 
-export function AccountMenu({
-  name,
-  fallback,
-  avatar,
-  items,
-  onSelect,
-  label = "Account menu",
-}: AccountMenuProps) {
+export function AccountMenu({ name, fallback, avatar, items, onSelect, label }: AccountMenuProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   return (
     <DropdownMenu
       items={items}
@@ -212,7 +234,7 @@ export function AccountMenu({
           variant="secondary"
           className="limo-workspace-trigger"
           disabled={!items.length}
-          aria-label={`${label}: ${name}`}
+          aria-label={(label ?? copy.account) + copy.separator + name}
         >
           <Avatar aria-hidden="true" src={avatar} fallback={fallback} size="sm" />
           <span>{name}</span>

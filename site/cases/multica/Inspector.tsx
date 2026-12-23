@@ -1,35 +1,12 @@
 import { brief, issueTitle, say, stageLabels, statement, type Locale } from "./words"
-import { PlanTable, WorkSteps } from "./RunDetails"
+import { Delivery } from "./RunDetails"
 import type { Issue } from "./dispatch"
 import { useLayoutEffect, useRef, type RefObject } from "react"
-import {
-  AdaptiveHeight,
-  AITask,
-  Button,
-  DiffViewer,
-  Drawer,
-  RunTrace,
-  Select,
-  type TaskStep,
-} from "@limo-ui/react"
+import { AdaptiveHeight, AITask, Button, Drawer, RunTrace, Select, type TaskStep } from "@limo-ui/react"
 import { ArrowRight, FastForward, RadioTower } from "lucide-react"
 import { agentOptions, Face, State, type Workspace } from "./Board"
 import { current, keyOf, owner, profile, stages, type Desk, type Run } from "./dispatch"
 
-export function Delivery({
-  run,
-  locale,
-  issue,
-  desk,
-}: {
-  run: Run
-  locale: Locale
-  issue: Issue
-  desk: Desk
-}) {
-  if (locale === "zh-CN") return <PlanTable issue={issue} run={run} desk={desk} />
-  return <DiffViewer label={"Acceptance plan v" + run.revision} before={run.before} after={run.output!} />
-}
 function stepsFor(run: Run, desk: Desk, locale: Locale): TaskStep[] {
   const t = (v: string) => say(locale, v)
   const agent = profile(run.agent)
@@ -96,28 +73,16 @@ function Execution({
           </span>
         </div>
       )}
-      {locale === "zh-CN" ? (
-        <WorkSteps
-          key={id}
-          run={run}
-          steps={steps}
-          host={agent.host}
-          pause={pause}
-          resume={resume}
-          retry={retry}
-        />
-      ) : (
-        <AITask
-          key={id}
-          title={agent.host}
-          icon={<RadioTower size={16} />}
-          steps={steps}
-          paused={run.state === "Paused"}
-          onPause={pause}
-          onResume={resume}
-          onRetry={retry}
-        />
-      )}
+      <AITask
+        key={id}
+        title={agent.host}
+        icon={<RadioTower size={16} />}
+        steps={steps}
+        paused={run.state === "Paused"}
+        onPause={pause}
+        onResume={resume}
+        onRetry={retry}
+      />
       {active && run.state === "Running" && (
         <div className="td-line">
           <span>
@@ -153,7 +118,7 @@ function Execution({
           <strong>
             {t("Acceptance plan")} · v{run.revision}
           </strong>
-          <Delivery run={run} locale={locale} issue={issue} desk={desk} />
+          <Delivery run={run} locale={locale} issue={issue} />
           {active && run.state === "Review" && (
             <div className="td-line">
               <Button variant="secondary" onClick={() => send({ type: "reject", run: id })}>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { useRef, useState, type ReactNode } from "react"
@@ -11,6 +12,70 @@ import { GeneratedImageReveal } from "./artifacts-images.js"
 
 export * from "./artifacts-images.js"
 export * from "./artifacts-structured.js"
+
+const artifactCopy = {
+  en: {
+    noArtifacts: "No artifacts yet.",
+    artifact: "Artifact",
+    noVersions: "No versions yet.",
+    current: "Current",
+    restore: (title: string) => "Restore " + title,
+    noEdits: "No suggested edits.",
+    accepted: "Accepted",
+    rejected: "Rejected",
+    pending: "Pending",
+    changes: (title: string) => title + " changes",
+    accept: "Accept",
+    reject: "Reject",
+    reset: "Reset decision",
+    acceptLabel: (title: string) => "Accept " + title,
+    rejectLabel: (title: string) => "Reject " + title,
+    resetLabel: (title: string) => "Reset " + title,
+  },
+  "zh-CN": {
+    noArtifacts: "暂无制品。",
+    artifact: "制品",
+    noVersions: "暂无版本。",
+    current: "当前版本",
+    restore: (title: string) => "恢复 " + title,
+    noEdits: "暂无修改建议。",
+    accepted: "已接受",
+    rejected: "已拒绝",
+    pending: "待处理",
+    changes: (title: string) => title + " 的修改",
+    accept: "接受",
+    reject: "拒绝",
+    reset: "重置决策",
+    acceptLabel: (title: string) => "接受 " + title,
+    rejectLabel: (title: string) => "拒绝 " + title,
+    resetLabel: (title: string) => "重置 " + title,
+  },
+} satisfies Record<
+  LimoLocale,
+  {
+    noArtifacts: string
+    artifact: string
+    noVersions: string
+    current: string
+    restore: (title: string) => string
+    noEdits: string
+    accepted: string
+    rejected: string
+    pending: string
+    changes: (title: string) => string
+    accept: string
+    reject: string
+    reset: string
+    acceptLabel: (title: string) => string
+    rejectLabel: (title: string) => string
+    resetLabel: (title: string) => string
+  }
+>
+
+function useArtifactCopy() {
+  const { locale } = useLimoLocale()
+  return artifactCopy[locale]
+}
 
 interface ArtifactMetadata {
   id: string
@@ -57,9 +122,10 @@ export function ArtifactPanel({
   defaultValue,
   onValueChange,
   actions,
-  emptyMessage = "No artifacts yet.",
+  emptyMessage,
   className,
 }: ArtifactPanelProps) {
+  const copy = useArtifactCopy()
   const [local, setLocal] = useState(defaultValue)
   const shown = artifacts.find((artifact) => artifact.id === (value ?? local)) ?? artifacts[0]
   const panel = (
@@ -69,7 +135,7 @@ export function ArtifactPanel({
           <div className="limo-artifact-toolbar">
             <select
               className="limo-artifact-select"
-              aria-label="Artifact"
+              aria-label={copy.artifact}
               value={shown.id}
               onChange={(event) => {
                 const id = event.currentTarget.value
@@ -88,7 +154,7 @@ export function ArtifactPanel({
           {artifactBody(shown)}
         </>
       ) : (
-        <div role="status">{emptyMessage}</div>
+        <div role="status">{emptyMessage === undefined ? copy.noArtifacts : emptyMessage}</div>
       )}
     </section>
   )
@@ -123,9 +189,10 @@ export function ArtifactVersionHistory({
   defaultValue,
   onValueChange,
   onRestore,
-  emptyMessage = "No versions yet.",
+  emptyMessage,
   className,
 }: ArtifactVersionHistoryProps) {
+  const copy = useArtifactCopy()
   const [local, setLocal] = useState(defaultValue)
   const shown = versions.find((version) => version.id === (value ?? local ?? currentId)) ?? versions[0]
   const list = useRef<HTMLUListElement>(null)
@@ -150,7 +217,7 @@ export function ArtifactVersionHistory({
                 >
                   <span>{version.title}</span>
                   <time dateTime={version.dateTime}>{version.timestamp}</time>
-                  {currentId === version.id && <Badge>Current</Badge>}
+                  {currentId === version.id && <Badge>{copy.current}</Badge>}
                 </Button>
               </li>
             ))}
@@ -158,12 +225,12 @@ export function ArtifactVersionHistory({
           <div className="limo-version-body">{shown.body}</div>
           {onRestore && shown.id !== currentId && (
             <Button variant="secondary" size="sm" onClick={() => onRestore(shown.id)}>
-              Restore {shown.title}
+              {copy.restore(shown.title)}
             </Button>
           )}
         </>
       ) : (
-        <div role="status">{emptyMessage}</div>
+        <div role="status">{emptyMessage === undefined ? copy.noVersions : emptyMessage}</div>
       )}
     </section>
   )
@@ -202,9 +269,10 @@ export function SuggestedEditReview({
   decisions,
   defaultDecisions = {},
   onDecisionChange,
-  emptyMessage = "No suggested edits.",
+  emptyMessage,
   className,
 }: SuggestedEditReviewProps) {
+  const copy = useArtifactCopy()
   const [local, setLocal] = useState(defaultDecisions)
   const choices = decisions ?? local
   function change(id: string, decision: SuggestedEditDecision) {
@@ -222,46 +290,46 @@ export function SuggestedEditReview({
             <div className="limo-artifact-toolbar">
               <strong>{edit.title}</strong>
               <Badge tone={state.tone} role="status">
-                {state.label}
+                {copy[active]}
               </Badge>
             </div>
             {edit.description && <div>{edit.description}</div>}
-            <DiffViewer label={edit.title + " changes"} before={edit.before} after={edit.after} />
+            <DiffViewer label={copy.changes(edit.title)} before={edit.before} after={edit.after} />
             <div className="limo-artifact-toolbar">
               {active === "pending" ? (
                 <>
                   <Button
                     variant="secondary"
                     size="sm"
-                    aria-label={"Accept " + edit.title}
+                    aria-label={copy.acceptLabel(edit.title)}
                     onClick={() => change(edit.id, "accepted")}
                   >
-                    Accept
+                    {copy.accept}
                   </Button>
                   <Button
                     variant="ghost"
                     size="sm"
-                    aria-label={"Reject " + edit.title}
+                    aria-label={copy.rejectLabel(edit.title)}
                     onClick={() => change(edit.id, "rejected")}
                   >
-                    Reject
+                    {copy.reject}
                   </Button>
                 </>
               ) : (
                 <Button
                   variant="ghost"
                   size="sm"
-                  aria-label={"Reset " + edit.title}
+                  aria-label={copy.resetLabel(edit.title)}
                   onClick={() => change(edit.id, "pending")}
                 >
-                  Reset decision
+                  {copy.reset}
                 </Button>
               )}
             </div>
           </section>
         )
       })}
-      {!edits.length && <div role="status">{emptyMessage}</div>}
+      {!edits.length && <div role="status">{emptyMessage === undefined ? copy.noEdits : emptyMessage}</div>}
     </section>
   )
   return <AdaptiveHeight>{review}</AdaptiveHeight>

@@ -531,3 +531,24 @@
     border: 2px solid Highlight;
   }
 }
+
+/* Keep status badges readable in translated compact layouts. */
+.ns-state {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ns-state::before {
+  flex: 0 0 6px;
+}
+@container northstar (max-width: 510px) {
+  .ns-orders td:first-child {
+    overflow-wrap: anywhere;
+  }
+  .ns-orders td:nth-child(4) {
+    white-space: nowrap;
+  }
+  .ns-state {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+}

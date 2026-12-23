@@ -6,6 +6,49 @@ import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Heading, Link, Text } from "../foundations/layout.js"
 import { Calendar, type CalendarProps } from "../workflows/Calendar.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
+type ScheduleLabels = {
+  noEvents: string
+  agenda: string
+  noTasks: string
+  scheduledDays: (count: number) => string
+  schedule: string
+  noTimes: string
+  unavailable: string
+  times: string
+  meetingTimes: string
+}
+const messages = {
+  en: {
+    noEvents: "No events",
+    agenda: "Agenda",
+    noTasks: "No scheduled tasks",
+    scheduledDays: (count) => `${count} scheduled day(s)`,
+    schedule: "Schedule",
+    noTimes: "No times available",
+    unavailable: "Unavailable",
+    times: "Times",
+    meetingTimes: "Meeting times",
+  },
+  "zh-CN": {
+    noEvents: "暂无事件",
+    agenda: "日程",
+    noTasks: "暂无计划任务",
+    scheduledDays: (count) => `计划工期 ${count} 天`,
+    schedule: "安排会议",
+    noTimes: "没有可用时段",
+    unavailable: "不可用",
+    times: "时段",
+    meetingTimes: "会议时段",
+  },
+} satisfies Record<LimoLocale, ScheduleLabels>
+
+const zhLabels = {
+  labelGrid: (date: Date) =>
+    new Intl.DateTimeFormat("zh-CN", { month: "long", year: "numeric" }).format(date),
+  labelWeekday: (date: Date) => new Intl.DateTimeFormat("zh-CN", { weekday: "long" }).format(date),
+}
 
 export interface CalendarEvent {
   id: string
@@ -27,14 +70,17 @@ function localDateKey(date: Date) {
 
 export function EventCalendar({
   events,
-  emptyLabel = "No events",
-  agendaLabel = "Agenda",
+  emptyLabel,
+  agendaLabel,
   value,
   defaultValue,
   onValueChange,
   className,
   ...props
 }: EventCalendarProps) {
+  const { locale: limoLocale } = useLimoLocale()
+  const copy = messages[limoLocale]
+  const agenda = agendaLabel ?? copy.agenda
   const [local, setLocal] = useState(() => defaultValue ?? new Date())
   const date = value === undefined ? local : value
   const matches = date ? events.filter((event) => localDateKey(event.date) === localDateKey(date)) : []
@@ -42,20 +88,24 @@ export function EventCalendar({
     <div className={clsx("limo-event-calendar", className)}>
       <Calendar
         {...props}
+        labels={limoLocale === "zh-CN" && !props.locale ? { ...zhLabels, ...props.labels } : props.labels}
         value={date}
         onValueChange={(next) => {
           if (value === undefined) setLocal(next)
           onValueChange?.(next)
         }}
       />
-      <section aria-label={agendaLabel} className="limo-event-agenda">
+      <section aria-label={agenda} className="limo-event-agenda">
         <Heading level={3} size="sm">
-          {agendaLabel}
+          {agenda}
         </Heading>
         <AdaptiveHeight contentClassName="limo-agenda-content">
           {date && Number.isFinite(date.getTime()) && (
             <Text size="sm" tone="muted">
-              {new Intl.DateTimeFormat(props.locale?.code, { dateStyle: "long" }).format(date)}
+              {new Intl.DateTimeFormat(
+                props.locale?.code ?? (limoLocale === "zh-CN" ? limoLocale : undefined),
+                { dateStyle: "long" },
+              ).format(date)}
             </Text>
           )}
           {matches.length ? (
@@ -75,7 +125,7 @@ export function EventCalendar({
             </ul>
           ) : (
             <Text size="sm" tone="muted">
-              {emptyLabel}
+              {emptyLabel ?? copy.noEvents}
             </Text>
           )}
         </AdaptiveHeight>
@@ -108,19 +158,16 @@ function isoDay(date: string) {
   return Number.isFinite(time) && new Date(time).toISOString().startsWith(date) ? time : NaN
 }
 
-export function GanttTimeline({
-  tasks,
-  emptyLabel = "No scheduled tasks",
-  locale,
-  className,
-}: GanttTimelineProps) {
+export function GanttTimeline({ tasks, emptyLabel, locale, className }: GanttTimelineProps) {
+  const { locale: limoLocale } = useLimoLocale()
+  const copy = messages[limoLocale]
   const rows = tasks
     .map((task) => ({ task, start: isoDay(task.start), end: isoDay(task.end) }))
     .filter(({ start, end }) => Number.isFinite(start) && Number.isFinite(end) && start <= end)
   if (!rows.length)
     return (
       <Text className={className} size="sm" tone="muted">
-        {emptyLabel}
+        {emptyLabel ?? copy.noTasks}
       </Text>
     )
   const extent = rows.reduce(
@@ -131,7 +178,7 @@ export function GanttTimeline({
     { start: Infinity, end: -Infinity },
   )
   const duration = extent.end - extent.start + DAY
-  const format = new Intl.DateTimeFormat(locale, {
+  const format = new Intl.DateTimeFormat(locale ?? (limoLocale === "zh-CN" ? limoLocale : undefined), {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -154,7 +201,7 @@ export function GanttTimeline({
                   <span>{format.formatRange(start, end)}</span>
                 </summary>
                 <Text size="sm" tone="muted">
-                  {task.description ?? `${(end - start) / DAY + 1} scheduled day(s)`}
+                  {task.description ?? copy.scheduledDays((end - start) / DAY + 1)}
                 </Text>
               </details>
             </AdaptiveHeight>
@@ -224,14 +271,17 @@ function localDateAt(time: number, zone: Intl.DateTimeFormat) {
 export function MeetingScheduler({
   slots,
   timeZone,
-  locale = "en-US",
+  locale,
   onSchedule,
-  confirmLabel = "Schedule",
-  emptyLabel = "No times available",
-  unavailableLabel = "Unavailable",
+  confirmLabel,
+  emptyLabel,
+  unavailableLabel,
   busy,
   className,
 }: MeetingSchedulerProps) {
+  const { locale: limoLocale } = useLimoLocale()
+  const copy = messages[limoLocale]
+  const formatLocale = locale ?? (limoLocale === "zh-CN" ? limoLocale : "en-US")
   const zone = displayTimeZone(timeZone)
   const days = new Intl.DateTimeFormat("en-US", {
     year: "numeric",
@@ -240,7 +290,7 @@ export function MeetingScheduler({
     timeZone: zone,
   })
   const options = { hour: "numeric", minute: "2-digit", timeZone: zone } as const
-  const times = new Intl.DateTimeFormat(locale, options)
+  const times = new Intl.DateTimeFormat(formatLocale, options)
   const available = slots
     .map((slot) => ({ slot, start: timestamp(slot.start), end: timestamp(slot.end) }))
     .filter(({ start, end }) => Number.isFinite(start) && Number.isFinite(end) && start < end)
@@ -257,12 +307,13 @@ export function MeetingScheduler({
   const labels = matches.map(({ start, end }) => times.format(start) + "–" + times.format(end))
   const showOffset = new Set(labels).size !== labels.length
   const offsetTimes = showOffset
-    ? new Intl.DateTimeFormat(locale, { ...options, timeZoneName: "shortOffset" })
+    ? new Intl.DateTimeFormat(formatLocale, { ...options, timeZoneName: "shortOffset" })
     : undefined
 
   return (
     <div className={clsx("limo-event-calendar", className)}>
       <Calendar
+        labels={limoLocale === "zh-CN" ? zhLabels : undefined}
         value={day}
         onValueChange={(next) => {
           setDate(next)
@@ -271,14 +322,14 @@ export function MeetingScheduler({
       />
       <div className="limo-event-agenda">
         <Heading level={3} size="sm">
-          Times
+          {copy.times}
         </Heading>
         <Text size="sm" tone="muted">
           {zone}
         </Text>
         <AdaptiveHeight>
           {matches.length ? (
-            <div className="limo-meeting-slots" role="group" aria-label="Meeting times">
+            <div className="limo-meeting-slots" role="group" aria-label={copy.meetingTimes}>
               {matches.map(({ slot, start, end }, index) => (
                 <Button
                   key={slot.id}
@@ -289,13 +340,13 @@ export function MeetingScheduler({
                   onClick={() => setSelected(slot.id)}
                 >
                   {offsetTimes ? offsetTimes.format(start) + "–" + offsetTimes.format(end) : labels[index]}
-                  {slot.disabled ? ` · ${unavailableLabel}` : ""}
+                  {slot.disabled ? ` · ${unavailableLabel ?? copy.unavailable}` : ""}
                 </Button>
               ))}
             </div>
           ) : (
             <Text size="sm" tone="muted">
-              {emptyLabel}
+              {emptyLabel ?? copy.noTimes}
             </Text>
           )}
         </AdaptiveHeight>
@@ -307,7 +358,7 @@ export function MeetingScheduler({
               if (ready && selected !== undefined) onSchedule(selected)
             }}
           >
-            {confirmLabel}
+            {confirmLabel ?? copy.schedule}
           </Button>
         </div>
       </div>

@@ -58,7 +58,9 @@ event timing. Reports store both localized messages at the moment of the event.
 Commands, branch IDs, file text and user input stay literal. Search accepts
 both languages so an existing query remains usable.
 
-The case does not own the site's language preference. The test-only
+The site owns the language preference. Browser tests use the case toolbar
+to change language by default. Set `ORCA_LOCALE_ISOLATED=1` to run the
+language tests against the local preview instead. The test-only
 `locale.html` uses the same component in a single React root and exercises the
 prop independently of the site. Vite serves this fixture locally. Keep it
 outside the site registry and production entry points. The source drawer needs
@@ -69,8 +71,6 @@ RunTrace uses localized status, count, filter, timing and detail labels.
 Bilingual search keywords keep the same query and selected step visible when
 switching languages, including the result of each earlier attempt.
 
-The host library currently owns the unconfigurable English table headings of
-DiffViewer, the built-in status, filter and detail labels of AgentNetwork,
-and internal AIChat speaker and submit labels. Their translation
-requires a shared library API. This case supplies localized text through the
-available props.
+The site and standalone preview each supply one `LimoLocaleProvider` with
+the same locale as the case. This translates DiffViewer column names,
+AgentNetwork details and statuses, and AIChat speaker and submission labels.

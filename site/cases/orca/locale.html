@@ -24,11 +24,12 @@
       import { createElement } from "react"
       import { createRoot } from "react-dom/client"
       import "@limo-ui/react/styles.css"
+      import { LimoLocaleProvider } from "@limo-ui/react"
       import { OrcaCase } from "./OrcaCase"
       const root = createRoot(document.querySelector("main"))
       function show(locale) {
         document.documentElement.lang = locale
-        root.render(createElement(OrcaCase, { locale }))
+        root.render(createElement(LimoLocaleProvider, { locale }, createElement(OrcaCase, { locale })))
       }
       for (const button of document.querySelectorAll("header.test button")) {
         button.onclick = () => show(button.lang)

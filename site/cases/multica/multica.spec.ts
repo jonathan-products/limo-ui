@@ -202,8 +202,9 @@ test("board and active drawer have no serious accessibility violations", async (
   }
 })
 
-test.describe("Standalone locale changes", () => {
+test.describe("Locale changes", () => {
   test("language changes preserve an open draft and the paused execution", async ({ page }) => {
+    // The real toolbar is inert while a modal is open. Drive the preview prop in place.
     await page.goto("/site/cases/multica/preview.html")
     const change = async (hash: string) =>
       page.evaluate((value) => {
@@ -238,21 +239,33 @@ test.describe("Standalone locale changes", () => {
   for (const width of [320, 390, 1440])
     test("localized board and approval at " + width, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 320 ? 740 : width === 390 ? 844 : 900 })
-      await page.goto("/site/cases/multica/preview.html#zh-CN")
+      const integrated = process.env.MULTICA_INTEGRATED === "1"
+      if (integrated) {
+        await enter(page)
+        await page.getByRole("searchbox").fill("TD-20")
+        await page.locator(".case-toolbar .site-language select").selectOption("zh-CN")
+        await expect(page.getByRole("searchbox")).toHaveValue("TD-20")
+        await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN")
+      } else await page.goto("/site/cases/multica/preview.html#zh-CN")
       for (const colorScheme of ["light", "dark"] as const) {
-        await page.emulateMedia({ colorScheme })
+        if (integrated && colorScheme === "dark") await button(page, "切换至深色主题").click()
+        else await page.emulateMedia({ colorScheme })
+        await expect(page.locator("html")).toHaveAttribute("data-limo-theme", colorScheme)
         await expect(page.getByRole("heading", { name: "任务看板" })).toBeVisible()
         await expect(page.locator(".td-case")).not.toContainText(
           /Dispatch board|Unassigned|Running|Review|Local simulation/,
         )
         await button(page, /^TD-208/).click()
         await expect(panel(page)).toContainText("原支付方式")
+        await expect(panel(page).getByRole("columnheader", { name: "原行号" })).toBeVisible()
         await expect(panel(page)).not.toContainText(/Review|payment|Acceptance|Run /)
         await expect
           .poll(() =>
             page.evaluate(() =>
               Array.from(
-                document.querySelectorAll(".td-scroll,.td-panel,.td-steps,.td-changes,.td-tools"),
+                document.querySelectorAll(
+                  ".td-scroll,.td-panel,.td-panel .limo-task,.td-panel .limo-diff-wrapper,.td-tools",
+                ),
               ).every((el) => el.scrollWidth <= el.clientWidth + 1),
             ),
           )

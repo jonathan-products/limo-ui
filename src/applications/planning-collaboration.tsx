@@ -1,6 +1,7 @@
 "use client"
 
 import { clsx } from "clsx"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { useId, useRef, useState, type ReactNode } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
@@ -8,6 +9,51 @@ import { Select } from "../controls/choices.js"
 import { Textarea } from "../controls/fields.js"
 import { Avatar, Badge } from "../controls/status.js"
 import { Link, Text } from "../foundations/layout.js"
+
+type CollaborationLabels = {
+  activity: string
+  noActivity: string
+  comments: string
+  noComments: string
+  reply: string
+  replyTo: (name: string) => string
+  comment: string
+  postReply: string
+  postComment: string
+  cancelReply: string
+  assignee: string
+  unassigned: string
+}
+const collaborationLabels = {
+  en: {
+    activity: "Activity",
+    noActivity: "No recent activity",
+    comments: "Comments",
+    noComments: "No comments yet",
+    reply: "Reply",
+    replyTo: (name) => `Reply to ${name}`,
+    comment: "Comment",
+    postReply: "Post reply",
+    postComment: "Post comment",
+    cancelReply: "Cancel reply",
+    assignee: "Assignee",
+    unassigned: "Unassigned",
+  },
+  "zh-CN": {
+    activity: "动态",
+    noActivity: "暂无近期动态",
+    comments: "评论",
+    noComments: "暂无评论",
+    reply: "回复",
+    replyTo: (name) => `回复 ${name}`,
+    comment: "评论",
+    postReply: "发布回复",
+    postComment: "发表评论",
+    cancelReply: "取消回复",
+    assignee: "负责人",
+    unassigned: "未分配",
+  },
+} satisfies Record<LimoLocale, CollaborationLabels>
 
 export interface ActivityItem {
   id: string
@@ -24,20 +70,17 @@ export interface ActivityTimelineProps {
   className?: string
 }
 
-export function ActivityTimeline({
-  items,
-  label = "Activity",
-  emptyLabel = "No recent activity",
-  className,
-}: ActivityTimelineProps) {
+export function ActivityTimeline({ items, label, emptyLabel, className }: ActivityTimelineProps) {
+  const { locale } = useLimoLocale()
+  const copy = collaborationLabels[locale]
   if (!items.length)
     return (
       <Text size="sm" tone="muted" className={className}>
-        {emptyLabel}
+        {emptyLabel ?? copy.noActivity}
       </Text>
     )
   return (
-    <ol aria-label={label} className={clsx("limo-activity-timeline", className)}>
+    <ol aria-label={label ?? copy.activity} className={clsx("limo-activity-timeline", className)}>
       {items.map((item) => (
         <li key={item.id}>
           <Text weight="semibold" size="sm">
@@ -102,18 +145,20 @@ function CommentContent({ comment }: { comment: ThreadComment }) {
 export function CommentThread({
   comments,
   onComment,
-  label = "Comments",
-  emptyLabel = "No comments yet",
+  label,
+  emptyLabel,
   maxLength = 4000,
   className,
 }: CommentThreadProps) {
+  const { locale } = useLimoLocale()
+  const copy = collaborationLabels[locale]
   const input = useRef<HTMLTextAreaElement>(null)
   const fieldId = useId()
   const [replyId, setReplyId] = useState<string>()
   const [draft, setDraft] = useState("")
   const replyTo = comments.find(({ id }) => id === replyId)
   return (
-    <section aria-label={label} className={clsx("limo-comment-thread", className)}>
+    <section aria-label={label ?? copy.comments} className={clsx("limo-comment-thread", className)}>
       <AdaptiveHeight>
         {comments.length ? (
           <ol>
@@ -124,13 +169,13 @@ export function CommentThread({
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={`Reply to ${comment.author}`}
+                    aria-label={copy.replyTo(comment.author)}
                     onClick={() => {
                       setReplyId(comment.id)
                       input.current?.focus()
                     }}
                   >
-                    Reply
+                    {copy.reply}
                   </Button>
                 )}
                 {!!comment.replies?.length && (
@@ -147,7 +192,7 @@ export function CommentThread({
           </ol>
         ) : (
           <Text size="sm" tone="muted">
-            {emptyLabel}
+            {emptyLabel ?? copy.noComments}
           </Text>
         )}
       </AdaptiveHeight>
@@ -164,7 +209,7 @@ export function CommentThread({
             input.current?.focus()
           }}
         >
-          <label htmlFor={fieldId}>{replyTo ? `Reply to ${replyTo.author}` : "Comment"}</label>
+          <label htmlFor={fieldId}>{replyTo ? copy.replyTo(replyTo.author) : copy.comment}</label>
           <Textarea
             id={fieldId}
             ref={input}
@@ -175,7 +220,7 @@ export function CommentThread({
           />
           <div>
             <Button size="sm" type="submit" disabled={!draft.trim() || draft.length > maxLength}>
-              {replyTo ? "Post reply" : "Post comment"}
+              {replyTo ? copy.postReply : copy.postComment}
             </Button>
             {replyTo && (
               <Button
@@ -186,7 +231,7 @@ export function CommentThread({
                   input.current?.focus()
                 }}
               >
-                Cancel reply
+                {copy.cancelReply}
               </Button>
             )}
           </div>
@@ -215,25 +260,76 @@ export function AssigneePicker({
   people,
   value,
   onValueChange,
-  label = "Assignee",
-  unassignedLabel = "Unassigned",
+  label,
+  unassignedLabel,
   disabled,
 }: AssigneePickerProps) {
+  const { locale } = useLimoLocale()
+  const copy = collaborationLabels[locale]
+  const unassigned = unassignedLabel ?? copy.unassigned
   const options = [
-    { value: "none", label: unassignedLabel },
+    { value: "none", label: unassigned },
     ...people.map(({ id, name, disabled }) => ({ value: `person:${id}`, label: name, disabled })),
   ]
   return (
     <Select
-      aria-label={label}
+      aria-label={label ?? copy.assignee}
       options={options}
       value={value === null ? "none" : `person:${value}`}
-      placeholder={unassignedLabel}
+      placeholder={unassigned}
       disabled={disabled}
       onValueChange={(next) => onValueChange(next === "none" ? null : next.slice("person:".length))}
     />
   )
 }
+
+type PresenceLabels = {
+  live: string
+  nobody: string
+  online: string
+  away: string
+  offline: string
+  notifications: string
+  filter: string
+  all: string
+  unread: string
+  markRead: string
+  markTitle: (title: string) => string
+  noUnread: string
+  noNotifications: string
+}
+const presenceMessages = {
+  en: {
+    live: "Live presence",
+    nobody: "Nobody is here",
+    online: "Online",
+    away: "Away",
+    offline: "Offline",
+    notifications: "Notifications",
+    filter: "Filter notifications",
+    all: "All",
+    unread: "Unread",
+    markRead: "Mark read",
+    markTitle: (title) => `Mark ${title} as read`,
+    noUnread: "No unread notifications",
+    noNotifications: "No notifications",
+  },
+  "zh-CN": {
+    live: "在线状态",
+    nobody: "当前无人在线",
+    online: "在线",
+    away: "离开",
+    offline: "离线",
+    notifications: "通知",
+    filter: "筛选通知",
+    all: "全部",
+    unread: "未读",
+    markRead: "标为已读",
+    markTitle: (title) => `将 ${title} 标为已读`,
+    noUnread: "没有未读通知",
+    noNotifications: "暂无通知",
+  },
+} satisfies Record<LimoLocale, PresenceLabels>
 
 export interface PresencePerson {
   id: string
@@ -250,24 +346,19 @@ export interface LivePresenceProps {
   className?: string
 }
 
-const presenceNames = { online: "Online", away: "Away", offline: "Offline" } as const
 const presenceTones = { online: "success", away: "warning", offline: "neutral" } as const
 
-export function LivePresence({
-  people,
-  label = "Live presence",
-  statusLabels,
-  emptyLabel = "Nobody is here",
-  className,
-}: LivePresenceProps) {
+export function LivePresence({ people, label, statusLabels, emptyLabel, className }: LivePresenceProps) {
+  const { locale } = useLimoLocale()
+  const copy = presenceMessages[locale]
   if (!people.length)
     return (
       <Text size="sm" tone="muted" className={className}>
-        {emptyLabel}
+        {emptyLabel ?? copy.nobody}
       </Text>
     )
   return (
-    <ul aria-label={label} className={clsx("limo-live-presence", className)}>
+    <ul aria-label={label ?? copy.live} className={clsx("limo-live-presence", className)}>
       {people.map((person) => (
         <li key={person.id}>
           <Avatar size="sm" aria-hidden="true" src={person.avatar} fallback={person.name.slice(0, 1)} />
@@ -275,7 +366,7 @@ export function LivePresence({
             {person.name}
           </Text>
           <Badge tone={presenceTones[person.status]}>
-            {statusLabels?.[person.status] ?? presenceNames[person.status]}
+            {statusLabels?.[person.status] ?? copy[person.status]}
           </Badge>
         </li>
       ))}
@@ -299,25 +390,25 @@ export interface NotificationCenterProps {
   className?: string
 }
 
-export function NotificationCenter({
-  items,
-  onMarkRead,
-  label = "Notifications",
-  className,
-}: NotificationCenterProps) {
+export function NotificationCenter({ items, onMarkRead, label, className }: NotificationCenterProps) {
+  const { locale } = useLimoLocale()
+  const copy = presenceMessages[locale]
   const [unreadOnly, setUnreadOnly] = useState(false)
   const unreadButton = useRef<HTMLButtonElement>(null)
   const filtered = unreadOnly ? items.filter(({ read }) => !read) : items
   return (
-    <section aria-label={label} className={clsx("limo-notification-center", className)}>
-      <div role="group" aria-label="Filter notifications" className="limo-notification-filters">
+    <section
+      aria-label={label ?? copy.notifications}
+      className={clsx("limo-notification-center", className)}
+    >
+      <div role="group" aria-label={copy.filter} className="limo-notification-filters">
         <Button
           size="sm"
           variant={unreadOnly ? "ghost" : "secondary"}
           aria-pressed={!unreadOnly}
           onClick={() => setUnreadOnly(false)}
         >
-          All
+          {copy.all}
         </Button>
         <Button
           size="sm"
@@ -326,7 +417,7 @@ export function NotificationCenter({
           aria-pressed={unreadOnly}
           onClick={() => setUnreadOnly(true)}
         >
-          Unread
+          {copy.unread}
         </Button>
       </div>
       <AdaptiveHeight>
@@ -354,24 +445,24 @@ export function NotificationCenter({
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label={`Mark ${item.title} as read`}
+                      aria-label={copy.markTitle(item.title)}
                       onClick={(event) => {
                         if (unreadOnly) unreadButton.current?.focus()
                         else event.currentTarget.closest("li")?.focus()
                         onMarkRead(item.id)
                       }}
                     >
-                      Mark read
+                      {copy.markRead}
                     </Button>
                   ) : (
-                    <Badge tone="accent">Unread</Badge>
+                    <Badge tone="accent">{copy.unread}</Badge>
                   ))}
               </li>
             ))}
           </ul>
         ) : (
           <Text size="sm" tone="muted" role="status">
-            {unreadOnly ? "No unread notifications" : "No notifications"}
+            {unreadOnly ? copy.noUnread : copy.noNotifications}
           </Text>
         )}
       </AdaptiveHeight>

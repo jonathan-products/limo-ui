@@ -52,8 +52,8 @@ npm run e2e -- --config site/cases/langfuse/playwright.config.ts
 ```
 
 Run `npm run dev` and visit `/site/cases/langfuse/preview.html` for the isolated
-preview. Tests enter through the Cases gallery by default, with a standalone
-preview for the bilingual prop test. Set `LUMEN_ISOLATED=1` for a preview-only run. Set `LUMEN_PORT` to reuse a
+preview. Tests enter through the Cases gallery by default and switch language in
+the case toolbar. Set `LUMEN_ISOLATED=1` for a preview-only run. Set `LUMEN_PORT` to reuse a
 running local server.
 
 On a short screen the comparison header and footer stay visible. Touch or
@@ -64,18 +64,18 @@ Escape returns focus to Compare. Open baseline goes straight to the selected run
 
 Pass `locale="zh-CN"` to `LangfuseCase` or omit the prop for English. Change
 the prop on the mounted case to keep filters, the selected run and span,
-the metric, rating and unsaved review text. No network translation, storage
-or extra provider is involved. Searches match both languages. Original
+the metric, rating and unsaved review text. The site and standalone preview
+each pass the case locale to a single `LimoLocaleProvider`. Searches match both languages. Original
 prompts, JSON, model names and machine IDs remain verbatim. The preview
 includes a language switch and accepts `?lang=zh-CN`.
 
-Use `LUMEN_BILINGUAL=1` on a staged gallery that maps the same query parameter
-to the locale prop. The isolated Playwright suite always runs the switch test.
+The switch test verifies the same search, trace ID and saved score in both
+languages at 320 px. Both integrated and isolated runs include this check.
 
 ### Reusable label overrides
 
 These existing controls accept an optional partial `labels` object.
-Omitted keys keep the original English. `copy.ts` and `compare-copy.ts`
+Omitted keys inherit the component defaults for the current locale where available. `copy.ts` and `compare-copy.ts`
 contain full examples. No extra component import is needed.
 Set `TraceSpan.keywords` to an optional list of search-only aliases to keep timeline matches stable across languages.
 

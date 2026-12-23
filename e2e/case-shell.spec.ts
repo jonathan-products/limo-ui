@@ -84,11 +84,15 @@ test.describe("compact shell", () => {
       const toolbar = page.locator(".case-toolbar")
       await expect(toolbar).toBeVisible()
       expect((await toolbar.boundingBox())!.height).toBeLessThanOrEqual(46)
-      for (const hit of await toolbar.locator("button,a").all()) {
+      const source = toolbar.getByRole("button", { name: "Source", exact: true })
+      // Wait for the registry to replace its disabled placeholder before measuring controls.
+      await expect(source).toBeEnabled()
+      await expect(toolbar.getByRole("combobox", { name: "Website language" })).toBeVisible()
+      for (const hit of await toolbar.locator("button,a,select").all()) {
         const box = await hit.boundingBox()
         expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44)
       }
-      await page.getByRole("button", { name: "Source", exact: true }).tap()
+      await source.tap()
       const code = page.locator(".case-source pre")
       await expect(code).toBeInViewport({ ratio: 0.99 })
       const rect = await code.boundingBox()

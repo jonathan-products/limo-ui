@@ -1,6 +1,16 @@
+import { LimoLocaleProvider } from "@limo-ui/react"
 import { render, fireEvent, screen, within } from "@testing-library/react"
 import { expect, it } from "vitest"
 import { LangfuseCase } from "./LangfuseCase"
+
+function Workspace({ locale = "en" }: { locale?: "en" | "zh-CN" }) {
+  return (
+    <LimoLocaleProvider locale={locale}>
+      <LangfuseCase locale={locale} />
+    </LimoLocaleProvider>
+  )
+}
+
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }))
 const search = () => screen.getByRole("searchbox", { name: "Search traces" })
 const filter = (value: string) => fireEvent.change(search(), { target: { value } })
@@ -93,13 +103,13 @@ it("reveals a short span on focus and follows timeline inspection", () => {
   expect(screen.getByRole("region", { name: "Observation details" })).toHaveTextContent("shuttle.routes")
 })
 it("keeps the trace, span, bilingual query, score and draft when switching languages", () => {
-  const { rerender } = render(<LangfuseCase />)
+  const { rerender } = render(<Workspace />)
   filter("island")
   click("Highest cost")
   click("Evaluate")
   fireEvent.click(screen.getByRole("radio", { name: "Poor" }))
   fireEvent.change(screen.getByLabelText("Review note"), { target: { value: "Keep Pier 4" } })
-  rerender(<LangfuseCase locale="zh-CN" />)
+  rerender(<Workspace locale="zh-CN" />)
   expect(screen.getByLabelText("评测备注")).toHaveValue("Keep Pier 4")
   expect(screen.getByRole("radio", { name: "差评" })).toBeChecked()
   click("保存评测")
@@ -107,14 +117,14 @@ it("keeps the trace, span, bilingual query, score and draft when switching langu
   expect(screen.getByText(/Keep Pier 4/)).toBeVisible()
   expect(screen.getByRole("searchbox", { name: "搜索追踪" })).toHaveValue("island")
   fireEvent.change(screen.getByRole("searchbox", { name: "搜索追踪" }), { target: { value: "海岛" } })
-  rerender(<LangfuseCase />)
+  rerender(<Workspace />)
   expect(search()).toHaveValue("海岛")
   expect(screen.getByRole("region", { name: "Observation details" })).toHaveTextContent("Compose reply")
   expect(screen.getByText(/Keep Pier 4/)).toBeVisible()
 })
 
 it("keeps timeline matches, focus and selected evidence across languages", () => {
-  const { rerender } = render(<LangfuseCase locale="zh-CN" />)
+  const { rerender } = render(<Workspace locale="zh-CN" />)
   click("时间线")
   const dialog = within(screen.getByRole("dialog"))
   const field = dialog.getByRole("searchbox")
@@ -122,7 +132,7 @@ it("keeps timeline matches, focus and selected evidence across languages", () =>
   const lookup = dialog.getByRole("button", { name: "ferry.lookup 错误" })
   fireEvent.click(lookup)
   lookup.focus()
-  rerender(<LangfuseCase />)
+  rerender(<Workspace />)
   expect(field).toHaveValue("错误")
   expect(lookup).toHaveFocus()
   expect(lookup).toHaveAttribute("aria-pressed", "true")
@@ -131,7 +141,7 @@ it("keeps timeline matches, focus and selected evidence across languages", () =>
   fireEvent.change(field, { target: { value: "Compose reply" } })
   const compose = dialog.getByRole("button", { name: "Compose reply Complete" })
   fireEvent.click(compose)
-  rerender(<LangfuseCase locale="zh-CN" />)
+  rerender(<Workspace locale="zh-CN" />)
   expect(field).toHaveValue("Compose reply")
   expect(compose).toHaveAccessibleName("生成回复 已完成")
   expect(compose).toHaveAttribute("aria-pressed", "true")
@@ -139,7 +149,7 @@ it("keeps timeline matches, focus and selected evidence across languages", () =>
 })
 
 it("updates the active flame hint when the locale changes and restores keyboard context", () => {
-  const { rerender } = render(<LangfuseCase />)
+  const { rerender } = render(<Workspace />)
   const verify = screen.getByRole("button", { name: "Verify results, 260 ms" })
   const error = screen.getByRole("button", { name: "Error · ferry.lookup, 5000 ms" })
   const hint = document.querySelector(".lf-hover")
@@ -147,10 +157,10 @@ it("updates the active flame hint when the locale changes and restores keyboard 
   expect(hint).toHaveTextContent("Verify results · 260 ms")
   fireEvent.pointerOver(error, { pointerType: "mouse" })
   expect(hint).toHaveTextContent("Error · ferry.lookup · 5000 ms")
-  rerender(<LangfuseCase locale="zh-CN" />)
-  expect(hint).toHaveTextContent("错误 · ferry.lookup · 5000 ms")
+  rerender(<Workspace locale="zh-CN" />)
+  expect(hint).toHaveTextContent("错误 · ferry.lookup · 5000 毫秒")
   fireEvent.pointerLeave(error)
-  expect(hint).toHaveTextContent("核对结果 · 260 ms")
-  rerender(<LangfuseCase />)
+  expect(hint).toHaveTextContent("核对结果 · 260 毫秒")
+  rerender(<Workspace />)
   expect(hint).toHaveTextContent("Verify results · 260 ms")
 })

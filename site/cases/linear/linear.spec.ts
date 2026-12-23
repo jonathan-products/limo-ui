@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
+import { issueText, linearMessages } from "./locale"
+import { initialIssues, record, statuses, projects, views, priorities, orders } from "./issues"
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/site/cases/linear/preview.html")
@@ -324,4 +326,76 @@ test("Undo keeps restored rows visible after closing a desktop detail on a phone
   await expect(first).toBeFocused()
   await expect(first).toBeInViewport({ ratio: 1 })
   await expect(page.getByText("2 selected")).toBeVisible()
+})
+
+test("Chinese deep link, bilingual search and locale switching preserve Linear issue state", async ({
+  page,
+}, info) => {
+  expect(Object.keys(linearMessages.en).sort()).toEqual(Object.keys(linearMessages["zh-CN"]).sort())
+  const seeds = initialIssues()
+  for (const key of [
+    ...statuses,
+    ...projects,
+    ...views,
+    ...priorities,
+    ...orders,
+    ...seeds.flatMap((issue) => [
+      issue.title,
+      issue.description,
+      ...(issue.steps?.map((step) => step.text) ?? []),
+    ]),
+  ]) {
+    expect(Object.hasOwn(linearMessages["zh-CN"], key), key).toBe(true)
+  }
+  const edited = record(
+    seeds[0],
+    { title: "Fix flicker in the command menu", description: seeds[0].description },
+    Date.now(),
+  )
+  expect(issueText("zh-CN", edited, "title")).toBe("Fix flicker in the command menu")
+  expect(issueText("zh-CN", edited, "description")).toContain("设备离线")
+  await page.setViewportSize({ width: 1440, height: 860 })
+  await page.goto("/?lang=zh-CN#/cases/linear")
+  await expect(page.getByRole("button", { name: /RLY-128.*优化离线同步流程/ })).toBeVisible()
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN")
+  await expect(page.getByRole("heading", { name: "优化离线同步流程" })).toBeVisible()
+  const search = page.getByRole("searchbox", { name: "搜索问题" })
+  await search.fill("离线同步")
+  await expect(page.getByRole("button", { name: /RLY-128/ })).toBeVisible()
+  await expect(page.getByRole("button", { name: /RLY-127/ })).toHaveCount(0)
+  await search.fill("offline sync")
+  await expect(page.getByRole("button", { name: /RLY-128/ })).toBeVisible()
+  await page.getByRole("button", { name: "清除搜索" }).click()
+  const comment = page.getByRole("textbox", { name: "评论" })
+  await comment.fill("用户自定义文本")
+  await page.getByRole("button", { name: "发表评论" }).click()
+  await expect(page.getByText("你发表了评论")).toBeVisible()
+  await expect(page.getByText("用户自定义文本")).toBeVisible()
+  await comment.fill("未发送草稿")
+  await page.getByRole("combobox", { name: "网站语言", exact: true }).selectOption("en")
+  await expect(page.getByRole("heading", { name: "Refine the offline sync flow" })).toBeVisible()
+  await expect(page.getByText("You commented")).toBeVisible()
+  await expect(page.getByText("用户自定义文本")).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "Comment" })).toHaveValue("未发送草稿")
+  await expect(page).toHaveURL(/lang=en#\/cases\/linear$/)
+  await page.getByRole("combobox", { name: "Website language", exact: true }).selectOption("zh-CN")
+  await expect(page.getByRole("textbox", { name: "评论" })).toHaveValue("未发送草稿")
+  for (const [width, scheme] of [
+    [1440, "light"],
+    [1024, "dark"],
+    [768, "light"],
+    [390, "dark"],
+    [320, "light"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 860 })
+    const theme = page.getByRole("button", {
+      name: scheme === "dark" ? "切换至深色主题" : "切换至浅色主题",
+    })
+    if (await theme.isVisible()) await theme.click()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    await page.screenshot({
+      animations: "disabled",
+      path: info.outputPath(`linear-zh-${width}-${scheme}.png`),
+    })
+  }
 })

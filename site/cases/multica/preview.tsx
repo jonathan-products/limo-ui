@@ -2,6 +2,7 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import "@fontsource-variable/geist"
 import "@limo-ui/react/styles.css"
+import { LimoLocaleProvider } from "@limo-ui/react"
 import { MulticaCase } from "./MulticaCase"
 
 const mode = window.matchMedia("(prefers-color-scheme: dark)")
@@ -21,7 +22,9 @@ function renderPreview() {
   root.render(
     <StrictMode>
       <h1 className="limo-visually-hidden">{document.title}</h1>
-      <MulticaCase locale={locale} />
+      <LimoLocaleProvider locale={locale}>
+        <MulticaCase locale={locale} />
+      </LimoLocaleProvider>
     </StrictMode>,
   )
 }

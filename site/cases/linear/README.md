@@ -43,3 +43,15 @@ npm run e2e -- --config site/cases/linear/playwright.config.ts
 ```
 
 Screenshots are written to `test-results/linear/`. The site's shared routing and production build entry are managed separately.
+
+## Language support
+
+The case accepts optional `locale` (`en` or `zh-CN`); the integrated site passes
+the selected language, and standalone previews default to English. The static
+`locale.tsx` catalog owns the UI and seeded issue text. Issue IDs, workflow
+values, user-provided text, and names are stable across language changes.
+Seed content is rendered from the localized catalog only until a user edits it.
+Changing language does not reset filters, drafts, comments, selection or batch
+undo. Chinese search also accepts original English seed content. The integrated
+locale regression in `linear.spec.ts` checks deep links, state retention and
+responsive screenshots.

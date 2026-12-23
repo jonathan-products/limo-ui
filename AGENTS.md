@@ -64,3 +64,17 @@ prototype as a released API.
 - 先补能重现问题的测试。新组件或交互变更须在 [docs/design-review.md](docs/design-review.md) 更新对应条目，写清触发方式、稳定锚点、变化范围和静止或减弱动效时的行为。
 - 单测覆盖受控更新、空态和焦点语义。浏览器验证起点、中间帧、终点与中途反向，检查内容没有裁切、重影、焦点丢失或二次回弹。复查窄屏、深浅色、长标签、RTL、强制颜色、触摸和减弱动效。
 - 运行 `npm run typecheck`、`npm run coverage`、`npm run e2e`。语句、分支、函数与行的覆盖率均不得低于 80%。说明实际验证范围，区分浏览器模拟与真机验收。
+
+## Website internationalization (limoui.com)
+
+Every new or changed visitor-facing screen includes English (`en`) and Simplified
+Chinese (`zh-CN`) strings, navigation, form labels, empty/loading/error states,
+validation feedback, accessible names and page metadata in the same PR.
+Use the static site locale contract in [docs/i18n.md](docs/i18n.md). Keep API
+identifiers, sample source and user-entered content intact; never translate the
+DOM or use a runtime translation service. Locale changes must preserve route,
+focus, theme and in-progress work wherever possible. Missing or extra locale
+keys fail type checking and locale parity tests; test both languages in CI and
+show before/after screenshots (small/mobile and desktop, light and dark).
+A partially migrated surface must be explicitly marked and must not be
+claimed as multilingual release-ready.

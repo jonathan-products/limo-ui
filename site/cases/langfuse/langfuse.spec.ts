@@ -205,10 +205,12 @@ test("keeps review notes readable with enlarged text and mirrored keyboard navig
 })
 
 test("Chinese trace review preserves query, selection and score across locales", async ({ page }) => {
-  const isolated = process.env.LUMEN_BILINGUAL !== "1"
-  if (isolated && process.env.LUMEN_ISOLATED !== "1") await page.goto("/site/cases/langfuse/preview.html")
-  if (isolated) await button(page, "中文").click()
-  else await page.goto("/?lang=zh-CN#/cases/langfuse")
+  async function switchLocale(locale: "zh-CN" | "en") {
+    if (process.env.LUMEN_ISOLATED === "1") await button(page, locale === "en" ? "English" : "中文").click()
+    else await page.locator(".case-toolbar .site-language select").selectOption(locale)
+    await expect(page.locator("html")).toHaveAttribute("lang", locale)
+  }
+  await switchLocale("zh-CN")
   await page.setViewportSize({ width: 390, height: 844 })
   await button(page, "时间线").click()
   await page.getByLabel("筛选调用").fill("错误")
@@ -233,15 +235,12 @@ test("Chinese trace review preserves query, selection and score across locales",
   await page.getByRole("searchbox", { name: "搜索追踪" }).fill("海岛")
   await expect(page.locator(".lf-name")).toHaveCount(2)
   await button(page, /已评测/).click()
-  if (isolated) {
-    await button(page, "English").click()
-    await expect(search(page)).toHaveValue("海岛")
-    await button(page, "Inspect").click()
-    await expect(page.locator(".lf-mark")).toHaveText("Good · Keep 4 号码头")
-  } else {
-    await button(page, "查看").click()
-    await expect(page.locator(".lf-mark")).toHaveText("好评 · Keep 4 号码头")
-  }
+  await switchLocale("en")
+  await expect(search(page)).toHaveValue("海岛")
+  await button(page, "Inspect").click()
+  await expect(page.locator(".lf-mark")).toHaveText("Good · Keep 4 号码头")
+  await switchLocale("zh-CN")
+  await expect(page.locator(".lf-mark")).toHaveText("好评 · Keep 4 号码头")
   await expect(page.locator(".lf-meta")).toContainText("tr_71bf")
   await fits(page)
 })

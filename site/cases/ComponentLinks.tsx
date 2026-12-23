@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react"
+import { useLocale } from "../i18n"
 import { catalog } from "../catalog"
 
 export function ComponentLinks({
@@ -10,6 +11,7 @@ export function ComponentLinks({
   newTab?: boolean
   origin?: string
 }) {
+  const { href } = useLocale()
   return (
     <div className="case-links">
       {ids.map((id) => {
@@ -19,7 +21,7 @@ export function ComponentLinks({
           <a
             key={id}
             id={origin && "reference-" + origin + "-" + id}
-            href={item.url}
+            href={newTab ? href(item.url) : item.url}
             target={newTab ? "_blank" : undefined}
             rel={newTab ? "noopener" : undefined}
           >

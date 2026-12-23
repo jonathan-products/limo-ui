@@ -1,3 +1,4 @@
+import { LimoLocaleProvider } from "@limo-ui/react"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { expect, it, vi } from "vitest"
 import { Agents, Log, Reviews } from "./Team"
@@ -9,17 +10,25 @@ function workspace() {
 const button = (name: RegExp | string) => screen.getByRole("button", { name })
 it("keeps the selected agent across translations and opens the matching handoff", () => {
   const desk = workspace()
-  const { rerender } = render(<Agents {...desk} locale="en" />)
+  const network = (locale: "en" | "zh-CN") => (
+    <LimoLocaleProvider locale={locale}>
+      <Agents {...desk} locale={locale} />
+    </LimoLocaleProvider>
+  )
+  const { rerender } = render(network("en"))
   fireEvent.click(button(/^Rook/))
-  rerender(<Agents {...desk} locale="zh-CN" />)
-  expect(screen.getByRole("tab", { name: /Rook/ })).toHaveAttribute("aria-selected", "true")
+  const selected = button(/^Rook/)
+  rerender(network("zh-CN"))
+  expect(button(/^Rook/)).toBe(selected)
+  expect(selected).toHaveAttribute("aria-pressed", "true")
+  expect(screen.getByRole("region", { name: "智能体详情" })).toBeVisible()
   fireEvent.click(button("查看运行 8"))
   expect(desk.inspect).toHaveBeenCalledWith(211, 8)
-  fireEvent.click(screen.getByRole("tab", { name: /Echo/ }))
+  fireEvent.click(button(/^Echo/))
   expect(screen.getByText("暂无交接记录")).toBeVisible()
   fireEvent.click(button(/lab-03/))
   expect(desk.send).toHaveBeenCalledWith({ type: "power", agent: "Echo" })
-  rerender(<Agents {...desk} locale="en" />)
+  rerender(network("en"))
   expect(button(/^Echo/)).toHaveAttribute("aria-pressed", "true")
 })
 it("keeps the reviewed revision and expanded plan across translations", () => {

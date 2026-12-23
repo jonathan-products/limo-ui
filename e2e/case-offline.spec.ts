@@ -69,3 +69,33 @@ for (const [id, role, name] of workspaces) {
     expect(dependencies).toEqual([])
   })
 }
+
+test("offline HTML switches languages and retains choice through hash-only navigation", async ({
+  page,
+  context,
+}, info) => {
+  const file = info.outputPath("Limo-UI.html")
+  copyFileSync("site-dist/Limo-UI.html", file)
+  const url = pathToFileURL(file)
+  const external: string[] = []
+  page.on("request", (request) => {
+    const target = new URL(request.url())
+    if (
+      !["data:", "blob:"].includes(target.protocol) &&
+      (target.protocol !== "file:" || target.pathname !== url.pathname)
+    )
+      external.push(request.url())
+  })
+  await context.setOffline(true)
+  await page.goto(url.href + "?lang=en#/")
+  await page.getByRole("combobox", { name: "Website language", exact: true }).selectOption("zh-CN")
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN")
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: "案例" }).click()
+  await expect(page.getByRole("heading", { name: "案例", level: 1 })).toBeVisible()
+  await page.getByRole("main").locator('a[href="#/cases/linear"]').click()
+  await expect(page.getByRole("combobox", { name: "网站语言", exact: true })).toHaveValue("zh-CN")
+  await page.getByRole("combobox", { name: "网站语言", exact: true }).selectOption("en")
+  await expect(page.getByRole("button", { name: "New issue", exact: true })).toBeVisible()
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  expect(external).toEqual([])
+})

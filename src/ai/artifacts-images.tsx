@@ -1,11 +1,29 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { Image as ImageIcon } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { Skeleton } from "../controls/status.js"
 import { imageSource } from "./artifact-image-source.js"
+
+const en = {
+  loading: "Generating image",
+  error: "Image unavailable",
+  empty: "No images yet.",
+  options: "Image options",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    loading: "正在生成图片",
+    error: "图片不可用",
+    empty: "暂无图片。",
+    options: "图片选项",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export type GeneratedImageStatus = "generating" | "ready" | "error"
 
@@ -26,12 +44,14 @@ export function GeneratedImageReveal({
   src,
   status,
   aspectRatio = 4 / 3,
-  loadingLabel = "Generating image",
-  errorLabel = "Image unavailable",
+  loadingLabel,
+  errorLabel,
   onLoad,
   onError,
   className,
 }: GeneratedImageRevealProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const source = status === "ready" ? imageSource(src) : undefined
   const [result, setResult] = useState<{ source?: string; state?: "loaded" | "error" }>({ source })
   if (result.source !== source) setResult({ source })
@@ -63,7 +83,8 @@ export function GeneratedImageReveal({
       )}
       {(pending || failed) && (
         <div className="limo-reveal-status" role="status">
-          <ImageIcon size={19} aria-hidden="true" /> {failed ? errorLabel : loadingLabel}
+          <ImageIcon size={19} aria-hidden="true" />{" "}
+          {failed ? (errorLabel ?? copy.error) : (loadingLabel ?? copy.loading)}
         </div>
       )}
     </figure>
@@ -94,9 +115,11 @@ export function GeneratedImageGallery({
   value,
   defaultValue,
   onValueChange,
-  emptyMessage = "No images yet.",
+  emptyMessage,
   className,
 }: GeneratedImageGalleryProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [local, setLocal] = useState(defaultValue)
   const shown = images.find((image) => image.id === (value ?? local)) ?? images[0]
   const gallery = (
@@ -104,7 +127,7 @@ export function GeneratedImageGallery({
       {shown ? (
         <>
           <GeneratedImageReveal status="ready" alt={shown.alt} src={shown.src} />
-          <div className="limo-generated-options" role="group" aria-label="Image options">
+          <div className="limo-generated-options" role="group" aria-label={copy.options}>
             {images.map((image) => {
               const preview = imageSource(image.thumbnail ?? image.src)
               return (
@@ -126,7 +149,7 @@ export function GeneratedImageGallery({
           </div>
         </>
       ) : (
-        <div role="status">{emptyMessage}</div>
+        <div role="status">{emptyMessage === undefined ? copy.empty : emptyMessage}</div>
       )}
     </section>
   )

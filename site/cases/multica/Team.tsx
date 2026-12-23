@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import {
-  ActivityTimeline,
   AdaptiveHeight,
   AgentNetwork,
   Button,
@@ -8,12 +7,11 @@ import {
   EmptyState,
   SearchField,
   Segmented,
-  Tabs,
   useRowSelection,
   type AgentNetworkAgent,
 } from "@limo-ui/react"
 import { Face, State, type Workspace } from "./Board"
-import { Delivery } from "./Inspector"
+import { Delivery } from "./RunDetails"
 import { current, keyOf, team, type Desk, type Run } from "./dispatch"
 import { issueTitle, say } from "./words"
 import { teamWords } from "./teamWords"
@@ -93,7 +91,7 @@ export function Agents(space: Workspace) {
     return [
       {
         id: String(run.id),
-        elapsed: parent.ticks,
+        at: words.duration(parent.ticks),
         from: parent.agent,
         to: run.agent,
         label: keyOf(run.issue) + " · " + say(locale, "Run") + " " + parent.id + " → " + run.id,
@@ -106,64 +104,14 @@ export function Agents(space: Workspace) {
     ]
   })
   const agents = team.map((a) => agentCard(space, a))
-  if (locale === "en")
-    return (
-      <AgentNetwork
-        title={words.agents}
-        agents={agents}
-        handoffs={handoffs}
-        activeAgentId={selected}
-        onActiveAgentChange={select}
-      />
-    )
-  // The network's built-in status and direction strings are English. Reuse the
-  // same controlled actor, assignment rows and edges with localizable primitives.
   return (
-    <div className="td-handoffs td-detail">
-      <strong>{words.agents}</strong>
-      <Tabs
-        aria-label={words.agents}
-        value={selected}
-        onValueChange={select}
-        items={agents.map((a) => ({
-          value: a.id,
-          label: (
-            <span>
-              <Face name={a.id} />
-              {a.id}
-              <small>
-                {desk.offline.includes(a.id)
-                  ? say(locale, "Offline")
-                  : a.status === "running"
-                    ? words.running
-                    : a.status === "idle"
-                      ? words.idle
-                      : words.waiting}
-              </small>
-            </span>
-          ),
-          content: (
-            <div className="td-detail">
-              {a.details}
-              <strong>{words.handoffs}</strong>
-              <ActivityTimeline
-                label={words.handoffs}
-                emptyLabel={words.noHandoffs}
-                items={handoffs
-                  .filter((h) => h.from === a.id || h.to === a.id)
-                  .map((h) => ({
-                    id: h.id,
-                    title: h.from + " → " + h.to + " · " + h.label,
-                    details: h.details,
-                    dateTime: "PT" + h.elapsed + "S",
-                    timeLabel: words.duration(h.elapsed),
-                  }))}
-              />
-            </div>
-          ),
-        }))}
-      />
-    </div>
+    <AgentNetwork
+      title={words.agents}
+      agents={agents}
+      handoffs={handoffs}
+      activeAgentId={selected}
+      onActiveAgentChange={select}
+    />
   )
 }
 
@@ -254,7 +202,7 @@ export function Reviews({ desk, send, locale }: Workspace) {
               </div>
               <span>{issueTitle(locale, issueFor(desk, active))}</span>
               <Collapsible label={words.details}>
-                <Delivery run={active} locale={locale} desk={desk} issue={issueFor(desk, active)} />
+                <Delivery run={active} locale={locale} issue={issueFor(desk, active)} />
               </Collapsible>
               {active.state === "Review" && (
                 <div className="td-line">

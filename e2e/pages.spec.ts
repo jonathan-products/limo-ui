@@ -42,7 +42,7 @@ test("visitors can open the playground, follow the docs and use a component deep
   await page.goto("/#/components/Select")
   await page.reload()
   await expect(page).toHaveURL("/#/components/Select")
-  const language = page.getByRole("combobox", { name: "Language" })
+  const language = page.getByRole("combobox", { name: "Language", exact: true })
   await language.click()
   await page.getByRole("option", { name: "French" }).click()
   await expect(language).toHaveText("French")

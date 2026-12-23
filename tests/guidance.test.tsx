@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import { LimoLocaleProvider } from "../src/locale.js"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import {
@@ -183,4 +184,51 @@ describe("Touch gestures and visible alternatives", () => {
     await userEvent.keyboard("{Enter}")
     expect(menu).toHaveAttribute("aria-expanded", "true")
   })
+})
+
+it("localizes an in-progress product tour without losing the selected step or caller content", async () => {
+  const user = userEvent.setup()
+  const complete = vi.fn()
+  const steps = [
+    { id: "one", title: "Original step one", description: "Original content" },
+    { id: "two", title: "Original step two" },
+  ]
+  const { rerender } = render(
+    <LimoLocaleProvider locale="en">
+      <ProductTour steps={steps} onComplete={complete} />
+    </LimoLocaleProvider>,
+  )
+  await user.click(screen.getByRole("button", { name: "Start tour" }))
+  await user.click(screen.getByRole("button", { name: "Next" }))
+  expect(screen.getByRole("dialog", { name: "Original step two" })).toBeVisible()
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <ProductTour steps={steps} onComplete={complete} />
+    </LimoLocaleProvider>,
+  )
+  const panel = screen.getByRole("dialog", { name: "Original step two" })
+  expect(within(panel).getByRole("status")).toHaveTextContent("第 2 步 / 共 2 步")
+  await user.click(within(panel).getByRole("button", { name: "完成" }))
+  expect(complete).toHaveBeenCalledOnce()
+})
+
+it("translates an already-present undo error without retrying the host action", async () => {
+  const apply = vi.fn().mockRejectedValue(new Error("hidden host error"))
+  const undo = vi.fn()
+  const { rerender } = render(
+    <LimoLocaleProvider locale="en">
+      <UndoableAction label="Original action" onApply={apply} onUndo={undo} />
+    </LimoLocaleProvider>,
+  )
+  await userEvent.click(screen.getByRole("button", { name: "Original action" }))
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not apply the change.")
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <UndoableAction label="Original action" onApply={apply} onUndo={undo} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("alert")).toHaveTextContent("无法应用更改。")
+  expect(screen.getByRole("button", { name: "Original action" })).toBeVisible()
+  expect(apply).toHaveBeenCalledOnce()
+  expect(undo).not.toHaveBeenCalled()
 })

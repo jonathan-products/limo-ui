@@ -1,10 +1,30 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useState, type ReactNode } from "react"
 import { ChevronsLeftRight, UserPlus } from "lucide-react"
 import { clsx } from "clsx"
 import { Avatar, Select } from "../controls/index.js"
+
+const en = {
+  "Team members": "Team members",
+  Invite: "Invite",
+  "No members yet": "No members yet",
+  "Role for ": "Role for ",
+  "Compare images": "Compare images",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    "Team members": "团队成员",
+    Invite: "邀请",
+    "No members yet": "暂无成员",
+    "Role for ": "角色：",
+    "Compare images": "比较图片",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface TeamMember {
   id: string
@@ -22,28 +42,23 @@ export interface TeamAccessProps {
   onRoleChange?: (id: string, role: string) => void
   className?: string
 }
-export function TeamAccess({
-  title = "Team members",
-  members,
-  roles,
-  onInvite,
-  onRoleChange,
-  className,
-}: TeamAccessProps) {
+export function TeamAccess({ title, members, roles, onInvite, onRoleChange, className }: TeamAccessProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const options = roles.map((role) => ({ value: role, label: role }))
   return (
     <div className={clsx("limo-team", className)}>
       <div className="limo-team-head">
-        <strong>{title}</strong>
+        <strong>{title ?? m["Team members"]}</strong>
         {onInvite && (
           <button type="button" onClick={onInvite}>
             <UserPlus size={15} />
-            Invite
+            {m.Invite}
           </button>
         )}
       </div>
       <AdaptiveHeight>
-        {!members.length && <span>No members yet</span>}
+        {!members.length && <span>{m["No members yet"]}</span>}
         <ul>
           {members.map((member) => (
             <li key={member.id}>
@@ -59,7 +74,7 @@ export function TeamAccess({
                   className="limo-role"
                   size="sm"
                   popupAlign="end"
-                  aria-label={"Role for " + member.name}
+                  aria-label={m["Role for "] + member.name}
                   value={member.role}
                   options={
                     roles.includes(member.role)
@@ -92,13 +107,15 @@ export function ImageCompare({
   before,
   after,
   alt,
-  label = "Compare images",
+  label,
   value,
   defaultValue = 50,
   onValueChange,
   className,
   monochromeBefore,
 }: ImageCompareProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const [position, setPosition] = useState(defaultValue)
   const raw = value ?? position
   const percent = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 50
@@ -119,7 +136,7 @@ export function ImageCompare({
       </span>
       <input
         type="range"
-        aria-label={label}
+        aria-label={label ?? m["Compare images"]}
         min={0}
         max={100}
         value={percent}

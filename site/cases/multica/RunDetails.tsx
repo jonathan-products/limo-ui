@@ -1,93 +1,26 @@
-import { Accordion, Button, Progress, Table, type TaskStep } from "@limo-ui/react"
-import { Pause, Play, RotateCcw } from "lucide-react"
-import type { Run, Issue, Desk } from "./dispatch"
-import { brief, issueTitle, say, statement } from "./words"
+import { DiffViewer } from "@limo-ui/react"
+import type { Issue, Run } from "./dispatch"
+import { brief, issueTitle, say, statement, type Locale } from "./words"
 
-const t = (text: string) => say("zh-CN", text)
-
-// DiffViewer has fixed English column labels. Keep the immutable text snapshots,
-// and compare these short, ordered plans by line with localized table headings.
-export function PlanTable({ run, issue, desk }: { run: Run; issue: Issue; desk: Desk }) {
-  const previous = desk.runs.find(
-    (r) => r.issue === issue.id && r.revision === run.revision - 1 && r.output,
-  )
-  const lines = (snapshot?: Run) =>
-    snapshot?.output?.split("\n").map((line, i) => {
-      if (i === 0) return issueTitle("zh-CN", issue)
-      if (i === 1) return brief("zh-CN", issue)
-      if (i === 4) return statement("zh-CN", "revision", snapshot.revision)
-      return t(line)
-    }) ?? [issueTitle("zh-CN", issue)]
-  const prior = lines(previous)
-  const rows = lines(run).map((text, i) => ({ id: String(i), text, old: prior[i] }))
+// Translate the two recorded snapshots independently, leaving user titles intact.
+export function Delivery({ run, locale, issue }: { run: Run; locale: Locale; issue: Issue }) {
+  function snapshot(text: string, revision: number) {
+    if (locale === "en") return text
+    return text
+      .split("\n")
+      .map((line, i) => {
+        if (i === 0) return issueTitle(locale, issue)
+        if (i === 1) return brief(locale, issue)
+        if (i === 4) return statement(locale, "revision", revision)
+        return say(locale, line)
+      })
+      .join("\n")
+  }
   return (
-    <Table
-      label={t("Acceptance plan") + " v" + run.revision}
-      className="td-changes"
-      rows={rows}
-      columns={[
-        { id: "item", label: "#", value: (r) => Number(r.id) + 1 },
-        {
-          id: "plan",
-          label: t("Content"),
-          value: (r) => r.text,
-          render: (r) =>
-            r.old === r.text ? (
-              r.text
-            ) : (
-              <>
-                {r.old && <del>{r.old}</del>}
-                <ins>+ {r.text}</ins>
-              </>
-            ),
-        },
-      ]}
+    <DiffViewer
+      label={say(locale, "Acceptance plan") + " v" + run.revision}
+      before={snapshot(run.before, run.revision - 1)}
+      after={snapshot(run.output!, run.revision)}
     />
-  )
-}
-
-interface TaskProps {
-  run: Run
-  steps: TaskStep[]
-  host: string
-  pause?: () => void
-  resume?: () => void
-  retry?: () => void
-}
-export function WorkSteps({ run, steps, host, pause, resume, retry }: TaskProps) {
-  const action = pause ?? resume ?? retry
-  const label = t(pause ? "Pause task" : resume ? "Resume task" : "Retry task")
-  const Icon = pause ? Pause : resume ? Play : RotateCcw
-  const completed = steps.filter((s) => s.status === "complete").length
-  return (
-    <div className="td-steps">
-      <div className="td-line">
-        <strong>{host}</strong>
-        <span>
-          {completed} / {steps.length}
-        </span>
-        {action && (
-          <Button aria-label={label} title={label} variant="secondary" size="sm" onClick={action}>
-            <Icon size={14} />
-            {label}
-          </Button>
-        )}
-      </div>
-      <Progress aria-label={t("Work time")} value={run.ticks} max={30} />
-      <Accordion
-        multiple
-        headingLevel={3}
-        items={steps.map((s) => ({
-          value: s.id,
-          label: (
-            <span className="td-line">
-              {s.label}
-              <small>{t(s.status)}</small>
-            </span>
-          ),
-          content: s.details,
-        }))}
-      />
-    </div>
   )
 }
