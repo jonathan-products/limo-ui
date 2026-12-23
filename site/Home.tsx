@@ -2,6 +2,9 @@ import { useState } from "react"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { catalog, type Category } from "./catalog"
 import ScaledPreview from "./ScaledPreview"
+import { Illustration } from "./cases/Illustration"
+import { projects, featuredCopy, type CaseLocale } from "./cases/projects"
+import "./home-cases.css"
 
 const highlights = [
   { category: "AI", id: "AIChat" },
@@ -10,7 +13,43 @@ const highlights = [
   { category: "Display", id: "ImageCompare" },
 ] as const satisfies readonly { category: Category; id: string }[]
 
-export default function Home() {
+function FeaturedCases({ locale }: { locale: CaseLocale }) {
+  const copy = featuredCopy[locale]
+  return (
+    <section className="home-cases" aria-labelledby="home-cases-heading">
+      <div className="home-cases-header">
+        <h2 id="home-cases-heading">{copy.title}</h2>
+        <a href="#/cases">
+          {copy.all} <span>{projects.length}</span> <ArrowRight size={16} aria-hidden />
+        </a>
+      </div>
+      <p>{copy.caption}</p>
+      <div className="home-case-list">
+        {projects.slice(0, 9).map(({ id, name, category, summary, categoryZh, summaryZh }) => (
+          <article key={id}>
+            <Illustration id={id} />
+            <div>
+              <small>{locale === "en" ? category : categoryZh}</small>
+              <h3 id={"home-case-" + id}>
+                {name}
+                <ArrowRight size={15} aria-hidden />
+              </h3>
+              <p id={"home-task-" + id}>{locale === "en" ? summary : summaryZh}</p>
+            </div>
+            <a
+              href={"#/cases/" + id}
+              id={"home-launch-" + id}
+              aria-labelledby={"home-case-" + id}
+              aria-describedby={"home-task-" + id}
+            />
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default function Home({ locale = "en" }: { locale?: CaseLocale } = {}) {
   const [selected, setSelected] = useState<Category>("AI")
   const highlight = highlights.find((item) => item.category === selected)!
   const featured = [
@@ -34,6 +73,7 @@ export default function Home() {
           </a>
         </div>
       </section>
+      <FeaturedCases locale={locale} />
       <section className="home-showcase" aria-labelledby="showcase-heading">
         <h2 id="showcase-heading">Explore the library</h2>
         <p>Live examples for building interfaces with Limo UI.</p>

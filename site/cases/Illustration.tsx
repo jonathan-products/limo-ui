@@ -1,3 +1,4 @@
+import "./illustration.css"
 import {
   ArrowUp,
   BookOpen,
@@ -15,20 +16,15 @@ import {
   TextCursorInput,
 } from "lucide-react"
 import type { Project } from "./registry"
-import { initialIssues, owner } from "./linear/issues"
 
+// Keep these thumbnail labels independent of the case's full issue history.
 function Issues() {
-  const rows = initialIssues()
-    .slice(0, 4)
-    .map(
-      (issue) =>
-        [
-          issue.id,
-          issue.title,
-          owner(issue.assignee)?.initials,
-          issue.status === "In progress" ? "#d99622" : "#7363d2",
-        ] as const,
-    )
+  const rows = [
+    ["RLY-128", "Refine the offline sync flow", "MC", "#d99622"],
+    ["RLY-127", "Fix flicker in the command menu", "LP", "#d99622"],
+    ["RLY-126", "Add cursor pagination to events", "AS", "#d99622"],
+    ["RLY-125", "Polish onboarding transitions", "SC", "#7363d2"],
+  ]
   return (
     <>
       <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />

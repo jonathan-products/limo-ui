@@ -9,6 +9,7 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const enter = async (page: Page, name: string) => {
   await page.goto("/")
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Cases" }).click()
+  await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
   await page.getByRole("link", { name, exact: true }).click()
   await expect(page.getByRole("main", { name })).toBeVisible()
 }

@@ -17,12 +17,13 @@ it("links to Cases from the home navigation", () => {
 
 it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
   "shows the index and real component links for %s",
-  (path) => {
+  async (path) => {
     history.replaceState(null, "", "/" + path)
     render(<App />)
-    expect(screen.getByRole("heading", { level: 1, name: "Cases" })).toBeVisible()
+    expect(await screen.findByRole("heading", { level: 1, name: "Cases" })).toBeVisible()
     const nav = screen.getByRole("navigation", { name: "Library navigation" })
     expect(within(nav).getByRole("link", { name: "Cases" })).toHaveAttribute("aria-current", "page")
+    await screen.findByRole("link", { name: "Linear" })
     const main = within(screen.getByRole("main"))
     for (const name of [
       "Linear",
@@ -40,9 +41,17 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
     const links = main
       .getAllByRole<HTMLAnchorElement>("link")
       .filter((link) => link.hash.startsWith("#/components/"))
-    expect(links).toHaveLength(21)
-    for (const group of ["Research & creation", "Engineering & automation"]) {
-      expect(within(main.getByRole("region", { name: group })).getAllByRole("article")).toHaveLength(3)
+    expect(links).toHaveLength(55)
+    for (const [group, names] of Object.entries({
+      "Creation & productivity": ["ChatGPT", "v0"],
+      "Data & collaboration": ["Linear"],
+      "AI workflows": ["Stack AI", "Perplexity"],
+      "Agents & engineering": ["Codex"],
+    })) {
+      const section = within(main.getByRole("region", { name: group }))
+      expect(
+        section.getAllByRole("article").map((item) => within(item).getByRole("heading").textContent),
+      ).toEqual(names)
     }
     for (const link of links) {
       expect(catalog.find((item) => item.url === link.hash)?.title).toEqual(link.textContent)
@@ -55,3 +64,42 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
     }
   },
 )
+
+it("keeps the development queue and planned scenarios separate from real case links", async () => {
+  history.replaceState(null, "", "/#/cases/orca")
+  render(<App />)
+  const roadmap = await screen.findByRole("region", { name: "Case roadmap" })
+  const rows = within(roadmap).getAllByRole("listitem")
+  expect(rows.map((row) => within(row).getByRole("heading", { level: 3 }).textContent).sort()).toEqual(
+    [
+      "Multica",
+      "Orca",
+      "Langfuse",
+      "OpenCode",
+      "Cursor",
+      "n8n",
+      "Dify",
+      "OpenRouter",
+      "Supabase",
+      "Sentry",
+      "PostHog",
+      "Airtable",
+      "Notion",
+      "Slack",
+      "Calendly",
+      "Raycast",
+      "Figma",
+      "Gamma",
+      "ElevenLabs",
+      "Granola",
+    ].sort(),
+  )
+  expect(
+    rows
+      .filter((row) => row.textContent?.includes("In development"))
+      .map((row) => within(row).getByRole("heading").textContent),
+  ).toEqual(["Multica", "Orca", "Langfuse"])
+  expect(roadmap.querySelector('a[href^="#/cases/"]')).toBeNull()
+  for (const row of rows) expect(within(row).getAllByRole("link").length).toBeGreaterThanOrEqual(2)
+  expect(screen.getByRole("main").querySelectorAll('a[href^="#/cases/"]')).toHaveLength(6)
+})

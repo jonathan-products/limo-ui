@@ -1,0 +1,61 @@
+import { render, screen, within } from "@testing-library/react"
+import { expect, it, vi } from "vitest"
+import userEvent from "@testing-library/user-event"
+import { App } from "../site/App"
+import Home from "../site/Home"
+import { projects, featuredCopy } from "../site/cases/projects"
+import { groups, roadmap, directoryCopy } from "../site/cases/roadmap"
+
+it("keeps both case dictionaries and every workflow description complete", () => {
+  for (const copy of [featuredCopy, directoryCopy]) {
+    expect(Object.keys(copy["zh-CN"]).sort()).toEqual(Object.keys(copy.en).sort())
+    for (const value of Object.values(copy["zh-CN"])) expect(value).toMatch(/\p{Script=Han}/u)
+  }
+  for (const item of [...projects, ...roadmap.flatMap((section) => section.items)]) {
+    expect(item.summaryZh).toMatch(/\p{Script=Han}/u)
+    expect(item.summary).toBeTruthy()
+  }
+  for (const item of projects) expect(item.categoryZh).toMatch(/\p{Script=Han}/u)
+  for (const group of groups) expect(group.titleZh).toMatch(/\p{Script=Han}/u)
+})
+
+it("localizes featured scenarios in place without replacing the focused project", () => {
+  const { rerender } = render(<Home />)
+  const link = screen.getByRole("link", { name: "Linear" })
+  link.focus()
+  rerender(<Home locale="zh-CN" />)
+  const area = within(screen.getByRole("region", { name: "精选案例" }))
+  expect(area.getByRole("link", { name: "Linear" })).toBe(link)
+  expect(link).toHaveFocus()
+  expect(link.closest("article")).toHaveTextContent("问题跟踪")
+  expect(link.closest("article")).toHaveTextContent(projects[0].summaryZh)
+  expect(area.getByRole("link", { name: /查看全部案例/ })).toHaveAttribute("href", "#/cases")
+})
+
+it("keeps group, query, results and native focus while switching case languages", async () => {
+  vi.spyOn(window, "fetch").mockResolvedValue(new Response(null, { status: 404 }))
+  history.replaceState(null, "", "/#/cases")
+  const user = userEvent.setup()
+  const { rerender } = render(<App />)
+  await user.selectOptions(await screen.findByRole("combobox", { name: "Filter by group" }), "engineering")
+  const input = screen.getByRole("searchbox", { name: "Search cases" })
+  await user.type(input, "补丁")
+  rerender(<App locale="zh-CN" />)
+  expect(screen.getByRole("searchbox", { name: "搜索案例" })).toBe(input)
+  expect(input).toHaveFocus()
+  expect(input).toHaveValue("补丁")
+  expect(screen.getByRole("combobox", { name: "按类别筛选" })).toHaveValue("engineering")
+  const card = screen.getByRole("link", { name: "Codex" })
+  expect(card).toHaveAttribute("href", "#/cases/codex")
+  expect(screen.getByRole("button", { name: "智能体与工程" })).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "清空搜索" }))
+  expect(screen.getByRole("heading", { name: "案例路线图" })).toBeVisible()
+  expect(screen.getAllByText("开发中").length).toBeGreaterThan(0)
+  await user.type(input, "Calendly")
+  expect(screen.getByText("没有匹配的案例")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "重置筛选" }))
+  expect(input).toHaveFocus()
+  rerender(<App />)
+  expect(screen.getByRole("combobox", { name: "Filter by group" })).toHaveValue("")
+  expect(screen.getByRole("link", { name: "Codex" })).toHaveAttribute("href", "#/cases/codex")
+})

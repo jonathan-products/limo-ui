@@ -1,72 +1,7 @@
 import type { ComponentType } from "react"
 
-export const projects = [
-  {
-    id: "linear",
-    group: "engineering",
-    name: "Linear",
-    category: "Issue tracking",
-    summary: "Triage issues, assign owners and follow the discussion.",
-  },
-  {
-    id: "stack-ai",
-    group: "engineering",
-    name: "Stack AI",
-    category: "Workflow builder",
-    summary: "Connect steps, run a workflow and trace the results.",
-  },
-  {
-    id: "chatgpt",
-    group: "creation",
-    name: "ChatGPT",
-    category: "Conversation",
-    summary: "Build a color palette in chat and copy the CSS.",
-  },
-  {
-    id: "perplexity",
-    group: "creation",
-    name: "Perplexity",
-    category: "Research",
-    summary: "Compare tools and trace each claim to a source.",
-  },
-  {
-    id: "v0",
-    group: "creation",
-    name: "v0",
-    category: "UI builder",
-    summary: "Describe a dashboard, edit design.json and restore a version.",
-  },
-  {
-    id: "codex",
-    group: "engineering",
-    name: "Codex",
-    category: "Code review",
-    summary: "Review a patch, leave a note and approve or reject edits.",
-  },
-] as const
-
-export const caseGroups = [
-  { id: "creation", title: "Research & creation" },
-  { id: "engineering", title: "Engineering & automation" },
-] as const
-
-export const priorities = [
-  {
-    name: "Airtable",
-    summary: "Filter a table, edit records in bulk and save the view for later.",
-    related: ["DataGrid", "FilterBuilder", "SavedViews"],
-  },
-  {
-    name: "PostHog",
-    summary: "Compare two periods and track where customers drop out or return.",
-    related: ["DateRangeComparison", "FunnelChart", "RetentionCohortTable"],
-  },
-  {
-    name: "Calendly",
-    summary: "Find a time across time zones, reschedule a meeting and review its history.",
-    related: ["MeetingScheduler", "EventCalendar", "ActivityTimeline"],
-  },
-] as const
+import { projects } from "./projects"
+export { projects }
 
 export type Project = (typeof projects)[number]
 export type Implementation = {

@@ -41,14 +41,16 @@ test.describe("compact cases", () => {
     viewport: { width: 320, height: 740 },
     contextOptions: { reducedMotion: "reduce" },
   })
-  test("opens from the drawer and reaches the ranked roadmap", async ({ page }) => {
+  test("opens from the drawer and reaches the grouped roadmap", async ({ page }) => {
     await page.goto("/")
     await page.getByRole("button", { name: "Open navigation" }).tap()
     await page.getByRole("dialog").getByRole("link", { name: "Cases" }).tap()
     await page.getByRole("button", { name: "Page navigation" }).tap()
     await page.getByRole("button", { name: "Case roadmap" }).tap()
     await expect(page.getByRole("heading", { name: "Case roadmap" })).toBeInViewport()
-    await expect(page.locator("#case-roadmap h3")).toHaveText(["Airtable", "PostHog", "Calendly"])
+    await expect(page.locator("#case-roadmap h3")).toHaveCount(20)
+    for (const name of ["Airtable", "PostHog", "Calendly"])
+      await expect(page.locator("#case-roadmap").getByRole("heading", { name })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   })
 })

@@ -1,109 +1,45 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type RefObject } from "react"
 import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  ChevronDown,
-  ChevronsUpDown,
-  Code2,
-  Moon,
-  Sun,
-  WrapText,
-} from "lucide-react"
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type RefObject,
+} from "react"
+import { ArrowLeft, ChevronDown, ChevronsUpDown, Code2, Moon, Sun, WrapText } from "lucide-react"
 import { Button, Drawer } from "@limo-ui/react"
-import { catalog } from "../catalog"
 import { CodeText, CopyButton } from "../CodeBlock"
-import { available, caseGroups, priorities, type Implementation } from "./registry"
-import { Illustration } from "./Illustration"
-
-function ComponentLinks({ ids, newTab = false }: { ids: readonly string[]; newTab?: boolean }) {
-  return (
-    <div className="case-links">
-      {ids.map((id) => {
-        const item = catalog.find((entry) => entry.id === id)
-        if (!item) throw new Error("Unknown case component: " + id)
-        return (
-          <a
-            key={id}
-            href={item.url}
-            target={newTab ? "_blank" : undefined}
-            rel={newTab ? "noopener" : undefined}
-          >
-            {item.title}
-            <ArrowUpRight size={13} aria-hidden />
-          </a>
-        )
-      })}
-    </div>
-  )
-}
+import { available, type Implementation } from "./registry"
+import { ComponentLinks } from "./ComponentLinks"
+import { featuredCopy } from "./projects"
+import type { DirectoryProps } from "./Directory"
 
 type CaseEntry = (typeof available)[number]
+const Directory = lazy(() =>
+  import("./Directory").catch(() => ({
+    default: ({ locale = "en" }: DirectoryProps) => (
+      <main className="page">
+        <h1>{featuredCopy[locale].cases}</h1>
+        <p role="alert">{featuredCopy[locale].failed}</p>
+        <Button onClick={() => location.reload()}>{featuredCopy[locale].reload}</Button>
+      </main>
+    ),
+  })),
+)
 
-function CaseCard({ project }: { project: CaseEntry }) {
+export function Cases(props: DirectoryProps) {
   return (
-    <article className="case-card">
-      <Illustration id={project.id} />
-      <div className="case-copy">
-        <div className="case-meta">{project.category}</div>
-        <h3>
-          <a id={"launch-" + project.id} href={project.url}>
-            {project.name}
-            <ArrowRight size={17} aria-hidden />
-          </a>
-        </h3>
-        <p>{project.summary}</p>
-      </div>
-      <ComponentLinks ids={project.components.slice(0, 2)} />
-    </article>
-  )
-}
-
-export function Cases({ returnTo }: { returnTo?: string }) {
-  useEffect(() => {
-    if (!returnTo) return
-    const link = document.getElementById("launch-" + returnTo)
-    link?.focus({ preventScroll: true })
-    link?.scrollIntoView?.({ block: "center" })
-  }, [returnTo])
-  return (
-    <main className="page cases">
-      <h1>Cases</h1>
-      <p className="subtitle">Local examples inspired by real products.</p>
-      {caseGroups.map(({ id, title }) => (
-        <section
-          key={id}
-          className="case-group"
-          tabIndex={-1}
-          id={"case-" + id}
-          aria-labelledby={"group-" + id}
-        >
-          <h2 id={"group-" + id}>{title}</h2>
-          <div className="case-grid">
-            {available
-              .filter((project) => project.group === id)
-              .map((project) => (
-                <CaseCard key={project.id} project={project} />
-              ))}
-          </div>
-        </section>
-      ))}
-      <section tabIndex={-1} id="case-roadmap" aria-labelledby="case-roadmap-title">
-        <h2 id="case-roadmap-title">Case roadmap</h2>
-        <p>Planned examples, ranked by component reuse and the new workflows they introduce.</p>
-        <ol>
-          {priorities.map((item) => (
-            <li key={item.name}>
-              <div>
-                <h3>{item.name}</h3>
-                <p>{item.summary}</p>
-              </div>
-              <ComponentLinks ids={item.related} />
-            </li>
-          ))}
-        </ol>
-      </section>
-    </main>
+    <Suspense
+      fallback={
+        <main className="page">
+          <p role="status">{featuredCopy[props.locale ?? "en"].loading}</p>
+        </main>
+      }
+    >
+      <Directory {...props} />
+    </Suspense>
   )
 }
 

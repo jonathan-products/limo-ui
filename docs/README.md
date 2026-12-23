@@ -20,7 +20,9 @@ After installing Playwright Chromium, run `LIMO_TEST_LIVE=1 npm run e2e` to chec
 
 Open **Cases** from the home page, library sidebar or mobile navigation. Search for “examples” with ⌘K or Ctrl+K. Choose a workspace, then open **Source** to inspect its React, data and CSS files or open a component reference in a new tab while keeping the workspace open. The file picker gets focus first. Toggle **Wrap lines** or use **Copy code** for the full file. On narrow screens, **Expand** gives the component links more space. Escape returns to Source. Reopening the drawer restores the selected file, wrapping choice and scroll position for each file. Leaving or reloading the workspace page resets the simulation. The desktop and mobile views use the same fictional data. They need no accounts, network services or model keys.
 
-The collection groups **Research & creation** (ChatGPT, Perplexity and v0) and **Engineering & automation** (Linear, Stack AI and Codex). These are original, product-inspired examples with local simulations. Research uses a fixed set of records. Dashboard edits change validated settings. Code review updates an in-memory file tree and simulates checks.
+Launch an example directly from **Featured cases** or choose **View all cases** for the directory. Filter by group, then search by product, task or component. For example, choose **Agents & engineering** and enter “Run Trace” to find Codex and its Run Trace link. Escape clears the query. **Reset filters** clears an empty result and puts focus back in the search field. Return from a case or component with Browser Back to resume at the same link.
+
+The four groups cover **Creation & productivity** (ChatGPT and v0), **Data & collaboration** (Linear), **AI workflows** (Stack AI and Perplexity) and **Agents & engineering** (Codex). These are original, product-inspired examples with local simulations. Research uses a fixed set of records. Dashboard edits change validated settings. Code review updates an in-memory file tree and simulates checks.
 
 | Example and guide | Named export | Local route | Try this |
 | --- | --- | --- | --- |
@@ -41,9 +43,11 @@ Quarry connects [Inline Citation](https://limoui.com/#/components/InlineCitation
 
 ### Registering a workspace
 
+The featured list and directory accept an optional `locale` of `en` (default) or `zh-CN`. The host supplies this value. Keep `categoryZh` and `summaryZh` next to each English project description. Directory search indexes both languages so a language change keeps the same results. Keep product names, component IDs, code and user input intact. This contract covers the collection and its previews. It does not add a site language selector.
+
 Each case has a named view with no required props. The shell owns the main landmark, theme, back link and Source drawer. Use the available height under the toolbar and keep keyboard shortcuts inside the active view. Cancel timers and pending work on unmount.
 
-1. Add a reviewed project and its implementation together in [registry.ts](../site/cases/registry.ts). The folder name becomes the ID in `#/cases/<id>`. Keep proposals on the roadmap until their views run. Unknown URLs return to the collection.
+1. Add a reviewed [project](../site/cases/projects.ts) and its [implementation](../site/cases/registry.ts) together. Include a lightweight illustration and remove the matching [proposal](../site/cases/roadmap.ts). The folder name becomes the ID in `#/cases/<id>`. Keep proposals on the roadmap until their views run. Unknown URLs return to the collection.
 2. Give `loadView` a literal dynamic import of the entry module and return its named export. The view imports its own scoped CSS. Home and Cases load no workspace views. If the import fails, the toolbar stays usable and **Reload page** retries the current URL.
 3. List the entry, local modules and CSS in the source allowlist. Exclude fixtures, browser harnesses, tests and credentials. The first file is the view. List the catalog IDs of the Limo controls it imports, with the two most useful references first. Source loads raw text separately. The offline build embeds the same files and views.
 4. Test direct navigation and the home page entry, including return focus. Run both the production preview and the standalone suite. Capture a real control before taking screenshots. Check CSS order on touch screens and in the single-file build.
@@ -59,11 +63,14 @@ Open [Workflow Surface](../site/examples/WorkflowSurface.tsx) in Components or s
 
 ### Case roadmap
 
-The next three proposals prioritize broad component reuse, then new analytical and scheduling workflows.
+The [case roadmap](../site/cases/roadmap.ts) lists 20 upcoming workflows. Multica, Orca and Langfuse are in development. The remaining entries are planned. Their links open candidate component references. Only working examples have launch links.
 
-1. **Airtable** combines Data Grid, Filter Builder and Saved Views for bulk updates and reusable views.
-2. **PostHog** connects Date Range Comparison, Funnel Chart and Retention Cohort Table to investigate changes in conversion and retention.
-3. **Calendly** uses Meeting Scheduler, Event Calendar and Activity Timeline to book and reschedule across time zones.
+| Workflow | Upcoming examples |
+| --- | --- |
+| Agents & engineering | Multica, Orca, OpenCode, Cursor, Sentry |
+| AI workflows | Langfuse, n8n, Dify, OpenRouter |
+| Data & collaboration | Supabase, PostHog, Airtable, Notion, Slack |
+| Creation & productivity | Figma, Gamma, ElevenLabs, Granola, Calendly, Raycast |
 
 See the [verification commands](maintenance.md#verification) for the production preview, single-file build and all six browser suites.
 

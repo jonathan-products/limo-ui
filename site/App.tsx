@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 
 import { MotionConfig } from "motion/react"
 import { Search, Sun, Moon, Menu } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
+import { featuredCopy, type CaseLocale } from "./cases/projects"
 import { Cases, CaseWorkspace, available } from "./cases"
 import { catalog } from "./catalog"
 import { Gallery, Detail, useGallery } from "./Gallery"
@@ -97,9 +98,11 @@ const searchItems = [
     keywords: [c.id, c.description],
   })),
 ]
-export function App() {
+export function App({ locale = "en" }: { locale?: CaseLocale } = {}) {
   const [hash, setHash] = useState(location.hash)
   const [, route = "", id, tab] = hash.split("/")
+  const filters = useRef({ query: "", group: "" })
+  const [caseSections, setCaseSections] = useState<[string, string][]>([])
   const [returnTo, setReturnTo] = useState<string>()
   const [search, setSearch] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -111,7 +114,8 @@ export function App() {
   const pageLabel = pageLabels[route] ?? ""
   useEffect(() => {
     function change() {
-      setReturnTo(location.hash === "#/cases" ? activeCase?.id : undefined)
+      setReturnTo(["", "#/", "#/cases"].includes(location.hash) ? activeCase?.id : undefined)
+      if (!location.hash || location.hash === "#/") filters.current = { query: "", group: "" }
       setHash(location.hash)
       setMenu(false)
       setSearch(false)
@@ -132,8 +136,16 @@ export function App() {
   }, [activeCase])
   useEffect(() => {
     document.title =
-      (activeCase?.name ?? document.querySelector("h1")?.textContent ?? "Playground") + " · Limo UI"
-  }, [hash, activeCase])
+      (activeCase?.name ??
+        (route === "cases" ? featuredCopy[locale].cases : document.querySelector("h1")?.textContent) ??
+        "Playground") + " · Limo UI"
+  }, [hash, activeCase, route, locale])
+  useEffect(() => {
+    if (route || !returnTo) return
+    const card = document.getElementById("home-launch-" + returnTo)
+    card?.focus({ preventScroll: true })
+    card?.scrollIntoView?.({ block: "center" })
+  }, [returnTo, route])
   if (activeCase) {
     return (
       <MotionConfig reducedMotion="user">
@@ -168,6 +180,7 @@ export function App() {
         {workspace && (
           <LibraryIndex
             route={route}
+            caseSections={caseSections}
             current={route === "components" ? item?.id : undefined}
             onSearch={() => setSearch(true)}
           />
@@ -246,7 +259,7 @@ export function App() {
             <Gallery g={gallery} theme={theme} />
           )
         ) : route === "cases" ? (
-          <Cases returnTo={returnTo} />
+          <Cases locale={locale} returnTo={returnTo} filters={filters} onSections={setCaseSections} />
         ) : route === "tokens" ? (
           <TokenStudio theme={theme} />
         ) : route === "docs" ? (
@@ -256,7 +269,7 @@ export function App() {
         ) : route === "playground" ? (
           <Playground theme={theme} />
         ) : (
-          <Home />
+          <Home locale={locale} />
         )}
         {workspace && footer}
       </div>
