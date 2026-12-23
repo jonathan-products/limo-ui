@@ -1,0 +1,530 @@
+.fl-case {
+  --fl-paper: light-dark(#fff, #19181f);
+  --fl-base: light-dark(#f8f8fb, #121118);
+  --fl-ink: light-dark(#242035, #edeaf3);
+  --fl-soft: light-dark(#656176, #b3aebe);
+  --fl-edge: light-dark(#e4e1eb, #36323f);
+  --fl-brand: light-dark(#5941bd, #b7a7ff);
+  --fl-tint: light-dark(#f0edff, #332c50);
+  --fl-bad: light-dark(#ba344c, #ff99a4);
+  --fl-alarm: light-dark(#ffedf0, #482330);
+  --limo-accent: light-dark(#684bc8, #7652d8);
+  --limo-on-accent: white;
+  --limo-ring: var(--fl-brand);
+  --limo-radius-md: 7px;
+  --limo-radius-lg: 9px;
+  --fl-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--fl-ink);
+  font: 13px/1.48 var(--limo-font);
+  font-variant-numeric: tabular-nums;
+  container: faultline/inline-size;
+  height: 100cqh;
+  background: var(--fl-paper);
+  overflow-wrap: anywhere;
+}
+.fl-case * {
+  box-sizing: border-box;
+}
+.fl-case :where(h1, h2, h3, p, pre, dl, dd) {
+  margin: 0;
+}
+.fl-case :where(h1, h2, h3, strong) {
+  font-weight: 600;
+}
+.fl-case h1 {
+  font-size: 25px;
+  line-height: 1.24;
+  letter-spacing: -0.65px;
+}
+.fl-case h2 {
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+.fl-case h3 {
+  font-size: 14px;
+}
+.fl-case :where(small, time) {
+  font-size: 12px;
+  color: var(--fl-soft);
+}
+.fl-case svg {
+  flex: none;
+}
+.fl-case .limo-button,
+.fl-case .limo-select {
+  font-size: 13px;
+}
+.fl-row,
+.fl-status,
+.fl-brand i {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fl-layout {
+  display: grid;
+  grid-template-rows: 58px minmax(0, 1fr);
+  grid-template-columns: clamp(298px, 24cqw, 380px) minmax(0, 1fr);
+  height: 100%;
+}
+.fl-top {
+  grid-column: 1/-1;
+  padding-inline: 22px;
+  border-bottom: 1px solid var(--fl-edge);
+  gap: 12px;
+}
+.fl-top small,
+.fl-tools .fl-row button,
+.fl-queue time,
+.fl-meta span,
+.fl-actions,
+.fl-picker > div + div,
+.fl-bucket button {
+  margin-inline-start: auto;
+}
+.fl-meta span {
+  margin-inline: 0 auto;
+}
+.fl-top .limo-select,
+.fl-ops .limo-select {
+  width: auto;
+  min-width: 0;
+}
+.fl-brand {
+  font-size: 18px;
+  letter-spacing: -0.65px;
+  font-weight: 670;
+}
+.fl-brand i {
+  background: linear-gradient(135deg, #9068ec, #5836b6);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  justify-content: center;
+  color: white;
+}
+.fl-location,
+.fl-caption,
+.fl-meta,
+.fl-tools svg,
+.fl-key,
+.fl-figures,
+.fl-top small {
+  color: var(--fl-soft);
+}
+.fl-top small svg {
+  color: var(--fl-brand);
+}
+.fl-layout > aside,
+.fl-detail {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.fl-layout > aside {
+  background: var(--fl-base);
+  border-inline-end: 1px solid var(--fl-edge);
+}
+.fl-tools {
+  display: grid;
+  gap: 12px;
+  padding: 18px 17px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--fl-base);
+  border-bottom: 1px solid var(--fl-edge);
+}
+.fl-row b {
+  font-size: 12px;
+  background: var(--fl-edge);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-weight: 550;
+}
+.fl-tools .limo-button {
+  font-size: 12px;
+  color: var(--fl-soft);
+  padding-inline: 5px;
+}
+.fl-tools .limo-segmented {
+  width: 100%;
+}
+.fl-tools .limo-check-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+.fl-queue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fl-queue button.limo-button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  text-align: start;
+  width: 100%;
+  white-space: normal;
+  gap: 3px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--fl-edge);
+  font-weight: 400;
+  line-height: 1.45;
+}
+.fl-queue .limo-button[aria-pressed="true"] {
+  background: var(--fl-tint);
+  box-shadow: inset 3px 0 var(--fl-brand);
+}
+.fl-queue .limo-button:focus-visible {
+  outline-offset: -4px;
+}
+.fl-queue strong {
+  font-size: 14px;
+  letter-spacing: -0.2px;
+  margin-top: 4px;
+}
+.fl-message {
+  font-size: 12px;
+}
+.fl-meta {
+  font-size: 11px;
+  margin-top: 4px;
+  gap: 5px;
+}
+.fl-meta svg + svg {
+  margin-inline-start: 8px;
+}
+.fl-key,
+.fl-meta span {
+  font: 12px var(--fl-mono);
+}
+.fl-caption time {
+  font-size: 11px;
+}
+.fl-status {
+  width: fit-content;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 570;
+  background: var(--fl-edge);
+  border-radius: 6px;
+  color: var(--fl-soft);
+  padding: 2px 7px;
+}
+.fl-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.fl-status[data-status="regressed"] {
+  color: var(--fl-bad);
+  background: var(--fl-alarm);
+}
+.fl-status[data-status="open"] {
+  color: var(--fl-brand);
+  background: var(--fl-tint);
+}
+.fl-status[data-status="resolved"] {
+  color: light-dark(#0b7754, #8becb9);
+  background: light-dark(#daf7ed, #15382f);
+}
+.fl-layout footer {
+  color: var(--fl-soft);
+  font-size: 11px;
+  padding: 18px;
+  text-align: center;
+}
+.fl-detail:focus-visible {
+  outline: 2px solid var(--fl-brand);
+  outline-offset: -3px;
+}
+.fl-mobile {
+  display: none;
+}
+.fl-content {
+  padding: 22px clamp(19px, 2.4cqw, 44px) 42px;
+  max-width: 1420px;
+  margin: auto;
+}
+.fl-head {
+  margin-bottom: 9px;
+}
+.fl-head .fl-status {
+  font-size: 12px;
+}
+.fl-content h1 svg {
+  color: var(--fl-bad);
+}
+.fl-error {
+  font: 14px/1.55 var(--fl-mono);
+  margin-block: 7px 15px;
+}
+.fl-ops {
+  flex-wrap: wrap;
+  min-height: 32px;
+}
+.fl-ops small {
+  color: var(--fl-brand);
+}
+.fl-ops small:empty {
+  display: none;
+}
+.fl-ops .limo-button svg {
+  color: var(--fl-brand);
+}
+.fl-overview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(178px, 29%);
+  align-items: center;
+  margin-top: 19px;
+  padding: 14px 19px;
+  border: 1px solid var(--fl-edge);
+  border-radius: 12px;
+  gap: 18px;
+}
+.fl-figures {
+  display: flex;
+  gap: 22px;
+}
+.fl-figures span {
+  font-size: 12px;
+  gap: 5px;
+}
+.fl-figures strong {
+  display: block;
+  font-size: 28px;
+  letter-spacing: -0.8px;
+  color: var(--fl-ink);
+}
+.fl-overview .fl-chart {
+  position: relative;
+  gap: 0;
+  font-size: 11px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fl-chart figcaption {
+  font-weight: 500;
+  min-height: 18px;
+  color: var(--fl-soft);
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.fl-chart .limo-chart-mark {
+  --limo-mark: light-dark(#8064d7, #a389ed);
+}
+.fl-chart .limo-chart-mark[data-active] {
+  --limo-mark: var(--fl-bad);
+}
+.fl-chart svg {
+  height: 81px;
+}
+.fl-chart .limo-report-body {
+  position: relative;
+}
+.fl-chart details:not([open]) {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+}
+.fl-chart th,
+.fl-chart td,
+.fl-chart table {
+  font-size: 11px;
+}
+.fl-signal {
+  border-inline-start: 1px solid var(--fl-edge);
+  padding-inline-start: 19px;
+}
+.fl-signal > div:first-child {
+  color: var(--fl-soft);
+  font-size: 12px;
+}
+.fl-signal > div:nth-child(2) {
+  margin-block: 8px;
+  font: 12px var(--fl-mono);
+  flex-wrap: wrap;
+}
+.fl-signal strong {
+  font-size: 12px;
+  color: var(--fl-brand);
+}
+.fl-bucket {
+  color: var(--fl-brand);
+  background: var(--fl-tint);
+  padding: 4px 9px;
+  margin-top: 12px;
+  border-radius: 8px;
+}
+.fl-picker {
+  margin-block: 18px 10px;
+  flex-wrap: wrap;
+}
+.fl-picker strong,
+.fl-picker time {
+  font: 12px var(--fl-mono);
+}
+.fl-picker .fl-row + div {
+  font-size: 12px;
+}
+.fl-picker .fl-row + div span {
+  min-width: 46px;
+  text-align: center;
+}
+@container faultline (width < 1120px) {
+  .fl-figures {
+    display: grid;
+    gap: 6px;
+  }
+  .fl-figures strong {
+    font-size: 20px;
+  }
+  .fl-overview {
+    gap: 10px;
+    padding: 12px;
+  }
+}
+@container faultline (width < 930px) {
+  .fl-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fl-layout[data-list="true"] .fl-detail,
+  .fl-layout[data-list="false"] > aside,
+  .fl-location,
+  .fl-top small {
+    display: none;
+  }
+  .fl-top .limo-select:first-of-type {
+    margin-inline-start: auto;
+  }
+  .fl-mobile {
+    display: flex;
+    padding: 9px 12px;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--fl-edge);
+  }
+  .fl-content {
+    padding-top: 14px;
+  }
+  .fl-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fl-tools > .fl-row {
+    grid-column: 1/-1;
+  }
+}
+@container faultline (width < 610px) {
+  .fl-top {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .fl-brand {
+    font-size: 15px;
+  }
+  .fl-brand i {
+    height: 25px;
+    width: 25px;
+    border-radius: 7px;
+  }
+  .fl-layout {
+    grid-template-rows: 54px minmax(0, 1fr);
+  }
+  .fl-case .limo-select,
+  .fl-case .limo-button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .fl-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fl-content {
+    padding-inline: 13px;
+  }
+  .fl-content h1 {
+    font-size: 21px;
+  }
+  .fl-error {
+    font-size: 13px;
+  }
+  .fl-overview {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 6px 12px;
+    margin-top: 14px;
+  }
+  .fl-signal {
+    grid-column: 1/-1;
+    border: 0;
+    border-top: 1px solid var(--fl-edge);
+    padding: 9px 0 0;
+  }
+  .fl-signal > div {
+    display: none;
+  }
+  .fl-picker {
+    gap: 6px;
+    margin-top: 13px;
+  }
+  .fl-picker > div + div {
+    margin-inline: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .fl-head .fl-status {
+    font-size: 11px;
+  }
+  .fl-case .fl-queue .limo-button {
+    padding: 14px;
+  }
+  .fl-actions {
+    gap: 4px;
+  }
+  .fl-ops .limo-select {
+    flex: 1;
+  }
+  .fl-ops small {
+    flex-basis: 100%;
+  }
+  .fl-top .fl-row:not(.fl-brand) svg {
+    display: none;
+  }
+}
+@container faultline (width < 375px) {
+  .fl-brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .fl-head {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .fl-actions .limo-button {
+    padding-inline: 6px;
+  }
+  .fl-head .fl-actions svg {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .fl-case :is(.limo-button, .limo-select, .limo-check-label, .limo-tab, .limo-accordion-trigger) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .fl-case input.limo-input {
+    font-size: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .fl-queue .limo-button[aria-pressed="true"],
+  .fl-case .fl-code code[data-hit="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}

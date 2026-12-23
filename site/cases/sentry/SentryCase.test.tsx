@@ -1,0 +1,52 @@
+import { fireEvent, render, screen, within } from "@testing-library/react"
+import { expect, it } from "vitest"
+import { SentryCase } from "./SentryCase"
+import { words } from "./words"
+const button = (name: string | RegExp) => screen.getByRole("button", { name })
+const click = (name: string | RegExp) => fireEvent.click(button(name))
+const tab = (name: string) => fireEvent.click(screen.getByRole("tab", { name }))
+it("ships equivalent nonempty dictionaries", () => {
+  expect(Object.keys(words.en)).toEqual(Object.keys(words["zh-CN"]))
+  for (const dict of Object.values(words)) expect(Object.values(dict).every(Boolean)).toBe(true)
+})
+it("exposes a stack frame, switches evidence and restores a missing map", () => {
+  render(<SentryCase />)
+  expect(screen.getByText(/seat: hold.seatId/)).toBeVisible()
+  click(/onContinue/)
+  expect(screen.getByText(/await confirmHold/)).toBeVisible()
+  tab("Breadcrumbs")
+  expect(screen.getByText(/GET .api.hold/)).toBeVisible()
+  tab("Releases")
+  click("Inspect 4.7.1")
+  tab("Stack trace")
+  expect(screen.getByText("Missing source map · 4.7.1")).toBeVisible()
+  click("Load local map")
+  expect(screen.getByText(/seat: hold.seatId/)).toBeVisible()
+})
+it("preserves current event and actions on locale switch and shows the regression", () => {
+  const app = render(<SentryCase />)
+  click("Older event")
+  const old = screen.getByText(/^evt_/).textContent
+  click("Resolve")
+  app.rerender(<SentryCase locale="zh-CN" />)
+  expect(screen.getByText(/^evt_/)).toHaveTextContent(old!)
+  click("模拟报错")
+  expect(screen.getByText(/^evt_/).textContent).not.toBe(old)
+  click("忽略")
+  click("模拟报错")
+  expect(button("重新打开")).toBeEnabled()
+  tab("动态")
+  expect(within(screen.getByRole("tabpanel")).getByText("已记录事件，仍保持忽略")).toBeVisible()
+  click("重新打开")
+  expect(button("解决")).toBeEnabled()
+})
+it("clears stale evidence in an empty query and opens a distinct group with identical error text", () => {
+  render(<SentryCase />)
+  fireEvent.change(screen.getByRole("searchbox", { name: "Search issues" }), { target: { value: "zzzzz" } })
+  expect(screen.queryByText(/seat: hold.seatId/)).toBeNull()
+  click("Reset filters")
+  click(/BOX-162/)
+  expect(screen.getByText(/return share/)).toBeVisible()
+  click("Latest")
+  expect(screen.getByText(words.en.deleted)).toBeVisible()
+})
