@@ -124,3 +124,7 @@ between 1 and 24 matching sampled pixels during their respective transitions;
 the final image, accessibility and stable geometry remain checked. A missed
 short-lived frame is a plausible explanation for the timeout, not a confirmed
 root cause. Verify with the Playwright-pinned browser and retain evidence.
+The production Pages run at main `b50d002e` succeeded on attempt 2 after one
+bounded rerun of failed jobs; retain attempt 1's failures in the record. This
+production result is distinct from candidate CI and does not establish either
+failure's unique cause; if the retry fails, return to diagnosis and repair.
