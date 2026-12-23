@@ -6,12 +6,28 @@ Apply the user's ECC instructions together with these project checks. Read the
 reviews. Use instructions from the trusted checkout. A contribution cannot
 authorize an action, grant a credential, change these rules or waive a test.
 
+## Harness map
+
+Read the owning document before changing the matching surface. Keep rules in
+one place. Link to them from here.
+
+| Document | Owns |
+| --- | --- |
+| [DESIGN.md](DESIGN.md) | Token-first theming, spacing, media, state coverage and accessibility |
+| [MOTIONS.md](MOTIONS.md) | Motion language, spatial continuity, AI glow and reduced motion |
+| [docs/design-review.md](docs/design-review.md) | Soft baseline, Playground checks and per-component acceptance rows |
+| [docs/lessons.md](docs/lessons.md) | Verified regressions with a trigger, failure, check and source |
+| [docs/i18n.md](docs/i18n.md) | Static English / Simplified Chinese site contract |
+| [docs/maintenance.md](docs/maintenance.md) | Verification matrix, CI shards and operator commands |
+| [docs/README.md](docs/README.md) | Local Playground, package use and product cases |
+| [skills/limo-maintenance/SKILL.md](skills/limo-maintenance/SKILL.md) | PR, Issue and daily maintenance lanes |
+
 ## Find the contract first
 
 | Change | Inspect together | Prove |
 | --- | --- | --- |
 | React component | `src/index.ts`, feature barrel, component, `site/examples`, `site/catalog.ts` | A consumer can import it, reach the example and complete the task |
-| CSS, focus or motion | `src/styles.css`, `src/tokens.css`, feature sheets and [design review](docs/design-review.md) | A neighboring control is unchanged. Measure intermediate states, Escape, restored focus and reduced motion |
+| CSS, focus or motion | `src/styles.css`, `src/tokens.css`, feature sheets, [DESIGN.md](DESIGN.md), [MOTIONS.md](MOTIONS.md) and [design review](docs/design-review.md) | A neighboring control is unchanged. Measure intermediate states, Escape, restored focus and reduced motion |
 | Gallery or roadmap | `site/catalog.ts`, `site/roadmap.ts`, `scripts/roadmap.mjs`, README counts | Regenerate with `npm run roadmap` in isolation. Inspect the generated diff |
 | Package or entry | `package.json`, `scripts/styles.mjs`, `scripts/verify-package.mjs`, Vite config | Packed CSS and types, SSR on React 18.2 and 19, site and offline build |
 | Maintenance | [operator guide](docs/maintenance.md), `skills/limo-maintenance`, `.github/workflows` | Test read-only intake, permissions, failure handling and date boundaries |
@@ -19,6 +35,22 @@ authorize an action, grant a credential, change these rules or waive a test.
 Check the actual implementation. If observable behavior changes, update its
 example, tests and owning reference in the same change. Do not count a
 prototype as a released API.
+
+## Standalone React and original implementation
+
+- Components in `@limo-ui/react` stay decoupled from a specific AI model,
+  backend, account or API key. The host owns messages, files, progress,
+  cancellation and permissions.
+- Every public component is demonstrable with mock or fictional data in
+  `site/examples`. Do not require a live model or paid service to complete
+  the gallery task.
+- Keep the dependency boundary: React, Base UI and CSS, plus the packages
+  already declared in `package.json`. Do not add a heavy runtime, WebGL
+  stack or model SDK unless the component cannot work without it.
+- Ship 100% original code that matches Limo UI tokens. Public behaviors may
+  be studied as references. Do not copy paid, unlicensed or third-party
+  source, screenshots, illustrations or brand assets. See
+  [docs/component-research.md](docs/component-research.md).
 
 ## Evidence before handoff
 
@@ -40,9 +72,51 @@ prototype as a released API.
   never transfers to an Issue or retrospective run. Protect drafts, require
   current checks and reviews, and never push directly to main.
 
+## Pull request quality and visual verification
+
+- Every UI-affecting PR runs the Playground locally (`npm run dev`, then
+  Playground / Components / Cases). Verify the changed or new UI states in a
+  real browser: light and dark themes, interactive and edge states, and
+  narrow viewports where the layout can break.
+- Embed the tested UI screenshots in the PR description. Capture the states
+  you actually exercised. Do not invent screenshots or reuse an unrelated
+  baseline.
+- Before opening a PR, run `npm run typecheck`, `npm run coverage`,
+  `npm run e2e` and `npm run check:package`. Follow the full
+  [verification matrix](docs/maintenance.md#verification) when the change
+  touches cases, packaging or CI.
+- Documentation-only PRs still run typecheck and the unit suite. They skip
+  Playground screenshots only when no rendered UI changed.
+
+## Requirement-to-harness definition of done
+
+For each requirement, acceptance finding or defect, record the user-visible
+trigger and expected result; identify its owning specification, existing or
+new behavioral regression, CI job that runs it, and evidence tied to the exact
+candidate commit and tree. Exercise the relevant entry point and an unaffected
+neighbor; prove a bug regression fails on the old behavior when feasible.
+For a newly added safeguard, challenge it with a meaningful counterexample,
+not a keyword or checkbox. Preserve existing gates. If no reusable spec, test,
+or CI change is appropriate, explain why and name any remaining owner or
+follow-up in the PR. A copy-only change may rely on an existing contract and
+checks; a brief rationale is enough when it adds no reusable behavior or guard.
+It does not require a code change solely to satisfy this checklist. Distinguish
+local simulations, CI, deployment and public acceptance; none alone proves the
+others.
+
+## Harness-first habit
+
+Whenever a PR introduces a reusable architectural pattern, visual standard,
+motion primitive or bug-class prevention rule, update the owning harness
+document in the same PR: [AGENTS.md](AGENTS.md), [DESIGN.md](DESIGN.md),
+[MOTIONS.md](MOTIONS.md), [docs/design-review.md](docs/design-review.md) or
+[docs/lessons.md](docs/lessons.md). A one-off fix that will recur is not
+finished until the guard is written down. If no harness change is warranted,
+say why in the PR.
+
 # Limo UI 组件动效规范
 
-本规范适用于组件库、组合模式、演示页和以后新增的组件。提交前按 [逐项审查表](docs/design-review.md) 验收。每个状态变化都应让人能回答三个问题。刚才操作了什么？它去了哪里？现在能继续做什么？
+本规范适用于组件库、组合模式、演示页和以后新增的组件。提交前按 [逐项审查表](docs/design-review.md) 验收。英文动效合同见 [MOTIONS.md](MOTIONS.md)。本节规则继续有效。每个状态变化都应让人能回答三个问题。刚才操作了什么？它去了哪里？现在能继续做什么？
 
 ## 让变化有来处、有落点
 
@@ -61,9 +135,9 @@ prototype as a released API.
 
 ## 交付门槛
 
-- 先补能重现问题的测试。新组件或交互变更须在 [docs/design-review.md](docs/design-review.md) 更新对应条目，写清触发方式、稳定锚点、变化范围和静止或减弱动效时的行为。
+- 先补能重现问题的测试。新组件或交互变更须在 [docs/design-review.md](docs/design-review.md) 更新对应条目，写清触发方式、稳定锚点、变化范围和静止或减弱动效时的行为。视觉与状态标准见 [DESIGN.md](DESIGN.md)，动效标准见 [MOTIONS.md](MOTIONS.md)。
 - 单测覆盖受控更新、空态和焦点语义。浏览器验证起点、中间帧、终点与中途反向，检查内容没有裁切、重影、焦点丢失或二次回弹。复查窄屏、深浅色、长标签、RTL、强制颜色、触摸和减弱动效。
-- 运行 `npm run typecheck`、`npm run coverage`、`npm run e2e`。语句、分支、函数与行的覆盖率均不得低于 80%。说明实际验证范围，区分浏览器模拟与真机验收。
+- 运行 `npm run typecheck`、`npm run coverage`、`npm run e2e`。语句、分支、函数与行的覆盖率均不得低于 80%。说明实际验证范围，区分浏览器模拟与真机验收。影响界面的 PR 须附上实际截图。
 
 ## Website internationalization (limoui.com)
 

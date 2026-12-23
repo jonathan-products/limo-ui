@@ -111,7 +111,7 @@ Set `data-limo-theme="dark"` on `<html>` to include menus and dialogs rendered i
 }
 ```
 
-[Browse all tokens](src/tokens.css) · [Try the interaction checklist](docs/design-review.md) · [Read the development guide](docs/README.md)
+[Browse all tokens](src/tokens.css) · [Try the interaction checklist](docs/design-review.md) · [Read the design standards](DESIGN.md) · [Read the motion standards](MOTIONS.md) · [Read the development guide](docs/README.md)
 
 ### Opt in to localized built-in labels
 

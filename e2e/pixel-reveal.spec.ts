@@ -1,22 +1,7 @@
-import { expect, test, type Locator } from "@playwright/test"
+import { expect, test } from "@playwright/test"
 
 const route = "/#/components/PixelReveal"
 const selector = '.preview[data-component="PixelReveal"] .limo-pixel-reveal'
-
-function sample(canvas: Locator, color: number[]) {
-  return canvas.evaluate((element: HTMLCanvasElement, expected) => {
-    const context = element.getContext("2d")!
-    const coordinates = [0.12, 0.32, 0.52, 0.72, 0.92]
-    return coordinates
-      .flatMap((y) =>
-        coordinates.map((x) => {
-          const [r, g, b] = context.getImageData(x * element.width, y * element.height, 1, 1).data
-          return r === expected[0] && g === expected[1] && b === expected[2]
-        }),
-      )
-      .filter(Boolean).length
-  }, color)
-}
 
 test("breaks the last image into a mosaic, then resolves the next image cell by cell", async ({ page }) => {
   const initial = [198, 32, 58]
@@ -32,6 +17,43 @@ test("breaks the last image into a mosaic, then resolves the next image cell by 
       }),
     )
   }
+  // Sample pixels after the animation callback that actually painted them.
+  // Polling the live canvas from a separate process can miss a whole short phase.
+  await page.addInitScript((canvasSelector) => {
+    const state = window as Window & { pixelCapture?: boolean; pixelFrames?: number[][] }
+    state.pixelFrames = []
+    const originalFill = CanvasRenderingContext2D.prototype.fillRect
+    let painted: HTMLCanvasElement | undefined
+    CanvasRenderingContext2D.prototype.fillRect = function (...args) {
+      if (state.pixelCapture && this.canvas.matches(canvasSelector)) painted = this.canvas
+      return originalFill.apply(this, args)
+    }
+    const originalFrame = window.requestAnimationFrame
+    window.requestAnimationFrame = (callback) =>
+      originalFrame.call(window, (time) => {
+        painted = undefined
+        callback(time)
+        // The callback can synchronously paint and set this value.
+        const observed = painted as HTMLCanvasElement | undefined
+        if (!observed || !state.pixelCapture) return
+        const context = observed.getContext("2d")!
+        const coordinates = [0.12, 0.32, 0.52, 0.72, 0.92]
+        const pixels = coordinates.flatMap((y) =>
+          coordinates.map((x) =>
+            [...context.getImageData(x * observed.width, y * observed.height, 1, 1).data].slice(0, 3),
+          ),
+        )
+        state.pixelFrames!.push([
+          ...[
+            [198, 32, 58],
+            [18, 178, 124],
+          ].map(
+            (expected) =>
+              pixels.filter((pixel) => pixel.every((value, index) => value === expected[index])).length,
+          ),
+        ])
+      })
+  }, `${selector} canvas`)
   await page.setViewportSize({ width: 360, height: 760 })
   await page.goto(route)
   const reveal = page.locator(selector)
@@ -41,25 +63,23 @@ test("breaks the last image into a mosaic, then resolves the next image cell by 
   await expect(canvas).toBeHidden()
   const trigger = page.getByRole("button", { name: "Regenerate" })
   await trigger.focus()
+  await page.evaluate(() => {
+    ;(window as Window & { pixelCapture?: boolean }).pixelCapture = true
+  })
   await trigger.press("Space")
   await expect(trigger).toBeFocused()
   await expect(reveal.getByRole("status")).toHaveText("Generating image")
   await expect(reveal.locator("figure")).toHaveAttribute("aria-busy", "true")
   await expect(canvas).toHaveAttribute("aria-hidden", "true")
   await expect(canvas).toHaveCSS("pointer-events", "none")
-  await expect
-    .poll(async () => {
-      const previous = await sample(canvas, initial)
-      return previous > 0 && previous < 25
-    })
-    .toBe(true)
+  const hasIntermediateFrame = (index: number) =>
+    page.evaluate((i) => {
+      const frames = (window as Window & { pixelFrames?: number[][] }).pixelFrames ?? []
+      return frames.some((frame) => frame[i] > 0 && frame[i] < 25)
+    }, index)
+  await expect.poll(() => hasIntermediateFrame(0)).toBe(true)
   await expect(reveal.getByRole("img", { name: "A woman smiling outdoors" })).toBeVisible()
-  await expect
-    .poll(async () => {
-      const cells = await sample(canvas, next)
-      return cells > 0 && cells < 25
-    })
-    .toBe(true)
+  await expect.poll(() => hasIntermediateFrame(1)).toBe(true)
   await expect(canvas).toBeHidden()
   await expect(reveal.locator("figure")).toHaveAttribute("aria-busy", "false")
   const resolved = (await reveal.boundingBox())!

@@ -1,7 +1,8 @@
 # Maintaining Limo UI
 
 The [project instructions](../AGENTS.md) extend ECC with product-specific
-checks. The [maintenance skill](../skills/limo-maintenance/SKILL.md) describes
+checks. Visual and motion contracts live in [DESIGN.md](../DESIGN.md) and
+[MOTIONS.md](../MOTIONS.md). The [maintenance skill](../skills/limo-maintenance/SKILL.md) describes
 the workers and recovery protocol. The existing PR worker is the only writer
 for authorized integration. GitHub Actions verifies the candidate without
 an agent credential. The local Codex schedule is separate from CI.
@@ -71,6 +72,14 @@ Inspect the individual job logs for the candidate revision and failing suite.
 | Case workflows (2/3) | opencode, cursor, n8n, dify, openrouter, supabase, sentry, posthog |
 | Case workflows (3/3) | airtable, notion, slack, calendly, figma, gamma, elevenlabs, granola, raycast |
 
+Each case shard checks its configured Playwright ports against that runner's
+Linux ephemeral range and probes loopback availability before running suites.
+Keep the port preflight and `node --test tests/ci-ports.test.mjs` in CI. The
+probe closes its sockets; another process can still bind before a server starts,
+so a later EADDRINUSE remains a real failure. Do not kill an unknown process or
+claim a port's owner without evidence. Configurations that use a port variable
+to attach to an existing server must keep that behavior: CI uses their default.
+
 When adding a case, include it in exactly one `CASE_DIRS` list and register
 its coverage command. Run `ruby tests/ci.rb` from the repository root with
 Ruby's standard library, Bash, Git and Node. This checks the workflow against
@@ -112,7 +121,7 @@ Once the checks land, removing a gate is a change requiring explicit review.
    `ATLAS_PORT`, `RELAYTIME_PORT`, `SONORA_PORT` or `GLINT_PORT` only to
    attach to an existing server. Otherwise Codex, Langfuse, n8n, Supabase,
    Airtable, Calendly, ElevenLabs and Raycast start their own servers on
-   57572, 57672, 57881, 57961, 57967, 57973, 57979 and 57989 respectively.
+   24572, 24672, 24881, 24961, 24967, 24973, 24979 and 24989 respectively.
    For dev entry changes also start a
    private Vite server and run `npm run check:dev` with the matching `LIMO_PORT`.
 4. Run `npm run check:package`. Confirm any new public symbols, declarations
@@ -124,3 +133,23 @@ Once the checks land, removing a gate is a change requiring explicit review.
    restored result, unaffected neighbor, remaining uncertainty and reviewer
    findings. Attach the evidence to the handoff. Never infer success from a
    scheduled run, an unrelated green check or a deployment alone.
+
+## Ambiguous writes and network policy
+
+For a timeout or 503 on a push or PR creation, first read the exact branch, PR
+head and target. If the intended write is present, treat it as completed; do
+not repeat it. If it is absent and the error is clearly transient, retry at most
+2 times with increasing delays and perform the same read-back after each
+uncertain result. If state changed, is ambiguous, or differs from the intended
+object, stop for review. Never repeat a commit or create another PR to guess at
+an unknown outcome. A 403 or explicit policy denial is not transient: stop,
+report the domain and operation, and request an authorized configuration
+change rather than working around the policy. Never print credentials.
+
+Use the Playwright version in the lockfile and its matching installed browser
+for CI-equivalent E2E, including offline runs. A locally available different
+browser can provide diagnostic evidence, labelled with its version and limits;
+it cannot stand in for the pinned run. Record what was not exercised.
+After a merge, check the exact Pages verification, build and deploy run for the
+main SHA, then separately verify the public user journey. A green PR gate or
+merged status does not establish public deployment or search indexing.

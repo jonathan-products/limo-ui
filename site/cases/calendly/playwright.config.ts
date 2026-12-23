@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test"
 
-const port = Number(process.env.RELAYTIME_PORT ?? 57973)
+const port = Number(process.env.RELAYTIME_PORT ?? 24973)
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid RELAYTIME_PORT")
 const baseURL = "http://127.0.0.1:" + port
 export default defineConfig({

@@ -101,7 +101,7 @@ Use **Tokens → Copy code** for the candidate CSS. Keep a note of the sample, a
 
 ## Motion review across the catalog
 
-Use the [motion rules](../AGENTS.md) for changes to the package and previews. Each row names the interaction to reproduce and the observable result. For every row, repeat with reduced motion. State, focus and exact values must remain available with no travel or looping. These are acceptance criteria, not a record of device certification.
+Use the [motion rules](../MOTIONS.md) and the Chinese contract in [AGENTS.md](../AGENTS.md) for changes to the package and previews. Visual craft lives in [DESIGN.md](../DESIGN.md). Each row names the interaction to reproduce and the observable result. For every row, repeat with reduced motion. State, focus and exact values must remain available with no travel or looping. These are acceptance criteria, not a record of device certification.
 
 | Component                 | Trigger or earlier problem                                        | Expected behavior and reason                                                                                                                        |
 | ------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |

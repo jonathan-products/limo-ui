@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test"
 
-const port = Number(process.env.SONORA_PORT ?? 57979)
+const port = Number(process.env.SONORA_PORT ?? 24979)
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid SONORA_PORT")
 const baseURL = "http://127.0.0.1:" + port
 export default defineConfig({
