@@ -23,7 +23,12 @@ changing a surface. Check the actual component, its gallery example in
   `--limo-*` after the library stylesheet.
 - Verify crisp contrast and surface separation in both light and dark themes.
   `--limo-bg` and `--limo-surface` must remain distinguishable. Muted text
-  uses `--limo-muted`. Focus uses `--limo-ring`.
+  uses `--limo-muted`. Focus uses `--limo-ring`. During theme or selection
+  transitions, normal text and its actual background must remain at least 4.5:1
+  through intermediate frames as well as at rest. Coordinate foreground and
+  surface changes without sacrificing focus or geometric motion. The existing
+  [PostHog transition regression](site/cases/posthog/posthog.spec.ts) samples
+  both directions and report changes at five transition positions.
 - Keep the Soft defaults unless a review records another preset:
   `--limo-unit: 4px`, `--limo-rounding: 1.25`, `--limo-speed: 1`. Precise and
   Fluid remain independent density and motion choices in the Playground.

@@ -73,6 +73,28 @@ The separate SEO work owns the known static-to-SPA link correction and must add
 a browser journey for both locales; do not claim this is already covered by the
 static test or that Search Console submission means indexing.
 
+## Preserve work and evidence across transitions
+
+Case work such as [#92](https://github.com/jonathan-products/limo-ui/pull/92)
+and [#104](https://github.com/jonathan-products/limo-ui/pull/104) makes state
+retention an acceptance requirement: stopping, navigating, changing language or
+rolling back should not erase unrelated completed output, user drafts or the
+original task context. These are covered behaviors, not a claim that each one
+was a historical production failure. Exercise the actual journey and check both
+what changed and what must remain:
+
+- [Stack AI](../site/cases/stack-ai/stack-ai.spec.ts): stop after completed
+  outputs and ensure later steps do not advance.
+- [ChatGPT](../site/cases/chatgpt/chatgpt.spec.ts): switch mid-stream without
+  detaching the stopped reply and tool evidence from their conversation; switch
+  language while keeping the selected conversation, draft and code.
+- [Cursor](../site/cases/cursor/cursor.spec.ts): stop with manual text intact
+  and reject a stale patch; keep both decisions and the header visible in a
+  compact translated review.
+- [Notion](../site/cases/notion/notion.spec.ts): keep threads with their blocks,
+  protect drafts and restore checkpoints. [Case shell](../e2e/case-shell.spec.ts)
+  checks that returning to the directory restores keyboard position.
+
 ## Separate transport failure from write outcome
 
 In the cloud work around [#90](https://github.com/jonathan-products/limo-ui/pull/90)

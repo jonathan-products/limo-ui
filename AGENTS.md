@@ -98,8 +98,11 @@ neighbor; prove a bug regression fails on the old behavior when feasible.
 For a newly added safeguard, challenge it with a meaningful counterexample,
 not a keyword or checkbox. Preserve existing gates. If no reusable spec, test,
 or CI change is appropriate, explain why and name any remaining owner or
-follow-up in the PR. Distinguish local simulations, CI, deployment and public
-acceptance; none alone proves the others.
+follow-up in the PR. A copy-only change may rely on an existing contract and
+checks; a brief rationale is enough when it adds no reusable behavior or guard.
+It does not require a code change solely to satisfy this checklist. Distinguish
+local simulations, CI, deployment and public acceptance; none alone proves the
+others.
 
 ## Harness-first habit
 
