@@ -278,6 +278,7 @@
   box-shadow: inset 3px 0 var(--lf-deep);
 }
 .lf-case .lf-table .lf-name {
+  position: relative;
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
   width: 100%;
@@ -440,7 +441,7 @@
   .lf-case[data-panel="list"] .lf-sim {
     display: inline;
   }
-  .lf-case[data-panel="list"] .lf-actions :is([aria-label="Evaluate"], [aria-label="Compare"]),
+  .lf-case[data-panel="list"] .lf-actions .limo-button:not(.lf-metrics-trigger),
   .lf-local {
     display: none;
   }

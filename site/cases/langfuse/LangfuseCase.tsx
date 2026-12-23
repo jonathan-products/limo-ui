@@ -24,40 +24,51 @@ import {
 import { filterTraces, summary, type Rating, type Trace } from "./model"
 import { Compare, Evaluation, Trends, money, seconds, number, type Scores } from "./Compare"
 import { Inspector } from "./Inspector"
+import { copy, type Copy, type Locale } from "./copy"
+import { localizedTraces } from "./scenarios"
 import "./langfuse.css"
 import "./inspector.css"
 
-const fields = [
-  { id: "name", label: "Trace name" },
-  { id: "status", label: "Status" },
-  { id: "model", label: "Model" },
-  { id: "tool", label: "Tool" },
-  { id: "rating", label: "Evaluation" },
+const fields = (t: Copy) => [
+  { id: "name", label: t.name },
+  { id: "status", label: t.status },
+  { id: "model", label: t.Model },
+  { id: "tool", label: t.Tool },
+  { id: "rating", label: t.rating },
 ]
 const emptyRule: FilterRule = { field: "model", operator: "contains", value: "" }
-function Filters({ rules, apply }: { rules: FilterRule[]; apply: (rules: FilterRule[]) => void }) {
+function Filters({
+  t,
+  rules,
+  apply,
+}: {
+  t: Copy
+  rules: FilterRule[]
+  apply: (rules: FilterRule[]) => void
+}) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<FilterRule[]>([])
   return (
     <Drawer
-      title="Filter traces"
+      title={t.filterTitle}
+      closeLabel={t.close}
       className="lf-surface lf-filters"
       open={open}
       onOpenChange={(value) => {
         if (value) setDraft(rules.length ? rules : [emptyRule])
         setOpen(value)
       }}
-      description="Match all nonempty rules. Try atlas-pro for a model or ferry for a tool."
+      description={t.filterHint}
       trigger={
-        <Button variant="secondary" size="sm" aria-label="Filters">
+        <Button variant="secondary" size="sm" aria-label={t.filter}>
           <SlidersHorizontal size={15} />
-          Filters {rules.length || ""}
+          {t.filter} {rules.length || ""}
         </Button>
       }
       footer={
         <div className="lf-row">
           <Button variant="ghost" onClick={() => setDraft([])}>
-            Clear rules
+            {t.clearRules}
           </Button>
           <Button
             className="lf-right"
@@ -66,17 +77,24 @@ function Filters({ rules, apply }: { rules: FilterRule[]; apply: (rules: FilterR
               setOpen(false)
             }}
           >
-            Apply filters
+            {t.apply}
           </Button>
         </div>
       }
     >
-      <FilterBuilder legend="Conditions" fields={fields} value={draft} onValueChange={setDraft} />
+      <FilterBuilder
+        legend={t.conditions}
+        labels={t.filters}
+        addLabel={t.add}
+        fields={fields(t)}
+        value={draft}
+        onValueChange={setDraft}
+      />
     </Drawer>
   )
 }
-type Listing = { rows: Trace[]; selected?: string; choose: (id: string) => void; scores: Scores }
-function TraceGrid({ rows, selected, choose, scores }: Listing) {
+type Listing = { t: Copy; rows: Trace[]; selected?: string; choose: (id: string) => void; scores: Scores }
+function TraceGrid({ t, rows, selected, choose, scores }: Listing) {
   const [compact, compactView] = useState(false)
   useEffect(() => {
     const media = window.matchMedia("(max-width: 470px)")
@@ -90,7 +108,7 @@ function TraceGrid({ rows, selected, choose, scores }: Listing) {
   const columns: TableColumn<Trace>[] = [
     {
       id: "trace",
-      label: "Trace",
+      label: t.trace,
       value: (r) => r.name,
       sortable: true,
       render: (r) => (
@@ -98,7 +116,6 @@ function TraceGrid({ rows, selected, choose, scores }: Listing) {
           className="lf-name"
           data-id={r.id}
           aria-current={selected === r.id ? "true" : undefined}
-
           onClick={() => choose(r.id)}
         >
           {r.status === "Error" ? (
@@ -107,17 +124,17 @@ function TraceGrid({ rows, selected, choose, scores }: Listing) {
             <CheckCircle2 size={15} className="lf-ok" />
           )}
           <span>{r.name}</span>
-          <span className="lf-hidden">{r.status}</span>
+          <span className="lf-hidden">{t[r.status]}</span>
           <small>
             {r.time} · {r.id}
-            {scores[r.id] && " · " + scores[r.id].rating}
+            {scores[r.id] && " · " + t[scores[r.id].rating]}
           </small>
         </button>
       ),
     },
     {
       id: "latency",
-      label: "Latency",
+      label: t.latency,
       value: (r) => r.duration,
       sortable: true,
       render: (r) => (
@@ -131,12 +148,12 @@ function TraceGrid({ rows, selected, choose, scores }: Listing) {
     },
     {
       id: "tokens",
-      label: "Tokens",
+      label: t.tokens,
       value: (r) => r.tokens,
       sortable: true,
       render: (r) => number(r.tokens),
     },
-    { id: "cost", label: "Cost", value: (r) => r.cost, sortable: true, render: (r) => money(r.cost) },
+    { id: "cost", label: t.cost, value: (r) => r.cost, sortable: true, render: (r) => money(r.cost) },
   ]
   function activate(cell: Element) {
     const id = cell.closest("tr")?.querySelector<HTMLButtonElement>(".lf-name")?.dataset.id
@@ -158,7 +175,7 @@ function TraceGrid({ rows, selected, choose, scores }: Listing) {
       }}
     >
       <DataGrid
-        label="Agent traces"
+        label={t.grid}
         className="lf-grid"
         rows={rows}
         columns={compact ? columns.filter((c) => c.id !== "tokens") : columns}
@@ -171,18 +188,20 @@ function TraceGrid({ rows, selected, choose, scores }: Listing) {
   )
 }
 
-function Metrics({ rows }: { rows: Trace[] }) {
+function Metrics({ rows, t }: { t: Copy; rows: Trace[] }) {
   const data = summary(rows)
   return (
     <div className="lf-metrics">
-      <MetricCard label="P95 latency" value={rows.length ? seconds(data.p95) : "—"} />
-      <MetricCard label="Total cost" value={money(data.cost)} />
-      <MetricCard label="Tokens" value={number(data.tokens)} />
+      <MetricCard label={t.p95} value={rows.length ? seconds(data.p95) : "—"} />
+      <MetricCard label={t.total} value={money(data.cost)} />
+      <MetricCard label={t.tokens} value={number(data.tokens)} />
     </div>
   )
 }
 
-function useListing() {
+function useListing(locale: Locale) {
+  const translated = localizedTraces("zh-CN")
+  const traces = localizedTraces(locale)
   const [query, search] = useState("")
   const [rules, apply] = useState<FilterRule[]>([])
   const [quick, group] = useState("All")
@@ -190,7 +209,8 @@ function useListing() {
   const [notice, setNotice] = useState("")
   const [scores, setScores] = useState<Scores>({})
   const ratings = Object.fromEntries(Object.entries(scores).map(([id, s]) => [id, s.rating]))
-  const matches = filterTraces(query, rules, ratings)
+  const ids = new Set(filterTraces(query, rules, ratings, translated).map((row) => row.id))
+  const matches = traces.filter((row) => ids.has(row.id))
   const groups = {
     All: matches,
     Errors: matches.filter((t) => t.status === "Error"),
@@ -205,8 +225,10 @@ function useListing() {
     apply([])
   }
   function score(id: string, rating: Rating, note: string) {
-    const visible = filterTraces(query, rules, { ...ratings, [id]: rating }).some((row) => row.id === id)
-    setNotice(visible ? "" : "Saved " + rating + " for " + id + ". Hidden by filters.")
+    const visible = filterTraces(query, rules, { ...ratings, [id]: rating }, translated).some(
+      (row) => row.id === id,
+    )
+    setNotice(visible ? "" : id)
     setScores((prev) => ({ ...prev, [id]: { rating, note } }))
     return visible
   }
@@ -229,8 +251,9 @@ function useListing() {
   }
 }
 
-export function LangfuseCase() {
-  const state = useListing()
+export function LangfuseCase({ locale = "en" }: { locale?: Locale } = {}) {
+  const t = copy[locale]
+  const state = useListing(locale)
   const { query, search, rules, apply, quick, group, groups, rows, trace, select, reset, score, scores } =
     state
   const [list, showList] = useState(false)
@@ -261,7 +284,7 @@ export function LangfuseCase() {
     field.current?.focus()
   }
   return (
-    <div className="lf-case" data-panel={show ? "list" : "inspect"}>
+    <div lang={locale} className="lf-case" data-panel={show ? "list" : "inspect"}>
       <header className="lf-nav lf-row">
         <div className="lf-brand lf-row">
           <span>
@@ -270,14 +293,21 @@ export function LangfuseCase() {
           Lumen
         </div>
         <span className="lf-project">Wayfinder</span>
-        <span className="lf-local">Langfuse-inspired · Local simulation</span>
+        <span className="lf-local">{t.local}</span>
         <div className="lf-actions lf-right lf-row">
-          <small className="lf-sim">Local simulation</small>
-          <Trends rows={rows} choose={choose} />
+          <small className="lf-sim">{t.sim}</small>
+          <Trends locale={locale} rows={rows} choose={choose} />
           {trace && (
             <>
-              <Compare trace={trace} choose={choose} scores={scores} />
+              <Compare
+                locale={locale}
+                traces={localizedTraces(locale)}
+                trace={trace}
+                choose={choose}
+                scores={scores}
+              />
               <Evaluation
+                locale={locale}
                 trace={trace}
                 saved={scores[trace.id]}
                 save={(id, rating, note) => {
@@ -288,26 +318,27 @@ export function LangfuseCase() {
           )}
         </div>
       </header>
-      <section ref={traceList} className="lf-list" aria-label="Trace explorer">
+      <section ref={traceList} className="lf-list" aria-label={t.explorer}>
         <div className="lf-tools">
           <div className="lf-row lf-list-head">
             <Activity size={19} />
-            <h2>Traces</h2>
-            <small role="status">{rows.length} results</small>
+            <h2>{t.traces}</h2>
+            <small role="status">{t.results(rows.length)}</small>
             {trace && (
               <Button className="lf-right lf-compact" variant="ghost" onClick={() => choose(trace.id)}>
-                Inspect
+                {t.inspect}
                 <ArrowRight size={15} />
               </Button>
             )}
           </div>
-          <Metrics rows={rows} />
+          <Metrics t={t} rows={rows} />
           <div className="lf-row lf-search">
             <SearchField
               ref={field}
               size="sm"
-              placeholder="Search traces"
-              aria-label="Search traces"
+              placeholder={t.search}
+              clearLabel={t.clearSearch}
+              aria-label={t.search}
               value={query}
               onValueChange={(v) => {
                 state.setNotice("")
@@ -315,6 +346,7 @@ export function LangfuseCase() {
               }}
             />
             <Filters
+              t={t}
               rules={rules}
               apply={(rules) => {
                 state.setNotice("")
@@ -323,7 +355,7 @@ export function LangfuseCase() {
             />
           </div>
           <div role="status" className="lf-notice">
-            {state.notice}
+            {state.notice && t.hidden(t[scores[state.notice].rating], state.notice)}
           </div>
           <div className="lf-row lf-groups">
             {Object.entries(groups).map(([name, items]) => (
@@ -335,26 +367,26 @@ export function LangfuseCase() {
                   group(name)
                 }}
               >
-                {name}
+                {t[name as keyof typeof groups]}
                 <span>{items.length}</span>
               </button>
             ))}
             {(rules.length > 0 || query || quick !== "All") && (
               <button className="lf-right" onClick={clear}>
-                Clear
+                {t.clear}
               </button>
             )}
           </div>
         </div>
         {trace ? (
-          <TraceGrid rows={rows} selected={trace.id} choose={choose} scores={scores} />
+          <TraceGrid t={t} rows={rows} selected={trace.id} choose={choose} scores={scores} />
         ) : (
           <div className="lf-empty">
             <SearchX />
-            <h3>No matching traces</h3>
-            <p>Try a different tool, model or evaluation.</p>
+            <h3>{t.noMatches}</h3>
+            <p>{t.tryAgain}</p>
             <Button variant="secondary" onClick={clear}>
-              Reset filters
+              {t.reset}
             </Button>
           </div>
         )}
@@ -365,17 +397,17 @@ export function LangfuseCase() {
             <div className="lf-compact lf-back">
               <Button ref={back} size="sm" variant="ghost" onClick={() => toList()}>
                 <ArrowLeft size={15} />
-                Traces
+                {t.traces}
               </Button>
-              <small>Local simulation</small>
+              <small>{t.sim}</small>
             </div>
-            <Inspector key={trace.id} trace={trace} evaluation={scores[trace.id]} />
+            <Inspector t={t} key={trace.id} trace={trace} evaluation={scores[trace.id]} />
           </>
         ) : (
           <div className="lf-empty">
             <Filter />
-            <h3>No trace selected</h3>
-            <p>Clear filters to inspect a run.</p>
+            <h3>{t.noTrace}</h3>
+            <p>{t.noTraceHint}</p>
           </div>
         )}
       </div>

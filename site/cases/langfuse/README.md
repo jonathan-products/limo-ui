@@ -43,7 +43,7 @@ Only model calls incur costs. Totals are summed in integer microdollars.
 
 The entry exports `LangfuseCase`. The runtime sources for the case viewer are
 `LangfuseCase.tsx`, `Inspector.tsx`, `Compare.tsx`, `model.ts`, `langfuse.css`
-and `inspector.css`. All controls come from the installed Limo UI package.
+`inspector.css`, `copy.ts`, `compare-copy.ts` and `scenarios.ts`. The controls reuse Limo UI.
 No network credentials, data export, hosted models or new public APIs are needed.
 
 ```sh
@@ -55,3 +55,38 @@ Run `npm run dev` and visit `/site/cases/langfuse/preview.html` for the isolated
 preview. Once the shared registry includes `langfuse`, omit `LUMEN_ISOLATED`
 to run the same tests via the Cases gallery. Set `LUMEN_PORT` to reuse a
 running local server.
+
+## Languages
+
+Pass `locale="zh-CN"` to `LangfuseCase` or omit the prop for English. Change
+the prop on the mounted case to keep filters, the selected run and span,
+the metric, rating and unsaved review text. No network translation, storage
+or extra provider is involved. Searches match both languages. Original
+prompts, JSON, model names and machine IDs remain verbatim. The preview
+includes a language switch and accepts `?lang=zh-CN`.
+
+Use `LUMEN_BILINGUAL=1` on a staged gallery that maps the same query parameter
+to the locale prop. The isolated Playwright suite always runs the switch test.
+
+### Reusable label overrides
+
+These existing controls accept an optional partial `labels` object.
+Omitted keys keep the original English. `copy.ts` and `compare-copy.ts`
+contain full examples. No extra component import is needed.
+
+| Control         | Override                                                                                                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RunTrace        | Status names, filter, elapsed time, row and details text. `count(total, visible)` formats empty or filtered sets. `timing(start, duration, parent?)` receives values with units. |
+| TraceFlameGraph | `spans(label)`, `timing(label)`, `startedAt(time)`, table headers, disclosure and empty text.                                                                                    |
+| FilterBuilder   | Operator names and `rule`, `field`, `operator`, `value`, `remove` formatters with one-based row numbers. The existing `addLabel` controls the add button.                        |
+| CodeBlock       | `code` names the code region. `copied` and `error` announce clipboard results. `copyLabel` remains the action text.                                                              |
+| ChartProps      | `plot(label)`, `table(label)`, `empty`, `view`, `item`, `value` and `comparison` localize the chart and data table.                                                              |
+
+```tsx
+<RunTrace
+  title="执行顺序"
+  spans={events}
+  labels={{ filter: "筛选调用", count: (total, visible) => visible + " / " + total }}
+/>
+<BarChart label="成本" data={charges} labels={{ view: "查看数值", value: "金额" }} />
+```

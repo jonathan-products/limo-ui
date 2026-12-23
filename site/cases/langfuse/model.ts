@@ -1,3 +1,4 @@
+import { copy } from "./copy"
 import type { FilterRule, FlameSpan } from "@limo-ui/react"
 
 export type Observation = {
@@ -420,20 +421,28 @@ function matches(values: string[], rule: FilterRule) {
   )
   return rule.operator === "not-equals" ? !any : any
 }
-export function filterTraces(query: string, rules: readonly FilterRule[], ratings: Ratings): Trace[] {
+export function filterTraces(
+  query: string,
+  rules: readonly FilterRule[],
+  ratings: Ratings,
+  translated: readonly Trace[] = [],
+): Trace[] {
   const term = clean(query)
   return traces.filter((t) => {
+    const other = translated.find((row) => row.id === t.id)
+    const rating = ratings[t.id] ?? "Unrated"
+    const zh = copy["zh-CN"]
     const fields: Record<string, string[]> = {
-      name: [t.name],
-      status: [t.status],
-      rating: [ratings[t.id] ?? "Unrated"],
+      name: other ? [t.name, other.name] : [t.name],
+      status: [t.status, zh[t.status]],
+      rating: [rating, zh[rating]],
       model: t.spans.flatMap((s) => (s.model ? [s.model] : [])),
       tool: t.spans.filter((s) => s.kind === "Tool").map((s) => s.name),
     }
     const searchable = [
       t.id,
       ...Object.values(fields).flat(),
-      ...t.spans.flatMap((s) => [s.name, s.input, s.output, s.error ?? ""]),
+      ...[...t.spans, ...(other?.spans ?? [])].flatMap((s) => [s.name, s.input, s.output, s.error ?? ""]),
     ]
     return (
       searchable.some((text) => clean(text).includes(term)) &&
@@ -442,13 +451,13 @@ export function filterTraces(query: string, rules: readonly FilterRule[], rating
   })
 }
 
-export function flame(trace: Trace): FlameSpan[] {
+export function flame(trace: Trace, error = copy.en.Error): FlameSpan[] {
   function branch(parentId?: string): FlameSpan[] {
     return trace.spans
       .filter((s) => s.parentId === parentId)
       .map((s) => ({
         id: s.id,
-        label: s.error ? "Error · " + s.name : s.name,
+        label: s.error ? error + " · " + s.name : s.name,
         start: s.start,
         duration: s.duration,
         children: branch(s.id),

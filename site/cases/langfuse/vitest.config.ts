@@ -9,7 +9,9 @@ export default defineConfig({
     setupFiles: ["tests/setup.ts"],
     include: ["site/cases/langfuse/*.test.{ts,tsx}"],
     coverage: {
-      include: ["site/cases/langfuse/{model,LangfuseCase,Inspector,Compare}.{ts,tsx}"],
+      include: [
+        "site/cases/langfuse/{model,LangfuseCase,Inspector,Compare,copy,compare-copy,scenarios}.{ts,tsx}",
+      ],
       reportsDirectory: "coverage/langfuse",
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
     },

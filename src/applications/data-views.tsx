@@ -33,6 +33,10 @@ export interface FilterBuilderProps {
   defaultValue?: readonly FilterRule[]
   onValueChange?: (rules: FilterRule[]) => void
   addLabel?: string
+  labels?: Partial<
+    Record<FilterOperator, string> &
+      Record<"rule" | "field" | "operator" | "value" | "remove", (index: number) => string>
+  >
   className?: string
 }
 
@@ -43,6 +47,7 @@ export function FilterBuilder({
   defaultValue = [],
   onValueChange,
   addLabel = "Add filter",
+  labels,
   className,
 }: FilterBuilderProps) {
   const [local, setLocal] = useState(defaultValue)
@@ -59,12 +64,12 @@ export function FilterBuilder({
       <legend className="limo-field-label">{legend}</legend>
       <AdaptiveHeight>
         {rules.map((rule, index) => {
-          const fieldLabel = "Filter " + (index + 1)
+          const fieldLabel = labels?.rule?.(index + 1) ?? "Filter " + (index + 1)
           return (
             <div key={index} className="limo-filter-rule" role="group" aria-label={fieldLabel}>
               <select
                 className="limo-data-select"
-                aria-label={fieldLabel + " field"}
+                aria-label={labels?.field?.(index + 1) ?? fieldLabel + " field"}
                 value={rule.field}
                 onChange={(event) => update(index, { ...rule, field: event.currentTarget.value })}
               >
@@ -79,7 +84,7 @@ export function FilterBuilder({
               </select>
               <select
                 className="limo-data-select"
-                aria-label={fieldLabel + " operator"}
+                aria-label={labels?.operator?.(index + 1) ?? fieldLabel + " operator"}
                 value={rule.operator}
                 onChange={(event) => {
                   const operator = filterOperators.find((item) => item.value === event.currentTarget.value)
@@ -88,12 +93,12 @@ export function FilterBuilder({
               >
                 {filterOperators.map((operator) => (
                   <option key={operator.value} value={operator.value}>
-                    {operator.label}
+                    {labels?.[operator.value] ?? operator.label}
                   </option>
                 ))}
               </select>
               <Input
-                aria-label={fieldLabel + " value"}
+                aria-label={labels?.value?.(index + 1) ?? fieldLabel + " value"}
                 value={rule.value}
                 onValueChange={(next) => update(index, { ...rule, value: next })}
               />
@@ -101,7 +106,7 @@ export function FilterBuilder({
                 size="sm"
                 variant="ghost"
                 iconOnly
-                aria-label={"Remove filter " + (index + 1)}
+                aria-label={labels?.remove?.(index + 1) ?? "Remove filter " + (index + 1)}
                 onClick={() => change(rules.filter((_, ruleIndex) => ruleIndex !== index))}
               >
                 <X size={16} aria-hidden="true" />

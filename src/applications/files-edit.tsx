@@ -149,6 +149,7 @@ export interface CodeBlockProps {
   language?: string
   filename?: string
   copyLabel?: string
+  labels?: { code?: string; copied?: string; error?: string }
   onCopy?: (code: string) => Promise<void>
   className?: string
 }
@@ -158,6 +159,7 @@ export function CodeBlock({
   language,
   filename,
   copyLabel = "Copy code",
+  labels,
   onCopy,
   className,
 }: CodeBlockProps) {
@@ -165,11 +167,18 @@ export function CodeBlock({
     <figure className={clsx("limo-app-code", className)}>
       <figcaption>
         <span>{filename ?? language ?? "Code"}</span>
-        <CopyButton variant="ghost" size="sm" text={code} copy={onCopy}>
+        <CopyButton
+          variant="ghost"
+          size="sm"
+          text={code}
+          copy={onCopy}
+          copiedLabel={labels?.copied}
+          errorLabel={labels?.error}
+        >
           {copyLabel}
         </CopyButton>
       </figcaption>
-      <pre tabIndex={0} aria-label={language ? language + " code" : "Code"}>
+      <pre tabIndex={0} aria-label={labels?.code ?? (language ? language + " code" : "Code")}>
         <code>{code}</code>
       </pre>
     </figure>

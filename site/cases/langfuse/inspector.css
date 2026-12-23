@@ -117,7 +117,7 @@
   border: 1px solid color-mix(in srgb, var(--limo-flame-color) 42%, transparent);
   border-radius: 5px;
 }
-.lf-scope .limo-flame button[aria-label^="Error"] {
+.lf-scope .limo-flame button:is([aria-label^="Error"], [aria-label^="错误"]) {
   --limo-flame-color: light-dark(#ee7768, #ff9285);
 }
 .lf-scope .limo-flame button[aria-pressed="true"] {

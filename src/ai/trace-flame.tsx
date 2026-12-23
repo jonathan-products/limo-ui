@@ -16,6 +16,19 @@ export interface TraceFlameGraphProps {
   spans: readonly FlameSpan[]
   selectedId?: string | null
   onSelect?: (id: string) => void
+  labels?: {
+    empty?: string
+    spans?: (label: string) => string
+    timing?: (label: string) => string
+    /** Selected span's start time, including the ms unit. */
+    startedAt?: (start: string) => string
+    viewSpans?: string
+    span?: string
+    /** Table column heading, including the ms unit. */
+    start?: string
+    /** Table column heading, including the ms unit. */
+    duration?: string
+  }
 }
 
 function layout(spans: readonly FlameSpan[]) {
@@ -59,7 +72,7 @@ function layout(spans: readonly FlameSpan[]) {
   return { rows, first, extent: last - first || 1 }
 }
 
-export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFlameGraphProps) {
+export function TraceFlameGraph({ label, spans, selectedId, onSelect, labels }: TraceFlameGraphProps) {
   const [local, setLocal] = useState<string | null>(null)
   const { rows, first, extent } = useMemo(() => layout(spans), [spans])
   const all = rows.flatMap((row) => row.spans)
@@ -67,14 +80,14 @@ export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFla
   if (!rows.length)
     return (
       <AdaptiveHeight>
-        <EmptyState title="No trace spans" />
+        <EmptyState title={labels?.empty ?? "No trace spans"} />
       </AdaptiveHeight>
     )
   const graph = (
     <figure className="limo-flame">
       <figcaption>{label}</figcaption>
       <div className="limo-flame-scroll">
-        <ol aria-label={label + " spans"}>
+        <ol aria-label={labels?.spans?.(label) ?? label + " spans"}>
           {rows.map((row, index) => (
             <li key={index} data-tone={row.depth % 3}>
               {row.spans.map((span) => (
@@ -104,18 +117,21 @@ export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFla
       </div>
       {selected && (
         <p role="status">
-          {selected.label} · {selected.duration} ms · <span>Started at {selected.start} ms</span>
+          {selected.label} · {selected.duration} ms ·{" "}
+          <span>
+            {labels?.startedAt?.(selected.start + " ms") ?? "Started at " + selected.start + " ms"}
+          </span>
         </p>
       )}
       <details>
-        <summary>View spans</summary>
+        <summary>{labels?.viewSpans ?? "View spans"}</summary>
         <div className="limo-ops-scroll">
-          <table className="limo-ops-table" aria-label={label + " timing"}>
+          <table className="limo-ops-table" aria-label={labels?.timing?.(label) ?? label + " timing"}>
             <thead>
               <tr>
-                <th scope="col">Span</th>
-                <th scope="col">Start (ms)</th>
-                <th scope="col">Duration (ms)</th>
+                <th scope="col">{labels?.span ?? "Span"}</th>
+                <th scope="col">{labels?.start ?? "Start (ms)"}</th>
+                <th scope="col">{labels?.duration ?? "Duration (ms)"}</th>
               </tr>
             </thead>
             <tbody>

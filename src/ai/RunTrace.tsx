@@ -25,7 +25,24 @@ export interface RunTraceProps {
   title: ReactNode
   spans: readonly TraceSpan[]
   className?: string
+  labels?: {
+    /** Both these labels and the default English statuses are searchable. */
+    status?: Partial<Record<TraceSpanStatus, string>>
+    /** Includes empty traces (total = 0) and filters without matches (visible = 0). */
+    count?: (total: number, visible: number) => string
+    filter?: string
+    filterPlaceholder?: string
+    elapsed?: string
+    spans?: string
+    details?: string
+    start?: string
+    duration?: string
+    parent?: string
+    /** Accessible row description. Times include their ms or s unit. */
+    timing?: (start: string, duration: string, parent?: string) => string
+  }
 }
+type Labels = RunTraceProps["labels"]
 
 interface SpanRow {
   span: TraceSpan
@@ -90,16 +107,18 @@ function orderSpans(spans: readonly TraceSpan[]) {
   return rows
 }
 
-function filterSpans(rows: readonly SpanRow[], query: string) {
+function filterSpans(rows: readonly SpanRow[], query: string, statuses: NonNullable<Labels>["status"]) {
   const term = query.toLowerCase().trim()
   if (!term) return rows
 
   const visible = new Set<string>()
   for (let i = rows.length - 1; i >= 0; i -= 1) {
     const { span, parent } = rows[i]
+    const translated = statuses?.[span.status]
     if (
       visible.has(span.id) ||
-      (span.name + " " + statusLabels[span.status]).toLowerCase().includes(term)
+      (span.name + " " + statusLabels[span.status]).toLowerCase().includes(term) ||
+      (translated && (span.name + " " + translated).toLowerCase().includes(term))
     ) {
       visible.add(span.id)
       if (parent) visible.add(parent.id)
@@ -121,17 +140,18 @@ function navigateSpans(event: KeyboardEvent<HTMLButtonElement>, index: number, c
   event.currentTarget.closest("ol")?.querySelectorAll("button")[target]?.focus()
 }
 
-function Status({ status }: { status: TraceSpanStatus }) {
+function Status({ status, labels }: { status: TraceSpanStatus; labels: Labels }) {
   return (
     <span className="limo-trace-status" data-status={status}>
       <span aria-hidden />
-      {statusLabels[status]}
+      {labels?.status?.[status] ?? statusLabels[status]}
     </span>
   )
 }
 
 interface SpanButtonProps {
   row: SpanRow
+  labels: Labels
   range: number
   selected: boolean
   inspectId: string
@@ -142,6 +162,7 @@ interface SpanButtonProps {
 
 function SpanButton({
   row,
+  labels,
   range,
   selected,
   inspectId,
@@ -167,11 +188,13 @@ function SpanButton({
     "--limo-trace-start": (span.startMs / scale) * 100 + "%",
     "--limo-trace-width": (span.durationMs / scale) * 100 + "%",
   } as CSSProperties
-  const summary = [
-    "started at " + timeLabel(span.startMs),
-    "duration " + timeLabel(span.durationMs),
-    ...(parent ? ["child of " + parent.name] : []),
-  ].join(", ")
+  const start = timeLabel(span.startMs)
+  const duration = timeLabel(span.durationMs)
+  const summary =
+    labels?.timing?.(start, duration, parent?.name) ??
+    ["started at " + start, "duration " + duration, ...(parent ? ["child of " + parent.name] : [])].join(
+      ", ",
+    )
 
   return (
     <button
@@ -189,7 +212,7 @@ function SpanButton({
         className="limo-trace-label"
         style={{ "--limo-trace-depth": Math.min(depth, 4) } as CSSProperties}
       >
-        <span>{span.name}</span> <Status status={span.status} />
+        <span>{span.name}</span> <Status status={span.status} labels={labels} />
       </span>
       <span className="limo-trace-lane" aria-hidden>
         <span
@@ -206,23 +229,23 @@ function SpanButton({
   )
 }
 
-function SpanDetails({ id, row: { span, parent } }: { id: string; row: SpanRow }) {
+function SpanDetails({ id, row: { span, parent }, labels }: { id: string; row: SpanRow; labels: Labels }) {
   return (
-    <section id={id} aria-label="Span details" className="limo-trace-details">
+    <section id={id} aria-label={labels?.details ?? "Span details"} className="limo-trace-details">
       <strong>{span.name}</strong>
-      <Status status={span.status} />
+      <Status status={span.status} labels={labels} />
       <dl>
         <div>
-          <dt>Start</dt>
+          <dt>{labels?.start ?? "Start"}</dt>
           <dd>{timeLabel(span.startMs)}</dd>
         </div>
         <div>
-          <dt>Duration</dt>
+          <dt>{labels?.duration ?? "Duration"}</dt>
           <dd>{timeLabel(span.durationMs)}</dd>
         </div>
         {parent && (
           <div>
-            <dt>Parent span</dt>
+            <dt>{labels?.parent ?? "Parent span"}</dt>
             <dd>{parent.name}</dd>
           </div>
         )}
@@ -239,7 +262,7 @@ function spanCount(total: number, visible: number) {
   return total === 1 ? "1 span" : total + " spans"
 }
 
-export function RunTrace({ title, spans, className }: RunTraceProps) {
+export function RunTrace({ title, spans, className, labels }: RunTraceProps) {
   const id = useId()
   const inspectId = id + "-details"
   const heading = useRef<HTMLElement>(null)
@@ -257,7 +280,7 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
     })
   }, [])
   const rows = useMemo(() => orderSpans(spans), [spans])
-  const filtered = useMemo(() => filterSpans(rows, query), [rows, query])
+  const filtered = useMemo(() => filterSpans(rows, query, labels?.status), [rows, query, labels?.status])
   const selected = filtered.find(({ span }) => span.id === selectedId) ?? filtered[0]
   useRowSelection(list, '.limo-trace-row[aria-pressed="true"]', selected?.span.id, filtered)
   const duration = rows.reduce((max, { span }) => Math.max(max, span.startMs + span.durationMs), 0)
@@ -268,14 +291,14 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
         <strong ref={heading} id={id} tabIndex={-1}>
           {title}
         </strong>
-        <span role="status">{spanCount(rows.length, filtered.length)}</span>
+        <span role="status">{(labels?.count ?? spanCount)(rows.length, filtered.length)}</span>
       </div>
       <AdaptiveHeight contentClassName="limo-trace-content">
         {rows.length > 0 && (
           <Input
             type="search"
-            aria-label="Filter spans"
-            placeholder="Filter spans…"
+            aria-label={labels?.filter ?? "Filter spans"}
+            placeholder={labels?.filterPlaceholder ?? (labels?.filter ?? "Filter spans") + "…"}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -284,17 +307,18 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
           <div className="limo-trace-body">
             <div>
               <div className="limo-trace-axis" aria-hidden>
-                <span>Elapsed</span>
+                <span>{labels?.elapsed ?? "Elapsed"}</span>
                 <span className="limo-trace-ticks">
                   <span>0 ms</span>
                   {duration > 0 && <span>{timeLabel(duration)}</span>}
                 </span>
               </div>
-              <ol ref={list} className="limo-trace-list" role="list" aria-label="Spans">
+              <ol ref={list} className="limo-trace-list" role="list" aria-label={labels?.spans ?? "Spans"}>
                 {filtered.map((row, index) => (
                   <li key={row.span.id}>
                     <SpanButton
                       row={row}
+                      labels={labels}
                       range={duration}
                       selected={row === selected}
                       inspectId={inspectId}
@@ -307,7 +331,7 @@ export function RunTrace({ title, spans, className }: RunTraceProps) {
               </ol>
             </div>
             <AdaptiveHeight>
-              <SpanDetails key={selected.span.id} id={inspectId} row={selected} />
+              <SpanDetails key={selected.span.id} id={inspectId} row={selected} labels={labels} />
             </AdaptiveHeight>
           </div>
         )}

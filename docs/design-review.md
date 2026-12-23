@@ -30,6 +30,10 @@ Try Soft with Bouncy under **Customize → Motion feel** to separate the respons
 | Team Access     | Change roles, add a long email and shrink the preview.                                                               | Names yield space to controls. Read-only roles stay fixed. No invitation is sent.                              |
 | Animated Text   | Replay the phrase. Hover over the control and use Tab to return.                                                     | The label changes without moving the button. The accessible text stays stable.                                 |
 
+## Localized observability controls
+
+Change the optional `labels` on a mounted RunTrace, TraceFlameGraph, FilterBuilder, CodeBlock or report chart. Check a selected call, an expanded values table, a draft rule and a copy announcement. IDs, time scale, mark geometry and focus stay anchored. New labels wrap within their controls. AdaptiveHeight follows the resulting content change and reduced motion settles immediately. Omitted labels retain English. See the [bilingual case and label examples](../site/cases/langfuse/README.md#reusable-label-overrides).
+
 ## Product cases
 
 Start on Home → Cases on a production build. Capture the collection, each initial workspace, one active state and the Source drawer in both themes at 1440 × 900 and 390 × 844. Compare the same task and viewport with the deployed baseline. For a new workspace, label the first working revision separately and record that the deployed baseline had no such route. Keep screenshots outside the package. Review typography, contrast, alignment, clipping and focus visually, even when the checks pass.
