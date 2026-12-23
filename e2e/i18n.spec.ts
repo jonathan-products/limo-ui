@@ -102,3 +102,25 @@ test("stock locale reaches real cases and compact translated controls do not wra
     await page.screenshot({ path: info.outputPath("codex-320-zh-CN-" + theme + ".png") })
   }
 })
+
+test("translated v0 desktop split workspace keeps its workspace navigation segments on one row", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1024, height: 920 })
+  await page.goto("/?lang=zh-CN#/cases/v0")
+  const segments = page.locator(".vb-tools .limo-segmented > .limo-check-label")
+  await expect(segments).toHaveCount(3)
+  await expect(segments.nth(0)).toContainText("预览")
+  await expect(segments.nth(1)).toContainText("代码")
+  await expect(segments.nth(2)).toContainText("历史")
+  const bounds = await segments.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().toJSON()),
+  )
+  expect(bounds.every((rect) => Math.abs(rect.top - bounds[0].top) < 2 && rect.width >= 44)).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+  await page.waitForTimeout(450)
+  await page.screenshot({ path: info.outputPath("v0-1024-zh-CN-light.png") })
+  await page.getByRole("button", { name: "切换至深色主题" }).first().click()
+  await page.waitForTimeout(450)
+  await page.screenshot({ path: info.outputPath("v0-1024-zh-CN-dark.png") })
+})
