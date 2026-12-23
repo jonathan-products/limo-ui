@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useLayoutEffect, useRef } from "react"
 import { AdaptiveHeight, ArtifactVersionHistory, Button, Progress, Slider } from "@limo-ui/react"
 import { AudioLines, Check, History, SlidersHorizontal, Square } from "lucide-react"
 import { active, dirty, issue, seconds, script, type Action, type Cue } from "./model"
@@ -19,6 +19,13 @@ function Engine({ cue, t, send }: Props) {
   const stopped = cue.phase === "canceled"
   const working = cue.phase === "running"
   const action = useRef<HTMLButtonElement>(null)
+  const returning = useRef(false)
+  useLayoutEffect(() => {
+    if (returning.current) {
+      returning.current = false
+      action.current?.focus()
+    }
+  }, [cue])
   const info = failed
     ? t.fail
     : stopped
@@ -69,8 +76,8 @@ function Engine({ cue, t, send }: Props) {
             variant="ghost"
             size="sm"
             onClick={() => {
+              returning.current = true
               send({ type: "reset" })
-              action.current?.focus()
             }}
           >
             {t.reset}
@@ -115,7 +122,7 @@ function Settings(props: Props) {
               min={key === "speed" ? 70 : 0}
               max={key === "speed" ? 140 : 100}
               value={draft[key]}
-              step={5}
+              step={key === "color" ? 1 : 5}
               onValueChange={(v) => send({ type: "edit", patch: { [key]: v } })}
             />
             <div className="sn-ends">

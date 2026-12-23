@@ -1,14 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react"
-import {
-  AudioLines,
-  ArrowDown,
-  ArrowUp,
-  ChevronRight,
-  Disc3,
-  Info,
-  Plus,
-  SlidersHorizontal,
-} from "lucide-react"
+import { AudioLines, ArrowDown, ArrowUp, ChevronRight, Disc3, Info, Plus, WandSparkles } from "lucide-react"
 import { Button, Dialog, Textarea } from "@limo-ui/react"
 import { useLocale, type Locale } from "../../i18n"
 import {
@@ -17,6 +8,7 @@ import {
   create,
   dirty,
   initial,
+  issue,
   move,
   name,
   script,
@@ -80,7 +72,7 @@ export function ElevenLabsCase({ locale: override }: { locale?: Locale } = {}) {
   const [list, write] = useState(initial)
   const [id, select] = useState(1)
   const [history, setHistory] = useState(false)
-  const [mix, setMix] = useState(false)
+  const [mix, setMix] = useState<Int16Array | null>(null)
   const index = list.findIndex((c) => c.id === id)
   const cue = list[index]
   const update = useCallback<Sender>(
@@ -89,6 +81,23 @@ export function ElevenLabsCase({ locale: override }: { locale?: Locale } = {}) {
   )
   const scroll = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
+  const [quick, reveal] = useState(false)
+  useEffect(() => {
+    if (!quick) return
+    const target = scroll.current?.querySelector<HTMLButtonElement>(".sn-render")
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: "center" })
+    reveal(false)
+  }, [quick])
+  useEffect(() => {
+    const rail = scroll.current?.querySelector<HTMLElement>(".sn-list")
+    const selected = rail?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!rail || !selected) return
+    const bounds = rail.getBoundingClientRect(),
+      box = selected.getBoundingClientRect()
+    if (box.right > bounds.right || box.left < bounds.left)
+      rail.scrollLeft += box.left - bounds.left - (bounds.width - box.width) / 2
+  }, [id, index])
   const [jump, focus] = useState(false)
   useEffect(() => {
     if (jump) {
@@ -99,8 +108,8 @@ export function ElevenLabsCase({ locale: override }: { locale?: Locale } = {}) {
   }, [jump])
   function send(a: Action) {
     if (a.type === "restore") setHistory(false)
-    setMix(false)
-    update(id, a)
+    setMix(null)
+    update(id, a.type === "start" ? { ...a, input: script(id, cue.draft, t) } : a)
   }
   function show(on: boolean) {
     setHistory(on)
@@ -110,7 +119,7 @@ export function ElevenLabsCase({ locale: override }: { locale?: Locale } = {}) {
     if (cue.current !== cue.preview) update(id, { type: "listen", id: cue.current })
     select(next)
     setHistory(false)
-    setMix(false)
+    setMix(null)
     focus(edit)
   }
   function add() {
@@ -118,7 +127,7 @@ export function ElevenLabsCase({ locale: override }: { locale?: Locale } = {}) {
     write([...list, next])
     choose(next.id, true)
   }
-  const text = script(id, cue.draft, t)
+  const text = cue.input ?? script(id, cue.draft, t)
   return (
     <div className="sn-case" lang={locale}>
       {list.map((c) => (
@@ -201,14 +210,15 @@ export function ElevenLabsCase({ locale: override }: { locale?: Locale } = {}) {
             <Button
               variant="ghost"
               className="sn-jump"
+              disabled={!!issue(cue.draft) || cue.phase === "running"}
               onClick={() => {
-                const target = scroll.current?.querySelector<HTMLButtonElement>(".sn-tabs button")
-                target?.focus()
-                target?.scrollIntoView({ block: "start" })
+                setHistory(false)
+                send({ type: "start" })
+                reveal(true)
               }}
             >
-              <SlidersHorizontal size={15} />
-              {t.settings}
+              <WandSparkles size={15} />
+              {cue.phase === "running" ? t.run : t.quick}
             </Button>
             <span className="sn-label">{t.inspired}</span>
           </div>
@@ -249,7 +259,7 @@ export function ElevenLabsCase({ locale: override }: { locale?: Locale } = {}) {
                 <>
                   <Textarea
                     ref={input}
-                    rows={3}
+                    rows={2}
                     placeholder={t.addHint}
                     aria-label={t.script + " · " + name(id, t)}
                     value={text}

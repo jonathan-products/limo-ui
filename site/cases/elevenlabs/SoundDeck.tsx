@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react"
 import { AudioTrim, Button, Dialog, WaveformPlayer, type TrimRange } from "@limo-ui/react"
 import { Download, Pause, Play, RotateCcw, Scissors, SkipBack, SkipForward } from "lucide-react"
 import { active, dirty, name, shown, validCut, type Action, type Cue } from "./model"
@@ -10,8 +10,8 @@ type Props = {
   cue: Cue
   list: Cue[]
   send: (action: Action) => void
-  mix: boolean
-  setMix: (next: boolean) => void
+  mix: Int16Array | null
+  setMix: (next: Int16Array | null) => void
 }
 function Transport({
   t,
@@ -21,6 +21,7 @@ function Transport({
   locked,
   send,
   full,
+  refocus,
 }: {
   t: Copy
   pcm: Int16Array
@@ -29,10 +30,12 @@ function Transport({
   locked: boolean
   send: Props["send"]
   full: boolean
+  refocus: RefObject<boolean>
 }) {
   const duration = pcm.length / rate
   const scope = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const play = useRef<HTMLButtonElement>(null)
   const [src, setURL] = useState("")
   const [playing, setPlaying] = useState(false)
   const [time, seek] = useState(0)
@@ -47,11 +50,15 @@ function Transport({
   }, [pcm])
   const audio = () => scope.current?.querySelector("audio")
   useEffect(() => {
+    if (src && refocus.current) {
+      refocus.current = false
+      play.current?.focus()
+    }
     const element = audio()
     return () => {
       if (element && !element.paused) element.pause()
     }
-  }, [src])
+  }, [src, refocus])
   function jump(seconds: number) {
     const el = audio()
     if (el) {
@@ -95,6 +102,7 @@ function Transport({
             disabled={!src}
             aria-label={playing ? t.pause : t.play}
             className="sn-play"
+            ref={play}
             onClick={toggle}
           >
             {playing ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" />}
@@ -119,6 +127,11 @@ function Transport({
           onErrorCapture={() => warn(true)}
         >
           {src && <WaveformPlayer label={title} src={src} samples={samples} />}
+          <div className="sn-ruler" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((n) => (
+              <span key={n}>{((duration * n) / 4).toFixed(2)}</span>
+            ))}
+          </div>
         </div>
         <span className="sn-clock">
           {time.toFixed(2)} / {duration.toFixed(2)} {t.seconds}
@@ -159,6 +172,17 @@ function Transport({
         finalFocus={trigger}
       >
         <strong>{title}</strong>
+        <div className="sn-region" aria-hidden="true">
+          {samples.map((peak, i) => (
+            <i key={i} style={{ height: Math.max(0.035, peak) * 100 + "%" }} />
+          ))}
+          <div
+            style={{
+              insetInlineStart: (range.start / duration) * 100 + "%",
+              width: ((range.end - range.start) / duration) * 100 + "%",
+            }}
+          />
+        </div>
         <p>
           {range.start.toFixed(2)} – {range.end.toFixed(2)} {t.seconds} · {t.selection}{" "}
           {(range.end - range.start).toFixed(2)} {t.seconds}
@@ -172,6 +196,7 @@ function Transport({
             onApply={
               ok
                 ? (r) => {
+                    refocus.current = true
                     trim(false)
                     send({ type: "trim", range: r })
                   }
@@ -187,11 +212,8 @@ function Transport({
 export function SoundDeck({ t, cue, list, send, mix, setMix }: Props) {
   const take = shown(cue)
   const possible = list.every((c) => !!active(c))
-  const combined = useMemo(
-    () => (mix && possible ? concat(list.map((c) => active(c)!.pcm)) : null),
-    [list, mix, possible],
-  )
-  const pcm = combined ?? take?.pcm
+  const refocus = useRef(false)
+  const pcm = mix ?? take?.pcm
   const preview = cue.current !== cue.preview
   const title = mix ? t.mix : name(cue.id, t) + " · " + t.take + " " + cue.preview
   const file = mix ? "sonora-mix" : "sonora-" + cue.id + "-" + cue.preview
@@ -200,7 +222,12 @@ export function SoundDeck({ t, cue, list, send, mix, setMix }: Props) {
       <div className="sn-strip">
         <strong data-testid="take">{pcm ? title : t.blank}</strong>
         {!mix && take && <span>{preview ? t.compare : t.applied}</span>}
-        <Button variant="ghost" size="sm" disabled={!possible} onClick={() => setMix(!mix)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={!possible}
+          onClick={() => setMix(mix ? null : concat(list.map((c) => active(c)!.pcm)))}
+        >
           {mix ? t.one : t.mix}
         </Button>
       </div>
@@ -211,7 +238,8 @@ export function SoundDeck({ t, cue, list, send, mix, setMix }: Props) {
           title={title}
           file={file}
           t={t}
-          full={mix}
+          full={!!mix}
+          refocus={refocus}
           locked={preview || dirty(cue) || cue.phase === "running"}
           send={send}
         />

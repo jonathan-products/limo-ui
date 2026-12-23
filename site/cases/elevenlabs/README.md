@@ -31,8 +31,9 @@ Mount the existing locale provider and pass its `locale` without remounting the 
 ## Local boundaries
 
 - All sounds come from original oscillators in `synth.ts`. Input characters determine a pentatonic pattern. Tempo changes note spacing and brightness scales harmonics. The native player, waveform peaks and WAV download use the same 24 kHz mono 16-bit PCM. No microphone permission or system voice is needed.
+- Factory takes have a fixed original score with localized descriptions. Rendering snapshots the displayed script. Existing takes and user drafts remain stable across language switches.
 - The render stages are a deterministic local simulation. Each job has a per-clip run number. The last stage synthesizes the actual samples. Cancel or simulate an interruption before completion. Retry creates a new run and keeps previous takes. Switching clips leaves active renders running.
-- Versions contain immutable settings and PCM. Selecting an older take changes audition and single-file download. Only restoring it changes the mix. Trim saves a new take, rounded to sample indices with 5 ms ramps. The minimum selection is 250 ms. Full mix concatenates current takes in order. A blank clip blocks mixing until rendered.
+- Versions contain immutable settings and PCM. Selecting an older take changes audition and single-file download. Only restoring it changes the mix. Trim saves a new take, rounded to sample indices with 5 ms ramps. The minimum selection is 250 ms. Full mix takes a snapshot of current takes in order. Reopen it to include newly completed renders. A blank clip blocks mixing until rendered.
 - This in-memory project accepts up to six clips of 240 UTF-16 code units each. Reload resets the session. Export downloads a local WAV. No file uploads, real TTS, remote persistence or collaboration.
 - The case uses WaveformPlayer with a transport connected to its single native audio element, plus AudioTrim for independent selection preview. A future optional audio-element ref on WaveformPlayer would let app-specific transports avoid the local element lookup.
 

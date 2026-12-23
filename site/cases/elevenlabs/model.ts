@@ -8,6 +8,7 @@ export type Cue = {
   takes: Take[]
   current: number
   preview: number
+  input?: string
   run: number
   step: number
   phase: "idle" | "running" | "canceled" | "failed" | "ready" | "restored" | "trimmed"
@@ -17,7 +18,8 @@ export type Action =
   | { type: "listen"; id: number }
   | { type: "step"; run: number }
   | { type: "trim"; range: TrimRange }
-  | { type: "restore" | "reset" | "start" | "cancel" | "fail" }
+  | { type: "start"; input?: string }
+  | { type: "restore" | "reset" | "cancel" | "fail" }
 export const active = (cue: Cue) => cue.takes.find((t) => t.id === cue.current)
 export const shown = (cue: Cue) => cue.takes.find((t) => t.id === cue.preview)
 export const name = (id: number, t: Copy) => t[scenes[id - 1]] ?? t.clip + " " + id
@@ -87,9 +89,11 @@ export function move(list: Cue[], id: number, delta: -1 | 1) {
 }
 function running(c: Cue, a: Action): Cue {
   if (a.type === "fail" || a.type === "cancel")
-    return { ...c, phase: a.type === "fail" ? "failed" : "canceled", step: 0 }
+    return { ...c, input: undefined, phase: a.type === "fail" ? "failed" : "canceled", step: 0 }
   if (a.type !== "step" || a.run !== c.run) return c
-  return c.step === 4 ? save(c, renderPCM(c.draft)) : { ...c, step: c.step + 1 }
+  if (c.step < 4) return { ...c, step: c.step + 1 }
+  const draft = c.input === undefined ? c.draft : { ...c.draft, text: c.input, fixture: false }
+  return save({ ...c, draft, input: undefined }, renderPCM(draft))
 }
 export function validCut(range: TrimRange, duration: number) {
   return range.start >= 0 && range.end <= duration && range.end - range.start >= 0.25
@@ -101,8 +105,8 @@ export function change(c: Cue, a: Action): Cue {
     return { ...c, draft: { ...c.draft, ...a.patch }, preview: c.current, phase: "idle" }
   if (a.type === "reset")
     return { ...c, draft: active(c)?.settings ?? create(c.id).draft, preview: c.current, phase: "idle" }
-  if (a.type === "start" && !issue(c.draft))
-    return { ...c, phase: "running", step: 1, run: c.run + 1, preview: c.current }
+  if (a.type === "start" && !issue(c.draft) && !issue({ ...c.draft, text: a.input ?? c.draft.text }))
+    return { ...c, input: a.input, phase: "running", step: 1, run: c.run + 1, preview: c.current }
   if (a.type === "listen" && c.takes.some((t) => t.id === a.id))
     return { ...c, preview: a.id, phase: "idle" }
   if (!selected || dirty(c)) return c

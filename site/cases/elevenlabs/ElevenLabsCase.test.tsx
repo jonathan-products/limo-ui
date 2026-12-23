@@ -94,3 +94,29 @@ it("handles play, pause, seeking, a failed playback and trim dismissal", async (
   unmount()
   expect(URL.revokeObjectURL).toHaveBeenCalled()
 })
+
+it("freezes the visible script on render and resets after a rejected submission", () => {
+  vi.useFakeTimers()
+  const app = render(<ElevenLabsCase locale="zh-CN" />)
+  const displayed = (input() as HTMLTextAreaElement).value
+  click("生成片段")
+  app.rerender(<ElevenLabsCase locale="en" />)
+  for (let i = 0; i < 4; i++) act(() => vi.advanceTimersByTime(850))
+  expect(input()).toHaveValue(displayed)
+  write("")
+  click("Discard edits")
+  expect(button("Render clip")).toHaveFocus()
+})
+it("holds an uninterrupted full-mix snapshot during another render", () => {
+  vi.useFakeTimers()
+  render(<ElevenLabsCase />)
+  click("Render clip")
+  click("Full mix")
+  const original = screen.getByRole("link", { name: "Download WAV" }).getAttribute("href")
+  for (let i = 0; i < 4; i++) {
+    act(() => vi.advanceTimersByTime(850))
+    expect(screen.getByRole("link", { name: "Download WAV" })).toHaveAttribute("href", original!)
+  }
+  click("Single clip")
+  expect(screen.getByTestId("take")).toHaveTextContent("Take 3")
+})

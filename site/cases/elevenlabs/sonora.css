@@ -249,7 +249,7 @@
 }
 .sn-block .limo-textarea {
   resize: vertical;
-  min-block-size: 84px;
+  min-block-size: 64px;
 }
 .sn-block .limo-textarea:focus {
   outline: none;
@@ -396,7 +396,7 @@
   display: none;
 }
 .sn-wave .limo-wave-bars {
-  height: 67px;
+  height: 52px;
   gap: min(0.4%, 3px);
 }
 .sn-wave .limo-wave-bars span {
@@ -414,6 +414,38 @@
   padding: 0 16px;
   text-decoration: none;
   font-weight: 550;
+}
+.sn-region {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 58px;
+  position: relative;
+  overflow: hidden;
+}
+.sn-region i {
+  background: var(--sn-accent);
+  border-radius: 4px;
+  flex: 1;
+}
+.sn-region div {
+  position: absolute;
+  inset-block: 0;
+  background: color-mix(in srgb, var(--sn-accent) 12%, transparent);
+  border-inline: 2px solid var(--sn-playing);
+  box-shadow: 0 0 0 100vw color-mix(in srgb, var(--sn-panel) 76%, transparent);
+}
+.sn-ruler {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  color: var(--sn-sub);
+  font:
+    10px/1.5 "Geist Mono Variable",
+    monospace;
+}
+.sn-cut.limo-dialog {
+  width: min(480px, calc(100vw - 28px));
 }
 .sn-cut p {
   font-size: 13px;
@@ -556,6 +588,8 @@
   }
   .sn-script .sn-jump {
     display: flex;
+    background: var(--sn-selected);
+    color: var(--sn-accent);
     font-size: 12px;
   }
   .sn-block[data-active="false"] {
@@ -619,18 +653,29 @@
     grid-row: 1;
   }
   .sn-clock {
-    grid-row: 2;
+    grid-row: 1;
     grid-column: 2;
+    align-self: end;
+    justify-self: end;
+    font-size: 10px;
+    line-height: 15px;
+    pointer-events: none;
+  }
+  .sn-ruler {
+    width: 54%;
+  }
+  .sn-ruler span:nth-child(n + 4) {
+    display: none;
   }
   .sn-export {
-    grid-row: 3;
+    grid-row: 2;
     grid-column: 2;
     justify-content: end;
     gap: 4px;
   }
   .sn-controls {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 2;
     gap: 0;
   }
   .sn-controls button {
@@ -664,6 +709,13 @@
   }
 }
 @media (max-width: 360px) {
+  .sn-list button {
+    padding-inline: 6px;
+    grid-template-columns: auto;
+  }
+  .sn-list .sn-number {
+    display: none;
+  }
   .sn-controls button:first-child {
     display: none;
   }
@@ -672,6 +724,46 @@
   }
   .sn-export button {
     width: 32px;
+  }
+}
+@media (min-width: 681px) and (max-height: 805px) {
+  .sn-inspector,
+  .sn-script {
+    padding-block: 14px;
+  }
+  .sn-tabs,
+  .sn-script .sn-heading {
+    margin-bottom: 9px;
+  }
+  .sn-sounds {
+    gap: 2px;
+    margin: 6px 0 12px;
+  }
+  .sn-sounds button {
+    min-height: 38px;
+  }
+  .sn-dials {
+    gap: 9px;
+  }
+  .sn-engine {
+    margin-top: 6px;
+    gap: 6px;
+  }
+  .sn-block {
+    padding-block: 9px;
+    margin-bottom: 4px;
+  }
+  .sn-line {
+    margin-bottom: 6px;
+  }
+  .sn-deck {
+    padding-block: 6px;
+  }
+  .sn-player {
+    margin: 2px 0;
+  }
+  .sn-wave .limo-wave-bars {
+    height: 44px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -38,7 +38,7 @@ export function peaks(data: Int16Array) {
     let peak = 0
     for (let j = Math.floor((i * data.length) / 112); j < Math.floor(((i + 1) * data.length) / 112); j++)
       peak = Math.max(peak, Math.abs(data[j]))
-    return Math.sqrt(peak / 32768)
+    return Math.min(1, peak / 24576)
   })
 }
 export function slice(data: Int16Array, range: TrimRange) {
