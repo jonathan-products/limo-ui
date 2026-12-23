@@ -6,6 +6,7 @@ export interface Step extends WorkflowNode {
   kind: Kind
   text: string
   fail?: boolean
+  format?: "brief" | "checklist"
 }
 export interface Graph {
   nodes: readonly Step[]
@@ -41,6 +42,7 @@ export const initial: Graph = {
     { id: "brief", label: "Weekly brief", kind: "output", x: 598, y: 30, text: "Product insights" },
     {
       id: "actions",
+      format: "checklist",
       label: "Review queue",
       kind: "output",
       x: 598,
@@ -101,6 +103,7 @@ export function newStep(graph: Graph, kind: Kind, serial: number): Step {
 export const tickMs = 400
 export interface Run {
   graph: Graph
+  target?: string
   order: readonly Step[]
   outputs: Record<string, string>
   index: number
@@ -109,8 +112,16 @@ export interface Run {
   stopped?: boolean
 }
 
-export function begin(graph: Graph): Run {
-  return { graph, order: ordered(graph), outputs: {}, index: 0 }
+export function begin(graph: Graph, target?: string): Run {
+  const all = ordered(graph)
+  // Walk the sorted graph backwards to include only the requested step and its dependencies.
+  const required = all.reduceRight(
+    (ids, node) =>
+      ids.includes(node.id) ? [...ids, ...dependencies(graph, node.id).map((n) => n.id)] : ids,
+    target ? [target] : [],
+  )
+  const order = target ? all.filter((n) => required.includes(n.id)) : all
+  return { graph, target, order, outputs: {}, index: 0 }
 }
 
 function evaluate(node: Step, inputs: string[]) {
@@ -119,7 +130,11 @@ function evaluate(node: Step, inputs: string[]) {
   if (node.kind === "input") return { value: text }
   if (!inputs.length) return { error: "Connect an input before running this node." }
   if (node.fail) return { timedOut: true, error: "The local simulation timed out. Retry to resume here." }
-  if (node.kind === "output") return { value: text + "\n" + inputs.join("\n") }
+  if (node.kind === "output") {
+    const rows = inputs.flatMap((input) => input.split("\n")).filter(Boolean)
+    const checklist = rows.map((row) => "☐ " + row.replace(/^• /, ""))
+    return { value: text + "\n" + (node.format === "checklist" ? checklist : inputs).join("\n") }
+  }
   const summary = inputs.map((input) => "• " + input.split(/(?<=[.!?。])\s+|\n/)[0]).join("\n")
   return {
     value: text.includes("{{input}}") ? text.replace("{{input}}", () => summary) : text + "\n" + summary,
@@ -135,7 +150,7 @@ export function advance(run: Run): Run {
 }
 
 export function status(run: Run | undefined, id: string): TraceSpan["status"] | "idle" {
-  if (!run) return "idle"
+  if (!run || !run.order.some((n) => n.id === id)) return "idle"
   if (run.outputs[id] !== undefined) return "complete"
   if (run.stopped || run.order[run.index]?.id !== id) return "pending"
   return run.error ? "error" : "running"

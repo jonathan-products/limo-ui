@@ -164,3 +164,142 @@ it("moves focus between the inspector and the selected canvas node", () => {
   click("Back to canvas")
   expect(button("Customer notes")).toHaveFocus()
 })
+
+it("tests just the selected step with edited sample data and preserves the inputs", async () => {
+  render(<StackAICase />)
+  fireEvent.click(screen.getByRole("radio", { name: "Test data" }))
+  edit("Customer notes", "A new workspace. More details.")
+  fireEvent.click(screen.getByRole("radio", { name: "Configure" }))
+  vi.useFakeTimers()
+  click("Test step")
+  await finish()
+  const trace = within(screen.getByRole("region", { name: "Run trace" }))
+  expect(trace.getAllByRole("button", { name: /Complete$/ })).toHaveLength(3)
+  expect(trace.queryByRole("button", { name: /Weekly brief/ })).toBeNull()
+  expect(screen.getByRole("region", { name: "Output preview" })).toHaveTextContent("A new workspace.")
+})
+
+it("finds a step type and recovers from empty search", async () => {
+  const user = userEvent.setup()
+  render(<StackAICase />)
+  await user.click(button("Add node"))
+  const search = await screen.findByLabelText("Search nodes")
+  fireEvent.change(search, { target: { value: "nowhere" } })
+  expect(screen.getByText(/No matching nodes/)).toBeVisible()
+  fireEvent.change(search, { target: { value: "output" } })
+  fireEvent.keyDown(search, { key: "Enter" })
+  expect(field("Node name")).toHaveValue("Output 6")
+})
+
+it("cancels a pan and exits selection mode without editing any inputs", () => {
+  render(<StackAICase />)
+  click("Pan canvas")
+  const plane = document.querySelector(".sa-viewport")!
+  const origin = plane.scrollLeft
+  const at = { isPrimary: true, pointerId: 4, button: 0, clientX: 100, clientY: 110 }
+  fireEvent.pointerDown(plane, at)
+  fireEvent.pointerMove(plane, { ...at, clientX: 70 })
+  expect(plane.scrollLeft).toBe(origin + 30)
+  fireEvent.keyDown(plane, { key: "Escape" })
+  expect(plane.scrollLeft).toBe(origin)
+  click("Box select")
+  fireEvent.pointerDown(plane, at)
+  fireEvent.pointerMove(plane, { ...at, clientX: 55, clientY: 77 })
+  fireEvent.pointerUp(plane, at)
+  expect(button("Select nodes")).toHaveAttribute("aria-pressed", "true")
+  expect(field("Node name")).toHaveValue("Analyze feedback")
+})
+
+it("changes output format, inspects a direct input and copies the exact result", async () => {
+  const user = userEvent.setup()
+  render(<StackAICase />)
+  fireEvent.click(screen.getByRole("radio", { name: "Results" }))
+  click("Review test data")
+  expect(field("Customer notes")).toBeVisible()
+  click("Connect from Usage report")
+  click("Weekly brief")
+  fireEvent.click(screen.getByRole("radio", { name: "Checklist" }))
+  vi.useFakeTimers()
+  click("Run workflow")
+  await finish()
+  vi.useRealTimers()
+  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
+  await user.click(button("Copy Weekly brief"))
+  expect(write).toHaveBeenCalledWith(expect.stringContaining("☐ 42%"))
+  click("Show on canvas")
+  await vi.waitFor(() => expect(button("Customer notes")).toHaveFocus())
+})
+
+it("duplicates the selected step, keeping its dependencies", async () => {
+  const user = userEvent.setup()
+  render(<StackAICase />)
+  await user.click(button("Node actions"))
+  await user.click(await screen.findByRole("menuitem", { name: "Duplicate node" }))
+  expect(field("Node name")).toHaveValue("Analyze feedback copy")
+  expect(button("Disconnect Customer notes")).toBeVisible()
+})
+
+it("drops the draft wire on an output and abandons a cancelled wire", () => {
+  render(<StackAICase />)
+  const port = button("Connect from Usage report")
+  const point = { pointerId: 6, button: 0, isPrimary: true, clientX: 60, clientY: 80 }
+  const wire = document.querySelector(".sa-wire path")
+  fireEvent.pointerDown(port, point)
+  fireEvent.pointerMove(port, point)
+  expect(wire).toHaveAttribute("d")
+  fireEvent.keyDown(port, { key: "Escape" })
+  expect(wire).not.toHaveAttribute("d")
+  fireEvent.pointerDown(port, point)
+  fireEvent.pointerMove(port, point)
+  const hit = vi.fn().mockReturnValue(button("Weekly brief"))
+  const previous = Object.getOwnPropertyDescriptor(document, "elementFromPoint")
+  Object.defineProperty(document, "elementFromPoint", { value: hit, configurable: true })
+  try {
+    fireEvent.pointerUp(port, point)
+    fireEvent.click(port, { detail: 1 })
+    expect(hit).toHaveBeenCalledWith(60, 80)
+    expect(button("Disconnect Usage report")).toBeVisible()
+    expect(port).toHaveAttribute("aria-pressed", "false")
+  } finally {
+    if (previous) Object.defineProperty(document, "elementFromPoint", previous)
+    else Reflect.deleteProperty(document, "elementFromPoint")
+  }
+})
+
+it("arranges a marquee group and clears selection without losing stop evidence", async () => {
+  render(<StackAICase />)
+  vi.useFakeTimers()
+  click("Run workflow")
+  await act(async () => vi.advanceTimersByTime(400))
+  click("Stop run")
+  const plane = document.querySelector(".sa-viewport")!
+  const box = document.querySelector(".sa-box")!
+  vi.spyOn(box, "getBoundingClientRect").mockReturnValue(new DOMRect(-20, -20, 40, 40))
+  const at = { pointerId: 1, isPrimary: true, clientX: 50, clientY: 50, button: 0 }
+  for (const action of ["Arrange in column", "Arrange in row", "Clear selection"]) {
+    click("Box select")
+    fireEvent.pointerDown(plane, at)
+    fireEvent.pointerMove(plane, { ...at, clientX: 150 })
+    fireEvent.pointerUp(plane, at)
+    expect(screen.getByText("5 selected")).toBeVisible()
+    click(action)
+    expect(screen.queryByText("5 selected")).toBeNull()
+  }
+  fireEvent.click(screen.getByRole("radio", { name: "Results" }))
+  expect(button("Customer notes Complete")).toBeVisible()
+})
+
+it("extends a group with Shift+Enter and keeps a primary selection when it shrinks", () => {
+  render(<StackAICase />)
+  const toggle = (name: string) => fireEvent.keyDown(button(name), { key: "Enter", shiftKey: true })
+  toggle("Customer notes")
+  toggle("Weekly brief")
+  expect(screen.getByText("3 selected")).toBeVisible()
+  toggle("Analyze feedback")
+  expect(screen.getByText("2 selected")).toBeVisible()
+  expect(field("Node name")).toHaveValue("Customer notes")
+  toggle("Weekly brief")
+  expect(screen.queryByText("2 selected")).toBeNull()
+  toggle("Customer notes")
+  expect(button("Customer notes")).toHaveAttribute("aria-pressed", "true")
+})
