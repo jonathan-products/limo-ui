@@ -13,6 +13,7 @@ const messages = {
 export default function InlineEditExample() {
   const { locale } = useLimoLocale()
   const copy = messages[locale]
+  // Until a name is saved, switching languages updates an untouched field and preserves typed drafts.
   const [name, setName] = useState<string>()
   return (
     <InlineEdit

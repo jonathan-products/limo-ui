@@ -101,7 +101,7 @@ export function InlineEdit({
   const { locale } = useLimoLocale()
   const copy = filesEditLabels[locale]
   const [local, setLocal] = useState(defaultValue)
-  const [draft, setDraft] = useState("")
+  const [draft, setDraft] = useState<string>()
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<EditError>()
@@ -110,6 +110,8 @@ export function InlineEdit({
   const input = useRef<HTMLInputElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const current = value ?? local
+  // Follow controlled updates until typing starts. An empty input is a real edit.
+  const text = draft ?? current
 
   useLayoutEffect(() => {
     if (editing) {
@@ -129,7 +131,7 @@ export function InlineEdit({
 
   async function save() {
     if (pending.current || disabled) return
-    const next = draft.trim()
+    const next = text.trim()
     if (required && !next) {
       setError({ kind: "required" })
       return
@@ -167,7 +169,7 @@ export function InlineEdit({
               ref={input}
               aria-label={label}
               aria-invalid={Boolean(error)}
-              value={draft}
+              value={text}
               readOnly={saving}
               disabled={disabled}
               onValueChange={(next) => {
@@ -206,7 +208,7 @@ export function InlineEdit({
           aria-label={copy.edit(label)}
           disabled={disabled}
           onClick={() => {
-            setDraft(current)
+            setDraft(undefined)
             setEditing(true)
           }}
         >
