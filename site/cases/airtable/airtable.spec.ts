@@ -184,6 +184,40 @@ test("contrast and semantics for both layouts", async ({ page }) => {
 })
 test.describe("touch", () => {
   test.use({ hasTouch: true, contextOptions: { reducedMotion: "reduce" } })
+  test("story actions stay reachable while the form scrolls on short phones", async ({ page }) => {
+    for (const [height, locale] of [
+      [640, "en"],
+      [480, "zh-CN"],
+    ] as const) {
+      await page.setViewportSize({ width: 320, height })
+      await language(page, locale)
+      const trigger = page.locator(".at-open").first()
+      await trigger.tap()
+      const editor = dialog(page)
+      const title = editor.getByRole("textbox", { name: locale === "en" ? "Story title" : "稿件标题" })
+      const date = editor.locator('input[type="date"]')
+      const actions = editor.locator(".limo-overlay-footer button")
+      await expect(title).toBeFocused()
+      await expect(actions).toHaveCount(2)
+      const visibleActions = async () => {
+        for (const action of await actions.all()) {
+          await expect(action).toBeInViewport({ ratio: 1 })
+          expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+        }
+      }
+      await visibleActions()
+      await title.fill("Weekend edition")
+      await expect(actions.last()).toBeEnabled()
+      await date.focus()
+      await expect(date).toBeInViewport({ ratio: 1 })
+      await visibleActions()
+      await expect(editor.getByRole("heading")).toBeInViewport({ ratio: 1 })
+      await fits(page)
+      await actions.first().tap()
+      await expect(trigger).toBeFocused()
+      await expect(trigger).toBeInViewport()
+    }
+  })
   test("both languages at five widths, narrow filters and navigation", async ({ page }) => {
     test.setTimeout(80000)
     for (const width of [320, 390, 768, 1024, 1440]) {

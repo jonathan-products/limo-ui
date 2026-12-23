@@ -355,6 +355,36 @@
   color: var(--limo-danger);
   margin-bottom: 0;
 }
+/* The drawer keeps its heading and actions in view. Only the fields scroll. */
+.at-editor.limo-drawer {
+  padding-block-end: max(16px, env(safe-area-inset-bottom));
+}
+.at-editor .limo-surface-layout > :has(> .at-form) {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 6px;
+  margin: -6px;
+  padding: 6px;
+}
+.at-editor .limo-overlay-footer {
+  flex: none;
+}
+.at-editor .limo-overlay-footer .limo-button {
+  min-height: 44px;
+}
+@media (max-height: 700px) {
+  .at-editor.limo-drawer {
+    padding-block-start: max(16px, env(safe-area-inset-top));
+    gap: 12px;
+  }
+  .at-editor .at-form {
+    gap: 12px;
+  }
+  .at-editor .at-form > .at-cover {
+    max-height: 14dvh;
+  }
+}
 .at-form {
   display: grid;
   gap: 16px;
