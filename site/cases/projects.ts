@@ -191,6 +191,51 @@ export const projects = [
     summary: "Compare time zones, hold a slot and restore a canceled appointment.",
     summaryZh: "跨时区查找空档，临时保留时段并恢复已取消的预约。",
   },
+  {
+    id: "figma",
+    group: "creation",
+    name: "Figma",
+    category: "Design review",
+    categoryZh: "设计审阅",
+    summary: "Inspect layers, pin feedback and compare ride app revisions.",
+    summaryZh: "检查图层、定位批注，对比骑行应用的设计版本。",
+  },
+  {
+    id: "gamma",
+    group: "creation",
+    name: "Gamma",
+    category: "Slide editor",
+    categoryZh: "演示文稿编辑",
+    summary: "Turn an outline into illustrated cards, refine the story and present it.",
+    summaryZh: "将提纲生成插画卡片，调整叙事并全屏演示。",
+  },
+  {
+    id: "elevenlabs",
+    group: "creation",
+    name: "ElevenLabs",
+    category: "Audio studio",
+    categoryZh: "音频制作",
+    summary: "Score a script, compare takes, trim audio and export a WAV.",
+    summaryZh: "为脚本配乐，试听不同版本，裁剪并导出 WAV。",
+  },
+  {
+    id: "granola",
+    group: "creation",
+    name: "Granola",
+    category: "Meeting notes",
+    categoryZh: "会议笔记",
+    summary: "Trace decisions to a transcript and assign follow-up tasks.",
+    summaryZh: "从转录中核对决议，分派并跟进会议行动项。",
+  },
+  {
+    id: "raycast",
+    group: "creation",
+    name: "Raycast",
+    category: "Launcher",
+    categoryZh: "命令启动器",
+    summary: "Search commands, bind shortcuts and turn a brief into tasks.",
+    summaryZh: "搜索命令、设置快捷键，将笔记转为任务。",
+  },
 ] as const satisfies readonly {
   id: string
   group: Group
@@ -204,6 +249,7 @@ export const projects = [
 export type CaseLocale = Locale
 const en = {
   title: "Featured cases",
+  browse: "Browse case gallery",
   all: "View all cases",
   caption: "Local demos inspired by real products.",
   cases: "Cases",
@@ -215,6 +261,7 @@ export const featuredCopy = {
   en,
   "zh-CN": {
     title: "精选案例",
+    browse: "浏览精选案例",
     all: "查看全部案例",
     caption: "取材于真实产品，所有操作均在本地模拟。",
     cases: "案例",

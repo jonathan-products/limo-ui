@@ -75,8 +75,11 @@ it("keeps group, query, results and native focus while switching case languages"
   expect(screen.queryByRole("heading", { name: "案例路线图" })).toBeNull()
   await user.selectOptions(filter, "creation")
   expect(screen.getByRole("link", { name: "Calendly" })).toHaveAttribute("href", "#/cases/calendly")
-  expect(screen.getByRole("heading", { name: "案例路线图" })).toBeVisible()
-  expect(screen.getAllByText("已规划")).toHaveLength(5)
+  for (const name of ["Figma", "Gamma", "ElevenLabs", "Granola", "Raycast"]) {
+    expect(screen.getByRole("link", { name })).toHaveAttribute("href", "#/cases/" + name.toLowerCase())
+  }
+  expect(screen.queryByRole("heading", { name: "案例路线图" })).toBeNull()
+  expect(screen.queryByText(/待推出/)).toBeNull()
   await user.selectOptions(filter, "engineering")
   await user.type(input, "Calendly")
   expect(screen.getByText("没有匹配的案例")).toBeVisible()

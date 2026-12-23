@@ -35,6 +35,11 @@ it("enables exactly the reviewed workspaces and public helpers", () => {
     "#/cases/notion",
     "#/cases/slack",
     "#/cases/calendly",
+    "#/cases/figma",
+    "#/cases/gamma",
+    "#/cases/elevenlabs",
+    "#/cases/granola",
+    "#/cases/raycast",
   ])
   expect(library).toHaveProperty("AdaptiveHeight")
   expect(library).toHaveProperty("useRowSelection")
@@ -58,6 +63,9 @@ it.each(available)(
         ["airtable", "atlas.css"],
         ["slack", "canopy.css"],
         ["calendly", "meridian.css"],
+        ["gamma", "prism.css"],
+        ["elevenlabs", "sonora.css"],
+        ["raycast", "glint.css"],
       ]).get(id) ?? id + ".css"
     expect(paths).toContain(stylesheet)
     const imports = new Set<string>()

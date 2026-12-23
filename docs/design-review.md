@@ -40,13 +40,13 @@ Start on Home → Cases on a production build. Capture the collection, each init
 
 | Scenario | Observable acceptance criteria |
 | --- | --- |
-| Discover featured cases | Compare Home and its featured section at 320, 390, 768, 1024 and 1440 px in both themes. Keep the first card visible at 320 × 740 and preserve installation and component links. Tab to a case, launch it, then go Back to its card. Check that Home requests no workspace, source or proposal data. |
+| Discover featured cases | Compare Home and its featured section at 320, 390, 768, 1024 and 1440 px in both themes. Keep the first card visible at 320 × 740 and preserve installation and component links. Focus the gallery and press End. Open Raycast and return to the same visible link. Check that a soft edge appears only where more rows remain. Remove it while focus is inside or forced colors are active. The list scrolls independently without trapping Tab or moving the installation link, including with reduced motion. Check that Home requests no workspace, source or proposal data. |
 | Narrow the collection | Choose a group and type a task or component. Keep the filters fixed as the results shrink, reverse mid-transition and settle to the new height. With reduced motion the change is immediate. Check the matched component link, live and upcoming counts, relevant sidebar links and empty-state reset. Verify the clear button leaves the last typed character reachable. |
 | Change language | Render the featured list and directory with `en` and `zh-CN` at the same size. Switch with an active group, search query and caret. Keep in-place focus, selection, matches and route. When using the language selector, keep focus there. Only the language query should change. Repeat inside a workspace with a draft, then open Source and check the new tab keeps the language. In reduced motion, update immediately with the same content and focus. Verify both empty and planned results and repeat in dark mode at 320 px. |
-| Choose a workspace | At 390 × 844 the first fifteen titles and thirty component links fit before scrolling. Scroll through the remaining rows and check all 42 component links have independent 44 px touch targets. At 320 px keep each pair of references side by side and allow long labels to wrap. At 390 px check the first row still identifies its group. Use Page navigation to jump to each group. The preview, title and unused card space launch the same workspace. The two component links have independent focus and destinations. The static illustrations carry no unique information. |
+| Choose a workspace | At 390 × 844 the first fifteen titles and thirty component links fit before scrolling. Scroll through the remaining rows and check all 52 component links have independent 44 px touch targets. At 320 px keep each pair of references side by side and allow long labels to wrap. At 390 px check the first row still identifies its group. Use Page navigation to jump to each group. The preview, title and unused card space launch the same workspace. The two component links have independent focus and destinations. The static illustrations carry no unique information. |
 | Load a workspace | Open a case with a delayed module request. Try a cold launch from Home with a blocked index and a warm launch from Cases with a blocked view. Keep the workspace name, return link and theme control in place above the status text. Leave while loading, then open a different case. The first request must never replace it or steal focus. Block the module and restore it. Reload on the error screen must reopen the same deep link. No animation or waiting period is required. |
 | Compare styles | Check the touch search field (16 px or larger) and multiselect icon in Relay, and the inspector tabs in Feedback digest. Compare the production preview with the offline build after all styles load. |
-| Return to the collection | Launch the last case with Enter. Browser Back and the Cases link preserve matching filters and focus the launch link in view. Jump to the last roadmap entry, open its component and go Back to the same link. Check the roadmap shortcut and its next Tab target on a short screen. |
+| Return to the collection | Launch the last case with Enter. Browser Back and the Cases link preserve matching filters and focus the launch link in view. Filter to creation, open the last component and go Back to the same link. Check the engineering group shortcut and its next Tab target on a short screen. |
 | Use the workspace | The toolbar occupies at most 42 px on desktop and 46 px on a 390 px touch screen at default zoom. Each touch control is at least 44 × 44 px. Check the main action and composer with the actual case content. |
 | Inspect implementation | Open Source over a draft. Focus starts on the file selector. At 390 × 844 the code pane begins above 150 px, shows at least 400 px of code and wraps long lines without sideways scrolling. Disable wrapping, switch files rapidly and revisit a scrolled file. The selected file, wrapping preference and per-file scroll offsets survive closing Source within this workspace. |
 | Consult a component | On mobile, expand the references and reach the last item even in Tandem with 16 references. Reverse halfway through expansion. The boundary must follow the new target without shifting the toolbar. Documentation opens in a separate tab. Escape restores focus to Source and leaves the draft intact. Check both successful and denied clipboard writes. |
@@ -77,6 +77,11 @@ Repeat these sequences with reduced motion. The selection and focus must move im
 | Fieldnotes | Open a rewrite, edit the paragraph and refresh the stale diff. Keep comments and drafts attached to the block through undo. Escape returns to the discussion trigger on phones. Reduced motion skips the drawer slide. |
 | Canopy | Open a thread, summarize and follow a source. Preserve the channel draft and focus the exact reply. Closing a panel mid-transition leaves one keyboard target. With reduced motion the final panel appears immediately. |
 | Meridian | Change display zone and hold a time. Check that both local clocks describe one slot. Escape returns to the selected time. With reduced motion show the new availability immediately and keep hold expiry under manual control. |
+| Switchline | Pin feedback on the canvas, zoom and switch layers. Check that the pin follows its design point and the selected layer matches the inspector. Reduced motion settles the inspector immediately. |
+| Prism | Interrupt generation, retry and enter presentation mode. Check the selected card survives switching language and Escape returns to the editor. Reduced motion preserves the card without a sliding transition. |
+| Sonora | Start playback, scrub to a new time and export a trim. Keep the time labels, waveform selection and WAV duration consistent. Reduced motion keeps the playhead tied to audio time. |
+| Daymark | Follow a summary reference to its source and correct the line. Keep the citation anchored and restore focus when returning. With reduced motion the same line must be reachable without scrolling animation. |
+| Glint | Navigate results, open Actions and try a conflicting shortcut. Escape returns to the search input with the active result unchanged. Reduced motion updates the highlight immediately. |
 
 
 ## Acceptance checklist
@@ -391,3 +396,17 @@ inbox items, pass the recorded `decision`, `resolvedArguments` and
 Run authorization and validation on the approved arguments immediately
 before execution. Store a suitable audit reference to both the original
 proposal and the approved snapshot in the host application.
+
+## Featured case gallery at narrow widths
+
+At a 320 × 740 touch viewport with reduced motion, a stable classic scrollbar
+can reserve 15 px inside the gallery. On Linux Chromium this left the original
+Orca, Dify, Airtable and Slack cards at 139.75 px, over the existing 130 px
+readability check. Reserve space for full descriptions and focus without hiding
+content or reducing the height limit; the narrow layout gives the illustration
+column less width. In `e2e/home-cases.spec.ts`, the constrained gallery test
+also removes 15 px from the containing width, checks both languages and themes
+for tall or clipped text, and verifies keyboard access to the final card. Run it
+alongside the existing touch, scroll-edge and return-focus checks. Browser and
+scrollbar implementations vary, so confirm with the Playwright-pinned browser
+in CI as well as any local browser used for diagnosis.
