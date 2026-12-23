@@ -16,6 +16,9 @@ const workspaces = [
   ["opencode", "textbox", "Prompt"],
   ["cursor", "button", "Run checks"],
   ["n8n", "button", "Debug in editor"],
+  ["dify", "textbox", "Test query"],
+  ["openrouter", "button", "Run simulation"],
+  ["supabase", "button", "Open issue 1042"],
 ] as const
 
 async function checkProjectFiles(page: Page) {

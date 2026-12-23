@@ -75,7 +75,7 @@ Once the checks land, removing a gate is a change requiring explicit review.
    and lines each require 80%. The maintenance suite enforces 80% for lines,
    branches and functions separately from the library.
    For each of `perplexity`, `v0`, `codex`, `multica`, `orca`, `langfuse`,
-   `opencode`, `cursor` and `n8n`, run
+   `opencode`, `cursor`, `n8n`, `dify`, `openrouter` and `supabase`, run
    `npm run coverage -- --config site/cases/<folder>/vitest.config.ts --maxWorkers=2`.
    Each suite enforces the same four 80% thresholds independently. The root
    suite includes the Stack AI and ChatGPT locale tests via `tests/case-locale.test.ts`.
@@ -89,15 +89,19 @@ Once the checks land, removing a gate is a change requiring explicit review.
    with networking disabled. In addition, run
    `npm run e2e -- --config site/cases/<folder>/playwright.config.ts --workers=1`
    for each of `linear`, `stack-ai`, `chatgpt`, `perplexity`, `v0`, `codex`,
-   `multica`, `orca`, `langfuse`, `opencode`, `cursor` and `n8n`. Set
-   `MULTICA_INTEGRATED=1` and `OPENCODE_INTEGRATED=1` for gallery entry.
-   Cursor and n8n already open the site. Leave `PATCHWORK_ISOLATED`,
-   `LUMEN_ISOLATED` and `ORCA_LOCALE_ISOLATED` unset for integrated locale checks.
-   Leave `PATCHWORK_PORT`, `LUMEN_PORT` and `SWITCHYARD_PORT` unset so Codex,
-   Langfuse and n8n start their own servers on 57572, 57672 and 57881.
-   Set those ports only when targeting existing servers. CI assigns
-   `OPENCODE_PORT=54928` and `PARCEL_PORT=54929`. Leave `OPENCODE_PREVIEW`
-   and `PARCEL_LOCAL_HOST` unset so both suites start fresh servers.
+   `multica`, `orca`, `langfuse`, `opencode`, `cursor`, `n8n`, `dify`,
+   `openrouter` and `supabase`. Set `MULTICA_INTEGRATED=1`,
+   `OPENCODE_INTEGRATED=1` and `DIFY_INTEGRATED=1` for gallery entry.
+   Cursor, n8n, OpenRouter and Supabase already open the site.
+   Leave `PATCHWORK_ISOLATED`, `LUMEN_ISOLATED` and `ORCA_LOCALE_ISOLATED`
+   unset for integrated locale checks.
+   Leave `PATCHWORK_PORT`, `LUMEN_PORT`, `SWITCHYARD_PORT` and `GROVE_PORT`
+   unset so Codex, Langfuse, n8n and Supabase start their own servers on
+   57572, 57672, 57881 and 57961 respectively. Set those ports only when
+   targeting existing servers. CI assigns `OPENCODE_PORT=54928`,
+   `PARCEL_PORT=54929`, `DIFY_PORT=54930` and `BOREAL_PORT=54931`.
+   Leave `OPENCODE_PREVIEW`, `PARCEL_LOCAL_HOST`, `DIFY_PREVIEW` and
+   `BOREAL_LOCAL_HOST` unset so these suites start fresh servers.
    For dev entry changes also start a
    private Vite server and run `npm run check:dev` with the matching `LIMO_PORT`.
 4. Run `npm run check:package`. Confirm any new public symbols, declarations

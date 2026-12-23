@@ -474,7 +474,20 @@
 }
 @container (max-width:345px) {
   .case-card > .case-links {
-    margin-inline-start: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-inline: 6px;
+  }
+  .case-card .case-links a,
+  .case-card .case-links a:first-child {
+    margin: 0;
+    justify-content: flex-start;
+    padding-inline: 5px;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .case-card .case-links a svg {
+    flex-shrink: 0;
   }
 }
 @media (max-width: 760px) {
@@ -545,13 +558,70 @@
     display: flex;
     min-height: 44px;
     margin: 0;
-    padding: 4px;
+    padding: 1px 2px;
     text-align: center;
-    line-height: 1.25;
+    line-height: 1.15;
     justify-content: center;
     text-wrap: balance;
   }
   .case-card .case-links a {
     color: var(--limo-fg);
+  }
+}
+
+/* Let the page index share the title row while closed. */
+@media (24em <= width <= 47.5em) {
+  .library-shell:has(> main.cases) .library-sidebar .mobile-index-toggle {
+    position: relative;
+    z-index: 1;
+    min-height: 44px;
+    width: fit-content;
+    margin-inline-start: 4.8rem;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .library-shell > .library-sidebar:not(.mobile-open) ~ main.page.cases {
+    margin-block-start: -45px;
+    padding-top: 0;
+  }
+  .cases .case-heading h1 {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+  .cases .case-heading {
+    min-height: 44px;
+  }
+  .cases .case-totals,
+  .cases .case-totals button {
+    font-size: 12px;
+  }
+  .cases .case-filters {
+    margin-block: 5px;
+  }
+}
+@container (345px < width <= 650px) {
+  .case-ready .case-group {
+    position: relative;
+  }
+  .case-group + .case-group {
+    margin-top: 3px;
+  }
+  .cases .case-group > h2 {
+    position: absolute;
+    inset-inline-start: 42px;
+    inset-block-start: 6px;
+    margin: 0;
+    color: var(--limo-muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 14px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .case-grid .case-card:first-child .case-copy {
+    padding-block-start: 16px;
+  }
+  .case-grid .case-card:first-child .case-meta {
+    display: none;
   }
 }

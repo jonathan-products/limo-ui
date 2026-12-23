@@ -57,6 +57,9 @@ test("planning data loads with the directory and never creates a case route", as
     "OpenCodeCase.tsx",
     "CursorCase.tsx",
     "N8nCase.tsx",
+    "DifyCase.tsx",
+    "OpenRouterCase.tsx",
+    "SupabaseCase.tsx",
   ]) {
     expect(
       (await Promise.all(assets)).some((text) => text.includes(entry)),
@@ -101,13 +104,13 @@ test.describe("touch search", () => {
     await expect(launch(page, "Meeting Scheduler")).toBeVisible()
     await search(page).press("Escape")
     await expect(search(page)).toBeFocused()
-    await expect(page.locator(".case-card")).toHaveCount(12)
+    await expect(page.locator(".case-card")).toHaveCount(15)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   })
 
   test("returns from a roadmap component to the exact documentation link", async ({ page }) => {
     await page.goto("/#/cases")
-    await page.getByRole("button", { name: "14 upcoming" }).tap()
+    await page.getByRole("button", { name: "11 upcoming" }).tap()
     const reference = page.locator("#case-roadmap a").last()
     const href = await reference.getAttribute("href")
     await reference.tap()

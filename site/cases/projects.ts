@@ -110,6 +110,33 @@ export const projects = [
     categoryZh: "工作流调试",
     summaryZh: "追踪失败订单，修正字段映射，重试并检查订单去重结果。",
   },
+  {
+    id: "dify",
+    group: "workflow",
+    name: "Dify",
+    category: "Knowledge retrieval",
+    categoryZh: "知识库检索",
+    summary: "Index support documents, inspect matched chunks and compare the same query.",
+    summaryZh: "为客服文档建立索引，核对召回分段，对比同一查询的结果。",
+  },
+  {
+    id: "openrouter",
+    group: "workflow",
+    name: "OpenRouter",
+    category: "Model routing",
+    summary: "Compare model costs, test fallback routes and review billed usage.",
+    categoryZh: "模型路由",
+    summaryZh: "比较模型费用，测试备用路由并核对使用账单。",
+  },
+  {
+    id: "supabase",
+    group: "engineering",
+    name: "Supabase",
+    category: "Database studio",
+    categoryZh: "数据库工作台",
+    summary: "Edit rows, test a query and preview access by role.",
+    summaryZh: "编辑记录、调试查询，并按角色预览行级访问权限。",
+  },
 ] as const satisfies readonly {
   id: string
   group: Group

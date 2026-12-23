@@ -30,31 +30,8 @@ export const roadmap: readonly { group: Group; items: readonly Proposal[] }[] = 
     ],
   },
   {
-    group: "workflow",
-    items: [
-      {
-        name: "Dify",
-        summary: "Test a prompt with variables and inspect the retrieved context.",
-        summaryZh: "用变量测试提示词，核对检索到的上下文。",
-        related: ["PromptVariables", "SourcePreview"],
-      },
-      {
-        name: "OpenRouter",
-        summary: "Compare model traffic and set a spending limit.",
-        summaryZh: "比较模型流量，设置开支上限。",
-        related: ["ModelTraffic", "UsageBudget"],
-      },
-    ],
-  },
-  {
     group: "data",
     items: [
-      {
-        name: "Supabase",
-        summary: "Browse database rows and edit a nested JSON field.",
-        summaryZh: "浏览数据库记录，编辑嵌套的 JSON 字段。",
-        related: ["DataGrid", "JsonTreeEditor"],
-      },
       {
         name: "PostHog",
         summary: "Compare two periods and track where customers drop out or return.",

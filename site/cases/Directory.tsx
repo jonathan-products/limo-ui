@@ -23,12 +23,12 @@ function CaseCard({ project, query, locale }: { project: CaseEntry; query: strin
       <div className="case-copy">
         <div className="case-meta">{locale === "en" ? project.category : project.categoryZh}</div>
         <h3>
-          <a id={"launch-" + project.id} href={project.url}>
+          <a id={"launch-" + project.id} href={project.url} aria-describedby={"scenario-" + project.id}>
             {project.name}
             <ArrowRight size={17} aria-hidden />
           </a>
         </h3>
-        <p>{locale === "en" ? project.summary : project.summaryZh}</p>
+        <p id={"scenario-" + project.id}>{locale === "en" ? project.summary : project.summaryZh}</p>
       </div>
       <ComponentLinks ids={links} origin={project.id} />
     </article>

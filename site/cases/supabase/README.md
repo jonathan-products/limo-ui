@@ -58,11 +58,10 @@ ORDER BY points DESC
 LIMIT 8;
 ```
 
-## Registration for integration
+## Site registration
 
 Use the existing site provider. The entry exports `SupabaseCase({ locale?: Locale })`
 with a `useLocale()` fallback. The gallery route is `#/cases/supabase`.
-Add an original table-and-shield illustration in the gallery integration.
 
 ```ts
 // projects.ts
@@ -93,8 +92,7 @@ the ten runtime files only.
 
 ## Focused verification
 
-From the repository root, run the last command after gallery registration.
-For a server with the proposed registration already mounted, set `GROVE_PORT`
+Run these commands from the repository root. For a running local preview, set `GROVE_PORT`
 to its loopback port. The browser tests follow the gallery link and open Source.
 
 ```sh

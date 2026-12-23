@@ -26,6 +26,9 @@ it("enables exactly the reviewed workspaces with portable, matching source and c
     "#/cases/opencode",
     "#/cases/cursor",
     "#/cases/n8n",
+    "#/cases/dify",
+    "#/cases/openrouter",
+    "#/cases/supabase",
   ])
   expect(library).toHaveProperty("AdaptiveHeight")
   expect(library).toHaveProperty("useRowSelection")
@@ -35,7 +38,13 @@ it("enables exactly the reviewed workspaces with portable, matching source and c
     expect(paths.every((path) => !/preview|fixture|\.spec\.|playwright|test\./i.test(path))).toBe(true)
     expect(paths[0]).toMatch(/Case\.tsx$/)
     expect((await loadView()).name).toBe(paths[0].slice(0, -4))
-    const stylesheet = id === "cursor" ? "parcel.css" : id === "n8n" ? "switchyard.css" : id + ".css"
+    const stylesheet =
+      new Map([
+        ["cursor", "parcel.css"],
+        ["n8n", "switchyard.css"],
+        ["openrouter", "boreal.css"],
+        ["supabase", "grove.css"],
+      ]).get(id) ?? id + ".css"
     expect(paths).toContain(stylesheet)
     const imports = new Set<string>()
     for (const { path, load } of files) {

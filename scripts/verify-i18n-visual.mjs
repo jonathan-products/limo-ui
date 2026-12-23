@@ -30,6 +30,9 @@ const siteRoutes = [
   ["opencode", "#/cases/opencode"],
   ["cursor", "#/cases/cursor"],
   ["n8n", "#/cases/n8n"],
+  ["dify", "#/cases/dify"],
+  ["openrouter", "#/cases/openrouter"],
+  ["supabase", "#/cases/supabase"],
 ]
 const rows = []
 const browser = await chromium.launch({ headless: true })

@@ -57,12 +57,52 @@ test.describe("touch case previews", () => {
             )
           }),
         )
-        expect(links).toHaveLength(Math.min(projects.length, 12) + 1)
+        expect(links).toHaveLength(Math.min(projects.length, 15) + 1)
         expect(links.every(Boolean), theme + " " + width).toBe(true)
       }
     }
     await page.setViewportSize({ width: 320, height: 740 })
     await featured.getByRole("link", { name: "ChatGPT", exact: true }).tap({ position: { x: 25, y: 35 } })
     await expect(page.getByRole("textbox", { name: "Message", exact: true })).toBeVisible()
+  })
+})
+
+test.describe("narrow case directory", () => {
+  test.use({
+    hasTouch: true,
+    viewport: { width: 320, height: 740 },
+    contextOptions: { reducedMotion: "reduce" },
+  })
+  test("keeps each workflow readable and pairs its two references within one touch row", async ({
+    page,
+  }) => {
+    const featured = page.getByRole("region", { name: "Featured cases" })
+    await expect(featured).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    const tallCards = await featured
+      .locator("article")
+      .evaluateAll((cards) =>
+        cards
+          .filter((card) => card.getBoundingClientRect().height > 130)
+          .map((card) => card.querySelector("h3")?.textContent),
+      )
+    expect.soft(tallCards).toEqual([])
+    await featured.getByRole("link", { name: /View all cases/ }).tap()
+    await expect(page.locator("#launch-dify")).toBeVisible()
+    const clipped = await page.locator(".case-card").evaluateAll((cards) =>
+      cards
+        .filter((card) => {
+          const refs = Array.from(card.querySelectorAll(".case-links a"))
+          return (
+            refs.length !== 2 ||
+            refs[0].getBoundingClientRect().top !== refs[1].getBoundingClientRect().top ||
+            refs.some(
+              (ref) => ref.scrollWidth > ref.clientWidth + 1 || ref.getBoundingClientRect().height < 44,
+            )
+          )
+        })
+        .map((card) => card.querySelector("h3")?.textContent),
+    )
+    expect(clipped).toEqual([])
   })
 })

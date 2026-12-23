@@ -21,6 +21,9 @@ test("returning to Cases restores keyboard position on the launch card", async (
     "OpenCode",
     "Cursor",
     "n8n",
+    "Dify",
+    "OpenRouter",
+    "Supabase",
   ]) {
     const card = page.getByRole("link", { name, exact: true })
     await card.press("Enter")
@@ -63,26 +66,46 @@ test("Source starts on the file, keeps long lines readable and handles rapid cha
 
 test.describe("compact shell", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
-  test("all twelve launches fit on screen and Source reserves space for code", async ({ page }) => {
+  const names = [
+    "Linear",
+    "Stack AI",
+    "ChatGPT",
+    "Perplexity",
+    "v0",
+    "Codex",
+    "Multica",
+    "Orca",
+    "Langfuse",
+    "OpenCode",
+    "Cursor",
+    "n8n",
+    "Dify",
+    "OpenRouter",
+    "Supabase",
+  ]
+  test("all fifteen launches fit on screen", async ({ page }) => {
     await page.goto("/#/cases")
     await page.evaluate(() => document.fonts.ready)
-    const names = [
-      "Linear",
-      "Stack AI",
-      "ChatGPT",
-      "Perplexity",
-      "v0",
-      "Codex",
-      "Multica",
-      "Orca",
-      "Langfuse",
-      "OpenCode",
-      "Cursor",
-      "n8n",
-    ]
     const references = page.locator(".case-card .case-links a")
-    await expect(references).toHaveCount(24)
+    await expect(references).toHaveCount(30)
     await expect(references.last()).toBeInViewport({ ratio: 1 })
+    const unreachable = await references.evaluateAll((links) =>
+      links
+        .filter((link) => {
+          const { left, top, width, height, bottom, right } = link.getBoundingClientRect()
+          return (
+            width < 44 ||
+            height < 44 ||
+            top < 0 ||
+            bottom > innerHeight ||
+            right > innerWidth ||
+            link.scrollWidth > link.clientWidth + 1 ||
+            !link.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+          )
+        })
+        .map((link) => link.id),
+    )
+    expect(unreachable).toEqual([])
     for (const name of names) {
       const entry = page.getByRole("link", { name, exact: true })
       await expect(entry).toBeInViewport({ ratio: 1 })
@@ -93,40 +116,50 @@ test.describe("compact shell", () => {
         }),
       ).toBe(true)
     }
-    for (const name of names) {
-      const entry = page.getByRole("link", { name, exact: true })
-      await entry.tap()
-      const toolbar = page.locator(".case-toolbar")
-      await expect(toolbar).toBeVisible()
-      expect((await toolbar.boundingBox())!.height).toBeLessThanOrEqual(46)
-      const source = toolbar.getByRole("button", { name: "Source", exact: true })
-      // Wait for the registry to replace its disabled placeholder before measuring controls.
-      await expect(source).toBeEnabled()
-      await expect(toolbar.getByRole("combobox", { name: "Website language" })).toBeVisible()
-      for (const hit of await toolbar.locator("button,a,select").all()) {
-        const box = await hit.boundingBox()
-        expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44)
-      }
-      await source.tap()
-      const code = page.locator(".case-source pre")
-      await expect(code).toBeInViewport({ ratio: 0.99 })
-      const rect = await code.boundingBox()
-      expect(rect!.y).toBeLessThan(150)
-      expect(rect!.height).toBeGreaterThan(400)
-      expect(await code.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
-      const expand = page.getByRole("button", { name: "Expand components" })
-      await expand.tap()
-      const last = page.locator(".case-references a").last()
-      await expect(last).toBeInViewport({ ratio: 1 })
-      await page.getByRole("button", { name: "Collapse components" }).tap()
-      await expect(expand).toBeVisible()
-      await page
-        .getByRole("dialog", { name: "Source code" })
-        .getByRole("button", { name: "Close", exact: true })
-        .tap()
-      await page.getByRole("link", { name: "Cases", exact: true }).tap()
-    }
   })
+
+  // Keep the same touch journey across multiple workspaces without a growing per-test time budget.
+  const batchSize = 5
+  for (let start = 0; start < names.length; start += batchSize) {
+    const batch = names.slice(start, start + batchSize)
+    test("Source reserves space for code from " + batch[0] + " to " + batch.at(-1), async ({ page }) => {
+      await page.goto("/#/cases")
+      await page.evaluate(() => document.fonts.ready)
+      for (const name of batch) {
+        const entry = page.getByRole("link", { name, exact: true })
+        await entry.tap()
+        const toolbar = page.locator(".case-toolbar")
+        await expect(toolbar).toBeVisible()
+        expect((await toolbar.boundingBox())!.height).toBeLessThanOrEqual(46)
+        const source = toolbar.getByRole("button", { name: "Source", exact: true })
+        // Wait for the registry to replace its disabled placeholder before measuring controls.
+        await expect(source).toBeEnabled()
+        await expect(toolbar.getByRole("combobox", { name: "Website language" })).toBeVisible()
+        for (const hit of await toolbar.locator("button,a,select").all()) {
+          const box = await hit.boundingBox()
+          expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44)
+        }
+        await source.tap()
+        const code = page.locator(".case-source pre")
+        await expect(code).toBeInViewport({ ratio: 0.99 })
+        const rect = await code.boundingBox()
+        expect(rect!.y).toBeLessThan(150)
+        expect(rect!.height).toBeGreaterThan(400)
+        expect(await code.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
+        const expand = page.getByRole("button", { name: "Expand components" })
+        await expand.tap()
+        const last = page.locator(".case-references a").last()
+        await expect(last).toBeInViewport({ ratio: 1 })
+        await page.getByRole("button", { name: "Collapse components" }).tap()
+        await expect(expand).toBeVisible()
+        await page
+          .getByRole("dialog", { name: "Source code" })
+          .getByRole("button", { name: "Close", exact: true })
+          .tap()
+        await page.getByRole("link", { name: "Cases", exact: true }).tap()
+      }
+    })
+  }
 })
 
 test("clipboard failure fits a narrow reader with reduced motion", async ({ page }) => {
