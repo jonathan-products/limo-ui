@@ -73,6 +73,9 @@
   border-radius: 8px;
   padding: 14px;
 }
+.gv-query .gv-alert {
+  scroll-margin-block-end: 16px;
+}
 .gv-alert p {
   color: inherit;
   font-size: 13px;

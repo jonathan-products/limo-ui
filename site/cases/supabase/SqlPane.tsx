@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useLayoutEffect, useRef } from "react"
 import { Button, CodeEditor } from "@limo-ui/react"
 import { AlertCircle, CheckCircle, Play, Terminal, Undo2 } from "lucide-react"
 import type { Copy } from "./copy"
@@ -14,6 +14,10 @@ type Props = {
   run: (sql: string) => void
 }
 function Results({ t, result, sql, run }: Props) {
+  const feedback = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (result) feedback.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" })
+  }, [result])
   if (!result)
     return (
       <div className="gv-empty">
@@ -25,7 +29,7 @@ function Results({ t, result, sql, run }: Props) {
     const fix = sql === samples.broken
     const message = result.error === "table" ? t.tableError : t[result.error]
     return (
-      <div role="alert" className="gv-alert">
+      <div ref={feedback} role="alert" className="gv-alert">
         <AlertCircle size={17} />
         <div>
           <strong>
@@ -49,14 +53,14 @@ function Results({ t, result, sql, run }: Props) {
   }
   if (result.count !== undefined)
     return (
-      <div className="gv-total">
+      <div ref={feedback} className="gv-total">
         <code>count</code>
         <strong>{result.count}</strong>
       </div>
     )
   if (!result.rows.length)
     return (
-      <div className="gv-empty">
+      <div ref={feedback} className="gv-empty">
         {t.noRows}
         <Button variant="secondary" size="sm" onClick={() => run(samples.all)}>
           {t.restore}

@@ -241,3 +241,21 @@ test("long titles on a narrow screen, RTL, and a native forced-colors role picke
   await expect(rows(page).first()).toContainText("A".repeat(80))
   await fits(page)
 })
+
+test("short screens reveal the SQL recovery action without taking keyboard focus", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await btn(page, "SQL editor").click()
+  for (const [sample, action] of [
+    ["Broken column", "Use owner and retry"],
+    ["Empty result", "Run default query"],
+  ]) {
+    await btn(page, sample).click()
+    const run = btn(page, "Run query")
+    await run.press("Enter")
+    await expect(run).toBeFocused()
+    await expect(btn(page, action)).toBeInViewport({ ratio: 1, timeout: 1500 })
+    await btn(page, action).click()
+    await expect(page.locator(".gv-result-head")).toBeFocused()
+    await expect(rows(page).first()).toBeInViewport()
+  }
+})
