@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/site/cases/chatgpt/preview.html")
+  await page.goto("/#/cases/chatgpt")
   await expect(page.getByRole("log")).toBeVisible()
   await page.evaluate(async () => {
     await document.fonts.ready
@@ -21,17 +21,19 @@ test("inspect citations and tools, copy code and return to a rated chat", async 
   await expect(button("Coast notes")).toBeFocused()
   await button("Used 2 tools").click()
   await page.getByRole("button", { name: /Build tokens/ }).click()
-  const code = await page.locator("code").innerText()
+  const code = await page.getByLabel("Tool output").innerText()
   await expect(page.getByLabel("Tool output")).toHaveText(code)
   await page.keyboard.press("Escape")
   await expect(button("Used 2 tools")).toBeFocused()
+  await button("Code").click()
+  await expect(page.locator("code")).toHaveText(code)
   await button("Copy code").click()
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(code)
   await button("Helpful").click()
   await button("Copy chat").click()
-  await expect(page.locator("header")).toContainText("Copied")
+  await expect(page.locator(".folio-header")).toContainText("Copied")
   await button("Clay studio identity").click()
-  await expect(page.locator("header")).not.toContainText("Copied")
+  await expect(page.locator(".folio-header")).not.toContainText("Copied")
   await button("Coastal color palette").click()
   await expect(button("Helpful")).toHaveAttribute("aria-pressed", "true")
 })
@@ -88,6 +90,7 @@ test("draft, suggestions, format and cancellation work from the keyboard", async
   await expect(page.getByRole("region", { name: "Tool calls" })).toContainText("Cancelled")
   await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Regenerate response" }).click()
+  await page.getByRole("button", { name: "Code", exact: true }).click({ timeout: 10000 })
   await expect(page.getByLabel("JSON code")).toBeVisible({ timeout: 10000 })
 })
 
@@ -103,13 +106,14 @@ test.describe("phone", () => {
     context,
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"])
-    const before = await page.locator("figure").boundingBox()
+    const before = await page.locator(".folio-result").boundingBox()
     await page.getByRole("button", { name: /Copy Ink/ }).tap()
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("#173B50")
     await page.waitForTimeout(240)
-    expect(await page.locator("figure").boundingBox()).toEqual(before)
+    expect(await page.locator(".folio-result").boundingBox()).toEqual(before)
     const open = page.getByRole("button", { name: "Open conversations" })
     await open.tap()
+    await page.getByRole("button", { name: "Search chats" }).tap()
     await page.getByRole("searchbox").fill("rose")
     await page.getByRole("button", { name: "Rose garden invitations" }).tap()
     await expect(page.getByRole("dialog")).toHaveCount(0)
@@ -143,7 +147,7 @@ test("no automated accessibility violations in the workspace", async ({ page }) 
 test("composer growth reverses without moving the header", async ({ page }) => {
   const input = page.getByRole("textbox", { name: "Message" })
   const composer = page.locator(".limo-composer")
-  const header = page.locator("header")
+  const header = page.locator(".folio-header")
   const top = await header.boundingBox()
   const start = (await composer.boundingBox())!.height
   const draft = "One\nTwo\nThree\nFour\nFive"
@@ -170,4 +174,66 @@ test("composer growth reverses without moving the header", async ({ page }) => {
   await expect.poll(async () => (await composer.boundingBox())!.height).toBeGreaterThan(frame)
   await expect(input).toBeFocused()
   expect(await header.boundingBox()).toEqual(top)
+})
+
+test("import, recover, remove, and use a local accent without losing a draft", async ({ page }) => {
+  const input = page.getByRole("textbox", { name: "Message" })
+  await input.fill("A rose invitation")
+  const attach = async (body: string) =>
+    page
+      .locator("input[type=file]")
+      .setInputFiles({ name: "rose.css", mimeType: "text/css", buffer: Buffer.from(body) })
+  await attach("body {}")
+  await expect(page.getByRole("alert")).toContainText("hex")
+  await expect(input).toHaveValue("A rose invitation")
+  await attach("body { color:#ED0044 }")
+  await page.getByRole("button", { name: "Remove palette" }).click()
+  await expect(input).toHaveValue("A rose invitation")
+  await attach("--accent: #ED0044")
+  await expect(page.getByRole("button", { name: "Remove palette" })).toBeVisible()
+  await page.getByRole("button", { name: "Twilight poster series" }).click()
+  await page.getByRole("button", { name: "Coastal color palette" }).click()
+  await expect(page.getByRole("button", { name: "Remove palette" })).toBeVisible()
+  await input.press("Enter")
+  await expect(page.getByRole("button", { name: "Copy Accent #ED0044" })).toBeVisible({ timeout: 10000 })
+  await page.getByRole("button", { name: "Color source" }).click()
+  await expect(page.getByText("Local attachment")).toBeVisible()
+})
+
+test("restore the reader after a thread switch and search by shortcut", async ({ page }) => {
+  const log = page.getByRole("log")
+  const input = page.getByRole("textbox", { name: "Message" })
+  await input.fill("a clay studio")
+  await input.press("Enter")
+  await expect(log.getByText("Copy code")).toHaveCount(2, { timeout: 10000 })
+  await log.press("Home")
+  await expect.poll(() => log.evaluate((el) => el.scrollTop)).toBe(0)
+  await page.getByRole("button", { name: "Woodland cabin interiors" }).click()
+  await page.keyboard.press("Control+k")
+  await expect(page.getByRole("searchbox")).toBeFocused()
+  await page.getByRole("searchbox").fill("breakers")
+  await page.getByRole("dialog").getByRole("button", { name: "Coastal color palette" }).click()
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Jump to latest" })).toBeVisible()
+  expect(await log.evaluate((el) => el.scrollTop)).toBe(0)
+})
+
+test("keep the mobile composer inside a reduced visual viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const input = page.getByRole("textbox", { name: "Message" })
+  await input.fill("forest\n".repeat(8))
+  await page.evaluate(() => {
+    // Model the part of the page visible above an overlay keyboard.
+    Object.defineProperty(window.visualViewport!, "height", { value: 440, configurable: true })
+    window.visualViewport!.dispatchEvent(new Event("resize"))
+  })
+  const send = page.getByRole("button", { name: "Send message" })
+  await expect.poll(() => send.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(440)
+  await expect(input).toBeFocused()
+  await expect(page.getByRole("main")).toBeInViewport()
+  await page.evaluate(() => {
+    Reflect.deleteProperty(window.visualViewport!, "height")
+    window.visualViewport!.dispatchEvent(new Event("resize"))
+  })
+  await expect.poll(() => send.evaluate((el) => el.getBoundingClientRect().bottom)).toBeGreaterThan(700)
 })

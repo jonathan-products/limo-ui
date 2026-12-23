@@ -60,10 +60,11 @@ it("keeps drafts separate and cancels pending tools when the conversation change
 
 it("retains the active conversation when filtered and restores the selection", () => {
   render(<ChatGPTCase />)
+  fireEvent.click(button("Search chats"))
   const search = screen.getByRole("searchbox")
   fireEvent.change(search, { target: { value: "no such thread" } })
   expect(screen.getByText("No matching conversations.")).toBeVisible()
-  expect(screen.getByRole("log")).toHaveTextContent("Coast")
+  expect(screen.getByRole("log", { hidden: true })).toHaveTextContent("Coast")
   fireEvent.keyDown(search, { key: "Escape" })
   expect(button("Coastal color palette")).toHaveAttribute("aria-current", "true")
 })
@@ -124,4 +125,115 @@ it("handles Home only in the transcript and leaves native editing intact", () =>
   expect(log.scrollTop).toBe(180)
   fireEvent.keyDown(log, { key: "Home" })
   expect(log.scrollTop).toBe(0)
+})
+
+it("finds a thread from its answer and returns to grouped history", () => {
+  render(<ChatGPTCase />)
+  expect(screen.getByText("Yesterday")).toBeVisible()
+  fireEvent.click(button("Search chats"))
+  const search = screen.getByRole("searchbox")
+  fireEvent.change(search, { target: { value: "cedar" } })
+  fireEvent.click(
+    within(screen.getByRole("dialog")).getByRole("button", { name: "Woodland cabin interiors" }),
+  )
+  expect(screen.getByRole("log", { hidden: true })).toHaveTextContent("fir green")
+})
+
+it("offers an applied preview and the matching source without replacing the answer", () => {
+  render(<ChatGPTCase />)
+  expect(screen.getByRole("img", { name: "Coast palette preview" })).toBeVisible()
+  fireEvent.click(button("Code"))
+  expect(screen.getByLabelText("CSS code")).toHaveTextContent("--ink: #173B50")
+  fireEvent.click(button("Preview"))
+  expect(button("Preview")).toHaveAttribute("aria-pressed", "true")
+})
+
+it("reads only six-digit hex values from a bounded local palette file", async () => {
+  const { readPalette } = await import("../site/cases/chatgpt/palettes")
+  await expect(readPalette(new File(["#1234567 #ffffff #ABCDEF #FFFFFF"], "print.css"))).resolves.toEqual({
+    name: "print.css",
+    values: ["#FFFFFF", "#ABCDEF"],
+  })
+  await expect(readPalette(new File(["<html>"], "x.html"))).rejects.toThrow(/CSS/)
+  await expect(readPalette(new File(["bad"], "x.txt"))).rejects.toThrow(/hex/)
+  await expect(readPalette(new File(["x".repeat(32769)], "x.css"))).rejects.toThrow(/32/)
+})
+
+it("keeps an imported accent with its draft and through regeneration", () => {
+  const state = initialWorkspace()
+  const attached = reduceWorkspace(state, {
+    type: "attach",
+    file: { name: "brand.css", values: ["#00AAEE"] },
+  })
+  const sent = reduceWorkspace(attached, { type: "send", prompt: "forest" })
+  expect(sent.threads[0].file).toBeUndefined()
+  const retry = reduceWorkspace(reduceWorkspace(sent, { type: "stop" }), { type: "retry" })
+  expect(retry.threads[0].turns.at(-1)?.answer.code).toContain("--accent: #00AAEE")
+})
+
+it("protects the pending attachment and ignores a file from another conversation", async () => {
+  let resolveRead!: (value: string) => void
+  const file = new File(["#AABBCC"], "a.css")
+  vi.spyOn(file, "text").mockReturnValue(
+    new Promise((resolve) => {
+      resolveRead = resolve
+    }),
+  )
+  render(<ChatGPTCase />)
+  type("First draft")
+  fireEvent.change(screen.getByLabelText("Palette file"), { target: { files: [file] } })
+  expect(button("Send message")).toBeDisabled()
+  fireEvent.click(button("Clay studio identity"))
+  expect(input()).toBeEnabled()
+  type("Stay here")
+  await act(async () => {
+    resolveRead("#AABBCC")
+  })
+  expect(input()).toHaveValue("Stay here")
+  expect(screen.queryByText("a.css")).toBeNull()
+})
+
+it("returns keyboard focus after sidebar toggles and restores the selected code view", () => {
+  render(<ChatGPTCase />)
+  fireEvent.click(button("Hide sidebar"))
+  expect(button("Show sidebar")).toHaveFocus()
+  fireEvent.click(button("Show sidebar"))
+  expect(button("Hide sidebar")).toHaveFocus()
+  fireEvent.click(button("Code"))
+  fireEvent.click(button("Clay studio identity"))
+  fireEvent.click(button("Coastal color palette"))
+  expect(button("Code")).toHaveAttribute("aria-pressed", "true")
+})
+
+it("uses the selected local file, discloses invalid replacements and allows removal", async () => {
+  render(<ChatGPTCase />)
+  const attach = async (value: string) => {
+    const file = new File([value], "sample.css")
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText("Palette file"), { target: { files: [file] } })
+    })
+  }
+  await attach("--brand: #123456")
+  expect(input()).toHaveValue("Build a palette from these colors.")
+  await attach("invalid")
+  expect(screen.getByRole("alert")).toHaveTextContent("Still attached: sample.css")
+  fireEvent.click(button("Dismiss error"))
+  fireEvent.click(button("Remove palette"))
+  expect(screen.queryByText("sample.css")).toBeNull()
+  await attach("--brand: #123456")
+  vi.useFakeTimers()
+  fireEvent.click(button("Send message"))
+  advance(10000)
+  expect(button("Copy Accent #123456")).toBeVisible()
+  expect(button("Color source")).toBeVisible()
+})
+
+it("matches source excerpts by keyboard shortcut and opens the first result", () => {
+  render(<ChatGPTCase />)
+  fireEvent.keyDown(input(), { key: "k", metaKey: true })
+  const field = screen.getByRole("searchbox")
+  fireEvent.input(field, { target: { value: "cedar" } })
+  expect(within(screen.getByRole("dialog")).getByText(/….*cedar/)).toBeVisible()
+  fireEvent.keyDown(field, { key: "Enter" })
+  expect(screen.getByRole("log", { hidden: true })).toHaveTextContent("fir green")
 })
