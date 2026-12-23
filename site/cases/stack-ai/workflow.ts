@@ -6,6 +6,7 @@ export interface Step extends WorkflowNode {
   kind: Kind
   text: string
   fail?: boolean
+  format?: "brief" | "checklist"
 }
 export interface Graph {
   nodes: readonly Step[]
@@ -41,6 +42,7 @@ export const initial: Graph = {
     { id: "brief", label: "Weekly brief", kind: "output", x: 598, y: 30, text: "Product insights" },
     {
       id: "actions",
+      format: "checklist",
       label: "Review queue",
       kind: "output",
       x: 598,
@@ -101,6 +103,7 @@ export function newStep(graph: Graph, kind: Kind, serial: number): Step {
 export const tickMs = 400
 export interface Run {
   graph: Graph
+  target?: string
   order: readonly Step[]
   outputs: Record<string, string>
   index: number
@@ -109,8 +112,30 @@ export interface Run {
   stopped?: boolean
 }
 
-export function begin(graph: Graph): Run {
-  return { graph, order: ordered(graph), outputs: {}, index: 0 }
+export function begin(graph: Graph, target?: string): Run {
+  const all = ordered(graph)
+  // Walk the sorted graph backwards to include only the requested step and its dependencies.
+  const required = all.reduceRight(
+    (ids, node) =>
+      ids.includes(node.id) ? [...ids, ...dependencies(graph, node.id).map((n) => n.id)] : ids,
+    target ? [target] : [],
+  )
+  const order = target ? all.filter((n) => required.includes(n.id)) : all
+  return { graph, target, order, outputs: {}, index: 0 }
+}
+
+function checklistRows(input: string) {
+  const lines = input
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const hasBullets = lines.some((line) => /^•\s/.test(line))
+  return lines.map((line, index) => {
+    // Keep a model's introduction separate from its findings. Direct inputs can be plain text.
+    if (/^•\s/.test(line)) return line.replace(/^•\s+/, "☐ ")
+    if (hasBullets || (index < lines.length - 1 && /[:：]$/.test(line))) return line
+    return "☐ " + line
+  })
 }
 
 function evaluate(node: Step, inputs: string[]) {
@@ -119,11 +144,18 @@ function evaluate(node: Step, inputs: string[]) {
   if (node.kind === "input") return { value: text }
   if (!inputs.length) return { error: "Connect an input before running this node." }
   if (node.fail) return { timedOut: true, error: "The local simulation timed out. Retry to resume here." }
-  if (node.kind === "output") return { value: text + "\n" + inputs.join("\n") }
-  const summary = inputs.map((input) => "• " + input.split(/(?<=[.!?。])\s+|\n/)[0]).join("\n")
-  return {
-    value: text.includes("{{input}}") ? text.replace("{{input}}", () => summary) : text + "\n" + summary,
+  if (node.kind === "output") {
+    const lines = node.format === "checklist" ? inputs.flatMap(checklistRows) : inputs
+    return { value: text + "\n" + lines.join("\n") }
   }
+  const summary = inputs.map((input) => "• " + input.split(/(?<=[.!?。])\s+|\n/)[0]).join("\n")
+  const marker = "{{input}}"
+  const offset = text.indexOf(marker)
+  if (offset < 0) return { value: text + "\n" + summary }
+  // Keep every generated bullet on its own line, even in a one-line template.
+  const before = text.slice(0, offset).trimEnd()
+  const after = text.slice(offset + marker.length).trimStart()
+  return { value: [before, summary, after].filter(Boolean).join("\n") }
 }
 
 export function advance(run: Run): Run {
@@ -135,7 +167,7 @@ export function advance(run: Run): Run {
 }
 
 export function status(run: Run | undefined, id: string): TraceSpan["status"] | "idle" {
-  if (!run) return "idle"
+  if (!run || !run.order.some((n) => n.id === id)) return "idle"
   if (run.outputs[id] !== undefined) return "complete"
   if (run.stopped || run.order[run.index]?.id !== id) return "pending"
   return run.error ? "error" : "running"

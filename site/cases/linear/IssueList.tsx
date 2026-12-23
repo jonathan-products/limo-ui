@@ -1,12 +1,24 @@
-import { useRowSelection, Avatar, Button, EmptyState, Popover, SearchField, Select } from "@limo-ui/react"
+import {
+  AdaptiveHeight,
+  useRowSelection,
+  Avatar,
+  Button,
+  EmptyState,
+  Popover,
+  SearchField,
+  Select,
+} from "@limo-ui/react"
 import {
   ArrowDownWideNarrow,
   Box,
-  Circle,
-  CircleCheck,
-  CircleDashed,
-  CircleDot,
-  CircleFadingArrowUp,
+  ListChecks,
+  Square,
+  SquareCheck,
+  Check,
+  UserCheck,
+  Command,
+  Star,
+  X,
   CircleUserRound,
   Layers,
   ListFilter,
@@ -18,9 +30,10 @@ import {
   UserRoundMinus,
 } from "lucide-react"
 import { useRef, type RefObject } from "react"
-import { Choice } from "./IssueFields"
+import { Choice, StatusMark, PriorityMark } from "./IssueFields"
 import {
   belongs,
+  canApply,
   emptyFilters,
   me,
   orders,
@@ -29,6 +42,7 @@ import {
   priorities,
   statuses,
   views,
+  type BatchAction,
   type Filters,
   type Issue,
   type View,
@@ -56,7 +70,9 @@ export function Navigation({
   view,
   change,
   issues,
+  jump,
 }: {
+  jump: (issue: Issue) => void
   view: View
   change: (view: View) => void
   issues: Issue[]
@@ -90,6 +106,29 @@ export function Navigation({
         <p>Projects</p>
         {views.slice(3).map(item)}
       </nav>
+      <AdaptiveHeight>
+        <div className="relay-pins">
+          <p>Favorites</p>
+          {issues.some((i) => i.favorite) ? (
+            issues
+              .filter((i) => i.favorite)
+              .map((issue) => (
+                <button
+                  type="button"
+                  key={issue.id}
+                  title={issue.title}
+                  aria-label={"Open favorite " + issue.title}
+                  onClick={() => jump(issue)}
+                >
+                  <Star size={14} />
+                  <span>{issue.title}</span>
+                </button>
+              ))
+          ) : (
+            <small>Star an issue to keep it here.</small>
+          )}
+        </div>
+      </AdaptiveHeight>
       <div className="relay-profile">
         <Avatar alt={me.name} fallback={me.initials} data-person={me.id} size="sm" />
         <div>
@@ -113,6 +152,9 @@ interface ToolbarProps {
   filter: (next: Filters) => void
   order: Order
   sort: (order: Order) => void
+  multi: boolean
+  selectMany: () => void
+  commands: () => void
   start: () => void
 }
 export function Toolbar({
@@ -127,6 +169,9 @@ export function Toolbar({
   order,
   sort,
   start,
+  commands,
+  multi,
+  selectMany,
 }: ToolbarProps) {
   return (
     <>
@@ -140,7 +185,26 @@ export function Toolbar({
         <span className="relay-count" role="status" aria-label="Issue count">
           {count}
         </span>
-        <Button variant="accent" size="sm" onClick={start} aria-keyshortcuts="c" aria-label="New issue">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="relay-trigger"
+          aria-label="Commands"
+          title="Commands (⌘ K / Ctrl K)"
+          aria-keyshortcuts="Meta+k Control+k"
+          onClick={commands}
+        >
+          <Command size={14} />
+          <span>K</span>
+          <span className="relay-command-label">Commands</span>
+        </Button>
+        <Button
+          variant="accent"
+          size="sm"
+          onClick={() => start()}
+          aria-keyshortcuts="c"
+          aria-label="New issue"
+        >
           <Plus size={15} />
           <span>New issue</span> <kbd aria-hidden="true" data-key="C" />
         </Button>
@@ -151,16 +215,53 @@ export function Toolbar({
           ref={search}
           aria-label="Search issues"
           aria-keyshortcuts="/"
-          placeholder="Search issues   /"
+          placeholder="Search issues…"
           value={query}
           onValueChange={setQuery}
         />
+        <Button
+          variant="ghost"
+          iconOnly
+          size="sm"
+          className="relay-multi"
+          aria-pressed={multi}
+          disabled={!count && !multi}
+          onClick={selectMany}
+          aria-label="Select issues"
+          title="Select issues (X)"
+        >
+          <ListChecks size={17} />
+        </Button>
         <FilterMenu filters={filters} filter={filter} />
         <div className="relay-sort">
           <ArrowDownWideNarrow size={14} />
           <Choice label="Sort by" options={orders} value={order} onChange={sort} />
         </div>
       </div>
+      <AdaptiveHeight>
+        <div className="relay-filters">
+          {Object.entries(filters)
+            .filter(([, value]) => value)
+            .map(([key, value]) => {
+              const label = key === "assignee" ? (owner(value)?.name ?? "Unassigned") : value
+              return (
+                <Button
+                  key={key}
+                  size="sm"
+                  variant="ghost"
+                  aria-label={label + ", remove " + key + " filter"}
+                  onClick={() => {
+                    filter({ ...filters, [key]: "" })
+                    search.current?.focus()
+                  }}
+                >
+                  {label}
+                  <X size={12} />
+                </Button>
+              )
+            })}
+        </div>
+      </AdaptiveHeight>
     </>
   )
 }
@@ -206,42 +307,41 @@ function FilterMenu({ filters, filter }: Pick<ToolbarProps, "filters" | "filter"
   )
 }
 
-const marks = {
-  "In progress": CircleFadingArrowUp,
-  "In review": CircleDot,
-  Todo: Circle,
-  Backlog: CircleDashed,
-  Done: CircleCheck,
-}
-function StatusMark({ status }: { status: Issue["status"] }) {
-  const Mark = marks[status]
-  return <Mark aria-label={status} role="img" size={15} data-status={status} />
-}
-function IssueRow({ issue, active, open }: { issue: Issue; active: boolean; open: () => void }) {
+function IssueRow({
+  issue,
+  active,
+  open,
+  multi,
+}: {
+  multi: boolean
+  issue: Issue
+  active: boolean
+  open: () => void
+}) {
   const person = owner(issue.assignee)
   return (
-    <button type="button" className="relay-row" aria-pressed={active} onClick={open}>
-      <span
-        className="relay-priority"
-        role="img"
-        aria-label={issue.priority + " priority"}
-        title={issue.priority + " priority"}
-        data-priority={issue.priority}
-      >
-        {issue.priority === "Urgent" ? (
-          "!"
-        ) : (
-          <>
-            <i />
-            <i />
-            <i />
-          </>
-        )}
-      </span>
+    <button type="button" className="relay-row" data-issue={issue.id} aria-pressed={active} onClick={open}>
+      {multi ? (
+        <span className="relay-box">{active ? <SquareCheck size={16} /> : <Square size={16} />}</span>
+      ) : (
+        <PriorityMark priority={issue.priority} />
+      )}
       <span className="relay-id">{issue.id}</span>
       <StatusMark status={issue.status} />
       <span className="relay-summary">{issue.title}</span>
-      <Project name={issue.project} />
+      <span className="relay-row-meta">
+        {issue.steps && (
+          <span className="relay-step-count">
+            {issue.steps.filter((step) => step.done).length}/{issue.steps.length}
+          </span>
+        )}
+        {issue.label && (
+          <span className="relay-label" data-label={issue.label}>
+            {issue.label}
+          </span>
+        )}
+        <Project name={issue.project} />
+      </span>
       {person ? (
         <Avatar
           data-person={person.id}
@@ -258,33 +358,60 @@ function IssueRow({ issue, active, open }: { issue: Issue; active: boolean; open
 }
 
 interface ListProps {
+  filtered: boolean
+  batch: string[] | null
+  toggle: (id: string) => void
+  start: (status: Issue["status"]) => void
   rows: Issue[]
   selected?: string
   order: Order
   open: (issue: Issue) => void
   reset: () => void
 }
-export function IssueList({ rows, selected, order, open, reset }: ListProps) {
+export function IssueList({
+  filtered,
+  batch,
+  toggle,
+  start,
+  rows,
+  selected,
+  order,
+  open,
+  reset,
+}: ListProps) {
   const list = useRef<HTMLDivElement>(null)
-  useRowSelection(list, '[aria-pressed="true"]', selected, rows)
+  useRowSelection(
+    list,
+    ':scope[data-batch="false"] .relay-row[aria-pressed="true"]',
+    batch ? null : selected,
+    rows,
+  )
   const groups = order === "Status" ? statuses : []
   const row = (issue: Issue) => (
-    <IssueRow key={issue.id} issue={issue} active={issue.id === selected} open={() => open(issue)} />
+    <IssueRow
+      key={issue.id}
+      issue={issue}
+      multi={!!batch}
+      active={batch ? batch.includes(issue.id) : issue.id === selected}
+      open={() => (batch ? toggle(issue.id) : open(issue))}
+    />
   )
   if (!rows.length)
     return (
       <EmptyState
-        title="No matching issues"
-        description="Try another search or view."
+        title={filtered ? "No matching issues" : "No issues in this view"}
+        description={
+          filtered ? "Try a different search or clear your filters." : "Open all issues to find more work."
+        }
         action={
           <Button variant="secondary" onClick={reset}>
-            Clear filters
+            {filtered ? "Clear filters" : "Show all issues"}
           </Button>
         }
       />
     )
   return (
-    <div ref={list} className="relay-rows" role="group" aria-label="Issues">
+    <div ref={list} className="relay-rows" data-batch={!!batch} role="group" aria-label="Issues">
       {groups.length
         ? groups.map((status) => {
             const items = rows.filter((issue) => issue.status === status)
@@ -294,6 +421,16 @@ export function IssueList({ rows, selected, order, open, reset }: ListProps) {
                   <StatusMark status={status} />
                   {status}
                   <span>{items.length}</span>
+                  <Button
+                    iconOnly
+                    variant="ghost"
+                    size="sm"
+                    aria-label={"Create issue in " + status}
+                    title={"Create issue in " + status}
+                    onClick={() => start(status)}
+                  >
+                    <Plus size={15} />
+                  </Button>
                 </h3>
                 {items.map(row)}
               </section>
@@ -301,5 +438,83 @@ export function IssueList({ rows, selected, order, open, reset }: ListProps) {
           })
         : rows.map(row)}
     </div>
+  )
+}
+
+interface BatchProps {
+  checked: Issue[]
+  rows: Issue[]
+  batch: string[] | null
+  setBatch: (ids: string[] | null) => void
+  run: (action: BatchAction) => void
+  message?: string
+  restore: () => void
+  dismiss: () => void
+}
+export function BatchBar({ checked, rows, batch, setBatch, run, message, restore, dismiss }: BatchProps) {
+  const count = checked.length
+  const all = rows.length === count
+  return (
+    <AdaptiveHeight>
+      {batch ? (
+        <div className="relay-batch">
+          <span role="status">{count} selected</span>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setBatch(all ? [] : rows.map((item) => item.id))}
+          >
+            {all ? "Clear" : "Select all"}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={!canApply(checked, "assign")}
+            aria-label="Assign selected to me"
+            title="Assign selected to me"
+            onClick={() => run("assign")}
+          >
+            <UserCheck size={16} />
+            <span>Assign to me</span>
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={!canApply(checked, "complete")}
+            aria-label="Complete selected"
+            title="Complete selected"
+            onClick={() => run("complete")}
+          >
+            <Check size={16} />
+            <span>Complete</span>
+          </Button>
+          <Button
+            iconOnly
+            size="sm"
+            variant="ghost"
+            aria-label="Exit selection"
+            onClick={(event) => {
+              event.currentTarget
+                .closest(".relay-list")
+                ?.querySelector<HTMLButtonElement>(".relay-multi")
+                ?.focus()
+              setBatch(null)
+            }}
+          >
+            <X size={15} />
+          </Button>
+        </div>
+      ) : message ? (
+        <div className="relay-batch">
+          <span role="status">{message}</span>
+          <Button variant="ghost" size="sm" onClick={restore}>
+            Undo
+          </Button>
+          <Button iconOnly size="sm" variant="ghost" aria-label="Dismiss update" onClick={dismiss}>
+            <X size={15} />
+          </Button>
+        </div>
+      ) : null}
+    </AdaptiveHeight>
   )
 }

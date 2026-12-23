@@ -89,7 +89,8 @@ it("creates a trimmed issue from a filtered view, cancels drafts and reveals the
 
 it("sorts across groups and restores the matching draft", async () => {
   const { user, pick } = setup()
-  const rows = () => within(screen.getByRole("group", { name: "Issues" })).getAllByRole("button")
+  const rows = () =>
+    within(screen.getByRole("group", { name: "Issues" })).getAllByRole("button", { name: /RLY-/ })
   const comment = () => screen.getByRole("textbox", { name: "Comment" })
   await user.type(comment(), "Draft")
   await pick("Sort by", "Priority")
@@ -101,7 +102,8 @@ it("sorts across groups and restores the matching draft", async () => {
 
 it("combines three filters and resets to all issues", async () => {
   const { user, button, pick } = setup()
-  const rows = () => within(screen.getByRole("group", { name: "Issues" })).getAllByRole("button")
+  const rows = () =>
+    within(screen.getByRole("group", { name: "Issues" })).getAllByRole("button", { name: /RLY-/ })
   await user.click(button("Filter"))
   await pick("Filter by status", "Todo")
   await pick("Filter by priority", "Medium")
@@ -114,7 +116,8 @@ it("combines three filters and resets to all issues", async () => {
 
 it("moves focus and keeps unsent comments across detail navigation", async () => {
   const { user, button, pick } = setup()
-  const rows = () => within(screen.getByRole("group", { name: "Issues" })).getAllByRole("button")
+  const rows = () =>
+    within(screen.getByRole("group", { name: "Issues" })).getAllByRole("button", { name: /RLY-/ })
   const comment = () => screen.getByRole("textbox", { name: "Comment" })
   await user.type(comment(), "Draft")
   await user.click(button("Next issue"))
@@ -141,4 +144,124 @@ it("preserves issue identity on a no-op and orders an immutable update by activi
   expect(results(next, "All issues", "", emptyFilters, "Newest")[0]).toBe(first)
   expect(last.history).toHaveLength(2)
   expect(updated.history).toHaveLength(3)
+})
+
+it("walks through details without losing focus and can finish or reopen a task", async () => {
+  const { user, button } = setup()
+  await user.click(button(/RLY-128/))
+  await user.keyboard("j")
+  expect(screen.getByRole("heading", { name: "Fix flicker in the command menu" })).toHaveFocus()
+  await user.keyboard("k")
+  await user.click(button("Mark done"))
+  expect(button(/RLY-128/)).toHaveAccessibleName(/Done/)
+  await user.click(button("Reopen issue"))
+  expect(button(/RLY-128/)).toHaveAccessibleName(/In progress/)
+})
+
+it("edits the selected issue with validation and logs the change", async () => {
+  const { user, button } = setup()
+  await user.click(button("Edit issue"))
+  const input = screen.getByRole("textbox", { name: "Issue title" })
+  await user.clear(input)
+  expect(screen.getByRole("alert")).toHaveTextContent("Enter an issue title")
+  await user.type(input, "Sync when online")
+  await user.click(button("Save changes"))
+  expect(button(/RLY-128/)).toHaveTextContent("Sync when online")
+  expect(screen.getByRole("list", { name: "Activity" })).toHaveTextContent("edited")
+})
+
+it("uses commands to open a hidden record, save it and return to it", async () => {
+  const { user, button } = setup()
+  await user.click(button(/^Atlas mobile/))
+  await user.keyboard("{Control>}k{/Control}")
+  const input = await screen.findByRole("combobox", { name: /Find an issue/ })
+  await user.type(input, "RLY-124{Enter}")
+  expect(await screen.findByRole("heading", { name: "Update workspace invitations" })).toBeVisible()
+  await user.click(button("Add to favorites"))
+  await user.click(button(/^Unassigned/))
+  await user.click(button("Open favorite Update workspace invitations"))
+  expect(button(/RLY-124/)).toHaveAttribute("aria-pressed", "true")
+})
+
+it("selects a keyboard range, changes only those issues and clears the batch", async () => {
+  const { button, user } = setup()
+  button(/RLY-127/).focus()
+  await user.keyboard("x{ArrowDown}x")
+  expect(screen.getByText("2 selected")).toBeVisible()
+  await user.click(button("Complete selected"))
+  for (const name of [/RLY-127/, /RLY-126/]) expect(button(name)).toHaveAccessibleName(/Done/)
+  expect(button(/RLY-128/)).toHaveAccessibleName(/In progress/)
+  expect(screen.queryByRole("button", { name: "Complete selected" })).toBeNull()
+})
+
+it("creates directly in a group and shows new checklist progress without changing status", async () => {
+  const { button, user } = setup()
+  await user.click(screen.getByRole("checkbox", { name: "Let users resolve conflicting edits" }))
+  expect(button(/RLY-128/)).toHaveTextContent("3/3")
+  expect(button(/RLY-128/)).toHaveAccessibleName(/In progress/)
+  await user.click(button("Create issue in Backlog"))
+  const dialog = within(await screen.findByRole("dialog"))
+  expect(dialog.getByRole("combobox", { name: "Status" })).toHaveTextContent("Backlog")
+  await user.keyboard("{Escape}")
+})
+
+it("applies a batch to the current filter only, then restores history with Undo", async () => {
+  const { user, button } = setup()
+  await user.click(button(/^Unassigned/))
+  await user.click(button("Select issues"))
+  await user.click(button("Select all"))
+  expect(screen.getByText("3 selected")).toBeVisible()
+  await user.click(button("Assign selected to me"))
+  expect(screen.getByText("3 issues assigned to you")).toBeVisible()
+  expect(screen.getByRole("button", { name: "Show all issues" })).toBeVisible()
+  await user.click(button("Undo"))
+  expect(button(/RLY-122/)).toHaveAccessibleName(/Unassigned/)
+  expect(screen.queryByText("You assigned this to Mira Chen")).toBeNull()
+})
+
+it("discards a checked set when filters change and can remove a single chip", async () => {
+  const { user, button, pick } = setup()
+  await user.click(button("Select issues"))
+  await user.click(button(/RLY-128/))
+  await user.click(button("Filter"))
+  await pick("Filter by status", "Backlog")
+  await user.keyboard("{Escape}")
+  expect(screen.queryByText("1 selected")).toBeNull()
+  await user.click(button(/remove status filter/))
+  expect(screen.getByRole("searchbox")).toHaveFocus()
+  expect(button(/RLY-128/)).toBeVisible()
+})
+
+it("moves focus from a dismissed batch bar back to Select issues", async () => {
+  const user = userEvent.setup()
+  render(<LinearCase />)
+  const trigger = screen.getByRole("button", { name: "Select issues" })
+  await user.click(trigger)
+  const all = screen.getByRole("button", { name: "Select all" })
+  all.focus()
+  await user.keyboard("{Escape}")
+  expect(trigger).toHaveFocus()
+})
+
+it("restores the filtered batch and focuses its first visible issue on Undo", async () => {
+  const { user, button, pick } = setup()
+  await pick("Sort by", "Priority")
+  await user.click(button("Filter"))
+  await pick("Filter by status", "In progress")
+  await user.keyboard("{Escape}")
+  await user.click(button("Select issues"))
+  await user.click(button(/RLY-128/))
+  await user.click(button(/RLY-127/))
+  await user.click(button("Complete selected"))
+  expect(screen.queryByRole("button", { name: /RLY-12[78]/ })).toBeNull()
+  await user.click(button(/remove status filter/))
+  await pick("Sort by", "Newest")
+  await user.click(button("Undo"))
+  expect(screen.getByRole("combobox", { name: "Sort by" })).toHaveTextContent("Priority")
+  expect(button(/In progress, remove status filter/)).toBeVisible()
+  expect(button(/RLY-127/)).toHaveFocus()
+  expect(button(/RLY-128/)).toHaveAttribute("aria-pressed", "true")
+  expect(button(/RLY-127/)).toHaveAttribute("aria-pressed", "true")
+  expect(button(/RLY-126/)).toHaveAttribute("aria-pressed", "false")
+  expect(screen.getByText("2 selected")).toBeVisible()
 })

@@ -19,6 +19,7 @@ export function CopyButton({
   }, [status])
   return (
     <button
+      data-copy-error={status === manualCopy || undefined}
       className={showText ? "site-btn copy copy-sentence" : "site-btn copy"}
       aria-label={showText ? `${label} ${text}` : undefined}
       title={showText ? status || label : undefined}
@@ -50,23 +51,29 @@ export function CodeBlock({ text, label }: { text: string; label: string }) {
         <CopyButton text={text} />
       </div>
       <pre tabIndex={0}>
-        <code>
-          {text
-            .trim()
-            .split(
-              /("[^"\n]*"|'[^'\n]*'|\b(?:import|from|export|return|const|function|default|type|if|true|false)\b|\/\/[^\n]*)/g,
-            )
-            .map((word, i) =>
-              i % 2 ? (
-                <span key={i} data-token={/["']/.test(word) ? "string" : "keyword"}>
-                  {word}
-                </span>
-              ) : (
-                word
-              ),
-            )}
-        </code>
+        <CodeText text={text} />
       </pre>
     </div>
+  )
+}
+
+export function CodeText({ text }: { text: string }) {
+  return (
+    <code>
+      {text
+        .trim()
+        .split(
+          /("[^"\n]*"|'[^'\n]*'|\b(?:import|from|export|return|const|function|default|type|if|true|false)\b|\/\/[^\n]*)/g,
+        )
+        .map((word, i) =>
+          i % 2 ? (
+            <span key={i} data-token={/["']/.test(word) ? "string" : "keyword"}>
+              {word}
+            </span>
+          ) : (
+            word
+          ),
+        )}
+    </code>
   )
 }

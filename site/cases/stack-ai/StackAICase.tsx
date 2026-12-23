@@ -1,6 +1,6 @@
-import { Button, DropdownMenu } from "@limo-ui/react"
-import { ChevronDown, PanelBottomOpen, Play, Plus, RotateCw, Square, Workflow } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { Button, Input, Popover } from "@limo-ui/react"
+import { Play, Plus, RotateCw, Square, Workflow, Search, PanelRightOpen, FlaskConical } from "lucide-react"
+import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { Canvas, icons } from "./Canvas"
 import { Inspector } from "./Inspector"
 import {
@@ -13,6 +13,7 @@ import {
   type Graph,
   type Kind,
   type Run,
+  type Step,
 } from "./workflow"
 import "./stack-ai.css"
 
@@ -46,75 +47,211 @@ function useWorkflow() {
     setGraph(next)
     setRun(undefined)
   }
-  function add(kind: Kind) {
-    const node = newStep(graph, kind, ++serial.current)
-    change({ ...graph, nodes: [...graph.nodes, node] })
+  function add(kind: Kind, copy?: Step) {
+    const step = newStep(graph, kind, ++serial.current)
+    const node = copy
+      ? { ...step, label: (copy.label + " copy").slice(0, 50), text: copy.text, format: copy.format }
+      : step
+    const edges = copy
+      ? graph.edges.filter((e) => e.to === copy.id).map((e) => ({ ...e, to: node.id }))
+      : []
+    change({ nodes: [...graph.nodes, node], edges: [...graph.edges, ...edges] })
     choose(node.id)
+  }
+  function start(target?: string) {
+    setRun(begin(graph, target))
+    show("results")
   }
   function toggle() {
     if (running) {
       setRun((latest) => (latest ? { ...latest, stopped: true } : latest))
-      show("results")
-      return
-    }
-    const next = begin(graph)
-    setRun(run?.error ? { ...next, index: run.index, outputs: run.outputs } : next)
+    } else if (run?.error) {
+      setRun({ ...begin(graph, run.target), index: run.index, outputs: run.outputs })
+    } else start()
     show("results")
   }
   const node = graph.nodes.find((n) => n.id === selected)!
-  return { graph, run, running, current, choose, node, change, add, toggle, panel, show, setGraph }
+  return {
+    graph,
+    run,
+    running,
+    current,
+    choose,
+    node,
+    change,
+    add,
+    toggle,
+    panel,
+    show,
+    setGraph,
+    start,
+    setSelected,
+  }
+}
+
+const descriptions = {
+  input: "Provide sample text or notes",
+  model: "Summarize connected inputs",
+  output: "Collect a brief or checklist",
+}
+function Library({ add, running }: { add: (kind: Kind) => void; running: boolean }) {
+  const [query, search] = useState("")
+  const [open, setOpen] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const choices = (Object.keys(kinds) as Kind[]).filter((k) =>
+    (kinds[k] + " " + descriptions[k]).toLowerCase().includes(query.toLowerCase().trim()),
+  )
+  function select(kind: Kind) {
+    add(kind)
+    setOpen(false)
+  }
+  function navigate(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === "Enter" && e.target === input.current && choices.length) select(choices[0])
+    if (!["ArrowDown", "ArrowUp"].includes(e.key)) return
+    e.preventDefault()
+    const list = [...e.currentTarget.querySelectorAll<HTMLElement>("input,button")]
+    const index = list.indexOf(e.target as HTMLElement) + (e.key === "ArrowDown" ? 1 : -1)
+    list[(index + list.length) % list.length].focus()
+  }
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(value) => {
+        search("")
+        setOpen(value)
+      }}
+      initialFocus={input}
+      title="Add a node"
+      className="sa-library"
+      align="end"
+      trigger={
+        <Button variant="secondary" disabled={running}>
+          <Plus size={16} />
+          Add node
+        </Button>
+      }
+    >
+      <div onKeyDown={navigate}>
+        <div className="sa-search">
+          <Search size={15} />
+          <Input
+            ref={input}
+            placeholder="Search nodes"
+            aria-label="Search nodes"
+            value={query}
+            onValueChange={search}
+          />
+        </div>
+        <div role="menu" aria-label="Node types">
+          {choices.map((kind) => {
+            const Icon = icons[kind]
+            return (
+              <button
+                type="button"
+                role="menuitem"
+                key={kind}
+                aria-label={kinds[kind]}
+                onClick={() => select(kind)}
+              >
+                <span className="sa-icon" data-kind={kind}>
+                  <Icon size={18} />
+                </span>
+                <span>
+                  <strong>{kinds[kind]}</strong>
+                  <small>{descriptions[kind]}</small>
+                </span>
+                <Plus size={15} />
+              </button>
+            )
+          })}
+        </div>
+        {!choices.length && <p role="status">No matching nodes. Try “text” or “AI”.</p>}
+      </div>
+    </Popover>
+  )
+}
+
+function RunStatus({
+  run,
+  running,
+  current,
+}: Pick<ReturnType<typeof useWorkflow>, "run" | "running" | "current">) {
+  const status = running
+    ? "running"
+    : run?.error
+      ? "error"
+      : run?.stopped
+        ? "stopped"
+        : run
+          ? "complete"
+          : "idle"
+  const label = {
+    running: "Running · " + current?.label,
+    error: "Run failed · " + current?.label,
+    stopped: "Run stopped",
+    complete: "Run complete",
+    idle: "Ready to run",
+  }[status]
+  return (
+    <span className="sa-row" role="status" data-state={status}>
+      <i />
+      {label}
+    </span>
+  )
 }
 
 export function StackAICase() {
-  const { node, add, toggle, current, setGraph, ...state } = useWorkflow()
+  const { node, add, toggle, current, setGraph, start, setSelected, ...state } = useWorkflow()
   const root = useRef<HTMLElement>(null)
-  function jump(selector: string) {
-    const target = root.current?.querySelector<HTMLElement>(selector)
+  const [inspect, setInspect] = useState(false)
+  function switchView(open: boolean) {
+    const host = root.current
+    if (!host) return
+    setInspect(open)
+    // Expose the destination before focusing it, including keyboard-only compact views.
+    host.dataset.inspect = String(open)
+    const target = host.querySelector<HTMLElement>(open ? ".sa-inspector" : '.sa-card[aria-pressed="true"]')
     target?.focus({ preventScroll: true })
-    target?.scrollIntoView({ block: "center", inline: "nearest" })
+    target?.scrollIntoView({ block: "nearest", inline: "nearest" })
   }
-  const { run, running } = state
+  const { run, running, graph } = state
+  function locate(id: string) {
+    setSelected(id)
+    setInspect(false)
+    requestAnimationFrame(() => switchView(false))
+  }
   const Trigger = running ? Square : run?.error ? RotateCw : Play
-  const runState = running ? "running" : run?.error ? "error" : run?.stopped ? "stopped" : run ? "complete" : "idle"
   return (
-    <section ref={root} className="stack-ai-case" aria-label="Workflow builder">
+    <section ref={root} className="stack-ai-case" aria-label="Workflow builder" data-inspect={inspect}>
       <header className="sa-header sa-row">
         <div className="sa-brand sa-row">
           <span className="sa-mark">
-            <Workflow size={21} />
+            <Workflow size={20} />
           </span>
-          <div>
-            <h2>Feedback digest</h2>
-            <span>Stack AI-inspired · Local simulation</span>
-          </div>
+          <h2>Feedback digest</h2>
+          <span className="sa-local">
+            <FlaskConical size={13} />
+            Sandbox
+          </span>
         </div>
         <div className="sa-row sa-actions">
-          <Button
-            className="sa-jump"
-            variant="secondary"
-            iconOnly
-            aria-label="Show inspector"
-            title="Show inspector"
-            onClick={() => jump(".sa-inspector")}
-          >
-            <PanelBottomOpen size={17} />
-          </Button>
-          <DropdownMenu
-            align="end"
-            trigger={
-              <Button variant="secondary" disabled={running}>
-                <Plus size={16} />
-                Add node
-                <ChevronDown size={14} />
-              </Button>
-            }
-            items={(Object.keys(kinds) as Kind[]).map((kind) => {
-              const Icon = icons[kind]
-              return { id: kind, label: kinds[kind], icon: <Icon size={16} />, onSelect: () => add(kind) }
-            })}
+          <Library
+            running={running}
+            add={(kind) => {
+              add(kind)
+              setInspect(true)
+            }}
           />
-          <Button onClick={toggle} variant={running ? "secondary" : "accent"}>
-            <Trigger size={15} />
+          <Button
+            className="sa-trigger"
+            onClick={() => {
+              toggle()
+              setInspect(true)
+            }}
+            variant={running ? "secondary" : "accent"}
+          >
+            <Trigger size={14} fill={run?.error ? "none" : "currentColor"} />
             {running ? "Stop run" : run?.error ? "Retry" : "Run workflow"}
           </Button>
         </div>
@@ -122,26 +259,44 @@ export function StackAICase() {
       <div className="sa-layout">
         <Canvas
           {...state}
+          position={setGraph}
           selected={node}
+          duplicate={() => add(node.kind, node)}
+          openEditor={() => {
+            state.show("setup")
+            switchView(true)
+            requestAnimationFrame(() =>
+              root.current?.querySelector<HTMLInputElement>(".sa-inspector input")?.focus(),
+            )
+          }}
           move={(id, point) =>
-            setGraph((g) => ({
-              ...g,
-              nodes: g.nodes.map((n) => (n.id === id ? { ...n, x: point.x, y: point.y } : n)),
-            }))
+            setGraph((g) => ({ ...g, nodes: g.nodes.map((n) => (n.id === id ? { ...n, ...point } : n)) }))
           }
         />
-        <Inspector {...state} node={node} returnToCanvas={() => jump('.sa-card[aria-pressed="true"]')} />
+        <Inspector
+          {...state}
+          node={node}
+          test={start}
+          locate={locate}
+          returnToCanvas={() => switchView(false)}
+        />
       </div>
       <footer className="sa-row sa-bottom">
-        <span className="sa-row" role="status">
-          <i data-state={runState} />
-          {runState === "running" && "Running · " + current?.label}
-          {runState === "error" && "Run failed · " + current?.label}
-          {runState === "stopped" && "Run stopped"}
-          {runState === "complete" && "Run complete"}
-          {runState === "idle" && "Ready to run"}
+        <RunStatus run={run} running={running} current={current} />
+        <span className="sa-count">
+          {graph.nodes.length} nodes · {graph.edges.length} connections
         </span>
-        <span>Drag to move · Select an arrow to connect</span>
+        <span className="sa-credit">Stack AI-inspired · Local simulation</span>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="sa-jump"
+          aria-label="Show inspector"
+          onClick={() => switchView(true)}
+        >
+          <PanelRightOpen size={15} />
+          Inspector
+        </Button>
       </footer>
     </section>
   )
