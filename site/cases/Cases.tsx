@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type RefObject } from "react"
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,10 +10,10 @@ import {
   Sun,
   WrapText,
 } from "lucide-react"
-import { Drawer } from "@limo-ui/react"
+import { Button, Drawer } from "@limo-ui/react"
 import { catalog } from "../catalog"
 import { CodeText, CopyButton } from "../CodeBlock"
-import { available, priorities, projects, type Implementation, type Project } from "./registry"
+import { available, priorities, type Implementation } from "./registry"
 import { Illustration } from "./Illustration"
 
 function ComponentLinks({ ids, newTab = false }: { ids: readonly string[]; newTab?: boolean }) {
@@ -38,29 +38,23 @@ function ComponentLinks({ ids, newTab = false }: { ids: readonly string[]; newTa
   )
 }
 
-function CaseCard({ project }: { project: Project }) {
-  const ready = available.find((entry) => entry.id === project.id)
+type CaseEntry = (typeof available)[number]
+
+function CaseCard({ project }: { project: CaseEntry }) {
   return (
     <article className="case-card">
       <Illustration id={project.id} />
       <div className="case-copy">
-        <div className="case-meta">
-          {project.category}
-          {!ready && <span>In progress</span>}
-        </div>
+        <div className="case-meta">{project.category}</div>
         <h2>
-          {ready ? (
-            <a id={"launch-" + project.id} href={ready.url}>
-              {project.name}
-              <ArrowRight size={17} aria-hidden />
-            </a>
-          ) : (
-            project.name
-          )}
+          <a id={"launch-" + project.id} href={project.url}>
+            {project.name}
+            <ArrowRight size={17} aria-hidden />
+          </a>
         </h2>
         <p>{project.summary}</p>
       </div>
-      <ComponentLinks ids={ready ? ready.components.slice(0, 2) : project.related} />
+      <ComponentLinks ids={project.components.slice(0, 2)} />
     </article>
   )
 }
@@ -78,7 +72,7 @@ export function Cases({ returnTo }: { returnTo?: string }) {
         <h1 id="case-title">Cases</h1>
         <p className="subtitle">Explore three local workspaces and the Limo UI code behind them.</p>
         <div className="case-grid">
-          {projects.map((project) => (
+          {available.map((project) => (
             <CaseCard key={project.id} project={project} />
           ))}
         </div>
@@ -238,11 +232,46 @@ function CaseSource({ files, components }: Implementation) {
   )
 }
 
+function WorkspaceContent({ name, loadView }: Pick<CaseEntry, "name" | "loadView">) {
+  const [view, setView] = useState<{ View: ComponentType } | null>()
+  useEffect(() => {
+    let current = true
+    loadView().then(
+      (View) => {
+        if (current) setView({ View })
+      },
+      () => {
+        if (current) setView(null)
+      },
+    )
+    return () => {
+      current = false
+    }
+  }, [loadView])
+
+  if (view === undefined)
+    return (
+      <div className="case-message" role="status">
+        Loading {name}…
+      </div>
+    )
+  if (view === null)
+    return (
+      <div className="case-message">
+        <span role="alert">Could not load {name}.</span>
+        <Button variant="secondary" onClick={() => location.reload()}>
+          Reload page
+        </Button>
+      </div>
+    )
+  return <view.View />
+}
+
 export function CaseWorkspace({
   entry,
   theme,
 }: {
-  entry: (typeof available)[number]
+  entry: CaseEntry
   theme: { dark: boolean; toggle: () => void }
 }) {
   const Title = entry.id === "chatgpt" ? "span" : "h1"
@@ -263,7 +292,7 @@ export function CaseWorkspace({
         <CaseSource {...entry} />
       </header>
       <main aria-label={entry.name}>
-        <entry.View />
+        <WorkspaceContent name={entry.name} loadView={entry.loadView} />
       </main>
     </div>
   )

@@ -8,11 +8,12 @@ it("enables exactly the reviewed workspaces with portable, matching source and c
   expect(available.map(({ url }) => url)).toEqual(["#/cases/linear", "#/cases/stack-ai", "#/cases/chatgpt"])
   expect(library).toHaveProperty("AdaptiveHeight")
   expect(library).toHaveProperty("useRowSelection")
-  for (const { id, components, files } of available) {
+  for (const { id, loadView, components, files } of available) {
     const paths = files.map(({ path }) => path)
     expect(new Set(paths).size).toBe(paths.length)
     expect(paths.every((path) => !/preview|fixture|\.spec\.|playwright|test\./i.test(path))).toBe(true)
     expect(paths[0]).toMatch(/Case\.tsx$/)
+    expect((await loadView()).name).toBe(paths[0].slice(0, -4))
     expect(paths).toContain(id + ".css")
     const imports = new Set<string>()
     for (const { path, load } of files) {

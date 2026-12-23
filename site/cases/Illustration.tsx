@@ -14,19 +14,18 @@ import {
 import type { Project } from "./registry"
 import { initialIssues, owner } from "./linear/issues"
 
-const rows = initialIssues()
-  .slice(0, 4)
-  .map(
-    (issue) =>
-      [
-        issue.id,
-        issue.title,
-        owner(issue.assignee)?.initials,
-        issue.status === "In progress" ? "#d99622" : "#7363d2",
-      ] as const,
-  )
-
 function Issues() {
+  const rows = initialIssues()
+    .slice(0, 4)
+    .map(
+      (issue) =>
+        [
+          issue.id,
+          issue.title,
+          owner(issue.assignee)?.initials,
+          issue.status === "In progress" ? "#d99622" : "#7363d2",
+        ] as const,
+    )
   return (
     <>
       <rect className="sheet" x="18" y="24" width="284" height="152" rx="10" />

@@ -30,7 +30,14 @@ On the site, ⌘K or Ctrl+K finds workspaces. Inside Relay it opens issue comman
 
 The Source drawer links each example to the controls it uses. Try [Command Palette](https://limoui.com/#/components/CommandPalette) and [Checkbox](https://limoui.com/#/components/Checkbox) for Relay, [Workflow Surface](https://limoui.com/#/components/WorkflowSurface) and [Run Trace](https://limoui.com/#/components/RunTrace) for Feedback digest, and [Tool Call Inspector](https://limoui.com/#/components/ToolCallInspector) and [Code Block](https://limoui.com/#/components/CodeBlock) for Folio. These workspaces use existing public APIs. The simulation and fictional data stay in the site.
 
-Each folder exports a view with no required props. The shell owns the main landmark, theme, back link and Source drawer. Register a reviewed module in [registry.ts](../site/cases/registry.ts) with its catalog IDs and an explicit allowlist of source paths. Vite loads the selected file as text on demand and bundles the same files into the offline HTML. Keep test fixtures, previews and credentials out of that list. Unknown case IDs return to the collection.
+### Registering a workspace
+
+Each case has a named view with no required props. The shell owns the main landmark, theme, back link and Source drawer. Use the available height under the toolbar and keep keyboard shortcuts inside the active view. Cancel timers and pending work on unmount.
+
+1. Add a reviewed project and its implementation together in [registry.ts](../site/cases/registry.ts). The folder name becomes the ID in `#/cases/<id>`. Keep proposals on the roadmap until their views run. Unknown URLs return to the collection.
+2. Give `loadView` a literal dynamic import of the entry module and return its named export. The view imports its own scoped CSS. Home and Cases load no workspace views. If the import fails, the toolbar stays usable and **Reload page** retries the current URL.
+3. List the entry, local modules and CSS in the source allowlist. Exclude fixtures, browser harnesses, tests and credentials. The first file is the view. List the catalog IDs of the Limo controls it imports, with the two most useful references first. Source loads raw text separately. The offline build embeds the same files and views.
+4. Test direct navigation and the home page entry, including return focus. Run both the production preview and the standalone suite. Capture a real control before taking screenshots. Check CSS order on touch screens and in the single-file build.
 
 ### Reusing the editing components
 

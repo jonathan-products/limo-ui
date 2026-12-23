@@ -1,7 +1,4 @@
 import type { ComponentType } from "react"
-import { LinearCase } from "./linear"
-import { StackAICase } from "./stack-ai"
-import { ChatGPTCase } from "./chatgpt"
 
 export const projects = [
   {
@@ -9,21 +6,18 @@ export const projects = [
     name: "Linear",
     category: "Issue tracking",
     summary: "Triage issues, assign owners and follow the discussion.",
-    related: ["AppShell", "AssigneePicker"],
   },
   {
     id: "stack-ai",
     name: "Stack AI",
     category: "Workflow builder",
     summary: "Connect steps, run a workflow and trace the results.",
-    related: ["WorkflowSurface", "RunTrace"],
   },
   {
     id: "chatgpt",
     name: "ChatGPT",
     category: "Conversation",
     summary: "Build a color palette in chat and copy the CSS.",
-    related: ["AIChat", "ConversationHistory"],
   },
 ] as const
 
@@ -47,7 +41,7 @@ export const priorities = [
 
 export type Project = (typeof projects)[number]
 export type Implementation = {
-  View: ComponentType
+  loadView: () => Promise<ComponentType>
   files: readonly [SourceFile, ...SourceFile[]]
   components: readonly [string, ...string[]]
 }
@@ -81,9 +75,9 @@ function files(id: Project["id"], entry: string): Implementation["files"] {
   ]
 }
 
-const implementations: Partial<Record<Project["id"], Implementation>> = {
+const implementations: Record<Project["id"], Implementation> = {
   linear: {
-    View: LinearCase,
+    loadView: async () => (await import("./linear/LinearCase")).LinearCase,
     files: files("linear", "LinearCase.tsx"),
     components: [
       "AppShell",
@@ -104,7 +98,7 @@ const implementations: Partial<Record<Project["id"], Implementation>> = {
     ],
   },
   "stack-ai": {
-    View: StackAICase,
+    loadView: async () => (await import("./stack-ai/StackAICase")).StackAICase,
     files: files("stack-ai", "StackAICase.tsx"),
     components: [
       "WorkflowSurface",
@@ -120,7 +114,7 @@ const implementations: Partial<Record<Project["id"], Implementation>> = {
     ],
   },
   chatgpt: {
-    View: ChatGPTCase,
+    loadView: async () => (await import("./chatgpt/ChatGPTCase")).ChatGPTCase,
     files: files("chatgpt", "ChatGPTCase.tsx"),
     components: [
       "AIChat",
@@ -139,7 +133,8 @@ const implementations: Partial<Record<Project["id"], Implementation>> = {
   },
 }
 
-export const available = projects.flatMap((project) => {
-  const implementation = implementations[project.id]
-  return implementation ? [{ ...project, ...implementation, url: "#/cases/" + project.id }] : []
-})
+export const available = projects.map((project) => ({
+  ...project,
+  ...implementations[project.id],
+  url: "#/cases/" + project.id,
+}))

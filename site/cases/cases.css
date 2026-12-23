@@ -279,6 +279,30 @@
   overflow: auto;
 }
 
+/* Split workspace CSS loads after the library online and before it offline.
+   Keep these equal-specificity rules on the same Limo geometry in both builds. */
+.case-workspace .relay-tools .limo-button[data-icon-only] {
+  padding: 0;
+}
+.case-workspace .sa-inspector-tabs .limo-segmented {
+  gap: var(--limo-space-1);
+  padding: var(--limo-space-1);
+  border-radius: var(--limo-radius-lg);
+}
+@media (pointer: coarse) {
+  .case-workspace .limo-input[data-size] {
+    font-size: max(1rem, 16px);
+  }
+}
+.case-message {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--limo-space-3);
+  min-height: 100%;
+  color: var(--limo-muted);
+  font-size: 14px;
+}
 .case-toolbar {
   padding: 0 clamp(6px, 1.2vw, 18px);
   min-height: 40px;

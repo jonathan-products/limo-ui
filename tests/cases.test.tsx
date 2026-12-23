@@ -36,13 +36,9 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
     }
     for (const { id, name } of projects) {
       const card = main.getByRole("heading", { name }).closest("article")!
-      if (available.some((entry) => entry.id === id)) {
-        expect(within(card).getByRole("link", { name })).toHaveAttribute("href", "#/cases/" + id)
-        expect(within(card).queryByText("In progress")).toBeNull()
-      } else {
-        expect(within(card).getByText("In progress")).toBeVisible()
-        expect(card.querySelector('a[href^="#/cases/"]')).toBeNull()
-      }
+      expect(available.some((entry) => entry.id === id)).toBe(true)
+      expect(within(card).getByRole("link", { name })).toHaveAttribute("href", "#/cases/" + id)
+      expect(within(card).queryByText("In progress")).toBeNull()
     }
   },
 )

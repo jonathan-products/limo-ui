@@ -57,6 +57,7 @@ test("Command+K follows the current workspace and never opens a second palette",
 
 test("Folio ignores keyboard commands originating in the site toolbar", async ({ page }) => {
   await enter(page, "ChatGPT")
+  await expect(page.getByRole("textbox", { name: "Message" })).toBeVisible()
   const theme = button(page, "Switch to dark theme")
   await theme.press("Meta+k")
   await expect(theme).toBeFocused()
@@ -67,6 +68,7 @@ test("a failed step can retry, stop and restart the full workflow with a clean c
   page,
 }) => {
   await enter(page, "Stack AI")
+  await expect(button(page, "Test step")).toBeVisible()
   await page.clock.install()
   const step = async (count: number) => {
     for (let i = 0; i < count; i++) await page.clock.runFor(450)
