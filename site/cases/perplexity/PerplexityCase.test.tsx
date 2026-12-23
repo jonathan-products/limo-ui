@@ -49,6 +49,8 @@ it("does not invent evidence for unknown questions, and offers recovery", () => 
   advance()
   expect(screen.getByText("No matching evidence")).toBeVisible()
   expect(screen.queryByText(/Nori pilot/)).toBeNull()
+  expect(screen.queryByRole("list", { name: "Example sources" })).toBeNull()
+  expect(screen.getByText("No records matched this question and scope.")).toBeVisible()
   click("Edit question")
   expect(ask()).toHaveFocus()
   expect(ask()).toHaveValue("Ocean currents")

@@ -45,6 +45,8 @@ test("retries a restricted question without deleting later answers", async ({ pa
   await page.getByRole("option", { name: "Pilot logs" }).click()
   await ask(page, "Can we use client files?")
   await expect(button(page, "Search all sources")).toBeVisible()
+  await expect(page.getByRole("list", { name: "Example sources" })).toHaveCount(0)
+  await expect(page.getByText("No records matched this question and scope.")).toBeVisible()
   await ask(page, "Moss price")
   await expect(page.getByRole("table")).toHaveCount(2)
   await field(page).fill("draft")

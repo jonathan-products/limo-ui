@@ -72,23 +72,32 @@ export function Sources({
           </section>
         )}
       </AdaptiveHeight>
-      <div className="quarry-index" data-reading={item ? documents.indexOf(item) + 1 : 0}>
-        <SourceList
-          label="Example sources"
-          sources={documents.map((doc) => ({
-            ...doc,
-            excerpt: undefined,
-            publisher: (active === doc.id ? "Selected · " : "") + doc.publisher + " · " + doc.collection,
-          }))}
-          emptyMessage="Excerpts will appear here as you research."
-          onPreview={(source, trigger) =>
-            preview(
-              documents.find((doc) => doc.id === source.id)!,
-              trigger,
-            )
-          }
-        />
-      </div>
+      {documents.length === 0 ? (
+        <p className="quarry-no-sources" role="status">
+          {!question
+            ? "Excerpts will appear here as you research."
+            : preparing
+              ? "Waiting for matching records…"
+              : "No records matched this question and scope."}
+        </p>
+      ) : (
+        <div className="quarry-index" data-reading={item ? documents.indexOf(item) + 1 : 0}>
+          <SourceList
+            label="Example sources"
+            sources={documents.map((doc) => ({
+              ...doc,
+              excerpt: undefined,
+              publisher: (active === doc.id ? "Selected · " : "") + doc.publisher + " · " + doc.collection,
+            }))}
+            onPreview={(source, trigger) =>
+              preview(
+                documents.find((doc) => doc.id === source.id)!,
+                trigger,
+              )
+            }
+          />
+        </div>
+      )}
     </section>
   )
 }
