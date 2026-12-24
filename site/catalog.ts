@@ -314,6 +314,13 @@ export const originalCatalog = [
     "request, onDecision, resolvedDecision, disabled",
   ),
   entry(
+    "PermissionRequest",
+    "Permission Request",
+    "AI",
+    "Grant a scoped, time-bounded agent capability, then revoke it or retry if the host can’t save the decision.",
+    "agent, title, target, reason, risk, impacts, scopes, selectedScope, status, expiresAt, busy, error, onAllow, onDeny, onRevoke, onReset",
+  ),
+  entry(
     "RunTrace",
     "Run Trace",
     "AI",

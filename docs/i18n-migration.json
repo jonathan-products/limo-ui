@@ -1,6 +1,11 @@
 {
   "legacyEnglishExampleIds": [],
-  "fullyLocalizedExamples": [],
+  "fullyLocalizedExamples": [
+    {
+      "id": "PermissionRequest",
+      "evidence": "e2e/permission-request.spec.ts exercises English keyboard grant and both themes, plus Simplified Chinese impact expansion, destructive grant, retry focus and revocation."
+    }
+  ],
   "caseInternalLibraryMessagesPending": [
     {
       "id": "AIChat",
