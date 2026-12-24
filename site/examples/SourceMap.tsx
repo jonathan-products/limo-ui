@@ -4,11 +4,44 @@ import {
   Button,
   Segmented,
   SourceMap,
+  useLimoLocale,
+  type LimoLocale,
   type SourceMapField,
   type SourceMapReviewStatus,
 } from "@limo-ui/react"
 
 type Scenario = "invoice" | "crm"
+
+interface DemoField extends SourceMapField {
+  labelZh: string
+  typeZh?: string
+  lookupSourceZh?: string
+}
+
+const messages = {
+  en: {
+    scenario: "Extraction scenario",
+    invoice: "Invoice",
+    crm: "CRM email",
+    invoiceTitle: "Invoice extraction",
+    crmTitle: "Lead enrichment",
+    replay: "Replay extraction",
+    showLoading: "Show loading",
+    showError: "Show error",
+    timeout: "The extractor timed out before returning fields.",
+  },
+  "zh-CN": {
+    scenario: "提取场景",
+    invoice: "发票",
+    crm: "CRM 邮件",
+    invoiceTitle: "发票字段提取",
+    crmTitle: "客户资料补全",
+    replay: "重播提取",
+    showLoading: "展示加载状态",
+    showError: "展示错误状态",
+    timeout: "提取超时，未返回字段。",
+  },
+} satisfies Record<LimoLocale, Record<string, string>>
 
 const invoiceText = `Northwind Traders
 Invoice INV-2048
@@ -44,18 +77,21 @@ function locate(source: string, snippet: string) {
   return start < 0 ? [] : [{ start, end: start + snippet.length }]
 }
 
-const invoiceFields: SourceMapField[] = [
+const invoiceFields: DemoField[] = [
   {
     id: "vendor",
     label: "Vendor",
+    labelZh: "供应商",
     value: "Northwind Traders",
     type: "string",
+    typeZh: "文本",
     spans: locate(invoiceText, "Northwind Traders"),
     confidence: 0.98,
   },
   {
     id: "invoice",
     label: "Invoice #",
+    labelZh: "发票编号",
     value: "INV-2048",
     spans: locate(invoiceText, "INV-2048"),
     confidence: 0.96,
@@ -63,14 +99,17 @@ const invoiceFields: SourceMapField[] = [
   {
     id: "total",
     label: "Total due",
+    labelZh: "应付金额",
     value: "$5,994.00",
     type: "currency",
+    typeZh: "金额",
     spans: [...locate(invoiceText, "Total due"), ...locate(invoiceText, "$5,994.00")],
     confidence: 0.91,
   },
   {
     id: "terms",
     label: "Payment terms",
+    labelZh: "付款条款",
     value: "Net 30",
     spans: locate(invoiceText, "Net 30"),
     confidence: 0.88,
@@ -78,16 +117,18 @@ const invoiceFields: SourceMapField[] = [
   {
     id: "po",
     label: "Purchase order",
+    labelZh: "采购订单",
     value: "PO-7781",
     provenance: "not_in_input",
     confidence: 0.42,
   },
 ]
 
-const crmFields: SourceMapField[] = [
+const crmFields: DemoField[] = [
   {
     id: "company",
     label: "Company",
+    labelZh: "公司",
     value: "Brightline Labs",
     spans: locate(crmText, "Brightline Labs"),
     confidence: 0.94,
@@ -95,6 +136,7 @@ const crmFields: SourceMapField[] = [
   {
     id: "role",
     label: "Role",
+    labelZh: "职位",
     value: "Head of Operations",
     spans: locate(crmText, "Head of Operations"),
     confidence: 0.9,
@@ -102,6 +144,7 @@ const crmFields: SourceMapField[] = [
   {
     id: "budget",
     label: "Budget",
+    labelZh: "预算",
     value: "$48,000",
     spans: locate(crmText, "$48,000"),
     confidence: 0.86,
@@ -109,6 +152,7 @@ const crmFields: SourceMapField[] = [
   {
     id: "renewal",
     label: "Renewal date",
+    labelZh: "续约日期",
     value: "18 June 2026",
     spans: locate(crmText, "18 June 2026"),
     confidence: 0.93,
@@ -116,18 +160,22 @@ const crmFields: SourceMapField[] = [
   {
     id: "owner",
     label: "Account owner",
+    labelZh: "客户负责人",
     value: "Priya Shah",
     provenance: "lookup",
     lookupSource: "Looked up in CRM",
+    lookupSourceZh: "从 CRM 查询",
     confidence: 0.71,
   },
 ]
 
-function cloneFields(fields: readonly SourceMapField[]) {
+function cloneFields(fields: readonly DemoField[]) {
   return fields.map((field) => ({ ...field, reviewStatus: field.reviewStatus ?? "unreviewed" }))
 }
 
 export default function SourceMapExample() {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [scenario, setScenario] = useState<Scenario>("invoice")
   const sourceText = scenario === "invoice" ? invoiceText : crmText
   const seed = scenario === "invoice" ? invoiceFields : crmFields
@@ -135,14 +183,14 @@ export default function SourceMapExample() {
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(seed[0]?.id ?? null)
   const [streaming, setStreaming] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     setFields(cloneFields(seed))
     setSelectedFieldId(seed[0]?.id ?? null)
     setStreaming(false)
     setLoading(false)
-    setError(null)
+    setError(false)
   }, [scenario, seed])
 
   useEffect(() => {
@@ -164,25 +212,25 @@ export default function SourceMapExample() {
     <div style={{ display: "grid", gap: "var(--limo-space-3)" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--limo-space-2)", alignItems: "center" }}>
         <Segmented
-          aria-label="Extraction scenario"
+          aria-label={copy.scenario}
           value={scenario}
           onValueChange={(value) => setScenario(value as Scenario)}
           options={[
-            { value: "invoice", label: "Invoice" },
-            { value: "crm", label: "CRM email" },
+            { value: "invoice", label: copy.invoice },
+            { value: "crm", label: copy.crm },
           ]}
         />
         <Button
           size="sm"
           variant="secondary"
           onClick={() => {
-            setError(null)
+            setError(false)
             setLoading(false)
             setStreaming(true)
             setSelectedFieldId(null)
           }}
         >
-          Replay extraction
+          {copy.replay}
         </Button>
         <Button
           size="sm"
@@ -193,7 +241,7 @@ export default function SourceMapExample() {
             window.setTimeout(() => setLoading(false), 700)
           }}
         >
-          Show loading
+          {copy.showLoading}
         </Button>
         <Button
           size="sm"
@@ -201,24 +249,33 @@ export default function SourceMapExample() {
           onClick={() => {
             setLoading(false)
             setStreaming(false)
-            setError("The extractor timed out before returning fields.")
+            setError(true)
           }}
         >
-          Show error
+          {copy.showError}
         </Button>
       </div>
       <SourceMap
-        title={scenario === "invoice" ? "Invoice extraction" : "Lead enrichment"}
+        title={scenario === "invoice" ? copy.invoiceTitle : copy.crmTitle}
         sourceText={sourceText}
-        fields={fields}
+        fields={
+          locale === "zh-CN"
+            ? fields.map((field) => ({
+                ...field,
+                label: field.labelZh,
+                type: field.typeZh ?? field.type,
+                lookupSource: field.lookupSourceZh ?? field.lookupSource,
+              }))
+            : fields
+        }
         selectedFieldId={selectedFieldId}
         onSelectedFieldChange={setSelectedFieldId}
         streaming={streaming}
         onCancel={() => setStreaming(false)}
         loading={loading}
-        error={error}
+        error={error ? copy.timeout : undefined}
         onRetry={() => {
-          setError(null)
+          setError(false)
           setFields(cloneFields(seed))
         }}
         onVerify={(id) => setReview(id, "verified")}

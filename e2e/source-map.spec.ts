@@ -62,3 +62,45 @@ test("reviews extracted fields against source spans and stacks on a narrow viewp
     .analyze()
   expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
 })
+
+test("changes interface language during an edit without changing the literal source", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/?lang=en#/components/SourceMap")
+
+  const map = page.getByRole("region", { name: "Invoice extraction" })
+  const englishSource = map.getByRole("region", { name: "Source document" })
+  const literalSource = await englishSource.locator(".limo-source-map-text").textContent()
+  const amountMark = englishSource.getByRole("button", { name: "Source span for Total due: $5,994.00" })
+  await amountMark.focus()
+  await amountMark.press("Enter")
+  await expect(map.getByRole("button", { name: /^Total due/ })).toHaveAttribute("aria-pressed", "true")
+  await map.locator("[data-selected=true].limo-source-map-field").getByRole("button", { name: "Edit" }).click()
+  const draft = "$5,900.00"
+  await map.getByRole("textbox", { name: "Correct Total due" }).fill(draft)
+  await page.getByRole("combobox", { name: "Website language" }).selectOption("zh-CN")
+
+  const localizedMap = page.getByRole("region", { name: "发票字段提取" })
+  const localizedSource = localizedMap.getByRole("region", { name: "来源文档" })
+  const localizedFields = localizedMap.getByRole("group", { name: "提取字段" })
+  const total = localizedFields.getByRole("button", { name: /^应付金额/ })
+  await expect(total).toHaveAttribute("aria-pressed", "true")
+  await expect(localizedSource.getByRole("button", { name: "应付金额的来源片段：$5,994.00" })).toHaveAttribute(
+    "data-selected",
+    "true",
+  )
+  expect(await localizedSource.locator(".limo-source-map-text").textContent()).toBe(literalSource)
+  const localizedInput = localizedMap.getByRole("textbox", { name: "修正应付金额" })
+  await expect(localizedInput).toHaveValue(draft)
+  await localizedInput.press("Escape")
+  await expect(total).toBeFocused()
+  await expect(localizedMap.locator("ins")).toHaveCount(0)
+
+  await localizedMap.getByRole("button", { name: /^采购订单/ }).click()
+  await expect(localizedMap.getByText("来源中未找到", { exact: true })).toBeVisible()
+  await page.getByRole("radio", { name: "CRM 邮件" }).click()
+  const crm = page.getByRole("region", { name: "客户资料补全" })
+  await crm.getByRole("button", { name: /^客户负责人/ }).click()
+  await expect(crm.getByText("从 CRM 查询", { exact: true })).toBeVisible()
+  await expect(crm.getByText("来源中未找到", { exact: true })).toHaveCount(0)
+})

@@ -16,10 +16,17 @@ import { Button } from "../controls/actions.js"
 import { EmptyState } from "../controls/EmptyState.js"
 import { Input } from "../controls/fields.js"
 import { Alert, Badge, Skeleton, Spinner, type Tone } from "../controls/status.js"
+import { useLimoLocale } from "../locale.js"
+import { sourceMapMessages } from "./source-map-messages.js"
 
 export type SourceMapReviewStatus = "unreviewed" | "verified" | "flagged"
 export type SourceMapProvenance = "source" | "not_in_input" | "lookup"
 
+/**
+ * A half-open UTF-16 code-unit range `[start, end)` into the exact source
+ * string. Source segments are joined without separators. Include any intended
+ * separators in the segment text and convert byte or code-point offsets first.
+ */
 export interface SourceMapSpan {
   start: number
   end: number
@@ -78,12 +85,6 @@ interface SourceSlice {
   fieldIds: string[]
 }
 
-const reviewCopy: Record<SourceMapReviewStatus, string> = {
-  unreviewed: "Unreviewed",
-  verified: "Verified",
-  flagged: "Flagged",
-}
-
 const reviewTone: Record<SourceMapReviewStatus, Tone> = {
   unreviewed: "neutral",
   verified: "success",
@@ -98,6 +99,7 @@ export function flattenSourceText(sourceText: SourceMapSourceText): string {
 export function normalizeSpans(fields: readonly SourceMapField[], sourceLength: number): NormalizedSpan[] {
   const spans: NormalizedSpan[] = []
   for (const field of fields) {
+    if (field.provenance ? field.provenance !== "source" : field.lookupSource) continue
     for (const span of field.spans ?? []) {
       const start = Math.max(0, Math.min(sourceLength, Math.floor(span.start)))
       const end = Math.max(0, Math.min(sourceLength, Math.floor(span.end)))
@@ -203,28 +205,31 @@ function SourceMapSkeleton() {
   )
 }
 
-export function SourceMap({
-  sourceText,
-  fields,
-  selectedFieldId,
-  defaultSelectedFieldId = null,
-  onSelectedFieldChange,
-  onSelectField,
-  onVerify,
-  onFlag,
-  onCorrectField,
-  onRevertField,
-  streaming = false,
-  onCancel,
-  loading = false,
-  error,
-  onRetry,
-  emptyMessage = "No extracted fields yet.",
-  title = "Source map",
-  sourceLabel = "Source document",
-  fieldsLabel = "Extracted fields",
-  className,
-}: SourceMapProps) {
+export function SourceMap(props: SourceMapProps) {
+  const { locale } = useLimoLocale()
+  const copy = sourceMapMessages[locale]
+  const {
+    sourceText,
+    fields,
+    selectedFieldId,
+    defaultSelectedFieldId = null,
+    onSelectedFieldChange,
+    onSelectField,
+    onVerify,
+    onFlag,
+    onCorrectField,
+    onRevertField,
+    streaming = false,
+    onCancel,
+    loading = false,
+    error,
+    onRetry,
+    emptyMessage = copy.emptyMessage,
+    title = copy.title,
+    sourceLabel = copy.sourceLabel,
+    fieldsLabel = copy.fieldsLabel,
+    className,
+  } = props
   const reactId = useId()
   const titleId = reactId + "-title"
   const sourcePane = useRef<HTMLDivElement>(null)
@@ -243,11 +248,7 @@ export function SourceMap({
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState("")
-  const [revealedCount, setRevealedCount] = useState(() =>
-    streaming && !prefersReducedMotion(typeof window === "undefined" ? undefined : window)
-      ? 0
-      : fields.length,
-  )
+  const [revealedCount, setRevealedCount] = useState(0)
 
   const visibleFields = streaming && !reducedMotion ? fields.slice(0, revealedCount) : fields
   const selectedField = selectedId ? (fieldById.get(selectedId) ?? null) : null
@@ -264,7 +265,11 @@ export function SourceMap({
   )
 
   useEffect(() => {
-    if (!streaming || reducedMotion) {
+    if (!streaming) {
+      setRevealedCount(0)
+      return
+    }
+    if (reducedMotion) {
       setRevealedCount(fields.length)
       return
     }
@@ -321,7 +326,6 @@ export function SourceMap({
     else nextIndex = Math.max(0, Math.min(visibleFields.length - 1, index + direction))
     const next = visibleFields[nextIndex]
     if (!next) return
-    selectField(next.id)
     fieldButtons.current.get(next.id)?.focus()
   }
 
@@ -365,17 +369,17 @@ export function SourceMap({
           <h2 id={titleId}>{title}</h2>
           {fields.length > 0 && (
             <p className="limo-source-map-progress" role="status">
-              {verifiedCount + " of " + fields.length + " verified"}
+              {copy.progress(verifiedCount, fields.length)}
             </p>
           )}
         </div>
         {streaming && (
           <div className="limo-source-map-streaming">
-            <Spinner size={14} aria-label="Extracting fields" />
-            <span>Extracting fields…</span>
+            <Spinner size={14} aria-label={copy.extracting} />
+            <span>{copy.extractingStatus}</span>
             {onCancel && (
               <Button size="sm" variant="secondary" onClick={onCancel}>
-                Cancel
+                {copy.cancel}
               </Button>
             )}
           </div>
@@ -383,12 +387,12 @@ export function SourceMap({
       </header>
 
       {error && (
-        <Alert tone="danger" title="Could not load extracted fields">
+        <Alert tone="danger" title={copy.errorTitle}>
           <div className="limo-source-map-error">
             <div>{error}</div>
             {onRetry && (
               <Button size="sm" variant="secondary" onClick={onRetry}>
-                Retry
+                {copy.retry}
               </Button>
             )}
           </div>
@@ -397,11 +401,11 @@ export function SourceMap({
 
       {loading ? (
         <div role="status" className="limo-source-map-loading">
-          Loading source map…
+          {copy.loading}
           <SourceMapSkeleton />
         </div>
       ) : showEmpty ? (
-        <EmptyState title="Nothing to review" description={emptyMessage} headingLevel={3} />
+        <EmptyState title={copy.emptyTitle} description={emptyMessage} headingLevel={3} />
       ) : showWorkspace ? (
         <div className="limo-source-map-layout">
           <div className="limo-source-map-pane">
@@ -411,7 +415,7 @@ export function SourceMap({
                 ref={fieldPane}
                 className="limo-source-map-fields"
                 role="group"
-                aria-label={typeof fieldsLabel === "string" ? fieldsLabel : "Extracted fields"}
+                aria-label={typeof fieldsLabel === "string" ? fieldsLabel : copy.fieldsLabel}
               >
                 {visibleFields.map((field) => {
                   const provenance = provenanceOf(field, spans)
@@ -456,11 +460,11 @@ export function SourceMap({
                           {corrected ? (
                             <>
                               <del>
-                                <span className="limo-visually-hidden">Original value </span>
+                                <span className="limo-visually-hidden">{copy.originalValue}</span>
                                 {field.value}
                               </del>
                               <ins>
-                                <span className="limo-visually-hidden"> corrected to </span>
+                                <span className="limo-visually-hidden">{copy.correctedTo}</span>
                                 {field.correctedValue}
                               </ins>
                             </>
@@ -472,12 +476,12 @@ export function SourceMap({
                           {field.confidence != null && (
                             <Badge tone="accent">{confidenceLabel(field.confidence)}</Badge>
                           )}
-                          <Badge tone={reviewTone[review]}>{reviewCopy[review]}</Badge>
-                          {missing && <Badge tone="warning">Not in input</Badge>}
+                          <Badge tone={reviewTone[review]}>{copy.review[review]}</Badge>
+                          {missing && <Badge tone="warning">{copy.missing}</Badge>}
                           {provenance === "lookup" && (
-                            <Badge tone="accent">{field.lookupSource ?? "Looked up"}</Badge>
+                            <Badge tone="accent">{field.lookupSource ?? copy.lookup}</Badge>
                           )}
-                          {missing && <span className="limo-source-map-missing">No source span found</span>}
+                          {missing && <span className="limo-source-map-missing">{copy.noSpan}</span>}
                         </span>
                       </button>
                       {editing ? (
@@ -490,7 +494,7 @@ export function SourceMap({
                         >
                           <Input
                             ref={editInput}
-                            aria-label={"Correct " + field.label}
+                            aria-label={copy.correct(field.label)}
                             value={draft}
                             onChange={(event) => setDraft(event.currentTarget.value)}
                             onKeyDown={(event) => {
@@ -501,7 +505,7 @@ export function SourceMap({
                             }}
                           />
                           <Button size="sm" type="submit">
-                            Save
+                            {copy.save}
                           </Button>
                           <Button
                             size="sm"
@@ -509,7 +513,7 @@ export function SourceMap({
                             type="button"
                             onClick={() => cancelEdit(field.id)}
                           >
-                            Cancel
+                            {copy.cancel}
                           </Button>
                         </form>
                       ) : (
@@ -521,7 +525,7 @@ export function SourceMap({
                               aria-pressed={review === "verified"}
                               onClick={() => onVerify(field.id)}
                             >
-                              Verify
+                              {copy.verify}
                             </Button>
                           )}
                           {onFlag && (
@@ -531,17 +535,17 @@ export function SourceMap({
                               aria-pressed={review === "flagged"}
                               onClick={() => onFlag(field.id)}
                             >
-                              Flag
+                              {copy.flag}
                             </Button>
                           )}
                           {onCorrectField && (
                             <Button size="sm" variant="ghost" onClick={() => startEdit(field)}>
-                              Edit
+                              {copy.edit}
                             </Button>
                           )}
                           {corrected && onRevertField && (
                             <Button size="sm" variant="ghost" onClick={() => onRevertField(field.id)}>
-                              Revert
+                              {copy.revert}
                             </Button>
                           )}
                         </div>
@@ -551,7 +555,7 @@ export function SourceMap({
                 })}
                 {streaming && visibleFields.length < fields.length && (
                   <p className="limo-source-map-pending" role="status">
-                    Waiting for the next field…
+                    {copy.waiting}
                   </p>
                 )}
               </div>
@@ -565,11 +569,11 @@ export function SourceMap({
               className="limo-source-map-source"
               tabIndex={0}
               role="region"
-              aria-label={typeof sourceLabel === "string" ? sourceLabel : "Source document"}
+              aria-label={typeof sourceLabel === "string" ? sourceLabel : copy.sourceLabel}
             >
               {selectedField && provenanceOf(selectedField, spans) === "not_in_input" && (
                 <p className="limo-source-map-unmapped" role="status">
-                  {selectedField.label} has no source span. No source span found.
+                  {copy.unmapped(selectedField.label)}
                 </p>
               )}
               {source ? (
@@ -608,7 +612,7 @@ export function SourceMap({
                         tabIndex={0}
                         role="button"
                         aria-pressed={selected}
-                        aria-label={"Source span for " + labels + ": " + slice.text}
+                        aria-label={copy.span(labels, slice.text)}
                         onClick={() => activateSlice(slice.fieldIds)}
                         onKeyDown={(event) => {
                           if (event.key === "Enter" || event.key === " ") {
@@ -629,7 +633,7 @@ export function SourceMap({
                   })}
                 </p>
               ) : (
-                <p className="limo-source-map-empty-source">No source text provided.</p>
+                <p className="limo-source-map-empty-source">{copy.emptySource}</p>
               )}
             </div>
           </div>

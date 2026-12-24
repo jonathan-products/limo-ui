@@ -1,5 +1,8 @@
-import { render, screen, within } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { hydrateRoot, type Root } from "react-dom/client"
+import { renderToString } from "react-dom/server"
+import { LimoLocaleProvider } from "../src/locale"
 import { expect, it, vi } from "vitest"
 import {
   SourceMap,
@@ -86,6 +89,70 @@ it("flattens structured source segments and slices overlapping spans", () => {
   ])
   const slices = sliceSource("Hello world", spans)
   expect(slices.some((slice) => slice.fieldIds.includes("a") && slice.fieldIds.includes("b"))).toBe(true)
+})
+
+it("keeps missing and lookup values out of source highlights even if stale spans are supplied", async () => {
+  const user = userEvent.setup()
+  const span = { start: 0, end: 4 }
+  const fields: SourceMapField[] = [
+    { id: "source", label: "Matched", value: "Text", spans: [span] },
+    { id: "missing", label: "Missing", value: "Text", spans: [span], provenance: "not_in_input" },
+    { id: "lookup", label: "Lookup", value: "Text", spans: [span], lookupSource: "From CRM" },
+  ]
+  render(<SourceMap sourceText="Text" fields={fields} />)
+  const sourcePane = screen.getByRole("region", { name: "Source document" })
+  const mark = within(sourcePane).getByRole("button", { name: "Source span for Matched: Text" })
+  await user.click(mark)
+  expect(fieldOption(/^Matched/)).toHaveAttribute("aria-pressed", "true")
+  await user.click(fieldOption(/^Missing/))
+  expect(screen.getByText("Not in input")).toBeInTheDocument()
+  expect(mark).not.toHaveAttribute("data-selected")
+  await user.click(fieldOption(/^Lookup/))
+  expect(screen.getByText("From CRM")).toBeInTheDocument()
+  expect(mark).not.toHaveAttribute("data-selected")
+  expect(within(sourcePane).queryByRole("status")).toBeNull()
+})
+
+it("uses half-open UTF-16 ranges into the exact joined source and preserves an edit through locale changes", async () => {
+  const user = userEvent.setup()
+  const sourceText = [{ text: "🧾账单：" }, "¥120"]
+  const spanFields: SourceMapField[] = [
+    { id: "total", label: "应付金额", value: "¥120", spans: [{ start: 5, end: 9 }] },
+    { id: "code-point-offset", label: "错误偏移", value: "¥120", spans: [{ start: 4, end: 8 }] },
+  ]
+  const onCorrectField = vi.fn()
+  const subject = <SourceMap fields={spanFields} sourceText={sourceText} onCorrectField={onCorrectField} />
+  const { rerender } = render(<LimoLocaleProvider locale="en">{subject}</LimoLocaleProvider>)
+
+  await user.click(fieldOption(/^错误偏移/))
+  const sourcePane = screen.getByRole("region", { name: "Source document" })
+  const selectedText = () =>
+    within(sourcePane).getAllByRole("button")
+      .filter((mark) => mark.getAttribute("data-selected") === "true")
+      .map((mark) => mark.textContent)
+      .join("")
+  expect(selectedText()).toBe("：¥12")
+  await user.click(screen.getByRole("button", { name: "Source span for 应付金额: 0" }))
+  expect(fieldOption(/^应付金额/)).toHaveAttribute("aria-pressed", "true")
+  expect(sourcePane.textContent).toBe("🧾账单：¥120")
+  expect(selectedText()).toBe("¥120")
+
+  const field = fieldOption(/^应付金额/).parentElement!
+  await user.click(within(field).getByRole("button", { name: "Edit" }))
+  const input = screen.getByRole("textbox", { name: "Correct 应付金额" })
+  await user.clear(input)
+  await user.type(input, "¥123 内部复核")
+  rerender(<LimoLocaleProvider locale="zh-CN">{subject}</LimoLocaleProvider>)
+
+  expect(screen.getByRole("region", { name: "来源文档" })).toHaveTextContent("🧾账单：¥120")
+  const localizedFields = screen.getByRole("group", { name: "提取字段" })
+  expect(within(localizedFields).getByRole("button", { name: /^应付金额/ })).toHaveAttribute("aria-pressed", "true")
+  expect(screen.getByRole("button", { name: "应付金额的来源片段：0" })).toHaveAttribute("data-selected", "true")
+  const localizedInput = screen.getByRole("textbox", { name: "修正应付金额" })
+  expect(localizedInput).toHaveValue("¥123 内部复核")
+  expect(onCorrectField).not.toHaveBeenCalled()
+  await user.type(localizedInput, "{enter}")
+  expect(onCorrectField).toHaveBeenCalledExactlyOnceWith("total", "¥123 内部复核")
 })
 
 it("selects a field and highlights every linked source span", async () => {
@@ -215,9 +282,20 @@ it("records a correction, restores it on revert, and cancels an edit with Escape
 
 it("moves between fields with the keyboard", async () => {
   const user = userEvent.setup()
-  render(<SourceMap sourceText={source} fields={fields} />)
+  const onSelectField = vi.fn()
+  const onSelectedFieldChange = vi.fn()
+  render(
+    <SourceMap
+      sourceText={source}
+      fields={fields}
+      onSelectField={onSelectField}
+      onSelectedFieldChange={onSelectedFieldChange}
+    />,
+  )
   const vendor = fieldOption(/^Vendor/)
-  vendor.focus()
+  act(() => vendor.focus())
+  onSelectField.mockClear()
+  onSelectedFieldChange.mockClear()
   await user.keyboard("{ArrowDown}")
   expect(fieldOption(/^Invoice #/)).toHaveFocus()
   expect(fieldOption(/^Invoice #/)).toHaveAttribute("aria-pressed", "true")
@@ -227,6 +305,8 @@ it("moves between fields with the keyboard", async () => {
   expect(fieldOption(/^Vendor/)).toHaveFocus()
   await user.keyboard("{ArrowUp}")
   expect(fieldOption(/^Vendor/)).toHaveFocus()
+  expect(onSelectField.mock.calls).toEqual([["invoice"], ["owner"], ["vendor"]])
+  expect(onSelectedFieldChange.mock.calls).toEqual([["invoice"], ["owner"], ["vendor"]])
 })
 
 it("shows loading, empty, error and retry states", async () => {
@@ -257,6 +337,52 @@ it("reveals streamed fields and supports cancel", async () => {
   expect(await screen.findByRole("button", { name: /^Vendor/ })).toBeVisible()
   await user.click(screen.getByRole("button", { name: "Cancel" }))
   expect(onCancel).toHaveBeenCalledOnce()
+})
+
+it("restarts progressive reveal when an existing map starts another extraction", async () => {
+  const view = <SourceMap sourceText={source} fields={fields} />
+  const { rerender } = render(view)
+  expect(fieldOption(/^Account owner/)).toBeVisible()
+
+  const streamingView = <SourceMap sourceText={source} fields={fields} streaming />
+  rerender(streamingView)
+  expect(screen.queryByRole("button", { name: /^Vendor/ })).toBeNull()
+  expect(await screen.findByRole("button", { name: /^Vendor/ })).toBeVisible()
+  expect(screen.queryByRole("button", { name: /^Account owner/ })).toBeNull()
+  rerender(view)
+  expect(fieldOption(/^Account owner/)).toBeVisible()
+})
+
+it("hydrates streamed fields without dropping the server markup under reduced motion", async () => {
+  const view = <SourceMap sourceText={source} fields={fields} streaming />
+  const container = document.createElement("div")
+  document.body.append(container)
+  const onRecoverableError = vi.fn()
+  const original = window.matchMedia
+  let root: Root | undefined
+  try {
+    const matchMedia = vi.fn().mockReturnValue({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    window.matchMedia = matchMedia
+    container.innerHTML = renderToString(view)
+    matchMedia.mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    await act(async () => {
+      root = hydrateRoot(container, view, { onRecoverableError })
+    })
+    expect(fieldOption(/^Account owner/)).toBeVisible()
+    expect(onRecoverableError).not.toHaveBeenCalled()
+  } finally {
+    await act(async () => root?.unmount())
+    container.remove()
+    window.matchMedia = original
+  }
 })
 
 it("shows every streamed field immediately when reduced motion is preferred", () => {
