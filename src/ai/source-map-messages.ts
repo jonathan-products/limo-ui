@@ -26,9 +26,13 @@ const en = {
   retry: "Retry",
   save: "Save",
   verify: "Verify",
+  verifyField: (label: string) => `Verify ${label}`,
   flag: "Flag",
+  flagField: (label: string) => `Flag ${label}`,
   edit: "Edit",
+  editField: (label: string) => `Edit ${label}`,
   revert: "Revert",
+  revertField: (label: string) => `Revert ${label}`,
 }
 
 export const sourceMapMessages = {
@@ -59,8 +63,12 @@ export const sourceMapMessages = {
     retry: "重试",
     save: "保存",
     verify: "核验",
+    verifyField: (label) => `核验${label}`,
     flag: "标记",
+    flagField: (label) => `标记${label}`,
     edit: "编辑",
+    editField: (label) => `编辑${label}`,
     revert: "撤销修正",
+    revertField: (label) => `撤销修正${label}`,
   },
 } satisfies Record<LimoLocale, typeof en>

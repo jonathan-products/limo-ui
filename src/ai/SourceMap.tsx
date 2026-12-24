@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,6 +19,8 @@ import { Input } from "../controls/fields.js"
 import { Alert, Badge, Skeleton, Spinner, type Tone } from "../controls/status.js"
 import { useLimoLocale } from "../locale.js"
 import { sourceMapMessages } from "./source-map-messages.js"
+
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
 export type SourceMapReviewStatus = "unreviewed" | "verified" | "flagged"
 export type SourceMapProvenance = "source" | "not_in_input" | "lookup"
@@ -51,6 +54,10 @@ export type SourceMapSourceText = string | readonly SourceMapSourceSegment[]
 
 export interface SourceMapProps {
   sourceText: SourceMapSourceText
+  /** Stable identity of the reviewed document. Change it when switching documents, even if text is identical.
+   * Supply a stable key while source text streams; without one, text changes discard an active draft
+   * and are treated as a new document when locating the selected field. */
+  documentKey?: string
   fields: readonly SourceMapField[]
   selectedFieldId?: string | null
   defaultSelectedFieldId?: string | null
@@ -101,10 +108,9 @@ export function normalizeSpans(fields: readonly SourceMapField[], sourceLength: 
   for (const field of fields) {
     if (field.provenance ? field.provenance !== "source" : field.lookupSource) continue
     for (const span of field.spans ?? []) {
-      if (!Number.isFinite(span.start) || !Number.isFinite(span.end)) continue
-      const start = Math.max(0, Math.min(sourceLength, Math.floor(span.start)))
-      const end = Math.max(0, Math.min(sourceLength, Math.floor(span.end)))
-      if (end > start) spans.push({ start, end, fieldId: field.id })
+      const { start, end } = span
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end > sourceLength || end <= start) continue
+      spans.push({ start, end, fieldId: field.id })
     }
   }
   return spans
@@ -211,6 +217,7 @@ export function SourceMap(props: SourceMapProps) {
   const copy = sourceMapMessages[locale]
   const {
     sourceText,
+    documentKey,
     fields,
     selectedFieldId,
     defaultSelectedFieldId = null,
@@ -233,38 +240,91 @@ export function SourceMap(props: SourceMapProps) {
   } = props
   const reactId = useId()
   const titleId = reactId + "-title"
+  const root = useRef<HTMLElement>(null)
   const sourcePane = useRef<HTMLDivElement>(null)
   const fieldPane = useRef<HTMLDivElement>(null)
   const fieldButtons = useRef(new Map<string, HTMLButtonElement>())
   const pointerSelection = useRef<{ id: string; focused: boolean } | null>(null)
   const spanNodes = useRef(new Map<string, HTMLElement>())
   const editInput = useRef<HTMLInputElement>(null)
+  const cancelControl = useRef<HTMLButtonElement>(null)
+  const retryControl = useRef<HTMLButtonElement>(null)
   const reducedMotion = usePrefersReducedMotion()
   const source = useMemo(() => flattenSourceText(sourceText), [sourceText])
-  const spans = useMemo(() => normalizeSpans(fields, source.length), [fields, source.length])
-  const slices = useMemo(() => sliceSource(source, spans), [source, spans])
   const fieldById = useMemo(() => new Map(fields.map((field) => [field.id, field])), [fields])
 
   const [uncontrolledSelected, setUncontrolledSelected] = useState<string | null>(defaultSelectedFieldId)
   const selectedId = selectedFieldId === undefined ? uncontrolledSelected : selectedFieldId
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [editIdentity, setEditIdentity] = useState<{ document: string; id: string; value: string; correctedValue?: string } | null>(null)
   const [draft, setDraft] = useState("")
   const [revealedCount, setRevealedCount] = useState(0)
 
   const visibleFields = streaming && !reducedMotion ? fields.slice(0, revealedCount) : fields
-  const selectedField = selectedId ? (fieldById.get(selectedId) ?? null) : null
+  const spans = useMemo(() => normalizeSpans(visibleFields, source.length), [visibleFields, source.length])
+  const slices = useMemo(() => sliceSource(source, spans), [source, spans])
+  const documentIdentity = documentKey === undefined ? `text:${source}` : `key:${documentKey}`
+  const editedField = editingId ? fieldById.get(editingId) : undefined
+  const validEdit = Boolean(onCorrectField && editIdentity && editedField && editIdentity.id === editingId && editIdentity.document === documentIdentity && editIdentity.value === editedField.value && editIdentity.correctedValue === editedField.correctedValue)
+  const sourceActivation = useRef<{ id: string; document: string } | null>(null)
+  const pendingSourceFocus = useRef<{ document: string; start: number } | null>(null)
+  const pendingControlFocus = useRef<{ fieldId: string | null } | null>(null)
+  const lastLocatedDocument = useRef(documentIdentity)
+  const selectedSpanKey = spans.filter((span) => span.fieldId === selectedId).map((span) => `${span.start}:${span.end}`).join("|")
+  const selectedField = selectedId ? (visibleFields.find((field) => field.id === selectedId) ?? null) : null
   const highlightId = hoveredId ?? selectedId
   const verifiedCount = fields.filter((field) => reviewStatusOf(field) === "verified").length
 
   const selectField = useCallback(
-    (id: string | null) => {
+    (id: string | null, fromSource = false) => {
+      // A source activation can synchronously update a controlled host even
+      // when touch leaves focus elsewhere. Keep that origin only through this
+      // turn; a later unrelated update must not inherit a rejected activation.
+      // A focused source mark remains identifiable for asynchronous acceptance.
+      const activation = fromSource && id
+        ? { id, document: documentIdentity }
+        : null
+      sourceActivation.current = activation
+      if (!fromSource && id && id === selectedId) {
+        scrollNodeIntoPane(sourcePane.current, spanNodes.current.get(id) ?? null, reducedMotion || prefersReducedMotion(window))
+      }
       if (selectedFieldId === undefined) setUncontrolledSelected(id)
       onSelectedFieldChange?.(id)
       if (id) onSelectField?.(id)
+      if (activation) queueMicrotask(() => {
+        if (sourceActivation.current === activation) sourceActivation.current = null
+      })
     },
-    [onSelectField, onSelectedFieldChange, selectedFieldId],
+    [documentIdentity, onSelectField, onSelectedFieldChange, reducedMotion, selectedFieldId, selectedId],
   )
+
+  useClientLayoutEffect(() => {
+    const pending = pendingSourceFocus.current
+    pendingSourceFocus.current = null
+    const pane = sourcePane.current
+    if (!pending || pending.document !== documentIdentity || !pane) return
+    const doc = pane.ownerDocument
+    // Restore only if removal of the focused mark left focus on the body.
+    // A deliberate move to another control must always win.
+    if (doc.activeElement !== doc.body) return
+    const marks = Array.from(pane.querySelectorAll<HTMLElement>('mark[role="button"][data-start][data-end]'))
+    const replacement = marks.find((mark) => Number(mark.dataset.start) <= pending.start && pending.start < Number(mark.dataset.end))
+    ;(replacement ?? pane).focus({ preventScroll: true })
+  })
+
+  useClientLayoutEffect(() => {
+    const pending = pendingControlFocus.current
+    pendingControlFocus.current = null
+    const container = root.current
+    if (!pending || !container || container.ownerDocument.activeElement !== container.ownerDocument.body) return
+    const destination = (pending.fieldId && fieldButtons.current.get(pending.fieldId)) || container
+    destination.focus({ preventScroll: true })
+  })
+
+  function rememberRemovedFocus(node: HTMLElement | null, fieldId: string | null) {
+    if (node && node.ownerDocument.activeElement === node) pendingControlFocus.current = { fieldId }
+  }
 
   useEffect(() => {
     if (!streaming) {
@@ -278,21 +338,39 @@ export function SourceMap(props: SourceMapProps) {
     setRevealedCount((count) => Math.min(count, fields.length))
   }, [fields.length, reducedMotion, streaming])
 
+  const revealPending = revealedCount < fields.length
   useEffect(() => {
     if (!streaming || reducedMotion) return
-    if (revealedCount >= fields.length) return
+    if (!revealPending) return
     const timer = window.setTimeout(() => setRevealedCount((count) => count + 1), 280)
     return () => window.clearTimeout(timer)
-  }, [fields.length, reducedMotion, revealedCount, streaming])
+  }, [reducedMotion, revealedCount, revealPending, streaming])
 
-  useEffect(() => {
+  useClientLayoutEffect(() => {
+    const documentChanged = lastLocatedDocument.current !== documentIdentity
+    lastLocatedDocument.current = documentIdentity
     if (!selectedId) return
     const reduced = reducedMotion || prefersReducedMotion(window)
-    const firstSpan = spanNodes.current.get(selectedId)
-    scrollNodeIntoPane(sourcePane.current, firstSpan ?? null, reduced)
+    const active = sourcePane.current?.ownerDocument.activeElement
+    const activeMark = active && sourcePane.current?.contains(active) && active.matches('mark[role="button"][data-start][data-end]') ? active as HTMLElement : null
+    const focusedSelectedSpan = activeMark && spans.some((span) => span.fieldId === selectedId && span.start < Number(activeMark.dataset.end) && span.end > Number(activeMark.dataset.start))
+    const fromSource = !documentChanged && (focusedSelectedSpan || (sourceActivation.current?.id === selectedId && sourceActivation.current.document === documentIdentity))
+    sourceActivation.current = null
+    if (!fromSource) {
+      const firstSpan = spanNodes.current.get(selectedId)
+      scrollNodeIntoPane(sourcePane.current, firstSpan ?? null, reduced)
+    }
     const fieldNode = fieldButtons.current.get(selectedId) ?? null
     scrollNodeIntoPane(fieldPane.current, fieldNode, reduced)
-  }, [reducedMotion, selectedId, visibleFields.length])
+  }, [reducedMotion, selectedId, visibleFields.length, documentIdentity, selectedSpanKey, loading])
+
+  useEffect(() => {
+    if (editingId && !validEdit) {
+      setEditingId(null)
+      setEditIdentity(null)
+      setDraft("")
+    }
+  }, [editingId, validEdit])
 
   useEffect(() => {
     if (editingId) editInput.current?.focus()
@@ -300,21 +378,25 @@ export function SourceMap(props: SourceMapProps) {
 
   function startEdit(field: SourceMapField) {
     selectField(field.id)
+    setEditIdentity({ document: documentIdentity, id: field.id, value: field.value, correctedValue: field.correctedValue })
     setEditingId(field.id)
     setDraft(displayValue(field))
   }
 
   function cancelEdit(fieldId: string) {
     setEditingId(null)
+    setEditIdentity(null)
     setDraft("")
     queueMicrotask(() => fieldButtons.current.get(fieldId)?.focus())
   }
 
   function saveEdit(fieldId: string) {
+    if (!validEdit || editingId !== fieldId) return
     const next = draft.trim()
     if (!next) return
     onCorrectField?.(fieldId, next)
     setEditingId(null)
+    setEditIdentity(null)
     setDraft("")
     queueMicrotask(() => fieldButtons.current.get(fieldId)?.focus())
   }
@@ -351,20 +433,22 @@ export function SourceMap(props: SourceMapProps) {
     if (!fieldIds.length) return
     if (selectedId && fieldIds.includes(selectedId) && fieldIds.length > 1) {
       const index = fieldIds.indexOf(selectedId)
-      selectField(fieldIds[(index + 1) % fieldIds.length]!)
+      selectField(fieldIds[(index + 1) % fieldIds.length]!, true)
       return
     }
-    selectField(fieldIds[0]!)
+    selectField(fieldIds[0]!, true)
   }
 
   const showWorkspace = !loading && (visibleFields.length > 0 || Boolean(source) || streaming)
-  const showEmpty = !loading && !error && !streaming && fields.length === 0
+  const showEmpty = !loading && !error && !streaming && fields.length === 0 && !source
 
   return (
     <section
+      ref={root}
       className={clsx("limo-source-map", className)}
       aria-labelledby={titleId}
       aria-busy={loading || streaming || undefined}
+      tabIndex={-1}
     >
       <header className="limo-source-map-header">
         <div>
@@ -380,7 +464,10 @@ export function SourceMap(props: SourceMapProps) {
             <Spinner size={14} aria-label={copy.extracting} />
             <span>{copy.extractingStatus}</span>
             {onCancel && (
-              <Button size="sm" variant="secondary" onClick={onCancel}>
+              <Button size="sm" variant="secondary" onClick={onCancel} ref={(node) => {
+                if (!node) rememberRemovedFocus(cancelControl.current, null)
+                cancelControl.current = node
+              }}>
                 {copy.cancel}
               </Button>
             )}
@@ -393,7 +480,10 @@ export function SourceMap(props: SourceMapProps) {
           <div className="limo-source-map-error">
             <div>{error}</div>
             {onRetry && (
-              <Button size="sm" variant="secondary" onClick={onRetry}>
+              <Button size="sm" variant="secondary" onClick={onRetry} ref={(node) => {
+                if (!node) rememberRemovedFocus(retryControl.current, null)
+                retryControl.current = node
+              }}>
                 {copy.retry}
               </Button>
             )}
@@ -419,12 +509,15 @@ export function SourceMap(props: SourceMapProps) {
                 role="group"
                 aria-label={typeof fieldsLabel === "string" ? fieldsLabel : copy.fieldsLabel}
               >
+                {visibleFields.length === 0 && !streaming && (
+                  <div className="limo-source-map-pending">{emptyMessage}</div>
+                )}
                 {visibleFields.map((field) => {
                   const provenance = provenanceOf(field, spans)
                   const review = reviewStatusOf(field)
                   const selected = field.id === selectedId
                   const hovered = field.id === hoveredId
-                  const editing = field.id === editingId
+                  const editing = field.id === editingId && validEdit
                   const corrected = field.correctedValue != null && field.correctedValue !== field.value
                   const missing = provenance === "not_in_input"
                   return (
@@ -506,7 +599,10 @@ export function SourceMap(props: SourceMapProps) {
                       {editing ? (
                         <div className="limo-source-map-edit">
                           <Input
-                            ref={editInput}
+                            ref={(node) => {
+                              if (!node) rememberRemovedFocus(editInput.current, field.id)
+                              editInput.current = node
+                            }}
                             aria-label={copy.correct(field.label)}
                             value={draft}
                             onChange={(event) => setDraft(event.currentTarget.value)}
@@ -539,6 +635,7 @@ export function SourceMap(props: SourceMapProps) {
                             <Button
                               size="sm"
                               variant={review === "verified" ? "secondary" : "ghost"}
+                              aria-label={copy.verifyField(field.label)}
                               aria-pressed={review === "verified"}
                               onClick={() => onVerify(field.id)}
                             >
@@ -549,6 +646,7 @@ export function SourceMap(props: SourceMapProps) {
                             <Button
                               size="sm"
                               variant={review === "flagged" ? "secondary" : "ghost"}
+                              aria-label={copy.flagField(field.label)}
                               aria-pressed={review === "flagged"}
                               onClick={() => onFlag(field.id)}
                             >
@@ -556,7 +654,7 @@ export function SourceMap(props: SourceMapProps) {
                             </Button>
                           )}
                           {onCorrectField && (
-                            <Button size="sm" variant="ghost" onClick={() => startEdit(field)}>
+                            <Button size="sm" variant="ghost" aria-label={copy.editField(field.label)} onClick={() => startEdit(field)}>
                               {copy.edit}
                             </Button>
                           )}
@@ -564,6 +662,7 @@ export function SourceMap(props: SourceMapProps) {
                             <Button
                               size="sm"
                               variant="ghost"
+                              aria-label={copy.revertField(field.label)}
                               onClick={(event) => {
                                 const button = event.currentTarget
                                 if (button === button.ownerDocument.activeElement) {
@@ -597,6 +696,9 @@ export function SourceMap(props: SourceMapProps) {
               tabIndex={0}
               role="region"
               aria-label={typeof sourceLabel === "string" ? sourceLabel : copy.sourceLabel}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) sourceActivation.current = null
+              }}
             >
               {selectedField && provenanceOf(selectedField, spans) === "not_in_input" && (
                 <p className="limo-source-map-unmapped" role="status">
@@ -616,10 +718,15 @@ export function SourceMap(props: SourceMapProps) {
                     const active = Boolean(highlightId && slice.fieldIds.includes(highlightId))
                     const selected = Boolean(selectedId && slice.fieldIds.includes(selectedId))
                     const firstId = slice.fieldIds[0]!
+                    let boundMark: HTMLElement | null = null
                     return (
                       <mark
                         key={slice.start + ":" + slice.end}
                         ref={(node) => {
+                          if (!node && boundMark && boundMark.ownerDocument.activeElement === boundMark) {
+                            pendingSourceFocus.current = { document: documentIdentity, start: slice.start }
+                          }
+                          boundMark = node
                           for (const id of slice.fieldIds) {
                             if (node && !spanNodes.current.has(id)) spanNodes.current.set(id, node)
                           }
@@ -635,6 +742,7 @@ export function SourceMap(props: SourceMapProps) {
                         data-end={slice.end}
                         data-active={active || undefined}
                         data-selected={selected || undefined}
+                        data-hovered={Boolean(hoveredId && slice.fieldIds.includes(hoveredId)) || undefined}
                         data-fields={slice.fieldIds.join(" ")}
                         tabIndex={0}
                         role="button"

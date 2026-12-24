@@ -118,6 +118,13 @@
   background: color-mix(in srgb, var(--limo-accent) 8%, var(--limo-surface));
 }
 
+.limo-source-map-field[data-selected] {
+  outline-style: solid;
+  outline-width: 2px;
+  outline-color: var(--limo-accent);
+  outline-offset: -2px;
+}
+
 .limo-source-map-field[data-review="verified"] {
   box-shadow: inset 3px 0 0 var(--limo-success);
 }
@@ -224,6 +231,11 @@
   box-shadow: inset 0 -2px 0 var(--limo-accent);
 }
 
+.limo-source-map-text mark[data-selected][data-hovered] {
+  background: color-mix(in srgb, var(--limo-accent) 28%, var(--limo-surface));
+  box-shadow: inset 0 -2px 0 var(--limo-accent), inset 0 0 0 1px var(--limo-accent);
+}
+
 .limo-source-map-skel-line,
 .limo-source-map-skel-block {
   display: block;
@@ -251,11 +263,41 @@
 }
 
 @media (forced-colors: active) {
-  .limo-source-map-field[data-selected],
+  .limo-source-map-field[data-selected] {
+    outline: 2px solid Highlight;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .limo-source-map-field[data-selected] .limo-source-map-field-main,
+  .limo-source-map-text mark,
+  .limo-source-map-text mark[data-active],
+  .limo-source-map-text mark[data-selected],
+  .limo-source-map-text mark[data-selected][data-hovered] {
+    background: Canvas;
+    color: CanvasText;
+  }
+
   .limo-source-map-text mark[data-selected] {
     outline: 2px solid Highlight;
-    background: Highlight;
-    color: HighlightText;
+    text-decoration: underline solid Highlight;
+    text-decoration-thickness: 2px;
+  }
+
+  .limo-source-map-text mark[data-hovered]:not([data-selected]) {
+    outline: 2px dashed Highlight;
+  }
+
+  .limo-source-map-text mark[data-selected][data-hovered] {
+    outline-style: dashed;
+  }
+
+  .limo-source-map-field-main:focus-visible,
+  .limo-source-map-text mark:focus-visible,
+  .limo-source-map-text mark[data-selected][data-hovered]:focus-visible,
+  .limo-source-map-text mark[data-hovered]:not([data-selected]):focus-visible {
+    outline: 2px dotted CanvasText;
+    outline-offset: 3px;
   }
 
   .limo-source-map-field[data-review="verified"],

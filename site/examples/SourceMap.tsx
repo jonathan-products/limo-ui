@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import {
   Button,
@@ -29,6 +29,9 @@ const messages = {
     showLoading: "Show loading",
     showError: "Show error",
     timeout: "The extractor timed out before returning fields.",
+    extracting: "Extracting fields…",
+    waiting: "Waiting for the next field…",
+    cancel: "Cancel",
   },
   "zh-CN": {
     scenario: "提取场景",
@@ -40,6 +43,9 @@ const messages = {
     showLoading: "展示加载状态",
     showError: "展示错误状态",
     timeout: "提取超时，未返回字段。",
+    extracting: "正在提取字段…",
+    waiting: "正在等待下一个字段…",
+    cancel: "取消",
   },
 } satisfies Record<LimoLocale, Record<string, string>>
 
@@ -182,13 +188,18 @@ export default function SourceMapExample() {
   const [fields, setFields] = useState(() => cloneFields(seed))
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(seed[0]?.id ?? null)
   const [streaming, setStreaming] = useState(false)
+  const [replayId, setReplayId] = useState(0)
+  // Null means the initial complete fixture; a number is the received prefix.
+  const [receivedCount, setReceivedCount] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
+  const replayButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     setFields(cloneFields(seed))
     setSelectedFieldId(seed[0]?.id ?? null)
     setStreaming(false)
+    setReceivedCount(null)
     setLoading(false)
     setError(false)
   }, [scenario, seed])
@@ -196,9 +207,18 @@ export default function SourceMapExample() {
   useEffect(() => {
     if (!streaming) return
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    const timer = window.setTimeout(() => setStreaming(false), reduced ? 0 : fields.length * 280 + 80)
+    if (reduced) {
+      setReceivedCount(null)
+      setStreaming(false)
+      return
+    }
+    const next = Math.min((receivedCount ?? 0) + 1, fields.length)
+    const timer = window.setTimeout(() => {
+      setReceivedCount(next)
+      if (next >= fields.length) setStreaming(false)
+    }, 280)
     return () => window.clearTimeout(timer)
-  }, [fields.length, streaming])
+  }, [fields.length, receivedCount, replayId, streaming])
 
   function updateField(id: string, patch: Partial<SourceMapField>) {
     setFields((current) => current.map((field) => (field.id === id ? { ...field, ...patch } : field)))
@@ -223,9 +243,12 @@ export default function SourceMapExample() {
         <Button
           size="sm"
           variant="secondary"
+          ref={replayButton}
           onClick={() => {
             setError(false)
             setLoading(false)
+            setReceivedCount(0)
+            setReplayId((id) => id + 1)
             setStreaming(true)
             setSelectedFieldId(null)
           }}
@@ -255,28 +278,41 @@ export default function SourceMapExample() {
           {copy.showError}
         </Button>
       </div>
+      {streaming && (
+        <div className="limo-source-map-streaming">
+          <span role="status">{copy.extracting}</span>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setStreaming(false)
+              replayButton.current?.focus()
+            }}
+          >
+            {copy.cancel}
+          </Button>
+        </div>
+      )}
       <SourceMap
         title={scenario === "invoice" ? copy.invoiceTitle : copy.crmTitle}
         sourceText={sourceText}
+        emptyMessage={streaming ? copy.waiting : undefined}
         fields={
           locale === "zh-CN"
-            ? fields.map((field) => ({
+            ? fields.slice(0, receivedCount ?? fields.length).map((field) => ({
                 ...field,
                 label: field.labelZh,
                 type: field.typeZh ?? field.type,
                 lookupSource: field.lookupSourceZh ?? field.lookupSource,
               }))
-            : fields
+            : fields.slice(0, receivedCount ?? fields.length)
         }
         selectedFieldId={selectedFieldId}
         onSelectedFieldChange={setSelectedFieldId}
-        streaming={streaming}
-        onCancel={() => setStreaming(false)}
         loading={loading}
         error={error ? copy.timeout : undefined}
         onRetry={() => {
           setError(false)
-          setFields(cloneFields(seed))
         }}
         onVerify={(id) => setReview(id, "verified")}
         onFlag={(id) => setReview(id, "flagged")}

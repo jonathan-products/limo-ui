@@ -1,5 +1,126 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
+
+async function renderedContrast(locator: Locator) {
+  return locator.evaluate((element) => {
+    const document = element.ownerDocument
+    const probe = document.createElement("span")
+    probe.style.cssText = "position:fixed;visibility:hidden;color:CanvasText;background-color:Canvas"
+    document.body.append(probe)
+    const probeStyle = getComputedStyle(probe)
+    const canvasColor = probeStyle.backgroundColor
+    const canvasText = probeStyle.color
+    probe.remove()
+    const parse = (value: string) => {
+      if (value === "transparent") return [0, 0, 0, 0]
+      const values = value.match(/[\d.]+/g)?.map(Number)
+      if (!values || values.length < 3) throw new Error(`Unsupported computed color: ${value}`)
+      return [values[0]!, values[1]!, values[2]!, values[3] ?? 1]
+    }
+    const canvas = parse(canvasColor)
+    let background = canvas.slice(0, 3)
+    const layers: number[][] = []
+    for (let node: Element | null = element; node; node = node.parentElement) {
+      layers.push(parse(getComputedStyle(node).backgroundColor))
+    }
+    for (const layer of layers.reverse()) {
+      const alpha = layer[3]!
+      background = background.map((channel, index) => layer[index]! * alpha + channel * (1 - alpha))
+    }
+    const foreground = parse(getComputedStyle(element).color).slice(0, 3)
+    const luminance = (rgb: number[]) => rgb.map((channel) => {
+      const value = channel / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0)
+    const a = luminance(foreground), b = luminance(background)
+    return {
+      foreground: foreground.map(Math.round), background: background.map(Math.round),
+      canvas: canvas.slice(0, 3), canvasText: parse(canvasText).slice(0, 3),
+      ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+    }
+  })
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`keeps selected fields and hovered source readable in ${colorScheme} forced colors`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active", colorScheme, reducedMotion: "reduce" })
+    await page.goto("/?lang=en#/components/SourceMap")
+    expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true)
+    const map = page.getByRole("region", { name: "Invoice extraction" })
+    const row = map.locator(".limo-source-map-field").filter({ hasText: "Vendor" })
+    const vendor = row.getByRole("button", { name: /^Vendor/ })
+    await expect(vendor).toHaveAttribute("aria-pressed", "true")
+    for (const target of [row.locator(".limo-source-map-field-label"), row.locator(".limo-source-map-field-value")]) {
+      const actual = await renderedContrast(target)
+      expect(actual.ratio).toBeGreaterThanOrEqual(4.5)
+      expect(actual.foreground).toEqual(actual.canvasText)
+      expect(actual.background).toEqual(actual.canvas)
+    }
+    const selectedMark = map.getByRole("button", { name: /Source span for Vendor/ }).first()
+    await vendor.hover()
+    await expect(selectedMark).toHaveAttribute("data-hovered", "true")
+    const selected = await renderedContrast(selectedMark)
+    expect(selected.ratio).toBeGreaterThanOrEqual(4.5)
+    expect(selected.foreground).toEqual(selected.canvasText)
+    expect(selected.background).toEqual(selected.canvas)
+    const otherMark = map.getByRole("button", { name: /Source span for Invoice #/ })
+    await otherMark.hover()
+    await expect(otherMark).toHaveAttribute("data-hovered", "true")
+    const hovered = await renderedContrast(otherMark)
+    expect(hovered.ratio).toBeGreaterThanOrEqual(4.5)
+    expect(hovered.foreground).toEqual(hovered.canvasText)
+    expect(hovered.background).toEqual(hovered.canvas)
+    await vendor.focus()
+    await expect(vendor).toBeFocused()
+    expect(await vendor.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe("none")
+    expect(await row.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe("none")
+    await row.getByRole("button", { name: "Verify Vendor", exact: true }).click()
+    await expect(row).toHaveAttribute("data-review", "verified")
+    expect(await row.evaluate((element) => parseFloat(getComputedStyle(element).borderInlineStartWidth))).toBeGreaterThanOrEqual(3)
+  })
+}
+
+test("distinguishes hover from selection on the selected source span", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/?lang=en#/components/SourceMap")
+  const map = page.getByRole("region", { name: "Invoice extraction" })
+  const vendor = map.getByRole("button", { name: /^Vendor/ })
+  const mark = map.getByRole("button", { name: /Source span for Vendor/ }).first()
+  await expect(vendor).toHaveAttribute("aria-pressed", "true")
+  await expect(mark).toHaveAttribute("data-selected", "true")
+  const visualState = () => mark.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return { background: style.backgroundColor, shadow: style.boxShadow, outline: style.outlineStyle }
+  })
+  const selected = await visualState()
+  await vendor.hover()
+  await expect.poll(visualState).not.toEqual(selected)
+  await expect(mark).toHaveAttribute("data-selected", "true")
+  await map.getByRole("heading", { name: "Invoice extraction" }).hover()
+  await expect.poll(visualState).toEqual(selected)
+})
+
+test("distinguishes a selected field from another hovered field and retains review markers", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/?lang=en#/components/SourceMap")
+  const map = page.getByRole("region", { name: "Invoice extraction" })
+  const selected = map.locator(".limo-source-map-field").filter({ hasText: "Vendor" })
+  const hovered = map.locator(".limo-source-map-field").filter({ hasText: "Invoice #" })
+  await selected.getByRole("button", { name: "Verify Vendor", exact: true }).click()
+  await hovered.getByRole("button", { name: "Flag Invoice #", exact: true }).click()
+  await map.getByRole("heading", { name: "Invoice extraction" }).hover()
+  const selectedShadow = await selected.evaluate((element) => getComputedStyle(element).boxShadow)
+  const flaggedShadow = await hovered.evaluate((element) => getComputedStyle(element).boxShadow)
+  expect(selectedShadow).toContain("inset")
+  expect(flaggedShadow).toContain("inset")
+  await hovered.getByRole("button", { name: /^Invoice #/ }).hover()
+  await expect(selected).toHaveAttribute("data-selected", "true")
+  await expect(hovered).toHaveAttribute("data-hovered", "true")
+  expect(await selected.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid")
+  expect(await hovered.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe("solid")
+  expect(await selected.evaluate((element) => getComputedStyle(element).boxShadow)).toBe(selectedShadow)
+  expect(await hovered.evaluate((element) => getComputedStyle(element).boxShadow)).toBe(flaggedShadow)
+})
 
 test("reviews extracted fields against source spans and stacks on a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
@@ -29,12 +150,12 @@ test("reviews extracted fields against source spans and stacks on a narrow viewp
   await expect(map.getByRole("status").filter({ hasText: /no source span/i })).toBeVisible()
 
   const total = map.locator(".limo-source-map-field").filter({ hasText: "Total due" })
-  await total.getByRole("button", { name: "Verify" }).click()
+  await total.getByRole("button", { name: "Verify Total due", exact: true }).click()
   await expect(map.getByText(/1 of 5 verified/)).toBeVisible()
   await map
     .locator(".limo-source-map-field")
     .filter({ hasText: "Payment terms" })
-    .getByRole("button", { name: "Flag" })
+    .getByRole("button", { name: "Flag Payment terms", exact: true })
     .click()
   await expect(map.getByText("Flagged")).toBeVisible()
 
@@ -75,7 +196,7 @@ test("changes interface language during an edit without changing the literal sou
   await amountMark.focus()
   await amountMark.press("Enter")
   await expect(map.getByRole("button", { name: /^Total due/ })).toHaveAttribute("aria-pressed", "true")
-  await map.locator("[data-selected=true].limo-source-map-field").getByRole("button", { name: "Edit" }).click()
+  await map.locator("[data-selected=true].limo-source-map-field").getByRole("button", { name: "Edit Total due", exact: true }).click()
   const draft = "$5,900.00"
   await map.getByRole("textbox", { name: "Correct Total due" }).fill(draft)
   await page.getByRole("combobox", { name: "Website language" }).selectOption("zh-CN")
@@ -129,7 +250,7 @@ test("corrects a field without submitting a surrounding form and restores focus 
   const host = page.getByRole("form", { name: "Host invoice review" })
   const row = map.locator(".limo-source-map-field").filter({ hasText: "Total due" })
   const select = row.getByRole("button", { name: /^Total due/ })
-  await row.getByRole("button", { name: "Edit" }).click()
+  await row.getByRole("button", { name: "Edit Total due", exact: true }).click()
   const input = row.getByRole("textbox", { name: "Correct Total due" })
   await input.fill("$5,900.00")
   await input.press("Enter")
@@ -137,12 +258,12 @@ test("corrects a field without submitting a surrounding form and restores focus 
   await expect(host).toHaveAttribute("data-submissions", "0")
   await expect(select).toBeFocused()
 
-  await row.getByRole("button", { name: "Revert" }).focus()
+  await row.getByRole("button", { name: "Revert Total due", exact: true }).focus()
   await page.keyboard.press("Enter")
   await expect(row.locator("ins")).toHaveCount(0)
   await expect(select).toBeFocused()
 
-  await row.getByRole("button", { name: "Edit" }).click()
+  await row.getByRole("button", { name: "Edit Total due", exact: true }).click()
   await input.fill("$5,800.00")
   await input.dispatchEvent("keydown", { key: "Enter", isComposing: true })
   await input.dispatchEvent("keydown", { key: "Escape", isComposing: true })
