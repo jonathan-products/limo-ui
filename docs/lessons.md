@@ -32,3 +32,99 @@ See [the browser test](../e2e/tree-view.spec.ts).
 covers selectable endpoints with a disabled day between them. Check the
 calendar, Apply button, error message and submitted value against the same
 calendar-day rule. See [the regression cases](../tests/date-range-picker.test.tsx).
+
+## Constrain the featured gallery without clipping its content
+
+Trigger: a 320 × 740 touch viewport with reduced motion and a stable scrollbar
+slot. In [#106](https://github.com/jonathan-products/limo-ui/pull/106), Orca,
+Dify, Airtable and Slack exceeded the existing 130 px card limit on Linux.
+[Home gallery regressions](../e2e/home-cases.spec.ts) cover a further 15 px
+narrowing, both languages and themes, text overflow and the final keyboard
+focus target. Keep the slot and the limit; do not hide text to pass the test.
+
+## Check actions and contrast during the interaction
+
+In [#105](https://github.com/jonathan-products/limo-ui/pull/105), a short
+phone viewport clipped Airtable actions; the original PostHog theme-switch
+first frame also fell to 1.03:1 contrast despite acceptable settled colors.
+[Airtable's short-phone test](../site/cases/airtable/airtable.spec.ts) checks
+both actions and focus at 320 × 640 and 320 × 480. The
+[PostHog transition test](../site/cases/posthog/posthog.spec.ts) samples the
+actual color transitions and requires 4.5:1. Test interruption and reduced
+motion separately; delays or relaxed thresholds would not fix the transient.
+
+## Keep release evidence tied to the same candidate
+
+For case releases such as [#105](https://github.com/jonathan-products/limo-ui/pull/105),
+missing suites or mixed job revisions could otherwise masquerade as a green
+release. [The CI harness](../tests/ci.rb) runs the real workflow loops with
+omitted, duplicated and failing suites and exercises missing, skipped,
+cancelled and mismatched candidate outputs. The final gate and its source SHA
+are evidence of CI, not evidence of a successful Pages deployment or a public
+interaction. Check those separately.
+
+## Static language links need a visitor journey
+
+The bilingual guide generator from [#100](https://github.com/jonathan-products/limo-ui/pull/100)
+has [static output checks](../tests/seo.test.mjs) for reciprocal canonical and
+hreflang links, sitemap membership and Chinese demo hrefs. These string checks
+alone do not prove that every guide-to-app route preserves the selected locale.
+The separate SEO work owns the known static-to-SPA link correction and must add
+a browser journey for both locales; do not claim this is already covered by the
+static test or that Search Console submission means indexing.
+
+## Preserve work and evidence across transitions
+
+Case work such as [#92](https://github.com/jonathan-products/limo-ui/pull/92)
+and [#104](https://github.com/jonathan-products/limo-ui/pull/104) makes state
+retention an acceptance requirement: stopping, navigating, changing language or
+rolling back should not erase unrelated completed output, user drafts or the
+original task context. These are covered behaviors, not a claim that each one
+was a historical production failure. Exercise the actual journey and check both
+what changed and what must remain:
+
+- [Stack AI](../site/cases/stack-ai/stack-ai.spec.ts): stop after completed
+  outputs and ensure later steps do not advance.
+- [ChatGPT](../site/cases/chatgpt/chatgpt.spec.ts): switch mid-stream without
+  detaching the stopped reply and tool evidence from their conversation; switch
+  language while keeping the selected conversation, draft and code.
+- [Cursor](../site/cases/cursor/cursor.spec.ts): stop with manual text intact
+  and reject a stale patch; keep both decisions and the header visible in a
+  compact translated review.
+- [Notion](../site/cases/notion/notion.spec.ts): keep threads with their blocks,
+  protect drafts and restore checkpoints. [Case shell](../e2e/case-shell.spec.ts)
+  checks that returning to the directory restores keyboard position.
+
+## Separate transport failure from write outcome
+
+In the cloud work around [#90](https://github.com/jonathan-products/limo-ui/pull/90)
+and [#91](https://github.com/jonathan-products/limo-ui/pull/91), a 503 left a
+write outcome uncertain and the browser download encountered a policy 403.
+Follow the read-back and bounded-retry procedure in
+[maintenance](maintenance.md#ambiguous-writes-and-network-policy); a denied
+download is not a passed Playwright run. Record the browser and version used.
+
+## Separate port conflicts from missed animation observations
+
+[Pages run 51392934030](https://github.com/jonathan-products/limo-ui/actions/runs/51392934030)
+reported a case-server bind failure on port 54924, and independently a
+PixelReveal intermediate-frame assertion timed out. The process occupying the
+port and the reason for the missed sample were not identified. In the local
+Linux diagnostic environment 54924 is inside its 32768–60999 ephemeral range;
+this is a possible collision mechanism, not proof of the CI occupant.
+[The case-port preflight](../scripts/check-ci-ports.mjs) checks actual runner
+range and attempts a non-destructive bind; [its tests](../tests/ci-ports.test.mjs)
+exercise invalid, duplicate, ephemeral and occupied ports. Its probes are not
+reservations and cannot eliminate later bind races.
+
+[PixelReveal's browser regression](../e2e/pixel-reveal.spec.ts) records real
+canvas pixels after a callback paints a frame, rather than requiring a later
+cross-process poll to land within that frame. Both images must still contain
+between 1 and 24 matching sampled pixels during their respective transitions;
+the final image, accessibility and stable geometry remain checked. A missed
+short-lived frame is a plausible explanation for the timeout, not a confirmed
+root cause. Verify with the Playwright-pinned browser and retain evidence.
+The production Pages run at main `b50d002e` succeeded on attempt 2 after one
+bounded rerun of failed jobs; retain attempt 1's failures in the record. This
+production result is distinct from candidate CI and does not establish either
+failure's unique cause; if the retry fails, return to diagnosis and repair.

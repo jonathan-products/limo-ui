@@ -1,3 +1,5 @@
+import { copy } from "./copy"
+
 // Fictional field notes. Imports may override these swatches with validated six-digit colors.
 export const palettes = [
   {
@@ -23,7 +25,7 @@ export const palettes = [
   {
     title: "Twilight poster series",
     prompt: "Make a twilight concert poster feel more intimate.",
-    match: /night|twilight|purple|concert|dark|夜|紫/i,
+    match: /night|twilight|purple|concert|dark|夜|紫|暮色/i,
     name: "Twilight",
     notes: "Violet shadows on the stage curtains and a pool of light at the microphone.",
     advice:
@@ -33,7 +35,7 @@ export const palettes = [
   {
     title: "Apricot jam packaging",
     prompt: "Pick summer orchard colors for a fruit label.",
-    match: /warm|summer|fruit|orange|apricot|sun|暖|橙/i,
+    match: /warm|summer|fruit|orange|apricot|sun|暖|橙|果园|杏/i,
     name: "Orchard",
     notes: "Ripe apricots resting on folded cream paper with a few leaves still attached.",
     advice:
@@ -88,9 +90,21 @@ export async function readPalette(file: File): Promise<PaletteFile> {
   return { name: file.name, values: Array.from(new Set(matches)).slice(0, 5) }
 }
 
+export function matchPalette(prompt: string) {
+  // Recognize the localized canned suggestions before broader keyword matching.
+  return (
+    palettes.find((item) => prompt === item.prompt || prompt === copy("zh-CN", item.prompt)) ??
+    palettes.find((item) => item.match.test(prompt))
+  )
+}
+
 export function buildReply(prompt: string, format: Format, revision: number, file?: PaletteFile) {
-  const match = palettes.find((item) => item.match.test(prompt))
-  const index = Array.from(prompt).reduce((sum, c) => sum + c.charCodeAt(0), 0) % palettes.length
+  const match = matchPalette(prompt)
+  const canonical =
+    prompt === copy("zh-CN", "Build a palette from these colors.")
+      ? "Build a palette from these colors."
+      : prompt
+  const index = Array.from(canonical).reduce((sum, c) => sum + c.charCodeAt(0), 0) % palettes.length
   const palette = match ?? palettes[index]
   // A single supplied swatch is the accent. A full set follows the displayed role order.
   const imported =

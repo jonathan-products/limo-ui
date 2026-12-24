@@ -9,7 +9,7 @@ export default defineConfig({
     setupFiles: ["tests/setup.ts"],
     include: ["site/cases/codex/*.test.{ts,tsx}"],
     coverage: {
-      include: ["site/cases/codex/{model,CodexCase,Review,Agent}.{ts,tsx}"],
+      include: ["site/cases/codex/{model,CodexCase,Review,Agent,copy}.{ts,tsx}"],
       reportsDirectory: "coverage/codex",
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
     },

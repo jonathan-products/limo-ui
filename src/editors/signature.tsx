@@ -3,7 +3,30 @@
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useRef, useState, type PointerEvent } from "react"
 import { Button } from "../controls/actions.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { Field, Input } from "../controls/fields.js"
+
+const en = {
+  label: "Signature pad",
+  draw: "Draw signature",
+  type: "Type signature",
+  name: "Signature name",
+  area: "Drawing area",
+  undo: "Undo stroke",
+  clear: "Clear signature",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    label: "签名板",
+    draw: "手写签名",
+    type: "输入签名",
+    name: "签名姓名",
+    area: "书写区域",
+    undo: "撤销笔画",
+    clear: "清除签名",
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 export interface SignaturePoint {
   x: number
@@ -35,12 +58,14 @@ export interface SignaturePadProps {
 }
 
 export function SignaturePad({
-  label = "Signature pad",
+  label,
   value,
   defaultValue = empty,
   onValueChange,
   disabled,
 }: SignaturePadProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [local, setLocal] = useState(defaultValue)
   const [preview, setPreview] = useState<SignatureStroke>([])
   const active = useRef<{ pointerId: number; stroke: SignatureStroke } | null>(null)
@@ -65,7 +90,7 @@ export function SignaturePad({
 
   const filled = signature.mode === "drawn" ? Boolean(signature.strokes.length) : Boolean(signature.name)
   const editor = (
-    <div className="limo-editor-stack" role="group" aria-label={label}>
+    <div className="limo-editor-stack" role="group" aria-label={label ?? copy.label}>
       <div className="limo-editor-actions">
         <Button
           size="sm"
@@ -76,7 +101,7 @@ export function SignaturePad({
             if (signature.mode !== "drawn") update(empty)
           }}
         >
-          Draw signature
+          {copy.draw}
         </Button>
         <Button
           size="sm"
@@ -87,11 +112,11 @@ export function SignaturePad({
             if (signature.mode !== "typed") update({ mode: "typed", name: "" })
           }}
         >
-          Type signature
+          {copy.type}
         </Button>
       </div>
       {signature.mode === "typed" ? (
-        <Field label="Signature name">
+        <Field label={copy.name}>
           <Input
             value={signature.name}
             disabled={disabled}
@@ -101,7 +126,7 @@ export function SignaturePad({
       ) : (
         <svg
           role="img"
-          aria-label="Drawing area"
+          aria-label={copy.area}
           className="limo-signature-surface"
           viewBox="0 0 300 100"
           preserveAspectRatio="none"
@@ -145,7 +170,7 @@ export function SignaturePad({
             disabled={disabled || !filled}
             onClick={() => update({ mode: "drawn", strokes: signature.strokes.slice(0, -1) })}
           >
-            Undo stroke
+            {copy.undo}
           </Button>
         )}
         <Button
@@ -154,7 +179,7 @@ export function SignaturePad({
           disabled={disabled || !filled}
           onClick={() => update(signature.mode === "drawn" ? empty : { mode: "typed", name: "" })}
         >
-          Clear signature
+          {copy.clear}
         </Button>
       </div>
     </div>

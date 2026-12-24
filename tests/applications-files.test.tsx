@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, it, vi } from "vitest"
+import { LimoLocaleProvider } from "../src/locale"
 import {
   CodeBlock,
   DiffViewer,
@@ -255,4 +256,147 @@ it("previews audio and handles missing or invalid media", () => {
   expect(container.querySelector("video")).toHaveAttribute("controls")
   rerender(<FilePreview file={{ type: "image", name: "Bad URL", src: "http://[" }} />)
   expect(screen.getByRole("status")).toHaveTextContent("Preview unavailable")
+})
+
+it("localizes code copy and diff chrome without changing source or caller labels", async () => {
+  const user = userEvent.setup()
+  const source = 'const text = "Changes";'
+  const onCopy = vi.fn(async () => {})
+  const { rerender } = render(
+    <LimoLocaleProvider locale="zh-CN">
+      <CodeBlock code={source} language="TypeScript" filename="title.ts" onCopy={onCopy} />
+      <DiffViewer before="Old" after="New" />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByLabelText("TypeScript 代码")).toHaveTextContent(source)
+  expect(screen.getByText("title.ts")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "复制代码" }))
+  expect(onCopy).toHaveBeenCalledWith(source)
+  expect(await screen.findByText("已复制")).toBeVisible()
+  const diff = screen.getByRole("region", { name: "更改" })
+  expect(within(diff).getByRole("columnheader", { name: "原行号" })).toBeVisible()
+  expect(within(diff).getByText("Old", { selector: "code" })).toBeVisible()
+  expect(within(diff).getByText("New", { selector: "code" })).toBeVisible()
+  expect(within(diff).getByText("新增：")).toBeInTheDocument()
+  expect(within(diff).getByText("删除：")).toBeInTheDocument()
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <CodeBlock code={source} copyLabel="Custom copy" />
+      <DiffViewer before="" after="" label="Custom diff" emptyMessage="Custom empty state" />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("button", { name: "Custom copy" })).toBeVisible()
+  expect(screen.getByText("Custom empty state")).toBeVisible()
+  expect(screen.getByRole("region", { name: "Custom diff" })).toBeVisible()
+})
+
+it("keeps inline edit drafts and host validation strings during a locale switch", async () => {
+  const user = userEvent.setup()
+  const validate = (value: string) => (value === "Invalid" ? "Host validation text" : undefined)
+  const { rerender } = render(
+    <LimoLocaleProvider locale="zh-CN">
+      <InlineEdit label="Name" validate={validate} />
+    </LimoLocaleProvider>,
+  )
+  await user.click(screen.getByRole("button", { name: "编辑 Name" }))
+  const input = screen.getByRole("textbox", { name: "Name" })
+  await user.keyboard("{Enter}")
+  expect(screen.getByRole("alert")).toHaveTextContent("请输入内容。")
+  rerender(
+    <LimoLocaleProvider locale="en">
+      <InlineEdit label="Name" validate={validate} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("alert")).toHaveTextContent("Enter a value.")
+  await user.type(input, "Invalid{Enter}")
+  expect(screen.getByRole("alert")).toHaveTextContent("Host validation text")
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <InlineEdit label="Name" validate={validate} />
+    </LimoLocaleProvider>,
+  )
+  expect(input).toHaveValue("Invalid")
+  expect(screen.getByRole("alert")).toHaveTextContent("Host validation text")
+  expect(screen.getByRole("button", { name: "保存" })).toBeVisible()
+  expect(screen.getByRole("button", { name: "取消" })).toBeVisible()
+})
+
+it("localizes file controls and paused log presentation without changing the raw snapshot", async () => {
+  const user = userEvent.setup()
+  const initial = {
+    id: "one",
+    level: "warning" as const,
+    time: "09:00",
+    message: "Raw warning",
+    searchAliases: ["原始警告"],
+  }
+  const next = { id: "two", level: "warning" as const, time: "09:01", message: "New warning" }
+  const opened = vi.fn()
+  function View({ chinese, added }: { chinese: boolean; added: boolean }) {
+    return (
+      <LimoLocaleProvider locale={chinese ? "zh-CN" : "en"}>
+        <FileBrowser
+          label="Drive"
+          items={[
+            {
+              id: "folder",
+              kind: "folder",
+              name: chinese ? "文档" : "Documents",
+              children: [{ id: "file", kind: "file", name: "Raw.txt" }],
+            },
+          ]}
+          onFileOpen={opened}
+        />
+        <LogExplorer
+          label="Logs"
+          entries={added ? [initial, next] : [initial]}
+          renderMessage={(entry) => (chinese && entry.id === "one" ? "原始警告" : entry.message)}
+        />
+      </LimoLocaleProvider>
+    )
+  }
+  const { rerender } = render(<View chinese={false} added={false} />)
+  await user.click(screen.getByRole("button", { name: "Documents" }))
+  const raw = screen.getByRole("button", { name: "Raw.txt" })
+  await user.selectOptions(screen.getByRole("combobox", { name: "Level" }), "warning")
+  await user.click(screen.getByRole("button", { name: "Pause" }))
+  await user.type(screen.getByRole("searchbox", { name: "Search logs" }), "Raw warning")
+  rerender(<View chinese added />)
+  expect(screen.getByRole("navigation", { name: "文件夹路径" })).toHaveTextContent("文档")
+  expect(raw).toBe(screen.getByRole("button", { name: "Raw.txt" }))
+  expect(raw).toHaveAccessibleDescription("文件")
+  await user.click(raw)
+  expect(opened).toHaveBeenCalledWith({ id: "file", kind: "file", name: "Raw.txt" })
+  expect(screen.getByRole("combobox", { name: "级别" })).toHaveValue("warning")
+  expect(screen.getByRole("searchbox", { name: "搜索日志" })).toHaveValue("Raw warning")
+  expect(screen.getByRole("button", { name: "继续" })).toBeVisible()
+  expect(screen.getByText("原始警告")).toBeVisible()
+  await user.clear(screen.getByRole("searchbox", { name: "搜索日志" }))
+  expect(screen.queryByText("New warning")).not.toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "继续" }))
+  expect(screen.getByText("New warning")).toBeVisible()
+  expect(initial.message).toBe("Raw warning")
+})
+
+it("follows a controlled value until the first edit and never saves a stale translation", async () => {
+  const user = userEvent.setup()
+  const save = vi.fn()
+  const view = (value: string) => <InlineEdit label="Name" value={value} onSave={save} />
+  const { rerender } = render(view("灯塔"))
+  await user.click(screen.getByRole("button", { name: "Edit Name" }))
+  const input = screen.getByRole("textbox", { name: "Name" })
+  rerender(view("Lighthouse"))
+  expect(input).toHaveValue("Lighthouse")
+  await user.keyboard("{Enter}")
+  expect(save).not.toHaveBeenCalled()
+  await user.click(screen.getByRole("button", { name: "Edit Name" }))
+  const draft = screen.getByRole("textbox", { name: "Name" })
+  await user.clear(draft)
+  rerender(view("灯塔"))
+  expect(draft).toHaveValue("")
+  await user.type(draft, "Atlas")
+  rerender(view("Lighthouse"))
+  expect(draft).toHaveValue("Atlas")
+  await user.keyboard("{Enter}")
+  expect(save).toHaveBeenCalledExactlyOnceWith("Atlas")
 })

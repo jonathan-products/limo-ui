@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { clsx } from "clsx"
 import { CalendarDays } from "lucide-react"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
@@ -8,6 +10,12 @@ import { Input, type InputProps } from "../controls/fields.js"
 import { Popover } from "../overlays/anchored.js"
 import { Calendar, type CalendarProps } from "../workflows/Calendar.js"
 import { Combobox, type ComboboxProps } from "./selection.js"
+
+const en = { clear: "Clear selection", choose: "Choose a date", separator: ", " }
+const copy = {
+  en,
+  "zh-CN": { clear: "清除选择", choose: "选择日期", separator: "，" },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 type CalendarSettings = Omit<CalendarProps, "value" | "defaultValue" | "onValueChange" | "className">
 
@@ -30,7 +38,7 @@ function DateControl({
   label,
   text,
   placeholder,
-  clearLabel = "Clear selection",
+  clearLabel,
   isDisabled,
   className,
   children,
@@ -47,6 +55,8 @@ function DateControl({
   onClear: () => void
   closeState: [boolean, (open: boolean) => void]
 }) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = closeState
   useEffect(() => {
@@ -64,7 +74,7 @@ function DateControl({
             variant="secondary"
             className="limo-date-trigger"
             disabled={isDisabled}
-            aria-label={label + ", " + (text ?? placeholder)}
+            aria-label={label + m.separator + (text ?? placeholder)}
           >
             <CalendarDays size={16} aria-hidden="true" />
             <span>{text ?? placeholder}</span>
@@ -86,7 +96,7 @@ function DateControl({
               setOpen(false)
             }}
           >
-            {clearLabel}
+            {clearLabel ?? m.clear}
           </Button>
         )}
       </Popover>
@@ -109,7 +119,7 @@ function localDateValue(date: Date | undefined) {
 
 export function DatePicker({
   label,
-  placeholder = "Choose a date",
+  placeholder,
   value,
   defaultValue,
   onValueChange,
@@ -119,10 +129,15 @@ export function DatePicker({
   clearLabel,
   ...calendar
 }: DatePickerProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const [local, setLocal] = useState(defaultValue)
   const closeState = useState(false)
   const selected = usableDate(value === undefined ? local : value)
-  const format = new Intl.DateTimeFormat(calendar.locale?.code, { dateStyle: "medium" })
+  const format = new Intl.DateTimeFormat(
+    calendar.locale?.code ?? (locale === "zh-CN" ? "zh-CN" : undefined),
+    { dateStyle: "medium" },
+  )
   function select(date: Date | undefined) {
     if (isDisabled) return
     if (value === undefined) setLocal(date)
@@ -134,7 +149,7 @@ export function DatePicker({
       <DateControl
         label={label}
         text={selected && format.format(selected)}
-        placeholder={placeholder}
+        placeholder={placeholder ?? m.choose}
         clearLabel={clearLabel}
         isDisabled={isDisabled}
         className={className}

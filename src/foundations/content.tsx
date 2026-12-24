@@ -1,6 +1,7 @@
 "use client"
 
 import { clsx } from "clsx"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import qrcode from "qrcode-generator"
 import { useMemo, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react"
 import { Button, type ButtonProps, type ControlSize } from "../controls/actions.js"
@@ -17,18 +18,29 @@ export interface AvatarGroupProps extends ComponentPropsWithoutRef<"div"> {
   size?: ControlSize
   label?: string
 }
+const avatarGroupMessages = {
+  en: { people: "People", more: (names: string[]) => `${names.length} more: ${names.join(", ")}` },
+  "zh-CN": { people: "人员", more: (names: string[]) => `另有 ${names.length} 人：${names.join("、")}` },
+} satisfies Record<LimoLocale, { people: string; more: (names: string[]) => string }>
+
 export function AvatarGroup({
   avatars,
   max = 4,
   size = "md",
-  label = "People",
+  label,
   className,
   ...props
 }: AvatarGroupProps) {
+  const { locale } = useLimoLocale()
   const limit = Number.isFinite(max) ? Math.max(0, Math.trunc(max)) : 4
   const overflow = avatars.slice(limit)
   return (
-    <div {...props} role="group" aria-label={label} className={clsx("limo-avatar-group", className)}>
+    <div
+      {...props}
+      role="group"
+      aria-label={label ?? avatarGroupMessages[locale].people}
+      className={clsx("limo-avatar-group", className)}
+    >
       {avatars.slice(0, limit).map(({ name, fallback, src }, index) => (
         <Avatar key={index} src={src} fallback={fallback} alt={name} size={size} />
       ))}
@@ -36,7 +48,7 @@ export function AvatarGroup({
         <Avatar
           size={size}
           fallback={`+${overflow.length}`}
-          alt={`${overflow.length} more: ${overflow.map(({ name }) => name).join(", ")}`}
+          alt={avatarGroupMessages[locale].more(overflow.map(({ name }) => name))}
         />
       )}
     </div>
@@ -67,6 +79,11 @@ export function InlineCode({ className, ...props }: ComponentPropsWithoutRef<"co
   return <code {...props} className={clsx("limo-inline-code", className)} />
 }
 
+const copyButtonLabels = {
+  en: { copy: "Copy", copied: "Copied", failed: "Copy failed" },
+  "zh-CN": { copy: "复制", copied: "已复制", failed: "复制失败" },
+} satisfies Record<LimoLocale, { copy: string; copied: string; failed: string }>
+
 export interface CopyButtonProps extends Omit<ButtonProps, "onClick" | "loading"> {
   text: string
   copy?: (text: string) => Promise<void>
@@ -76,12 +93,14 @@ export interface CopyButtonProps extends Omit<ButtonProps, "onClick" | "loading"
 export function CopyButton({
   text,
   copy,
-  children = "Copy",
-  copiedLabel = "Copied",
-  errorLabel = "Copy failed",
+  children,
+  copiedLabel,
+  errorLabel,
   variant = "secondary",
   ...props
 }: CopyButtonProps) {
+  const { locale } = useLimoLocale()
+  const labels = copyButtonLabels[locale]
   const busy = useRef(false)
   const [state, setState] = useState<"idle" | "pending" | "copied" | "error">("idle")
   async function write() {
@@ -100,9 +119,19 @@ export function CopyButton({
   return (
     <span className="limo-copy-action">
       <Button {...props} variant={variant} loading={state === "pending"} onClick={write}>
-        {children}
+        {children === undefined ? labels.copy : children}
       </Button>
-      <LiveRegion>{state === "copied" ? copiedLabel : state === "error" ? errorLabel : ""}</LiveRegion>
+      <LiveRegion>
+        {state === "copied"
+          ? copiedLabel === undefined
+            ? labels.copied
+            : copiedLabel
+          : state === "error"
+            ? errorLabel === undefined
+              ? labels.failed
+              : errorLabel
+            : ""}
+      </LiveRegion>
     </span>
   )
 }
@@ -185,6 +214,11 @@ export function LiveRegion({ priority = "polite", visuallyHidden, className, ...
 
 export { NumericTicker, type NumericTickerProps } from "./NumericTicker.js"
 
+const qrCopy = {
+  en: { label: "QR code", unavailable: "QR code unavailable" },
+  "zh-CN": { label: "二维码", unavailable: "二维码不可用" },
+} satisfies Record<LimoLocale, { label: string; unavailable: string }>
+
 export interface QRCodeProps extends ComponentPropsWithoutRef<"figure"> {
   value: string
   label?: string
@@ -215,20 +249,22 @@ function encode(value: string, correction: NonNullable<QRCodeProps["correction"]
 
 export function QRCode({
   value,
-  label = "QR code",
+  label,
   size = 144,
   correction = "M",
-  unavailableLabel = "QR code unavailable",
+  unavailableLabel,
   className,
   ...props
 }: QRCodeProps) {
+  const { locale } = useLimoLocale()
+  const copy = qrCopy[locale]
   const code = useMemo(() => encode(value, correction), [value, correction])
   return (
     <figure {...props} className={clsx("limo-qr-code", className)}>
       {code ? (
         <svg
           role="img"
-          aria-label={label}
+          aria-label={label ?? copy.label}
           width={size}
           height={size}
           viewBox={`-4 -4 ${code.extent} ${code.extent}`}
@@ -237,7 +273,7 @@ export function QRCode({
           <path d={code.path} />
         </svg>
       ) : (
-        <span>{unavailableLabel}</span>
+        <span>{unavailableLabel ?? copy.unavailable}</span>
       )}
       {value && <figcaption>{value}</figcaption>}
     </figure>

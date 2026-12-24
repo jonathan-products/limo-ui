@@ -1,4 +1,15 @@
+import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
 import { StructuredOutputViewer } from "@limo-ui/react"
+
+const en = {
+  label: "Structured run result",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    label: "结构化运行结果",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 const output = {
   status: "complete",
@@ -7,5 +18,7 @@ const output = {
 }
 
 export default function StructuredOutputViewerExample() {
-  return <StructuredOutputViewer label="Structured run result" value={output} />
+  const { locale } = useLimoLocale()
+  const text = copy[locale]
+  return <StructuredOutputViewer label={text.label} value={output} />
 }

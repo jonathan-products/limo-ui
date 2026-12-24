@@ -1,0 +1,371 @@
+.lf-inspect {
+  min-width: 0;
+  overflow: auto;
+  container: lf-inspector / inline-size;
+}
+.lf-inspect > .lf-empty {
+  height: 100%;
+}
+.lf-detail {
+  padding: 22px 26px 24px;
+}
+.lf-heading > .lf-row {
+  flex-wrap: wrap;
+}
+.lf-heading h2 {
+  font-size: 23px;
+}
+.lf-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 520;
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 3px 8px;
+  color: var(--lf-ok);
+  background: color-mix(in srgb, var(--lf-ok) 10%, transparent);
+}
+.lf-status[data-status="Error"] {
+  color: var(--lf-bad);
+  background: var(--lf-rose);
+}
+.lf-meta {
+  color: var(--limo-muted);
+  margin-top: 6px;
+  gap: 7px 16px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.lf-meta code {
+  font: 12px var(--lf-mono);
+}
+.lf-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.lf-meta svg {
+  width: 14px;
+  height: 14px;
+}
+.lf-mark {
+  padding-top: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lf-mark strong {
+  color: var(--lf-deep);
+}
+.lf-scope {
+  margin-block: 22px 18px;
+}
+.lf-hover {
+  font-size: 12px;
+  color: var(--limo-muted);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.lf-scope-head {
+  margin-bottom: 10px;
+}
+.lf-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--limo-muted);
+  font: 11px var(--lf-mono);
+  margin-bottom: 6px;
+}
+.lf-scope .limo-flame {
+  position: relative;
+  gap: 8px;
+  font-size: 12px;
+}
+.lf-scope .limo-flame figcaption {
+  position: absolute;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  width: 1px;
+  overflow: hidden;
+}
+.lf-scope .limo-flame ol {
+  padding: 0;
+  gap: 3px;
+  flex-direction: column;
+}
+.lf-scope .limo-flame li {
+  border-radius: 4px;
+  block-size: 29px;
+  background:
+    repeating-linear-gradient(to right, var(--lf-line) 0px 1px, transparent 1px 25%), var(--lf-tint);
+}
+.lf-scope .limo-flame li[data-tone="0"] {
+  --limo-flame-color: light-dark(#8075e0, #a8a1ff);
+}
+.lf-scope .limo-flame li[data-tone="1"] {
+  --limo-flame-color: light-dark(#599fea, #69aaef);
+}
+.lf-scope .limo-flame li[data-tone="2"] {
+  --limo-flame-color: light-dark(#39b7a6, #5bdbc5);
+}
+.lf-scope .limo-flame button {
+  padding-inline: min(6px, calc(var(--limo-flame-width) * 0.1));
+  /* A tiny bar still exposes its full title and activation area. */
+  text-indent: clamp(-24em, calc((100% - 48px) * 100), 0px);
+  font-size: 12px;
+  font-weight: 510;
+  border: 1px solid color-mix(in srgb, var(--limo-flame-color) 42%, transparent);
+  border-radius: 5px;
+}
+.lf-scope .limo-flame button:is([aria-label^="Error"], [aria-label^="错误"]) {
+  --limo-flame-color: light-dark(#ee7768, #ff9285);
+}
+.lf-scope .limo-flame button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--limo-flame-color);
+}
+.lf-scope .limo-flame [role="status"] {
+  color: var(--limo-muted);
+  padding-inline-end: 100px;
+  font-size: 12px;
+}
+.lf-scope .limo-flame details:not([open]) {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+}
+.lf-scope summary {
+  cursor: pointer;
+  color: var(--lf-deep);
+  font-weight: 510;
+}
+.lf-observations {
+  border-top: 1px solid var(--lf-line);
+}
+.lf-bar {
+  padding: 14px 0;
+  flex-wrap: wrap;
+}
+.lf-bar h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lf-bar .limo-button[aria-pressed="true"] {
+  background: var(--lf-on);
+  color: var(--lf-deep);
+}
+.lf-bar .lf-red[aria-pressed="true"] {
+  background: var(--lf-rose);
+  color: var(--lf-bad);
+}
+.lf-panes {
+  display: grid;
+  grid-template-columns: minmax(215px, 33%) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.lf-panes .limo-tree {
+  border: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.lf-panes .limo-tree-row {
+  gap: 5px;
+  padding-inline-start: calc(var(--limo-tree-depth) * 12px);
+  min-height: 37px;
+}
+.lf-panes .limo-tree-row[data-selected] {
+  background: var(--lf-on);
+  color: var(--lf-deep);
+  border-color: transparent;
+}
+.lf-panes .limo-tree-icon {
+  color: var(--lf-deep);
+}
+.lf-panes [data-kind="Tool"] {
+  color: var(--lf-ok);
+}
+.lf-panes [data-kind="Error"] {
+  color: var(--lf-bad);
+}
+.lf-panes [data-kind="Span"] {
+  color: var(--limo-muted);
+}
+.lf-panes .lf-call-picker {
+  display: none;
+}
+.lf-evidence {
+  min-width: 0;
+  border: 1px solid var(--lf-line);
+  border-radius: 12px;
+  overflow: clip;
+}
+.lf-call {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+}
+.lf-call-title svg {
+  color: var(--lf-deep);
+}
+.lf-call-title h3 {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.lf-call-title .lf-right {
+  font-size: 12px;
+  color: var(--limo-muted);
+}
+.lf-facts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lf-facts span {
+  background: var(--lf-tint);
+  color: var(--limo-muted);
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.lf-failure {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--lf-rose);
+  color: var(--lf-bad);
+}
+.lf-failure svg {
+  margin-top: 2px;
+}
+.lf-call .limo-app-code {
+  margin: 0;
+  border-radius: 8px;
+  background: var(--lf-tint);
+  border-color: var(--lf-line);
+}
+.lf-call .limo-app-code figcaption {
+  padding: 3px 8px 3px 12px;
+  font-size: 12px;
+}
+.lf-call .limo-app-code pre {
+  padding: 9px 12px;
+  max-block-size: none;
+  margin: 0;
+}
+.lf-call .limo-app-code :is(pre, code),
+.lf-text p,
+.lf-trace-output p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lf-call .limo-app-code :is(pre, code) {
+  font: 12px/1.55 var(--lf-mono);
+}
+.lf-text p {
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--limo-fg) 85%, var(--limo-muted));
+}
+.lf-timeline.limo-dialog {
+  width: min(850px, 100% - 24px);
+}
+.lf-trace-output {
+  min-width: 0;
+}
+.lf-trace-output p {
+  margin-bottom: 10px;
+}
+.lf-timeline .limo-trace-details {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container lf-inspector (max-width:700px) {
+  .lf-detail {
+    padding: 16px;
+  }
+  .lf-panes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .lf-panes .limo-tree {
+    display: none;
+  }
+  .lf-panes .lf-call-picker {
+    display: flex;
+    width: 100%;
+  }
+}
+@container lf-inspector (max-width:520px) {
+  .lf-heading h2 {
+    font-size: 19px;
+  }
+  .lf-detail {
+    padding: 10px 14px 24px;
+  }
+  .lf-meta {
+    gap: 6px 12px;
+  }
+  .lf-scope {
+    margin-block: 12px;
+  }
+  .lf-hover {
+    font-size: 12px;
+    color: var(--limo-muted);
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+  .lf-scope-head {
+    margin-bottom: 5px;
+  }
+  .lf-scope-head:has(.lf-hover:not(:empty)) h3 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .lf-scope-head:has(.lf-hover:not(:empty)) .lf-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lf-scope-head .lf-hover {
+    text-align: start;
+    line-height: 1.3;
+  }
+  .lf-axis {
+    font-size: 10px;
+  }
+  .lf-bar {
+    padding: 6px 0;
+    gap: 3px;
+  }
+  .lf-bar h3 {
+    font-size: 13px;
+  }
+  .lf-bar .lf-right {
+    gap: 2px;
+  }
+  .lf-bar .limo-button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .lf-bar svg {
+    display: none;
+  }
+  .lf-call {
+    padding: 12px;
+  }
+  .lf-scope .limo-flame [role="status"] {
+    font-size: 11px;
+  }
+}
+@media (pointer: coarse), (max-width: 650px) {
+  .lf-panes .lf-call-picker,
+  .lf-panes .limo-tree-row {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .lf-scope .limo-flame button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}

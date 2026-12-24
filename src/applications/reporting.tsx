@@ -2,6 +2,21 @@
 
 import type { CSSProperties, ReactNode } from "react"
 import { Badge } from "../controls/status.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
+const en = {
+  cohort: "Cohort",
+  period: "Period",
+  size: "Size",
+  unavailable: "Unavailable",
+  empty: "No data available",
+}
+const messages = {
+  en,
+  "zh-CN": { cohort: "同期群", period: "时段", size: "人数", unavailable: "不可用", empty: "暂无数据" },
+} satisfies Record<LimoLocale, typeof en>
+const numbersZh = new Intl.NumberFormat("zh-CN", { maximumSignificantDigits: 21 })
+const percentagesZh = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 0 })
 
 export * from "./report-charts.js"
 
@@ -49,6 +64,8 @@ function Matrix({
   value: (row: HeatmapRow, index: number) => { text: string; amount?: number | null }
   size?: (index: number) => number
 }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const content = rows.map((row) => ({ row, values: columns.map((_, column) => value(row, column)) }))
   const max = content.reduce(
     (largest, { values }) =>
@@ -61,8 +78,8 @@ function Matrix({
         <caption>{label}</caption>
         <thead>
           <tr>
-            <th scope="col">{size ? "Cohort" : "Period"}</th>
-            {size && <th scope="col">Size</th>}
+            <th scope="col">{size ? copy.cohort : copy.period}</th>
+            {size && <th scope="col">{copy.size}</th>}
             {columns.map((column, index) => (
               <th scope="col" key={index}>
                 {column}
@@ -74,21 +91,24 @@ function Matrix({
           {content.map(({ row, values }, i) => (
             <tr key={i}>
               <th scope="row">{row.label}</th>
-              {size && <td>{size(i)}</td>}
+              {size && <td>{locale === "en" ? size(i) : numbersZh.format(size(i))}</td>}
               {values.map(({ text, amount }, column) => (
                 <td key={column} tabIndex={amount == null ? undefined : 0} style={heatStyle(amount, max)}>
-                  {amount == null ? <span aria-label="Unavailable">—</span> : text}
+                  {amount == null ? <span aria-label={copy.unavailable}>—</span> : text}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
-      {rows.length === 0 && <p>No data available</p>}
+      {rows.length === 0 && <p>{copy.empty}</p>}
     </div>
   )
 }
-export function Heatmap({ formatValue = String, ...props }: HeatmapProps) {
+export function Heatmap({ formatValue: providedFormat, ...props }: HeatmapProps) {
+  const { locale } = useLimoLocale()
+  const formatValue =
+    providedFormat ?? (locale === "en" ? String : (value: number) => numbersZh.format(value))
   return (
     <Matrix
       {...props}
@@ -110,9 +130,15 @@ export interface RetentionCohortTableProps extends Omit<HeatmapProps, "rows" | "
 }
 export function RetentionCohortTable({
   cohorts,
-  formatPercent = (percentage) => Math.round(percentage) + "%",
+  formatPercent: providedFormat,
   ...props
 }: RetentionCohortTableProps) {
+  const { locale } = useLimoLocale()
+  const formatPercent =
+    providedFormat ??
+    (locale === "en"
+      ? (percentage: number) => Math.round(percentage) + "%"
+      : (percentage: number) => percentagesZh.format(percentage / 100))
   const normalized = cohorts.map((cohort) => ({
     ...cohort,
     values: cohort.values.map((count) =>

@@ -1,3 +1,6 @@
+import type { Locale } from "../../i18n"
+import { issueText, knownLinearText } from "./locale"
+
 export const projects = ["Atlas mobile", "Studio web", "Relay API"] as const
 export const views = ["All issues", "My issues", "Unassigned", ...projects] as const
 export const statuses = ["In progress", "In review", "Todo", "Backlog", "Done"] as const
@@ -33,6 +36,8 @@ interface Entry {
 }
 export interface Issue extends Draft {
   id: string
+  seededTitle?: boolean
+  seededDescription?: boolean
   favorite?: boolean
   resume?: Status
   label?: "Bug" | "Feature" | "Improvement"
@@ -49,7 +54,14 @@ export function belongs(issue: Issue, view: View) {
   return issue.project === view
 }
 
-export function results(issues: Issue[], view: View, query: string, filters: Filters, order: Order) {
+export function results(
+  issues: Issue[],
+  view: View,
+  query: string,
+  filters: Filters,
+  order: Order,
+  locale: Locale = "en",
+) {
   const term = query.trim().toLowerCase()
   const matches = issues.filter(
     (issue) =>
@@ -62,6 +74,10 @@ export function results(issues: Issue[], view: View, query: string, filters: Fil
         issue.title,
         issue.description,
         issue.project,
+        issueText(locale, issue, "title"),
+        issueText(locale, issue, "description"),
+        knownLinearText(locale, issue.project),
+        knownLinearText(locale, owner(issue.assignee)?.name ?? "Unassigned"),
         owner(issue.assignee)?.name ?? "Unassigned",
       ].some((field) => field.toLowerCase().includes(term)),
   )
@@ -80,7 +96,13 @@ export function record(issue: Issue, change: Change, date: number): Issue {
     return { ...issue, history: [{ ...event, details: change }, ...issue.history] }
   if ("title" in change) {
     if (change.title === issue.title && change.description === issue.description) return issue
-    return { ...issue, ...change, history: [{ date, title: "You edited the issue" }, ...issue.history] }
+    return {
+      ...issue,
+      ...change,
+      seededTitle: issue.seededTitle && change.title === issue.title,
+      seededDescription: issue.seededDescription && change.description === issue.description,
+      history: [{ date, title: "You edited the issue" }, ...issue.history],
+    }
   }
   if ("step" in change) {
     const step = issue.steps?.[change.step]
@@ -136,6 +158,8 @@ export function initialIssues(): Issue[] {
     const history = [{ date, title: `${name} moved this to ${status}` }, created]
     return {
       id: `RLY-${number}`,
+      seededTitle: true,
+      seededDescription: true,
       label,
       steps,
       favorite,

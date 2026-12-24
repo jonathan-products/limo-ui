@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 
 import { clsx } from "clsx"
@@ -19,6 +21,46 @@ import {
   networkCellWidth,
   networkConnector,
 } from "./agent-network-layout.js"
+
+const en = {
+  idle: "Idle",
+  running: "Running",
+  waiting: "Waiting",
+  complete: "Complete",
+  error: "Error",
+  details: "Agent details",
+  incoming: "Incoming handoffs",
+  outgoing: "Outgoing handoffs",
+  internal: "Internal handoffs",
+  from: "From ",
+  to: "To ",
+  within: "Within ",
+  emptyHandoff: "No handoffs recorded",
+  title: "Agent network",
+  agents: "Agents",
+  empty: "No agents",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    idle: "空闲",
+    running: "运行中",
+    waiting: "等待中",
+    complete: "已完成",
+    error: "错误",
+    details: "智能体详情",
+    incoming: "传入交接",
+    outgoing: "传出交接",
+    internal: "内部交接",
+    from: "来自 ",
+    to: "发送至 ",
+    within: "内部：",
+    emptyHandoff: "暂无交接记录",
+    title: "智能体网络",
+    agents: "智能体",
+    empty: "暂无智能体",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export type AgentNetworkStatus = "idle" | "running" | "waiting" | "complete" | "error"
 
@@ -50,21 +92,15 @@ export interface AgentNetworkProps {
 }
 
 const emptyHandoffs: readonly AgentHandoff[] = []
-const statusLabels: Record<AgentNetworkStatus, string> = {
-  idle: "Idle",
-  running: "Running",
-  waiting: "Waiting",
-  complete: "Complete",
-  error: "Error",
-}
 type NetworkLayout = ReturnType<typeof layoutAgentNetwork>
 type LayoutNode = NetworkLayout["nodes"][number]
 
 function AgentStatus({ status }: { status: AgentNetworkStatus }) {
+  const { locale } = useLimoLocale()
   return (
     <span className="limo-agent-network-status" data-status={status}>
       <span aria-hidden />
-      {statusLabels[status]}
+      {messages[locale][status]}
     </span>
   )
 }
@@ -237,34 +273,36 @@ function AgentDetails({
   id: string
   layout: NetworkLayout
 }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const outgoing = layout.links.filter(({ from, to }) => from === agent.id && to !== agent.id)
   const incoming = layout.links.filter(({ from, to }) => to === agent.id && from !== agent.id)
   const internal = layout.links.filter(({ from, to }) => from === agent.id && to === agent.id)
   return (
-    <section className="limo-agent-network-details" id={id} aria-label="Agent details">
+    <section className="limo-agent-network-details" id={id} aria-label={copy.details}>
       <div className="limo-agent-network-details-heading">
         <strong>{agent.name}</strong>
         <AgentStatus status={agent.status} />
       </div>
       {agent.details && <div>{agent.details}</div>}
       <HandoffList
-        heading="Incoming handoffs"
+        heading={copy.incoming}
         items={incoming}
-        actor={({ from }) => "From " + layout.byId.get(from)?.name}
+        actor={({ from }) => copy.from + layout.byId.get(from)?.name}
       />
       <HandoffList
-        heading="Outgoing handoffs"
+        heading={copy.outgoing}
         items={outgoing}
-        actor={({ to }) => "To " + layout.byId.get(to)?.name}
+        actor={({ to }) => copy.to + layout.byId.get(to)?.name}
       />
-      <HandoffList heading="Internal handoffs" items={internal} actor={() => "Within " + agent.name} />
-      {!incoming.length && !outgoing.length && !internal.length && <p>No handoffs recorded</p>}
+      <HandoffList heading={copy.internal} items={internal} actor={() => copy.within + agent.name} />
+      {!incoming.length && !outgoing.length && !internal.length && <p>{copy.emptyHandoff}</p>}
     </section>
   )
 }
 
 export function AgentNetwork({
-  title = "Agent network",
+  title,
   agents,
   handoffs = emptyHandoffs,
   activeAgentId,
@@ -272,6 +310,8 @@ export function AgentNetwork({
   onActiveAgentChange,
   className,
 }: AgentNetworkProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const id = useId()
   const detailsId = id + "-details"
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -300,7 +340,7 @@ export function AgentNetwork({
   return (
     <section aria-labelledby={id} className={clsx("limo-agent-network", className)}>
       <h2 id={id} ref={titleRef} tabIndex={-1}>
-        {title}
+        {title === undefined ? copy.title : title}
       </h2>
       <AdaptiveHeight contentClassName="limo-agent-network-content">
         {active ? (
@@ -317,7 +357,7 @@ export function AgentNetwork({
                 }
               >
                 <Connections layout={layout} active={active.id} />
-                <ul ref={listRef} className="limo-agent-network-nodes" role="list" aria-label="Agents">
+                <ul ref={listRef} className="limo-agent-network-nodes" role="list" aria-label={copy.agents}>
                   {layout.nodes.map((node) => (
                     <AgentNode
                       key={node.agent.id}
@@ -334,7 +374,7 @@ export function AgentNetwork({
             <AgentDetails key={active.id} agent={active} id={detailsId} layout={layout} />
           </>
         ) : (
-          <p role="status">No agents</p>
+          <p role="status">{copy.empty}</p>
         )}
       </AdaptiveHeight>
     </section>

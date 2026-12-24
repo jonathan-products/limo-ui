@@ -211,3 +211,43 @@ test("keyboard users can extend a selection, cancel and align", async ({ page })
     0,
   )
 })
+
+test("switches language in-place, preserves authored data and localizes errors and results", async ({
+  page,
+}) => {
+  const language = page.locator(".site-language select")
+  await page.getByLabel("Node name").fill("My edited step")
+  await language.selectOption("zh-CN")
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN")
+  await expect(page).toHaveURL(/\?lang=zh-CN#\/cases\/stack-ai$/)
+  await expect(page.getByLabel("节点名称")).toHaveValue("My edited step")
+  await expect(page.getByRole("button", { name: "客户反馈", exact: true })).toBeVisible()
+  await expect(page.getByLabel("提示词")).toHaveValue("本周主要发现：\n{{input}}")
+  await page.getByRole("switch").click()
+  await button(page, "运行工作流").click()
+  await expect(page.getByRole("alert")).toContainText("本地模拟超时")
+  await button(page, "重试").click()
+  const output = page.getByRole("region", { name: "输出预览" })
+  await expect(output).toContainText("团队希望使用共享收件箱。")
+  await expect(output).not.toContainText("他们难以追踪")
+  await expect(page.getByText("运行已完成", { exact: true })).toBeVisible()
+  await page.screenshot({ path: test.info().outputPath("results-zh-CN.png"), fullPage: true })
+  await language.selectOption("en")
+  await expect(page.getByRole("region", { name: "Output preview" })).toContainText(
+    "团队希望使用共享收件箱。",
+  )
+  await page.getByRole("radio", { name: "Configure" }).click()
+  await expect(page.getByLabel("Node name")).toHaveValue("My edited step")
+  await expect(page.getByLabel("Prompt")).toHaveValue("Key findings from this week:\n{{input}}")
+})
+
+test("opens a localized deep link and searches both Chinese and English node kinds", async ({ page }) => {
+  await page.goto("/?lang=zh-CN#/cases/stack-ai")
+  await expect(page.getByRole("button", { name: "分析反馈", exact: true })).toBeVisible()
+  await button(page, "添加节点").click()
+  await page.getByLabel("搜索节点").fill("文本")
+  await expect(page.getByRole("menuitem", { name: "文本输入" })).toBeVisible()
+  await page.getByLabel("搜索节点").fill("Text input")
+  await page.getByRole("menuitem", { name: "文本输入" }).click()
+  await expect(page.getByLabel("节点名称")).toHaveValue(/^文本输入 \d+$/)
+})

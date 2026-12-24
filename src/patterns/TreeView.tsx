@@ -5,6 +5,7 @@ import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useRowSelection } from "../useRowSelection.js"
 
 import { clsx } from "clsx"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { ChevronRight } from "lucide-react"
 import {
   useEffect,
@@ -181,6 +182,11 @@ function TreeRows(props: TreeRowsProps) {
   })
 }
 
+const treeMessages = { en: { empty: "No items" }, "zh-CN": { empty: "暂无项目" } } satisfies Record<
+  LimoLocale,
+  { empty: string }
+>
+
 export function TreeView({
   label,
   items,
@@ -193,6 +199,7 @@ export function TreeView({
   onExpandedChange,
   className,
 }: TreeViewProps) {
+  const { locale } = useLimoLocale()
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
   const itemsRef = useRef<HTMLDivElement>(null)
@@ -316,7 +323,7 @@ export function TreeView({
             />
           ) : (
             <div className="limo-tree-empty" role="status">
-              No items
+              {treeMessages[locale].empty}
             </div>
           )}
         </div>

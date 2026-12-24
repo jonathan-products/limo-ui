@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { Field as BaseField } from "@base-ui/react/field"
 import { clsx } from "clsx"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
@@ -32,13 +34,24 @@ export interface ColorFieldProps {
   className?: string
 }
 
-const defaults: ColorFieldMessages = {
+const en: ColorFieldMessages = {
   invalid: "Enter a hex color such as #369 or #336699.",
   required: "Enter a color.",
   unaccepted: "This color has not been accepted.",
   noColor: "No color selected",
   preview: (color) => "Color preview " + color,
 }
+
+const copy = {
+  en,
+  "zh-CN": {
+    invalid: "请输入十六进制颜色，例如 #369 或 #336699。",
+    required: "请输入颜色。",
+    unaccepted: "此颜色尚未被接受。",
+    noColor: "未选择颜色",
+    preview: (color) => "颜色预览 " + color,
+  },
+} satisfies Record<LimoLocale, ColorFieldMessages>
 
 const useValidityEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
@@ -62,6 +75,8 @@ export function ColorField({
   messages,
   className,
 }: ColorFieldProps) {
+  const { locale } = useLimoLocale()
+  const defaults = copy[locale]
   const input = useRef<HTMLInputElement>(null)
   const actions = useRef<BaseField.Root.Actions>(null)
   const resetFeedback = useRef(false)

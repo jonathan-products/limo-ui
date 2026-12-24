@@ -238,3 +238,16 @@
     box-shadow: none;
   }
 }
+
+/* Segments stay on one row in a narrow review workspace. */
+.pw-review-head .limo-segmented {
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
+}
+.pw-review-head .limo-segmented > .limo-check-label {
+  min-inline-size: 44px;
+  flex: 0 0 auto;
+}
+.pw-summary {
+  flex: 0 0 auto;
+}

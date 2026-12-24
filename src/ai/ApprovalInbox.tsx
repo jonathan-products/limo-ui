@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useRowSelection } from "../useRowSelection.js"
 
@@ -15,8 +17,52 @@ import {
   type ToolApprovalRequest,
 } from "./ToolApproval.js"
 
+const en = {
+  title: "Approval inbox",
+  pending: "Pending",
+  reviewed: "Reviewed",
+  all: "All",
+  approved: "Approved",
+  approvedEdits: "Approved with edits",
+  rejected: "Rejected",
+  noMatch: "No matching requests",
+  noPending: "No pending requests",
+  noReviewed: "No reviewed requests",
+  noRequests: "No requests",
+  saving: "A decision for this request is already being saved.",
+  saved: "The decision was saved. Waiting for the inbox to update.",
+  status: "Request status",
+  search: "Search approval requests",
+  placeholder: "Search requests…",
+  requests: "Approval requests",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    title: "审批收件箱",
+    pending: "待审批",
+    reviewed: "已审查",
+    all: "全部",
+    approved: "已批准",
+    approvedEdits: "已批准（含修改）",
+    rejected: "已拒绝",
+    noMatch: "没有匹配的请求",
+    noPending: "暂无待审批请求",
+    noReviewed: "暂无已审查请求",
+    noRequests: "暂无请求",
+    saving: "正在保存此请求的决定。",
+    saved: "决定已保存，正在等待收件箱更新。",
+    status: "请求状态",
+    search: "搜索审批请求",
+    placeholder: "搜索请求…",
+    requests: "审批请求",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+
 export interface ApprovalInboxRequest extends ToolApprovalRequest {
   requester?: string
+  /** Stable alternate search terms, such as titles in other supported languages. */
+  searchAliases?: readonly string[]
   /** The decision recorded by the host. Omit for an open request. */
   decision?: ToolApprovalDecision
   /** The original proposal remains in arguments. Save the approved snapshot separately. */
@@ -41,32 +87,36 @@ type Filter = (typeof filters)[number]["value"]
 type FocusRecovery = (removed: HTMLElement) => void
 type DecisionAttempt = { phase: "pending" | "saved" }
 
-function decisionLabel(decision?: ToolApprovalDecision, edited?: boolean) {
-  if (decision === "approve") return edited ? "Approved with edits" : "Approved"
-  if (decision === "reject") return "Rejected"
-  return "Pending"
+function decisionLabel(copy: typeof en, decision?: ToolApprovalDecision, edited?: boolean) {
+  if (decision === "approve") return edited ? copy.approvedEdits : copy.approved
+  if (decision === "reject") return copy.rejected
+  return copy.pending
 }
 
 function matches(request: ApprovalInboxRequest, filter: Filter, query: string) {
   if (filter === "pending" && request.decision) return false
   if (filter === "reviewed" && !request.decision) return false
-  return [request.tool, request.requester, request.summary].some((text) =>
+  return [request.tool, request.requester, request.summary, ...(request.searchAliases ?? [])].some((text) =>
     text?.toLocaleLowerCase().includes(query),
   )
 }
 
-function resultLabel(count: number, filter: Filter, query: string) {
-  if (count > 0) return count === 1 ? "1 request" : count + " requests"
-  if (query) return "No matching requests"
-  if (filter === "pending") return "No pending requests"
-  if (filter === "reviewed") return "No reviewed requests"
-  return "No requests"
+function resultLabel(count: number, filter: Filter, query: string, locale: LimoLocale) {
+  const copy = messages[locale]
+  if (count > 0)
+    return locale === "zh-CN" ? count + " 个请求" : count === 1 ? "1 request" : count + " requests"
+  if (query) return copy.noMatch
+  if (filter === "pending") return copy.noPending
+  if (filter === "reviewed") return copy.noReviewed
+  return copy.noRequests
 }
 
 function useDecisionGuard(
   requests: readonly ApprovalInboxRequest[],
   onDecision: ApprovalInboxProps["onDecision"],
 ): ApprovalInboxProps["onDecision"] {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const pending = useMemo(
     () => new Set(requests.filter(({ decision }) => !decision).map(({ id }) => id)),
     [requests],
@@ -83,10 +133,8 @@ function useDecisionGuard(
   return async (action) => {
     const { requestId } = action
     const attempt = attempts.current.get(requestId)
-    if (attempt?.phase === "pending")
-      return { error: "A decision for this request is already being saved." }
-    if (attempt?.phase === "saved")
-      return { error: "The decision was saved. Waiting for the inbox to update." }
+    if (attempt?.phase === "pending") return { error: copy.saving }
+    if (attempt?.phase === "saved") return { error: copy.saved }
     const owned: DecisionAttempt = { phase: "pending" }
     attempts.current.set(requestId, owned)
     let saved = false
@@ -130,6 +178,7 @@ function RequestRow({
   onSelect: (id: string) => void
   restoreFocus: FocusRecovery
 }) {
+  const { locale } = useLimoLocale()
   const ref = useRestoreOnRemoval<HTMLButtonElement>(restoreFocus)
   return (
     <li>
@@ -139,7 +188,7 @@ function RequestRow({
           {request.requester && <small>{request.requester}</small>}
         </span>
         <span className="limo-approval-inbox-state" data-decision={request.decision}>
-          {decisionLabel(request.decision, request.resolvedEdited)}
+          {decisionLabel(messages[locale], request.decision, request.resolvedEdited)}
         </span>
       </button>
     </li>
@@ -169,12 +218,9 @@ function RequestDetail({
   )
 }
 
-export function ApprovalInbox({
-  title = "Approval inbox",
-  requests,
-  onDecision,
-  className,
-}: ApprovalInboxProps) {
+export function ApprovalInbox({ title, requests, onDecision, className }: ApprovalInboxProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const titleId = useId()
   const search = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLUListElement>(null)
@@ -204,11 +250,11 @@ export function ApprovalInbox({
 
   return (
     <section className={clsx("limo-approval-inbox", className)} aria-labelledby={titleId}>
-      <h2 id={titleId}>{title}</h2>
+      <h2 id={titleId}>{title === undefined ? copy.title : title}</h2>
       <div className="limo-approval-inbox-content">
         <div className="limo-approval-inbox-queue">
-          <div className="limo-approval-inbox-filters" role="group" aria-label="Request status">
-            {filters.map(({ value, label }) => (
+          <div className="limo-approval-inbox-filters" role="group" aria-label={copy.status}>
+            {filters.map(({ value }) => (
               <Button
                 key={value}
                 variant={value === filter ? "secondary" : "ghost"}
@@ -216,29 +262,24 @@ export function ApprovalInbox({
                 aria-pressed={value === filter}
                 onClick={() => setFilter(value)}
               >
-                {label} {counts[value]}
+                {copy[value]} {counts[value]}
               </Button>
             ))}
           </div>
           <Input
             ref={search}
             type="search"
-            aria-label="Search approval requests"
-            placeholder="Search requests…"
+            aria-label={copy.search}
+            placeholder={copy.placeholder}
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
           />
           <p role="status" className="limo-approval-inbox-count">
-            {resultLabel(visible.length, filter, term)}
+            {resultLabel(visible.length, filter, term, locale)}
           </p>
           <AdaptiveHeight>
             {!!visible.length && (
-              <ul
-                ref={list}
-                role="list"
-                aria-label="Approval requests"
-                className="limo-approval-inbox-list"
-              >
+              <ul ref={list} role="list" aria-label={copy.requests} className="limo-approval-inbox-list">
                 {visible.map((request) => (
                   <RequestRow
                     key={request.id}

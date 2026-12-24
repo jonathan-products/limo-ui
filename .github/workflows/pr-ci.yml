@@ -14,27 +14,39 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
-    name: PR quality checks
+  project:
+    name: Library, site and package
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs: &candidate-outputs
+      sha: ${{ steps.candidate.outputs.sha }}
+      tree: ${{ steps.candidate.outputs.tree }}
     steps:
       # On pull_request, checkout uses GitHub's candidate merge tree.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &setup-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Record the candidate before running project code
-        run: git show -s --format='commit %H tree %T parents %P'
+      - &candidate
+        name: Record the candidate before running project code
+        id: candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git show -s --format='commit %H tree %T parents %P'
+          git show -s --format='sha=%H%ntree=%T' >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
+      - run: ruby tests/ci.rb
+      - run: node --test tests/ci-ports.test.mjs
       - run: npm run test:maintenance
       - run: npm run coverage -- --maxWorkers=2
-      - name: Enforce coverage for the three case-local Vitest suites
+      - name: Enforce coverage for the twenty-three case-local Vitest suites
         run: |
-          for case_dir in perplexity v0 codex; do
+          for case_dir in perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable notion slack calendly figma gamma elevenlabs granola raycast; do
             npm run coverage -- --config "site/cases/$case_dir/vitest.config.ts" --maxWorkers=2 || exit 1
           done
       - name: Verify the generated roadmap
@@ -46,17 +58,96 @@ jobs:
         env:
           LIMO_TEST_LIVE: "0"
         run: npm run e2e -- --workers=2
-      - name: Exercise all six standalone Playwright suites
-        # Leave PATCHWORK_PORT unset so Codex starts its own server on 57572.
-        env:
-          LINEAR_CASE_PORT: "54921"
-          STACK_AI_PORT: "54923"
-          FOLIO_PORT: "54922"
-          QUARRY_PORT: "54924"
-          V0_PORT: "54925"
-        run: |
-          for case_dir in linear stack-ai chatgpt perplexity v0 codex; do
-            npm run e2e -- --config "site/cases/$case_dir/playwright.config.ts" --workers=1 || exit 1
-          done
+      - name: Verify static guide pages
+        run: node --test tests/seo.test.mjs
       - name: Install and render the packed library in React 18.2 and 19
         run: npm run check:package
+
+  # Each shard publishes its own candidate identity for the required check.
+  cases_1:
+    name: Case workflows (1/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs: *candidate-outputs
+    env:
+      CASE_DIRS: linear stack-ai chatgpt perplexity v0 codex multica orca langfuse
+      LINEAR_CASE_PORT: "24921"
+      STACK_AI_PORT: "24923"
+      FOLIO_PORT: "24922"
+      QUARRY_PORT: "24924"
+      V0_PORT: "24925"
+      MULTICA_INTEGRATED: "1"
+      MULTICA_PORT: "24926"
+      ORCA_PORT: "24927"
+    steps: &case-steps
+      - *checkout
+      - *setup-node
+      - *candidate
+      - run: npm ci --ignore-scripts
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Check configured case ports
+        run: node scripts/check-ci-ports.mjs
+      - name: Exercise each complete browser suite
+        run: |
+          for case_dir in $CASE_DIRS; do
+            npm run e2e -- --config "site/cases/$case_dir/playwright.config.ts" --workers=1 || exit 1
+          done
+
+  cases_2:
+    name: Case workflows (2/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs: *candidate-outputs
+    env:
+      CASE_DIRS: opencode cursor n8n dify openrouter supabase sentry posthog
+      OPENCODE_INTEGRATED: "1"
+      OPENCODE_PORT: "24928"
+      PARCEL_PORT: "24929"
+      DIFY_INTEGRATED: "1"
+      DIFY_PORT: "24930"
+      BOREAL_PORT: "24931"
+      SENTRY_INTEGRATED: "1"
+      SENTRY_PORT: "24932"
+      INLET_PORT: "24933"
+    steps: *case-steps
+
+  cases_3:
+    name: Case workflows (3/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs: *candidate-outputs
+    env:
+      CASE_DIRS: airtable notion slack calendly figma gamma elevenlabs granola raycast
+      NOTION_INTEGRATED: "1"
+      NOTION_PORT: "24934"
+      CANOPY_PORT: "24935"
+      FIGMA_INTEGRATED: "1"
+      FIGMA_PORT: "24936"
+      PRISM_PORT: "24937"
+      GRANOLA_INTEGRATED: "1"
+      GRANOLA_PORT: "24938"
+    steps: *case-steps
+
+  # Keep the existing required check. A skipped dependency must never pass it.
+  check:
+    name: PR quality checks
+    needs: [project, cases_1, cases_2, cases_3]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Verify every result for the same candidate
+        env:
+          CHECKS: ${{ toJSON(needs) }}
+        run: |
+          node <<'NODE'
+          const checks = JSON.parse(process.env.CHECKS)
+          const tree = checks.project?.outputs?.tree
+          for (const id of ["project", "cases_1", "cases_2", "cases_3"]) {
+            const { result, outputs } = checks[id] ?? {}
+            console.log(id, result, outputs?.sha, outputs?.tree)
+            if (result !== "success" || !process.env.GITHUB_SHA || outputs?.sha !== process.env.GITHUB_SHA ||
+                !tree || outputs?.tree !== tree) process.exitCode = 1
+          }
+          NODE

@@ -42,7 +42,7 @@ Limo UI gives those decisions a shared home.
 - **Change the feel.** Compare three presets, resize a preview, or tune spacing, corners, shadows, color, and motion independently. Copy the resulting CSS from the Tokens page.
 - **Bring your own data.** The [chat](site/examples/AIChat.tsx) and [task](site/examples/AITask.tsx) demos run locally. Your application controls messages, files, progress, cancellation, and permissions.
 
-Explore [six local product cases](docs/README.md#product-cases). Trace a citation, build a dashboard, review a patch, triage issues, connect a workflow or create a palette. Each example includes its source and links to the controls it uses.
+Launch [26 local product cases](docs/README.md#product-cases) from the home page or [browse by workflow](https://limoui.com/#/cases). Search for a task or component, inspect the source of a working example and open the documentation for the controls it uses.
 
 This is a design preview. The [roadmap](docs/roadmap.md) distinguishes working examples from proposed components and patterns. APIs may change before a stable release.
 
@@ -111,7 +111,23 @@ Set `data-limo-theme="dark"` on `<html>` to include menus and dialogs rendered i
 }
 ```
 
-[Browse all tokens](src/tokens.css) · [Try the interaction checklist](docs/design-review.md) · [Read the development guide](docs/README.md)
+[Browse all tokens](src/tokens.css) · [Try the interaction checklist](docs/design-review.md) · [Read the design standards](DESIGN.md) · [Read the motion standards](MOTIONS.md) · [Read the development guide](docs/README.md)
+
+### Opt in to localized built-in labels
+
+The locale provider has no effect on application-owned content or business IDs. Without a provider, existing English labels remain the defaults. The Simplified Chinese built-in coverage is being expanded; [the migration register](docs/i18n.md) distinguishes verified surfaces from outstanding work.
+
+```tsx
+import { AIChat, LimoLocaleProvider } from "@limo-ui/react"
+
+export function Conversation() {
+  return (
+    <LimoLocaleProvider locale="zh-CN">
+      <AIChat messages={[]} onSend={(message) => console.log(message)} />
+    </LimoLocaleProvider>
+  )
+}
+```
 
 ## Contributing
 

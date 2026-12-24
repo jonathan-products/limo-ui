@@ -11,58 +11,57 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react"
+import { useCaseCopy, issueCopy, eventCopy } from "./copy"
 import type { Command, Issue, Job } from "./model"
 import { useRef, useState } from "react"
 
 export type Session = { issue: Issue; job: Job; run: (command: Command) => void }
-export const labels = {
-  idle: "Not started",
-  running: "Working",
-  paused: "Paused",
-  review: "Ready for review",
-  rejected: "Changes requested",
-  testing: "Checking files",
-  failed: "Checks failed",
-  passed: "Checks passed",
-}
-const plan = ["Inspect source and tests", "Reproduce the issue", "Prepare a patch"]
+const plan = ["inspect", "reproduce", "prepare"] as const
 
-function History({ job }: { job: Job }) {
+function History({ job, issue }: { job: Job; issue: Issue }) {
+  const { locale, m } = useCaseCopy()
   const spans = job.history.map((event, i) => ({
-    ...event,
+    ...eventCopy(event, issue, locale),
     id: String(i),
-    details: event.detail,
+    details: eventCopy(event, issue, locale).detail,
     startMs: job.history.slice(0, i).reduce((total, item) => total + item.durationMs, 0),
   }))
   return (
     <Dialog
       className="pw-modal pw-history"
-      title="Run history"
-      description="Simulated tool events · Select an event to inspect its result."
+      title={m.history}
+      closeLabel={m.close}
+      description={m.historyDescription}
       trigger={
         <Button variant="ghost" size="sm">
           <Activity size={15} />
-          Run history
+          {m.history}
         </Button>
       }
     >
-      <RunTrace title="Tool calls" spans={spans} />
+      <RunTrace title={m.toolCalls} spans={spans} />
     </Dialog>
   )
 }
 
 export function Agent({ issue, job }: Session) {
+  const { locale, m } = useCaseCopy()
+  const display = issueCopy(issue, locale)
   const { step, phase, revision } = job
   const applied = ["testing", "failed", "passed"].includes(phase)
   return (
-    <article className="pw-agent" aria-label="Issue and agent">
+    <article className="pw-agent" aria-label={m.issueAndAgent}>
       <div className="pw-issue">
         <div className="pw-flex pw-meta">
           <CircleDot size={16} />
-          Issue #{issue.id}
-          <span className="pw-end">{issue.age} ago</span>
+          {m.issue} #{issue.id}
+          <span className="pw-end">
+            {locale === "en"
+              ? issue.age + " ago"
+              : issue.age.replace("m", " 分钟").replace("h", " 小时") + "前"}
+          </span>
         </div>
-        <h2>{issue.title}</h2>
+        <h2>{display.title}</h2>
         <div className="pw-flex pw-muted">
           <span className="pw-avatar">
             {issue.author
@@ -72,36 +71,40 @@ export function Agent({ issue, job }: Session) {
           </span>
           {issue.author}
         </div>
-        <p>{issue.context}</p>
-        <strong>Expected behavior</strong>
-        <p>{issue.expected}</p>
+        <p>{display.context}</p>
+        <strong>{m.expected}</strong>
+        <p>{display.expected}</p>
       </div>
       <div className="pw-plan">
         <div className="pw-flex">
           <span className="pw-star">
             <Sparkles size={17} />
           </span>
-          <h3>Agent plan</h3>
-          <small className="pw-end">{step} of 3</small>
+          <h3>{m.plan}</h3>
+          <small className="pw-end">{locale === "en" ? `${step} of 3` : `${step} / 3`}</small>
         </div>
         <ol>
           {plan.map((label, i) => (
             <li key={label} data-state={i < step ? "done" : i === step ? phase : "waiting"}>
               <span>{i < step ? <Check size={12} strokeWidth={3} /> : i + 1}</span>
               <div>
-                {label}
+                {m[label]}
                 {i === 0 && <small>{issue.files.map((f) => f.path.split("/")[1]).join(" · ")}</small>}
-                {i === 1 && i < step && <small>Confirmed on the original files</small>}
-                {i === 2 && i < step && <small>2 files · Revision {revision}</small>}
+                {i === 1 && i < step && <small>{m.reproduced}</small>}
+                {i === 2 && i < step && (
+                  <small>
+                    {locale === "en" ? `2 files · Revision ${revision}` : `2 个文件 · 修订版本 ${revision}`}
+                  </small>
+                )}
               </div>
             </li>
           ))}
         </ol>
         <div className="pw-flex pw-plan-foot">
           <span className="pw-status" data-phase={phase} role="status">
-            {labels[phase]}
+            {m[phase]}
           </span>
-          <History job={job} />
+          <History job={job} issue={issue} />
         </div>
       </div>
       <div className="pw-result" data-phase={phase}>
@@ -109,32 +112,29 @@ export function Agent({ issue, job }: Session) {
         <div>
           <strong>
             {applied
-              ? "Applied to working tree"
+              ? m.applied
               : phase === "rejected"
-                ? "Patch rejected"
+                ? m.patchRejected
                 : step === 3
-                  ? "Patch prepared"
-                  : "Local workspace"}
+                  ? m.patchPrepared
+                  : m.localWorkspace}
           </strong>
           <p>
             {phase === "failed"
-              ? job.history.at(-1)?.detail
+              ? job.history.at(-1) && eventCopy(job.history.at(-1)!, issue, locale).detail
               : phase === "passed"
-                ? "All checks passed. Both files match the approved revision."
+                ? m.checksPassed
                 : phase === "testing"
-                  ? "Checking both files against the approved revision…"
+                  ? m.checking
                   : phase === "rejected"
-                    ? "Your files are unchanged. " +
-                      (revision === 1
-                        ? "Revise the implementation and add an edge case."
-                        : "Recheck this revision to review it again.")
+                    ? m.unchanged + (revision === 1 ? m.reviseImplementation : m.recheckRevision)
                     : step === 3
                       ? job.rechecking
-                        ? "Rechecked revision 2. No new edits."
+                        ? m.rechecked
                         : revision === 2
-                          ? "Revised the implementation and added an edge case."
-                          : "Review the fix and regression test before applying them."
-                      : "The agent can prepare edits. Only you can apply them."}
+                          ? m.revised
+                          : m.reviewBeforeApply
+                      : m.onlyYouApply}
           </p>
         </div>
       </div>
@@ -143,22 +143,24 @@ export function Agent({ issue, job }: Session) {
 }
 
 function Approval({ job, issue, run, openNotes }: Session & { openNotes: number }) {
+  const { locale, m } = useCaseCopy()
   const [open, setOpen] = useState(false)
   return (
     <Dialog
       className="pw-modal"
-      title="Review patch"
+      title={m.reviewPatch}
+      closeLabel={m.close}
       open={open}
       onOpenChange={setOpen}
       trigger={
         <Button className="pw-primary">
           <ShieldCheck size={16} />
-          Review &amp; apply
+          {m.reviewApply}
         </Button>
       }
     >
       <p>
-        {issue.title} · Revision {job.revision}
+        {issueCopy(issue, locale).title} · {m.revision} {job.revision}
       </p>
       <div className="pw-files">
         {issue.files.map((file) => (
@@ -167,17 +169,17 @@ function Approval({ job, issue, run, openNotes }: Session & { openNotes: number 
       </div>
       {openNotes > 0 && (
         <p role="status">
-          {openNotes} open {openNotes === 1 ? "comment remains" : "comments remain"} in the local review
-          history.
+          {locale === "en"
+            ? `${openNotes} open ${openNotes === 1 ? "comment remains" : "comments remain"} in the local review history.`
+            : `本地审查历史中还有 ${openNotes} 条未解决评论。`}
         </p>
       )}
       <ToolApproval
         request={{
           id: issue.id + "-" + job.revision,
-          tool: "Apply 2 files",
+          tool: m.applyFiles,
           risk: "low",
-          summary:
-            "Approve to update this simulated working tree and check both files. Reject to leave the tree unchanged.",
+          summary: m.approvalSummary,
         }}
         onDecision={({ decision }) => {
           setOpen(false)
@@ -189,11 +191,12 @@ function Approval({ job, issue, run, openNotes }: Session & { openNotes: number 
 }
 
 export function Action(props: Session & { openNotes: number }) {
+  const { m } = useCaseCopy()
   const { job, run } = props
   const reset = useRef<HTMLButtonElement>(null)
   const [confirm, setConfirm] = useState(false)
   if (job.phase === "review") return <Approval {...props} />
-  if (job.phase === "testing") return <Button disabled>Checking files…</Button>
+  if (job.phase === "testing") return <Button disabled>{m.checkingFiles}</Button>
   if (job.phase === "passed")
     return (
       <Dialog
@@ -201,18 +204,19 @@ export function Action(props: Session & { openNotes: number }) {
         open={confirm}
         onOpenChange={setConfirm}
         initialFocus={reset}
-        title="Reset task?"
-        description="Restore the original files and remove all comments and events for this task."
+        title={m.resetQuestion}
+        closeLabel={m.close}
+        description={m.resetDescription}
         trigger={
           <Button variant="secondary">
             <RotateCcw size={15} />
-            Reset task
+            {m.reset}
           </Button>
         }
       >
         <div className="pw-flex pw-end">
           <Button ref={reset} variant="secondary" onClick={() => setConfirm(false)}>
-            Cancel
+            {m.cancel}
           </Button>
           <Button
             onClick={() => {
@@ -220,17 +224,17 @@ export function Action(props: Session & { openNotes: number }) {
               run("reset")
             }}
           >
-            Reset task
+            {m.reset}
           </Button>
         </div>
       </Dialog>
     )
   const actions = {
-    idle: ["start", "Start agent"],
-    running: ["pause", "Pause"],
-    paused: ["resume", "Resume"],
-    rejected: ["revise", job.revision === 1 ? "Revise patch" : "Recheck patch"],
-    failed: ["retry", "Retry tests"],
+    idle: ["start", m.start],
+    running: ["pause", m.pause],
+    paused: ["resume", m.resume],
+    rejected: ["revise", job.revision === 1 ? m.revisePatch : m.recheckPatch],
+    failed: ["retry", m.retry],
   } as const
   const [command, label] = actions[job.phase]
   return (

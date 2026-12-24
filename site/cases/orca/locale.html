@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-limo-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OrcaCase · locale prop test</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      header.test {
+        height: 40px;
+      }
+      main {
+        container: workspace / size;
+        height: calc(100dvh - 40px);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="test"><button lang="en">English</button><button lang="zh-CN">中文</button></header>
+    <main></main>
+    <script type="module">
+      import { createElement } from "react"
+      import { createRoot } from "react-dom/client"
+      import "@limo-ui/react/styles.css"
+      import { LimoLocaleProvider } from "@limo-ui/react"
+      import { OrcaCase } from "./OrcaCase"
+      const root = createRoot(document.querySelector("main"))
+      function show(locale) {
+        document.documentElement.lang = locale
+        root.render(createElement(LimoLocaleProvider, { locale }, createElement(OrcaCase, { locale })))
+      }
+      for (const button of document.querySelectorAll("header.test button")) {
+        button.onclick = () => show(button.lang)
+      }
+      show("en")
+    </script>
+  </body>
+</html>

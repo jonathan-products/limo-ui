@@ -17,8 +17,15 @@ import { Button, Toggle, type ButtonProps } from "../controls/actions.js"
 import { DropdownMenu, type DropdownMenuItem } from "../overlays/anchored.js"
 import { usePopupMotion } from "../usePopupMotion.js"
 import { Link } from "./layout.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 
 export { SlideToConfirm, type SlideToConfirmProps } from "./SlideToConfirm.js"
+
+const en = { breadcrumbs: "Breadcrumbs", skip: "Skip to content", contents: "On this page" }
+const messages = {
+  en,
+  "zh-CN": { breadcrumbs: "面包屑导航", skip: "跳至内容", contents: "本页内容" },
+} satisfies Record<LimoLocale, typeof en>
 
 export interface ButtonGroupProps extends ComponentPropsWithoutRef<"div"> {
   orientation?: "horizontal" | "vertical"
@@ -175,15 +182,11 @@ export interface BreadcrumbsProps {
   className?: string
 }
 
-export function Breadcrumbs({
-  items,
-  label = "Breadcrumbs",
-  separator = "/",
-  className,
-}: BreadcrumbsProps) {
+export function Breadcrumbs({ items, label, separator = "/", className }: BreadcrumbsProps) {
+  const { locale } = useLimoLocale()
   if (!items.length) return null
   return (
-    <nav aria-label={label} className={clsx("limo-breadcrumbs", className)}>
+    <nav aria-label={label ?? messages[locale].breadcrumbs} className={clsx("limo-breadcrumbs", className)}>
       <ol>
         {items.map((item, index) => (
           <li key={index}>
@@ -302,13 +305,8 @@ export interface SkipLinkProps extends Omit<ComponentPropsWithoutRef<"a">, "href
   targetId: string
 }
 
-export function SkipLink({
-  targetId,
-  className,
-  onClick,
-  children = "Skip to content",
-  ...props
-}: SkipLinkProps) {
+export function SkipLink({ targetId, className, onClick, children, ...props }: SkipLinkProps) {
+  const { locale } = useLimoLocale()
   return (
     <Link
       {...props}
@@ -319,7 +317,7 @@ export function SkipLink({
         jumpTo(event, targetId)
       }}
     >
-      {children}
+      {children === undefined ? messages[locale].skip : children}
     </Link>
   )
 }
@@ -387,13 +385,17 @@ export function FloatingTableOfContents({
   items,
   offset = 48,
   scrollRoot,
-  label = "On this page",
+  label,
   className,
 }: FloatingTableOfContentsProps) {
+  const { locale } = useLimoLocale()
   const active = useScrollHeading(items, scrollRoot, offset)
   if (!items.length) return null
   return (
-    <nav aria-label={label} className={clsx("limo-table-of-contents", className)}>
+    <nav
+      aria-label={label ?? messages[locale].contents}
+      className={clsx("limo-table-of-contents", className)}
+    >
       <ol>
         {items.map((item) => (
           <li key={item.id}>

@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react"
+import { LimoLocaleProvider } from "../src/locale.js"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
 import { describe, expect, it, vi } from "vitest"
@@ -217,4 +218,41 @@ describe("plans and billing", () => {
     await user.click(screen.getByRole("button", { name: "Get help" }))
     expect(getHelp).toHaveBeenCalledOnce()
   })
+})
+
+it("localizes pricing and retains the selected interval, host IDs, price strings and payment tail", async () => {
+  const choose = vi.fn()
+  const select = vi.fn()
+  const user = userEvent.setup()
+  const plans = [
+    {
+      id: "team",
+      name: "Original Team",
+      price: { monthly: "$24", yearly: "$240" },
+      features: ["Original feature"],
+    },
+  ]
+  const methods = [{ id: "visa", label: "Original Visa", lastFour: "7021" }]
+  const { rerender } = render(
+    <LimoLocaleProvider locale="en">
+      <PricingTable plans={plans} onChoose={choose} />
+      <PaymentMethodPicker methods={methods} value={null} onValueChange={select} />
+    </LimoLocaleProvider>,
+  )
+  await user.click(screen.getByRole("button", { name: "Yearly" }))
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <PricingTable plans={plans} onChoose={choose} />
+      <PaymentMethodPicker methods={methods} value={null} onValueChange={select} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("button", { name: "每年" })).toHaveAttribute("aria-pressed", "true")
+  expect(screen.getByText("$240")).toBeVisible()
+  expect(screen.getByText("Original feature")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "选择 Original Team" }))
+  expect(choose).toHaveBeenCalledWith("team", "yearly")
+  const visa = screen.getByRole("radio", { name: "Original Visa（尾号 7021）" })
+  expect(visa).toHaveAttribute("value", "visa")
+  await user.click(visa)
+  expect(select).toHaveBeenCalledWith("visa")
 })
