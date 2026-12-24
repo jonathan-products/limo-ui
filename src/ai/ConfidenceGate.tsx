@@ -167,7 +167,9 @@ export function ConfidenceGate({
   )
   const summary = useMemo(() => summarizeDecisions(prepared), [prepared])
   const bins = useMemo(() => histogramBins(prepared), [prepared])
-  const selected = prepared.find((decision) => decision.id === (focusedId ?? selectedId))
+  const focused = prepared.find((decision) => decision.id === focusedId)
+  const pinned = prepared.find((decision) => decision.id === selectedId)
+  const selected = focused ?? pinned
   const previousCount = useRef(prepared.length)
   const maxLane = prepared.reduce((max, decision) => Math.max(max, decision.lane), 0)
   const presetList = presets === false ? [] : presets === true ? confidenceGatePresets[locale] : presets
@@ -189,8 +191,9 @@ export function ConfidenceGate({
   }, [current, scale, safeStep])
 
   useEffect(() => {
-    if (selectedId && !prepared.some((decision) => decision.id === selectedId)) setSelectedId(undefined)
-  }, [prepared, selectedId])
+    if (focusedId && !focused) setFocusedId(undefined)
+    if (selectedId && !pinned) setSelectedId(undefined)
+  }, [focused, focusedId, pinned, selectedId])
 
   useEffect(() => {
     const added = prepared.length - previousCount.current

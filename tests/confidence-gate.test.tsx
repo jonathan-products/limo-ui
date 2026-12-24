@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { ConfidenceGate, LimoLocaleProvider, type ConfidenceDecision } from "@limo-ui/react"
@@ -141,6 +141,35 @@ describe("ConfidenceGate", () => {
     expect(screen.getByRole("status", { name: "Selected decision" })).toHaveTextContent("Refund request")
     await user.click(marker)
     await user.click(marker)
+    expect(screen.queryByRole("status", { name: "Selected decision" })).toBeNull()
+  })
+
+  it("restores the retained click selection when a focused decision disappears", () => {
+    const { rerender } = render(<ConfidenceGate decisions={decisions} />)
+    const saved = screen.getByRole("button", { name: /Password reset/ })
+    const temporary = screen.getByRole("button", { name: /Billing question/ })
+    fireEvent.click(saved)
+    act(() => temporary.focus())
+    expect(screen.getByRole("status", { name: "Selected decision" })).toHaveTextContent("Billing question")
+
+    rerender(<ConfidenceGate decisions={decisions.filter(({ id }) => id !== "b")} />)
+    expect(saved).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("status", { name: "Selected decision" })).toHaveTextContent("Password reset")
+    rerender(<ConfidenceGate decisions={decisions} />)
+    expect(screen.getByRole("status", { name: "Selected decision" })).toHaveTextContent("Password reset")
+  })
+
+  it("does not retain a deleted focus-only inspection or select a hovered marker", () => {
+    const { rerender } = render(<ConfidenceGate decisions={decisions} />)
+    const temporary = screen.getByRole("button", { name: /Billing question/ })
+    fireEvent.mouseOver(temporary)
+    expect(screen.queryByRole("status", { name: "Selected decision" })).toBeNull()
+    act(() => temporary.focus())
+    expect(screen.getByRole("status", { name: "Selected decision" })).toBeVisible()
+
+    rerender(<ConfidenceGate decisions={decisions.filter(({ id }) => id !== "b")} />)
+    expect(screen.queryByRole("status", { name: "Selected decision" })).toBeNull()
+    rerender(<ConfidenceGate decisions={decisions} />)
     expect(screen.queryByRole("status", { name: "Selected decision" })).toBeNull()
   })
 
