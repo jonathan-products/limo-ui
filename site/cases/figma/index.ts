@@ -1,0 +1,1 @@
+export { FigmaCase } from "./FigmaCase"

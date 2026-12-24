@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import {
   useEffect,
   useRef,
@@ -23,6 +25,38 @@ function elapsed(time: number) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
 }
 
+const en = {
+  "Download ": "Download ",
+  "Playback position": "Playback position",
+  " of ": " of ",
+  Chapters: "Chapters",
+  " seek": " seek",
+  " audio": " audio",
+  "Preview unavailable": "Preview unavailable",
+  "Trim start": "Trim start",
+  "Trim end": "Trim end",
+  "Pause selection": "Pause selection",
+  "Play selection": "Play selection",
+  "Apply trim": "Apply trim",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    "Download ": "下载 ",
+    "Playback position": "播放位置",
+    " of ": " / ",
+    Chapters: "章节",
+    " seek": " 跳转进度",
+    " audio": " 音频",
+    "Preview unavailable": "预览不可用",
+    "Trim start": "裁剪起点",
+    "Trim end": "裁剪终点",
+    "Pause selection": "暂停所选片段",
+    "Play selection": "播放所选片段",
+    "Apply trim": "应用裁剪",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+
 export interface MediaCaption {
   src: string
   language: string
@@ -38,10 +72,15 @@ export interface MediaPlayerProps {
   preload?: ComponentPropsWithoutRef<"audio">["preload"]
 }
 export function MediaPlayer({ kind, src, label, poster, captions, preload = "none" }: MediaPlayerProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   if (kind === "audio") {
     return (
       <audio className="limo-media-element" src={src} aria-label={label} controls preload={preload}>
-        <a href={src}>Download {label}</a>
+        <a href={src}>
+          {m["Download "]}
+          {label}
+        </a>
       </audio>
     )
   }
@@ -65,7 +104,10 @@ export function MediaPlayer({ kind, src, label, poster, captions, preload = "non
           default={track.default}
         />
       ))}
-      <a href={src}>Download {label}</a>
+      <a href={src}>
+        {m["Download "]}
+        {label}
+      </a>
     </video>
   )
 }
@@ -81,13 +123,9 @@ export interface ChapterScrubberProps {
   onSeek: (time: number) => void
   label?: string
 }
-export function ChapterScrubber({
-  duration,
-  time,
-  chapters = [],
-  onSeek,
-  label = "Playback position",
-}: ChapterScrubberProps) {
+export function ChapterScrubber({ duration, time, chapters = [], onSeek, label }: ChapterScrubberProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const length = positive(duration)
   const current = clamp(time, length)
   const visible = chapters
@@ -101,7 +139,7 @@ export function ChapterScrubber({
   return (
     <div className="limo-media-controls">
       <label>
-        {label}
+        {label ?? m["Playback position"]}
         <input
           type="range"
           min={0}
@@ -109,7 +147,7 @@ export function ChapterScrubber({
           value={current}
           step="any"
           disabled={length === 0}
-          aria-valuetext={elapsed(current) + " of " + elapsed(length)}
+          aria-valuetext={elapsed(current) + m[" of "] + elapsed(length)}
           onChange={(event) => onSeek(event.currentTarget.valueAsNumber)}
         />
       </label>
@@ -117,7 +155,7 @@ export function ChapterScrubber({
         {elapsed(current)} / {elapsed(length)}
       </span>
       {visible.length > 0 && (
-        <ul className="limo-media-chapters" aria-label="Chapters">
+        <ul className="limo-media-chapters" aria-label={m.Chapters}>
           {visible.map((item, index) => (
             <li key={index}>
               <Button
@@ -161,6 +199,8 @@ function previewWavePosition(event: PointerEvent<HTMLInputElement>) {
 }
 
 function WaveformPlayback({ label, src, samples }: WaveformPlayerProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const audio = useRef<HTMLAudioElement>(null)
   const [position, setPosition] = useState({ time: 0, duration: 0, canSeek: false })
 
@@ -229,8 +269,8 @@ function WaveformPlayback({ label, src, samples }: WaveformPlayerProps) {
             value={position.time}
             step="any"
             disabled={!position.canSeek}
-            aria-label={label + " seek"}
-            aria-valuetext={elapsed(position.time) + " of " + elapsed(position.duration)}
+            aria-label={label + m[" seek"]}
+            aria-valuetext={elapsed(position.time) + m[" of "] + elapsed(position.duration)}
             onChange={(event) => seek(event.currentTarget.valueAsNumber)}
             onKeyDown={seekWithKey}
             onPointerMove={previewWavePosition}
@@ -252,7 +292,7 @@ function WaveformPlayback({ label, src, samples }: WaveformPlayerProps) {
         ref={audio}
         src={src}
         controls
-        aria-label={label + " audio"}
+        aria-label={label + m[" audio"]}
         preload={wave.length > 0 ? "metadata" : "none"}
         onTimeUpdate={syncEvent}
         onLoadedMetadata={syncEvent}
@@ -286,9 +326,11 @@ export interface AudioTrimProps {
   src?: string
 }
 export function AudioTrim({ duration, value, defaultValue, onValueChange, onApply, src }: AudioTrimProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const length = positive(duration)
   const [local, setLocal] = useState(defaultValue)
-  const [error, setError] = useState("")
+  const [error, setError] = useState(false)
   const [playing, setPlaying] = useState(false)
   const preview = useRef<HTMLAudioElement>(null)
   const range = value ?? local ?? { start: 0, end: length }
@@ -328,18 +370,18 @@ export function AudioTrim({ duration, value, defaultValue, onValueChange, onAppl
       element.pause()
       return
     }
-    setError("")
+    setError(false)
     try {
       if (element.currentTime < start || element.currentTime >= end) element.currentTime = start
       await element.play()
     } catch (cause) {
-      if (!(cause instanceof DOMException && cause.name === "AbortError")) setError("Preview unavailable")
+      if (!(cause instanceof DOMException && cause.name === "AbortError")) setError(true)
     }
   }
   const controls = (
     <div className="limo-media-controls">
       <label>
-        Trim start
+        {m["Trim start"]}
         <input
           type="range"
           step="any"
@@ -352,7 +394,7 @@ export function AudioTrim({ duration, value, defaultValue, onValueChange, onAppl
         />
       </label>
       <label>
-        Trim end
+        {m["Trim end"]}
         <input
           type="range"
           step="any"
@@ -384,16 +426,16 @@ export function AudioTrim({ duration, value, defaultValue, onValueChange, onAppl
       <div className="limo-media-actions">
         {src && (
           <Button size="sm" variant="secondary" disabled={end <= start} onClick={togglePreview}>
-            {playing ? "Pause selection" : "Play selection"}
+            {playing ? m["Pause selection"] : m["Play selection"]}
           </Button>
         )}
         {onApply && (
           <Button size="sm" disabled={end <= start} onClick={() => onApply({ start, end })}>
-            Apply trim
+            {m["Apply trim"]}
           </Button>
         )}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{m["Preview unavailable"]}</p>}
     </div>
   )
   return <AdaptiveHeight>{controls}</AdaptiveHeight>

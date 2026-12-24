@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { ReorderList } from "../ReorderList.js"
 import { clsx } from "clsx"
@@ -15,6 +17,58 @@ export type {
   ClarificationBatchProps,
   ClarificationQuestion,
 } from "./clarification-batch.js"
+
+const en = {
+  plan: "Agent plan",
+  noSteps: "No plan steps",
+  stepTitle: "Step title",
+  saveStep: "Save step",
+  cancel: "Cancel",
+  locked: "Locked",
+  edit: "Edit",
+  remove: "Remove",
+  newStep: "New step",
+  addStep: "Add step",
+  answerOptions: "Answer options",
+  note: "Additional note (optional)",
+  answer: "Answer",
+  answered: "Answered",
+  submit: "Submit answer",
+  steering: "Agent steering",
+  direction: "Direction",
+  apply: "Apply",
+  checkpoint: "At next checkpoint",
+  immediately: "Immediately",
+  sendDirection: "Send direction",
+  lastDirection: "Last direction:",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    plan: "智能体计划",
+    noSteps: "暂无计划步骤",
+    stepTitle: "步骤标题",
+    saveStep: "保存步骤",
+    cancel: "取消",
+    locked: "已锁定",
+    edit: "编辑",
+    remove: "移除",
+    newStep: "新建步骤",
+    addStep: "添加步骤",
+    answerOptions: "回答选项",
+    note: "补充说明（选填）",
+    answer: "回答",
+    answered: "已回答",
+    submit: "提交回答",
+    steering: "智能体引导",
+    direction: "指示",
+    apply: "应用时机",
+    checkpoint: "在下一检查点",
+    immediately: "立即",
+    sendDirection: "发送指示",
+    lastDirection: "上次指示：",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface PlanEditorStep {
   id: string
@@ -42,7 +96,9 @@ export function AgentPlanEditor({
   disabled,
   className,
 }: AgentPlanEditorProps) {
-  const [editing, setEditing] = useState<{ id: string; value: string }>()
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
+  const [editing, setEditing] = useState<{ id: string; value: string; original: string }>()
   const [newTitle, setNewTitle] = useState("")
   const [focusId, setFocusId] = useState<string>()
   const buttons = useRef(new Map<string, HTMLButtonElement>())
@@ -62,10 +118,10 @@ export function AgentPlanEditor({
   }
 
   const editor = (
-    <section aria-label="Agent plan" className={clsx("limo-agent-plan-editor", className)}>
+    <section aria-label={m.plan} className={clsx("limo-agent-plan-editor", className)}>
       {!steps.length && (
         <Text size="sm" tone="muted">
-          No plan steps
+          {m.noSteps}
         </Text>
       )}
       <ReorderList items={steps} motion={Boolean(onMove && !disabled)}>
@@ -84,10 +140,14 @@ export function AgentPlanEditor({
                       const title = editing.value.trim()
                       if (!title || title.length > limit) return
                       close(step.id)
-                      if (title !== step.title) onEdit(step.id, title)
+                      if (
+                        title !== step.title &&
+                        (editing.value !== editing.original || step.title === editing.original)
+                      )
+                        onEdit(step.id, title)
                     }}
                   >
-                    <label htmlFor={editLabel}>Step title</label>
+                    <label htmlFor={editLabel}>{m.stepTitle}</label>
                     <Input
                       id={editLabel}
                       autoFocus
@@ -96,14 +156,14 @@ export function AgentPlanEditor({
                       onKeyDown={(event) => {
                         if (event.key === "Escape") close(step.id)
                       }}
-                      onChange={(event) => setEditing({ id: step.id, value: event.currentTarget.value })}
+                      onChange={(event) => setEditing({ ...editing, value: event.currentTarget.value })}
                     />
                     <div className="limo-execution-actions">
                       <Button size="sm" type="submit" disabled={!editing.value.trim()}>
-                        Save step
+                        {m.saveStep}
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => close(step.id)}>
-                        Cancel
+                        {m.cancel}
                       </Button>
                     </div>
                   </form>
@@ -119,7 +179,7 @@ export function AgentPlanEditor({
                     )}
                     {step.locked && (
                       <Text size="xs" tone="muted">
-                        Locked
+                        {m.locked}
                       </Text>
                     )}
                   </>
@@ -135,10 +195,10 @@ export function AgentPlanEditor({
                     size="sm"
                     variant="secondary"
                     disabled={!canEdit}
-                    aria-label={`Edit ${step.title}`}
-                    onClick={() => setEditing({ id: step.id, value: step.title })}
+                    aria-label={locale === "zh-CN" ? `编辑 ${step.title}` : `Edit ${step.title}`}
+                    onClick={() => setEditing({ id: step.id, value: step.title, original: step.title })}
                   >
-                    Edit
+                    {m.edit}
                   </Button>
                   {onMove && (
                     <>
@@ -148,7 +208,7 @@ export function AgentPlanEditor({
                         variant="ghost"
                         disabled={!canEdit}
                         aria-disabled={!canEdit || !before}
-                        aria-label={`Move ${step.title} up`}
+                        aria-label={locale === "zh-CN" ? `向上移动 ${step.title}` : `Move ${step.title} up`}
                         onClick={() => {
                           if (canEdit && before) onMove(step.id, index - 1)
                         }}
@@ -161,7 +221,9 @@ export function AgentPlanEditor({
                         variant="ghost"
                         disabled={!canEdit}
                         aria-disabled={!canEdit || !after}
-                        aria-label={`Move ${step.title} down`}
+                        aria-label={
+                          locale === "zh-CN" ? `向下移动 ${step.title}` : `Move ${step.title} down`
+                        }
                         onClick={() => {
                           if (canEdit && after) onMove(step.id, index + 1)
                         }}
@@ -175,10 +237,10 @@ export function AgentPlanEditor({
                       size="sm"
                       variant="ghost"
                       disabled={!canEdit}
-                      aria-label={`Remove ${step.title}`}
+                      aria-label={locale === "zh-CN" ? `移除 ${step.title}` : `Remove ${step.title}`}
                       onClick={() => onRemove(step.id)}
                     >
-                      Remove
+                      {m.remove}
                     </Button>
                   )}
                 </div>
@@ -198,7 +260,7 @@ export function AgentPlanEditor({
             setNewTitle("")
           }}
         >
-          <label htmlFor={addLabel}>New step</label>
+          <label htmlFor={addLabel}>{m.newStep}</label>
           <Input
             id={addLabel}
             disabled={disabled}
@@ -208,7 +270,7 @@ export function AgentPlanEditor({
           />
           <div>
             <Button type="submit" size="sm" disabled={disabled || !newTitle.trim()}>
-              Add step
+              {m.addStep}
             </Button>
           </div>
         </form>
@@ -270,6 +332,8 @@ function ClarificationForm({
   error,
   className,
 }: ClarificationRequestProps) {
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
   const [choice, setChoice] = useState<string>()
   const [note, setNote] = useState("")
   const questionId = useId()
@@ -295,7 +359,7 @@ function ClarificationForm({
         </Text>
       )}
       {options.length > 0 && (
-        <fieldset disabled={busy || answered} aria-label="Answer options">
+        <fieldset disabled={busy || answered} aria-label={m.answerOptions}>
           {options.map((item) => (
             <label key={item.id}>
               <input
@@ -312,7 +376,7 @@ function ClarificationForm({
       )}
       {allowNote && (
         <>
-          <label htmlFor={noteId}>{options.length ? "Additional note (optional)" : "Answer"}</label>
+          <label htmlFor={noteId}>{options.length ? m.note : m.answer}</label>
           <Textarea
             id={noteId}
             value={note}
@@ -330,12 +394,12 @@ function ClarificationForm({
       )}
       {answered ? (
         <Text size="sm" role="status">
-          Answered
+          {m.answered}
         </Text>
       ) : (
         <div>
           <Button type="submit" size="sm" loading={busy} disabled={!ready}>
-            Submit answer
+            {m.submit}
           </Button>
         </div>
       )}
@@ -367,6 +431,8 @@ export function AgentSteering({
   error,
   className,
 }: AgentSteeringProps) {
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
   const [text, setText] = useState("")
   const [timing, setTiming] = useState<SteeringTiming>("checkpoint")
   const textId = useId()
@@ -375,7 +441,7 @@ export function AgentSteering({
 
   const form = (
     <form
-      aria-label="Agent steering"
+      aria-label={m.steering}
       className={clsx("limo-execution-form", className)}
       onSubmit={(event) => {
         event.preventDefault()
@@ -384,7 +450,7 @@ export function AgentSteering({
         setText("")
       }}
     >
-      <label htmlFor={textId}>Direction</label>
+      <label htmlFor={textId}>{m.direction}</label>
       <Textarea
         id={textId}
         value={text}
@@ -393,7 +459,7 @@ export function AgentSteering({
         rows={3}
         maxLength={2000}
       />
-      <label htmlFor={selectId}>Apply</label>
+      <label htmlFor={selectId}>{m.apply}</label>
       <select
         id={selectId}
         className="limo-execution-select"
@@ -401,8 +467,8 @@ export function AgentSteering({
         value={allowImmediate ? timing : "checkpoint"}
         onChange={(event) => setTiming(event.currentTarget.value === "now" ? "now" : "checkpoint")}
       >
-        <option value="checkpoint">At next checkpoint</option>
-        {allowImmediate && <option value="now">Immediately</option>}
+        <option value="checkpoint">{m.checkpoint}</option>
+        {allowImmediate && <option value="now">{m.immediately}</option>}
       </select>
       {error && (
         <Text size="sm" tone="danger" role="alert">
@@ -411,12 +477,12 @@ export function AgentSteering({
       )}
       <div>
         <Button type="submit" loading={busy} disabled={!ready}>
-          Send direction
+          {m.sendDirection}
         </Button>
       </div>
       {lastDirection && (
         <Text size="sm" tone="muted" role="status">
-          Last direction: {lastDirection}
+          {m.lastDirection} {lastDirection}
         </Text>
       )}
     </form>

@@ -29,7 +29,7 @@ Patchwork uses FileTree, DiffViewer, ToolApproval, RunTrace, AdaptiveHeight, But
 
 ## Run locally
 
-From the repository root, run `npm run dev -- --host 127.0.0.1 --port 57572 --strictPort`. Open [the standalone preview](http://127.0.0.1:57572/site/cases/codex/preview.html) or [the registered case](http://127.0.0.1:57572/#/cases/codex) after site integration.
+From the repository root, run `npm run dev -- --host 127.0.0.1 --port 24572 --strictPort`. Open [the standalone preview](http://127.0.0.1:24572/site/cases/codex/preview.html) or [the registered case](http://127.0.0.1:24572/#/cases/codex) after site integration.
 
 ```sh
 npm run typecheck
@@ -38,6 +38,6 @@ PATCHWORK_ISOLATED=1 npm run e2e -- --config site/cases/codex/playwright.config.
 npm run e2e -- --config site/cases/codex/playwright.config.ts
 ```
 
-The last command launches the workspace from the Cases collection after registration. Browser tests start their own server on port 57572. Stop the preview first or set `PATCHWORK_PORT` to an existing local server's port.
+The last command launches the workspace from the Cases collection after registration. Browser tests start their own server on port 24572. Stop the preview first or set `PATCHWORK_PORT` to an existing local server's port.
 
 Interaction references include the [Codex review pane](https://developers.openai.com/codex/app/review/) and [GitHub pull request reviews](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request).

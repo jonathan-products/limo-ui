@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObjec
 import { Button } from "../controls/actions.js"
 import { Popover } from "../overlays/anchored.js"
 import { useRowSelection } from "../useRowSelection.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 
 export interface CascaderOption {
   /** Unique among siblings. The same value may appear elsewhere in the tree. */
@@ -37,11 +38,22 @@ export interface CascaderProps {
   className?: string
 }
 
-const defaults: CascaderMessages = {
-  cancel: "Cancel",
-  empty: "No options available",
-  back: (label) => "Back to " + label,
-}
+const defaults = {
+  en: {
+    cancel: "Cancel",
+    empty: "No options available",
+    back: (label: string) => "Back to " + label,
+    placeholder: "Choose a path",
+    separator: ": ",
+  },
+  "zh-CN": {
+    cancel: "取消",
+    empty: "无可用选项",
+    back: (label: string) => "返回 " + label,
+    placeholder: "选择路径",
+    separator: "：",
+  },
+} satisfies Record<LimoLocale, CascaderMessages & { placeholder: string; separator: string }>
 
 function readSelection(options: readonly CascaderOption[], path: CascaderPath | null) {
   const trail: CascaderOption[] = []
@@ -149,11 +161,12 @@ export function Cascader({
   value,
   defaultValue,
   onValueChange,
-  placeholder = "Choose a path",
+  placeholder,
   disabled,
   messages,
   className,
 }: CascaderProps) {
+  const { locale } = useLimoLocale()
   const [localValue, setLocalValue] = useState<CascaderPath | null>(defaultValue ?? null)
   const [draft, setDraft] = useState<CascaderPath>([])
   const [open, setOpen] = useState(false)
@@ -168,8 +181,10 @@ export function Cascader({
   const selection = readSelection(options, value === undefined ? localValue : value)
   const { columns, branches } = useMemo(() => readColumns(options, draft), [options, draft])
   const activeLevel = columns.length - 1
-  const words = { ...defaults, ...messages }
-  const text = selection.length ? selection.map((item) => item.label).join(" / ") : placeholder
+  const words = { ...defaults[locale], ...messages }
+  const text = selection.length
+    ? selection.map((item) => item.label).join(" / ")
+    : (placeholder ?? words.placeholder)
 
   useEffect(() => {
     if (disabled) setOpen(false)
@@ -301,7 +316,7 @@ export function Cascader({
           ref={trigger}
           variant="secondary"
           className={clsx("limo-cascader-trigger", className)}
-          aria-label={label + ": " + text}
+          aria-label={label + words.separator + text}
           title={text}
           disabled={disabled}
         >

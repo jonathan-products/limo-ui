@@ -1,6 +1,7 @@
 "use client"
 
 import { clsx } from "clsx"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { ChevronDown } from "lucide-react"
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { Button } from "../controls/actions.js"
@@ -30,12 +31,20 @@ export interface TreeSelectProps {
   className?: string
 }
 
-const defaultMessages: TreeSelectMessages = {
-  placeholder: "Choose an item",
-  searchLabel: "Search items",
-  noItems: "No items to choose",
-  noResults: "No matching items",
-}
+const defaultMessages = {
+  en: {
+    placeholder: "Choose an item",
+    searchLabel: "Search items",
+    noItems: "No items to choose",
+    noResults: "No matching items",
+  },
+  "zh-CN": {
+    placeholder: "选择项目",
+    searchLabel: "搜索项目",
+    noItems: "暂无可选项目",
+    noResults: "没有匹配的项目",
+  },
+} satisfies Record<LimoLocale, TreeSelectMessages>
 
 interface IndexedItem {
   label: string
@@ -112,6 +121,7 @@ export function TreeSelect({
   messages,
   className,
 }: TreeSelectProps) {
+  const { locale } = useLimoLocale()
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
   const search = useRef<HTMLInputElement>(null)
@@ -130,7 +140,7 @@ export function TreeSelect({
     [model, searchTerm],
   )
   const shown = filtered?.items ?? model.items
-  const words = { ...defaultMessages, ...messages }
+  const words = { ...defaultMessages[locale], ...messages }
 
   const reset = useCallback(() => setLocalValue(defaultValue ?? null), [defaultValue])
   useFormReset(trigger, undefined, value === undefined ? reset : undefined)

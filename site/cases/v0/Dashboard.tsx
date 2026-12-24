@@ -13,6 +13,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react"
+import { useV0 } from "./locale"
 import type { Design } from "./model"
 import "./dashboard.css"
 
@@ -75,6 +76,7 @@ function MetricCard({
   active: boolean
   select: () => void
 }) {
+  const { t } = useV0()
   const Icon = icons[name]
   const total = (rows: Rows) => rows.reduce((sum, row) => sum + row[name], 0)
   const change = (total(current) / total(previous) - 1) * 100
@@ -84,7 +86,7 @@ function MetricCard({
     <button type="button" className="ns-metric" aria-pressed={active} onClick={select}>
       <span>
         <Icon size={15} />
-        {name} {active && <Check className="ns-active" size={13} strokeWidth={2.5} />}
+        {t(name)} {active && <Check className="ns-active" size={13} strokeWidth={2.5} />}
       </span>
       <span>
         <strong>{amount(total(current), name)} </strong>
@@ -111,6 +113,7 @@ function Plot({
   previous: Rows
   chart: Design["chart"]
 }) {
+  const { t, date, locale } = useV0()
   const [compare, setCompare] = useState(true)
   const [selected, setSelected] = useState(current.length - 1)
   const [hovered, setHovered] = useState<number>()
@@ -126,8 +129,8 @@ function Plot({
   const inset = bars ? 50 / values.length : 0
   const position = (i: number) => inset + (i * (100 - 2 * inset)) / (values.length - 1)
   const x = position(index)
-  const describe = (i: number) => current[i].date + " · " + amount(values[i], metric)
-  const comparison = (i: number) => previous[i].date + " · " + amount(prior[i], metric)
+  const describe = (i: number) => date(current[i].date) + " · " + amount(values[i], metric)
+  const comparison = (i: number) => date(previous[i].date) + " · " + amount(prior[i], metric)
   function dismiss() {
     show(false)
     setHovered(undefined)
@@ -136,12 +139,14 @@ function Plot({
   return (
     <div className="ns-trend">
       <div className="ns-toolbar">
-        <h4>{metric} trend</h4>
+        <h4>
+          {t(metric)} {t("trend")}
+        </h4>
         <button type="button" aria-pressed={compare} onClick={() => setCompare(!compare)}>
           <svg width="20" height="8" viewBox="0 0 20 8" aria-hidden="true">
             <path className="ns-prior" d="M1 4H19" />
           </svg>
-          Previous period
+          {t("Previous period")}
         </button>
       </div>
       <div className="ns-chart" dir="ltr">
@@ -184,17 +189,20 @@ function Plot({
           <div className="ns-labels">
             {ticks.map((i) => (
               <span key={i} style={{ left: position(i) + "%" }}>
-                {current[i].date}
+                {date(current[i].date)}
               </span>
             ))}
           </div>
           <input
-            aria-label={"Inspect daily " + metric}
+            aria-label={locale === "zh-CN" ? "查看每日" + t(metric) : "Inspect daily " + metric}
             type="range"
             min={0}
             max={values.length - 1}
             value={selected}
-            aria-valuetext={describe(selected) + (compare ? ", compared to " + comparison(selected) : "")}
+            aria-valuetext={
+              describe(selected) +
+              (compare ? (locale === "zh-CN" ? "，对比 " : ", compared to ") + comparison(selected) : "")
+            }
             onChange={(e) => {
               setSelected(+e.target.value)
               setHovered(undefined)
@@ -248,26 +256,33 @@ const orders = [
 ] as const
 
 function Orders() {
+  const { t, display } = useV0()
   const [filter, setFilter] = useState("All statuses")
   return (
     <div className="ns-orders">
       <div className="ns-toolbar">
-        <h4>Recent orders</h4>
+        <h4>{t("Recent orders")}</h4>
         <label className="ns-control">
           <ListFilter size={14} />
-          <select aria-label="Filter orders" value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <select
+            aria-label={t("Filter orders")}
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
             {["All statuses", "Paid", "Pending", "Refunded"].map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>
+                {display(s)}
+              </option>
             ))}
           </select>
           <ChevronDown size={13} />
         </label>
       </div>
-      <table aria-label="Recent orders">
+      <table aria-label={t("Recent orders")}>
         <thead>
           <tr>
             {["Order", "Customer", "Product", "Status", "Amount"].map((title) => (
-              <th key={title}>{title}</th>
+              <th key={title}>{display(title)}</th>
             ))}
           </tr>
         </thead>
@@ -280,14 +295,14 @@ function Orders() {
                   #{id}
                   <small className="ns-details">
                     <span>{name} · </span>
-                    {product}
+                    {display(product)}
                   </small>
                 </td>
                 <td>{name}</td>
-                <td>{product}</td>
+                <td>{display(product)}</td>
                 <td>
                   <span className="ns-state" data-status={status}>
-                    {status}
+                    {display(status)}
                   </span>
                 </td>
                 <td>${value}.00</td>
@@ -304,6 +319,7 @@ export function Dashboard({ design }: { design: Design }) {
 }
 
 function Report({ design }: { design: Design }) {
+  const { t, display, locale } = useV0()
   const [period, setPeriod] = useState<number>(design.days)
   const [metric, select] = useState<Metric>("Revenue")
   const current = sales.slice(-period)
@@ -313,7 +329,7 @@ function Report({ design }: { design: Design }) {
       className="ns-dashboard"
       data-accent={design.accent}
       data-compact={design.compact}
-      aria-label="Northstar store"
+      aria-label={t("Northstar store")}
     >
       <div className="ns-content">
         <div className="ns-toolbar ns-header">
@@ -322,27 +338,32 @@ function Report({ design }: { design: Design }) {
               <Orbit size={16} />
               Northstar
             </div>
-            <h3>{design.title}</h3>
+            <h3>{display(design.title)}</h3>
           </div>
           <div className="ns-actions">
             <label className="ns-control">
               <CalendarDays size={15} />
               <select
-                aria-label="Reporting period"
+                aria-label={t("Reporting period")}
                 value={period}
                 onChange={(e) => setPeriod(+e.target.value)}
               >
                 {[7, 14, 30].map((n) => (
                   <option key={n} value={n}>
-                    Last {n} days
+                    {locale === "zh-CN" ? `过去 ${n} 天` : `Last ${n} days`}
                   </option>
                 ))}
               </select>
               <ChevronDown size={14} />
             </label>
-            <Button variant="primary" size="sm" aria-label="Export CSV" onClick={() => download(current)}>
+            <Button
+              variant="primary"
+              size="sm"
+              aria-label={t("Export CSV")}
+              onClick={() => download(current)}
+            >
               <Download size={14} />
-              Export CSV
+              {t("Export CSV")}
             </Button>
           </div>
         </div>

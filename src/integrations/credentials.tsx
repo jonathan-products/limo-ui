@@ -7,6 +7,79 @@ import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { Badge } from "../controls/status.js"
 import { SettingsConfirmation, useIntegrationAction } from "./actions.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
+const en = {
+  connected: "Connected",
+  expired: "Connection expired",
+  disconnected: "Disconnected",
+  disconnect: "Disconnect",
+  reconnect: "Reconnect",
+  connect: "Connect",
+  connectFailure: "Could not connect this account. Try again.",
+  emptyAccounts: "No connected accounts.",
+  keyName: "Key name",
+  create: "Create key",
+  createFailure: "Could not create the key. Try again.",
+  created: "Key created.",
+  emptyKeys: "No keys yet.",
+  active: "Active",
+  revoked: "Revoked",
+  revokeDescription: "Clients using this key will lose access.",
+  revokeKey: "Revoke key",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    connected: "已连接",
+    expired: "连接已过期",
+    disconnected: "已断开",
+    disconnect: "断开连接",
+    reconnect: "重新连接",
+    connect: "连接",
+    connectFailure: "无法连接此账户，请重试。",
+    emptyAccounts: "暂无已连接账户。",
+    keyName: "密钥名称",
+    create: "创建密钥",
+    createFailure: "无法创建密钥，请重试。",
+    created: "密钥已创建。",
+    emptyKeys: "暂无密钥。",
+    active: "有效",
+    revoked: "已撤销",
+    revokeDescription: "使用此密钥的客户端将失去访问权限。",
+    revokeKey: "撤销密钥",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+
+type CredentialTemplates = {
+  disconnectTitle: (name: string) => string
+  disconnectDescription: (name: string) => string
+  disconnectName: (name: string) => string
+  connectName: (name: string, expired: boolean) => string
+  lastUsed: (time: string) => string
+  revokeTitle: (name: string) => string
+  revokeName: (name: string) => string
+}
+const templates = {
+  en: {
+    disconnectTitle: (name) => "Disconnect " + name + "?",
+    disconnectDescription: (name) => "This workspace will lose access to " + name + ".",
+    disconnectName: (name) => "Disconnect " + name,
+    connectName: (name, expired) => (expired ? "Reconnect " : "Connect ") + name,
+    lastUsed: (time) => "Last used " + time,
+    revokeTitle: (name) => "Revoke " + name + "?",
+    revokeName: (name) => "Revoke " + name,
+  },
+  "zh-CN": {
+    disconnectTitle: (name) => "断开 " + name + " 的连接？",
+    disconnectDescription: (name) => "此工作区将失去对 " + name + " 的访问权限。",
+    disconnectName: (name) => "断开 " + name + " 的连接",
+    connectName: (name, expired) => (expired ? "重新连接 " : "连接 ") + name,
+    lastUsed: (time) => "上次使用：" + time,
+    revokeTitle: (name) => "撤销 " + name + "？",
+    revokeName: (name) => "撤销 " + name,
+  },
+} satisfies Record<LimoLocale, CredentialTemplates>
 
 export interface ConnectedAccount {
   id: string
@@ -34,6 +107,9 @@ function ConnectedAccountEntry({
   onConnect?: ConnectedAccountsProps["onConnect"]
   onDisconnect?: ConnectedAccountsProps["onDisconnect"]
 }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  const phrase = templates[locale]
   const action = useIntegrationAction()
   const connected = account.status === "connected"
   const expired = account.status === "expired"
@@ -43,17 +119,17 @@ function ConnectedAccountEntry({
         {account.icon && <span aria-hidden="true">{account.icon}</span>}
         <strong>{account.provider}</strong>
         <Badge tone={connected ? "success" : expired ? "warning" : "neutral"}>
-          {connected ? "Connected" : expired ? "Connection expired" : "Disconnected"}
+          {connected ? copy.connected : expired ? copy.expired : copy.disconnected}
         </Badge>
       </div>
       <div className="limo-integration-row">
         <span>{account.account}</span>
         {connected && onDisconnect && (
           <SettingsConfirmation
-            title={"Disconnect " + account.provider + "?"}
-            description={"This workspace will lose access to " + account.account + "."}
-            triggerLabel={"Disconnect " + account.provider}
-            confirmLabel="Disconnect"
+            title={phrase.disconnectTitle(account.provider)}
+            description={phrase.disconnectDescription(account.account)}
+            triggerLabel={phrase.disconnectName(account.provider)}
+            confirmLabel={copy.disconnect}
             onConfirm={() => onDisconnect(account.id)}
           />
         )}
@@ -62,16 +138,16 @@ function ConnectedAccountEntry({
             size="sm"
             variant="secondary"
             loading={action.state === "pending"}
-            aria-label={(expired ? "Reconnect " : "Connect ") + account.provider}
+            aria-label={phrase.connectName(account.provider, expired)}
             onClick={() => action.run(() => onConnect(account.id))}
           >
-            {expired ? "Reconnect" : "Connect"}
+            {expired ? copy.reconnect : copy.connect}
           </Button>
         )}
       </div>
       {action.state === "failed" && (
         <div className="limo-integration-error" role="alert">
-          Could not connect this account. Try again.
+          {copy.connectFailure}
         </div>
       )}
     </li>
@@ -83,9 +159,11 @@ export function ConnectedAccounts({
   accounts,
   onDisconnect,
   onConnect,
-  emptyMessage = "No connected accounts.",
+  emptyMessage,
   className,
 }: ConnectedAccountsProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   return (
     <section className={clsx("limo-connections", className)} aria-label={label}>
       <AdaptiveHeight>
@@ -102,7 +180,7 @@ export function ConnectedAccounts({
           </ul>
         ) : (
           <div className="limo-integration-empty" role="status">
-            {emptyMessage}
+            {emptyMessage === undefined ? copy.emptyAccounts : emptyMessage}
           </div>
         )}
       </AdaptiveHeight>
@@ -129,6 +207,8 @@ export interface APIKeyManagerProps {
 }
 
 function CreateKey({ onCreate }: { onCreate: NonNullable<APIKeyManagerProps["onCreate"]> }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [name, setName] = useState("")
   const save = useIntegrationAction()
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -142,23 +222,23 @@ function CreateKey({ onCreate }: { onCreate: NonNullable<APIKeyManagerProps["onC
       <AdaptiveHeight contentClassName="limo-key-layout">
         <div className="limo-integration-actions">
           <Input
-            aria-label="Key name"
-            placeholder="Key name"
+            aria-label={copy.keyName}
+            placeholder={copy.keyName}
             maxLength={100}
             value={name}
             onValueChange={setName}
             readOnly={save.state === "pending"}
           />
           <Button size="sm" type="submit" loading={save.state === "pending"} disabled={!name.trim()}>
-            Create key
+            {copy.create}
           </Button>
         </div>
         {save.state === "failed" && (
           <div className="limo-integration-error" role="alert">
-            Could not create the key. Try again.
+            {copy.createFailure}
           </div>
         )}
-        {save.state === "complete" && <div role="status">Key created.</div>}
+        {save.state === "complete" && <div role="status">{copy.created}</div>}
       </AdaptiveHeight>
     </form>
   )
@@ -169,9 +249,12 @@ export function APIKeyManager({
   keys,
   onCreate,
   onRevoke,
-  emptyMessage = "No keys yet.",
+  emptyMessage,
   className,
 }: APIKeyManagerProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  const phrase = templates[locale]
   return (
     <section className={clsx("limo-api-keys", className)} aria-label={label}>
       {onCreate && <CreateKey onCreate={onCreate} />}
@@ -183,20 +266,20 @@ export function APIKeyManager({
                 <div className="limo-integration-heading">
                   <strong>{key.name}</strong>
                   <Badge tone={key.status === "active" ? "success" : "neutral"}>
-                    {key.status === "active" ? "Active" : "Revoked"}
+                    {key.status === "active" ? copy.active : copy.revoked}
                   </Badge>
                 </div>
                 <div className="limo-integration-row">
                   <span>
                     {key.prefix && <code>{key.prefix.slice(0, 6)}••••</code>}
-                    {key.lastUsed && <small>Last used {key.lastUsed}</small>}
+                    {key.lastUsed && <small>{phrase.lastUsed(key.lastUsed)}</small>}
                   </span>
                   {key.status === "active" && onRevoke && (
                     <SettingsConfirmation
-                      title={"Revoke " + key.name + "?"}
-                      description="Clients using this key will lose access."
-                      triggerLabel={"Revoke " + key.name}
-                      confirmLabel="Revoke key"
+                      title={phrase.revokeTitle(key.name)}
+                      description={copy.revokeDescription}
+                      triggerLabel={phrase.revokeName(key.name)}
+                      confirmLabel={copy.revokeKey}
                       onConfirm={() => onRevoke(key.id)}
                     />
                   )}
@@ -206,7 +289,7 @@ export function APIKeyManager({
           </ul>
         ) : (
           <div className="limo-integration-empty" role="status">
-            {emptyMessage}
+            {emptyMessage === undefined ? copy.emptyKeys : emptyMessage}
           </div>
         )}
       </AdaptiveHeight>

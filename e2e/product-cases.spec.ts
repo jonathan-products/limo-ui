@@ -10,6 +10,7 @@ async function openCase(page: Page, name: string, id: string) {
   await page.goto("/")
   if (page.viewportSize()!.width < 840) await page.getByRole("button", { name: "Open navigation" }).click()
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Cases" }).click()
+  await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
   await page.getByRole("link", { name, exact: true }).click()
   await expect(page).toHaveURL(new RegExp("#/cases/" + id + "$"))
   await page.reload()

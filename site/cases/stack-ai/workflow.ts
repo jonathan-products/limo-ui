@@ -1,3 +1,4 @@
+import type { Locale } from "../../i18n"
 import type { TraceSpan, WorkflowEdge, WorkflowNode } from "@limo-ui/react"
 
 export const kinds = { input: "Text input", model: "AI step", output: "Output" }
@@ -5,6 +6,8 @@ export type Kind = keyof typeof kinds
 export interface Step extends WorkflowNode {
   kind: Kind
   text: string
+  labelEdited?: boolean
+  textEdited?: boolean
   fail?: boolean
   format?: "brief" | "checklist"
 }
@@ -103,6 +106,8 @@ export function newStep(graph: Graph, kind: Kind, serial: number): Step {
 export const tickMs = 400
 export interface Run {
   graph: Graph
+  /** Language of this run’s input/output snapshot; switching the shell does not rewrite history. */
+  locale?: Locale
   target?: string
   order: readonly Step[]
   outputs: Record<string, string>
@@ -148,7 +153,9 @@ function evaluate(node: Step, inputs: string[]) {
     const lines = node.format === "checklist" ? inputs.flatMap(checklistRows) : inputs
     return { value: text + "\n" + lines.join("\n") }
   }
-  const summary = inputs.map((input) => "• " + input.split(/(?<=[.!?。])\s+|\n/)[0]).join("\n")
+  const summary = inputs
+    .map((input) => "• " + input.split(/(?<=[.!?])\s+|(?<=[。！？])\s*|\n/)[0])
+    .join("\n")
   const marker = "{{input}}"
   const offset = text.indexOf(marker)
   if (offset < 0) return { value: text + "\n" + summary }
