@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
-import { ConfidenceGate, type ConfidenceDecision } from "@limo-ui/react"
+import { ConfidenceGate, LimoLocaleProvider, type ConfidenceDecision } from "@limo-ui/react"
 import {
   clampUnit,
   histogramBins,
@@ -36,6 +36,22 @@ describe("ConfidenceGate helpers", () => {
     expect(summary.autoAccuracy).toBe(1)
     expect(summary.mistakesCaught).toBe(1)
     expect(histogramBins(prepared).some((value) => value > 0)).toBe(true)
+  })
+
+  it("preserves both endpoints and supports steps written in scientific notation", () => {
+    expect(snapThreshold(1, 0.3)).toBe(1)
+    expect(snapThreshold(0.98, 0.3)).toBe(1)
+    expect(snapThreshold(0, 0.3)).toBe(0)
+    expect(snapThreshold(0.7500001, 1e-7)).toBe(0.7500001)
+  })
+
+  it("counts only errors in the human review queue as caught by review", () => {
+    const summary = summarizeDecisions(prepareDecisions([
+      { id: "a", label: "Rejected error", score: 0.2, correct: false },
+      { id: "b", label: "Review error", score: 0.5, correct: false },
+      { id: "c", label: "Auto error", score: 0.9, correct: false },
+    ], 0.75, 0.4))
+    expect(summary.mistakesCaught).toBe(1)
   })
 
   it("routes scores below rejectAt into the rejected band", () => {
@@ -102,6 +118,57 @@ describe("ConfidenceGate", () => {
     await user.keyboard("{End}")
     expect(slider()).toHaveAttribute("aria-valuenow", "1")
     expect(onThresholdCommit.mock.calls.map(([value]) => value)).toEqual([0.76, 0.71, 0.81, 0, 1])
+  })
+
+  it("walks the non-divisor grid without losing the endpoint or skipping its neighbor", async () => {
+    const user = userEvent.setup()
+    render(<ConfidenceGate decisions={decisions} step={0.3} defaultThreshold={0.9} />)
+    await user.click(slider())
+    await user.keyboard("{End}")
+    expect(slider()).toHaveValue("1")
+    expect(slider()).toHaveAttribute("aria-valuenow", "1")
+    await user.keyboard("{ArrowLeft}")
+    expect(slider()).toHaveValue("0.9")
+    await user.keyboard("{ArrowRight}")
+    expect(slider()).toHaveValue("1")
+  })
+
+  it("inspects the marker on keyboard focus while retaining click-to-dismiss", async () => {
+    const user = userEvent.setup()
+    render(<ConfidenceGate decisions={decisions} />)
+    const marker = screen.getByRole("button", { name: /Refund request/ })
+    fireEvent.focus(marker)
+    expect(screen.getByRole("status", { name: "Selected decision" })).toHaveTextContent("Refund request")
+    await user.click(marker)
+    await user.click(marker)
+    expect(screen.queryByRole("status", { name: "Selected decision" })).toBeNull()
+  })
+
+  it("keeps rejected decisions out of review load and draws effective cutoff bands", () => {
+    const { container } = render(
+      <ConfidenceGate decisions={decisions} defaultThreshold={0.6} rejectAt={0.8} />,
+    )
+    const bands = [...container.querySelectorAll<HTMLElement>(".limo-confidence-bands > span")]
+    const [rejected, review, auto] = bands.map((band) => Number(band.style.flexGrow))
+    expect(rejected).toBe(0.8)
+    expect(review).toBe(0)
+    expect(auto).toBeCloseTo(0.2, 12)
+    expect(rejected + review + auto).toBe(1)
+    expect(screen.getByText("Review load").closest("div")).toHaveTextContent("0%")
+    expect(slider()).toHaveAttribute("aria-valuetext", expect.stringContaining("2 rejected"))
+  })
+
+  it("translates stock controls and the accessible summary while preserving custom copy", () => {
+    render(
+      <LimoLocaleProvider locale="zh-CN">
+        <ConfidenceGate decisions={decisions} messages={{ threshold: "自定阈值" }} />
+      </LimoLocaleProvider>,
+    )
+    expect(screen.getByRole("button", { name: "严格" })).toBeVisible()
+    expect(screen.getByRole("slider", { name: "自定阈值" })).toHaveAttribute(
+      "aria-valuetext", expect.stringContaining("共 4 项，自动运行 2 项（50%），人工复核 2 项"),
+    )
+    expect(screen.getByRole("button", { name: /Refund request.*错误.*人工复核/ })).toBeVisible()
   })
 
   it("applies presets, numeric steppers and out-of-range fallbacks", async () => {

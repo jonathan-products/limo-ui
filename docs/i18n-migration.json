@@ -1,6 +1,11 @@
 {
   "legacyEnglishExampleIds": [],
-  "fullyLocalizedExamples": [],
+  "fullyLocalizedExamples": [
+    {
+      "id": "ConfidenceGate",
+      "evidence": "e2e/confidence-gate.spec.ts checks English and Simplified Chinese controls, live split summary, preserved threshold and selected marker, extraction triage, and retry at 364px."
+    }
+  ],
   "caseInternalLibraryMessagesPending": [
     {
       "id": "AIChat",

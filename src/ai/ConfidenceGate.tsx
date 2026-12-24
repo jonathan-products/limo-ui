@@ -8,10 +8,12 @@ import { Input } from "../controls/fields.js"
 import { Alert, Badge, Skeleton } from "../controls/status.js"
 import { EmptyState } from "../controls/EmptyState.js"
 import { LiveRegion } from "../foundations/content.js"
+import { useLimoLocale } from "../locale.js"
 import {
   clampUnit,
-  defaultConfidenceGateMessages,
-  defaultConfidenceGatePresets,
+  confidenceGateMessages,
+  confidenceGatePresets,
+  decimalsForStep,
   formatPercent,
   formatUnit,
   histogramBins,
@@ -51,7 +53,7 @@ export interface ConfidenceGateProps {
   autoRunLabel?: string
   reviewLabel?: string
   rejectedLabel?: string
-  /** Scores below this cutoff enter the rejected band instead of human review. */
+  /** Scores below this cutoff are rejected, even if they meet the auto-run threshold. */
   rejectAt?: number
   /** Pass false to hide presets, or supply a custom list. Defaults to Strict, Balanced and Aggressive. */
   presets?: boolean | readonly ConfidenceGatePreset[]
@@ -80,8 +82,12 @@ function commit(
   onCommit?.(next)
 }
 
-function displayValue(value: number, scale: "unit" | "percent") {
-  return scale === "percent" ? String(Math.round(value * 100)) : formatUnit(value)
+function displayValue(value: number, scale: "unit" | "percent", step: number) {
+  const decimals = decimalsForStep(step)
+  const percent = scale === "percent"
+  const shown = percent ? value * 100 : value
+  const digits = percent ? Math.max(0, decimals - 2) : Math.max(2, decimals)
+  return digits <= 15 ? shown.toFixed(digits) : String(shown)
 }
 
 function parseDraft(raw: string, scale: "unit" | "percent") {
@@ -133,25 +139,26 @@ export function ConfidenceGate({
   className,
 }: ConfidenceGateProps) {
   const id = useId()
-  const copy = { ...defaultConfidenceGateMessages, ...messages }
+  const { locale } = useLimoLocale()
+  const copy = { ...confidenceGateMessages[locale], ...messages }
   const heading = title ?? copy.title
   const autoLabel = autoRunLabel ?? copy.autoRun
   const reviewZone = reviewLabel ?? copy.humanReview
   const rejectZone = rejectedLabel ?? copy.rejected
   const safeStep = normalizeStep(step)
+  const partialStep = !Number.isInteger(1 / safeStep)
   const rejectCutoff = rejectAt == null || !Number.isFinite(rejectAt) ? undefined : clampUnit(rejectAt)
   const inert = disabled || loading
   const locked = inert || readOnly
   const controlled = threshold !== undefined
   const [local, setLocal] = useState(() => snapThreshold(defaultThreshold, safeStep))
   const current = snapThreshold(controlled ? threshold : local, safeStep)
-  const [draft, setDraft] = useState(() => displayValue(current, scale))
+  const [draft, setDraft] = useState(() => displayValue(current, scale, safeStep))
   const [selectedId, setSelectedId] = useState<string>()
+  const [focusedId, setFocusedId] = useState<string>()
   const [live, setLive] = useState("")
-  const previousCount = useRef(decisions.length)
   const dragging = useRef(false)
   const latest = useRef(current)
-  const range = useRef<HTMLInputElement>(null)
   latest.current = current
 
   const prepared = useMemo(
@@ -160,37 +167,39 @@ export function ConfidenceGate({
   )
   const summary = useMemo(() => summarizeDecisions(prepared), [prepared])
   const bins = useMemo(() => histogramBins(prepared), [prepared])
-  const selected = prepared.find((decision) => decision.id === selectedId)
+  const selected = prepared.find((decision) => decision.id === (focusedId ?? selectedId))
+  const previousCount = useRef(prepared.length)
   const maxLane = prepared.reduce((max, decision) => Math.max(max, decision.lane), 0)
-  const presetList = presets === false ? [] : presets === true ? defaultConfidenceGatePresets : presets
-  const summaryText =
-    formatUnit(current) +
-    ", " +
-    summary.autoCount +
-    " of " +
-    summary.total +
-    " " +
-    autoLabel.toLowerCase() +
-    " (" +
-    formatPercent(summary.autoShare) +
-    "), " +
-    summary.reviewCount +
-    " " +
-    reviewZone.toLowerCase()
+  const presetList = presets === false ? [] : presets === true ? confidenceGatePresets[locale] : presets
+  const thresholdValue = displayValue(current, "unit", safeStep)
+  const autoShare = formatPercent(summary.autoShare)
+  const labels = { ...copy, autoRun: autoLabel, humanReview: reviewZone, rejected: rejectZone }
+  const rejectedCount = summary.rejectedCount
+  const englishSummary = `${thresholdValue}, ${summary.autoCount} of ${summary.total} ${autoRunLabel ?? copy.autoRun.toLowerCase()} (${autoShare}), ${summary.reviewCount} ${reviewLabel ?? copy.humanReview.toLowerCase()}`
+  const chineseSummary = `${thresholdValue}。共 ${summary.total} 项，${autoLabel} ${summary.autoCount} 项（${autoShare}），${reviewZone} ${summary.reviewCount} 项`
+  const rejection = rejectCutoff == null
+    ? ""
+    : locale === "zh-CN"
+      ? `，${rejectZone} ${rejectedCount} 项`
+      : `, ${rejectedCount} ${rejectedLabel ?? copy.rejected.toLowerCase()}`
+  const summaryText = (locale === "zh-CN" ? chineseSummary : englishSummary) + rejection
 
   useEffect(() => {
-    setDraft(displayValue(current, scale))
-  }, [current, scale])
+    setDraft(displayValue(current, scale, safeStep))
+  }, [current, scale, safeStep])
 
   useEffect(() => {
     if (selectedId && !prepared.some((decision) => decision.id === selectedId)) setSelectedId(undefined)
   }, [prepared, selectedId])
 
   useEffect(() => {
-    const added = decisions.length - previousCount.current
-    previousCount.current = decisions.length
-    if (added > 0) setLive(added + " " + copy.newDecisions + ". " + summaryText)
-  }, [copy.newDecisions, decisions.length, summaryText])
+    const added = prepared.length - previousCount.current
+    previousCount.current = prepared.length
+    if (added > 0) {
+      const punctuation = locale === "zh-CN" ? "。" : ". "
+      setLive(added + " " + copy.newDecisions + punctuation + summaryText)
+    }
+  }, [copy.newDecisions, locale, prepared.length, summaryText])
 
   useEffect(() => {
     const timer = window.setTimeout(() => setLive(summaryText), 280)
@@ -226,8 +235,10 @@ export function ConfidenceGate({
       const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
       const increase =
         key === "ArrowUp" || key === "ArrowRight" ? !rtl || key === "ArrowUp" : rtl && key === "ArrowLeft"
-      const delta = event.shiftKey ? 0.05 : safeStep
-      next = current + (increase ? delta : -delta)
+      const delta = event.shiftKey ? Math.max(0.05, safeStep) : safeStep
+      next = !increase && current === 1 && partialStep && delta === safeStep
+        ? Math.floor(1 / safeStep) * safeStep
+        : current + (increase ? delta : -delta)
     }
     if (next == null) return
     event.preventDefault()
@@ -238,15 +249,15 @@ export function ConfidenceGate({
   function commitDraft() {
     const parsed = parseDraft(draft, scale)
     if (!Number.isFinite(parsed)) {
-      setDraft(displayValue(current, scale))
+      setDraft(displayValue(current, scale, safeStep))
       return
     }
     apply(parsed, true)
   }
 
+  const autoCutoff = Math.max(current, rejectCutoff ?? 0)
   const plotStyle = {
     "--limo-confidence-threshold": current,
-    "--limo-confidence-reject": rejectCutoff ?? 0,
     "--limo-confidence-lanes": maxLane + 1,
   } as CSSProperties
 
@@ -266,7 +277,7 @@ export function ConfidenceGate({
           <p className="limo-confidence-readout">
             <span>{copy.thresholdValue}</span>
             <strong>
-              {displayValue(current, scale)}
+              {displayValue(current, scale, safeStep)}
               {scale === "percent" ? "%" : ""}
             </strong>
           </p>
@@ -309,7 +320,9 @@ export function ConfidenceGate({
               size="sm"
               aria-label={copy.decrease}
               disabled={locked || current <= 0}
-              onClick={() => apply(current - safeStep, true)}
+              onClick={() => apply(current === 1 && partialStep
+                ? Math.floor(1 / safeStep) * safeStep
+                : current - safeStep, true)}
             >
               −
             </Button>
@@ -361,9 +374,9 @@ export function ConfidenceGate({
               )}
               <span
                 data-zone="review"
-                style={{ flexGrow: Math.max(0, Number((current - (rejectCutoff ?? 0)).toFixed(4))) }}
+                style={{ flexGrow: autoCutoff - (rejectCutoff ?? 0) }}
               />
-              <span data-zone="auto" style={{ flexGrow: Math.max(0, Number((1 - current).toFixed(4))) }} />
+              <span data-zone="auto" style={{ flexGrow: 1 - autoCutoff }} />
             </div>
             {showHistogram && prepared.length > 0 && (
               <div className="limo-confidence-histogram" aria-hidden="true">
@@ -386,7 +399,7 @@ export function ConfidenceGate({
                         ? "incorrect"
                         : "unlabeled"
                   }
-                  aria-label={markerName(decision, copy)}
+                  aria-label={markerName(decision, labels)}
                   aria-pressed={selectedId === decision.id}
                   style={
                     {
@@ -394,20 +407,22 @@ export function ConfidenceGate({
                       "--limo-confidence-lane": decision.lane,
                     } as CSSProperties
                   }
-                  onClick={() =>
+                  onFocus={() => setFocusedId(decision.id)}
+                  onBlur={() => setFocusedId(undefined)}
+                  onClick={() => {
+                    setFocusedId(undefined)
                     setSelectedId((prior) => (prior === decision.id ? undefined : decision.id))
-                  }
+                  }}
                 />
               ))}
             </div>
             <span className="limo-confidence-handle" aria-hidden="true" />
             <input
-              ref={range}
               className="limo-confidence-range"
               type="range"
               min={0}
               max={1}
-              step={safeStep}
+              step={partialStep ? "any" : safeStep}
               value={current}
               disabled={inert}
               readOnly={readOnly}
@@ -506,7 +521,7 @@ export function ConfidenceGate({
             </div>
             <div>
               <dt>{copy.reviewLoad}</dt>
-              <dd>{formatPercent(summary.reviewShare + summary.rejectedShare)}</dd>
+              <dd>{formatPercent(summary.reviewShare)}</dd>
             </div>
           </dl>
         )}

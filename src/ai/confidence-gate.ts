@@ -1,3 +1,5 @@
+import type { LimoLocale } from "../locale.js"
+
 export interface ConfidenceDecision {
   id: string
   label: string
@@ -76,11 +78,56 @@ export const defaultConfidenceGateMessages: ConfidenceGateMessages = {
   noAccuracy: "—",
 }
 
+const chineseMessages: ConfidenceGateMessages = {
+  title: "置信度分流",
+  threshold: "置信度阈值",
+  thresholdValue: "阈值",
+  autoRun: "自动运行",
+  humanReview: "人工复核",
+  rejected: "拒绝",
+  autoRunShare: "自动运行",
+  autoAccuracy: "自动运行准确率",
+  mistakesCaught: "复核发现的错误",
+  reviewLoad: "复核工作量",
+  empty: "暂无已评分的判定",
+  emptyDescription: "添加最近的判定，查看当前阈值如何区分自动运行和人工复核。",
+  loading: "正在加载判定",
+  retry: "重试",
+  inspectHint: "选择一项判定，查看其分数和结果。",
+  legend: "判定结果",
+  selected: "所选判定",
+  unlabeled: "未标记",
+  correct: "正确",
+  incorrect: "错误",
+  score: "分数",
+  presets: "阈值预设",
+  numeric: "阈值数值",
+  decrease: "降低阈值",
+  increase: "提高阈值",
+  decisions: "判定",
+  newDecisions: "项新增判定",
+  noAccuracy: "—",
+}
+
+export const confidenceGateMessages = {
+  en: defaultConfidenceGateMessages,
+  "zh-CN": chineseMessages,
+} satisfies Record<LimoLocale, ConfidenceGateMessages>
+
 export const defaultConfidenceGatePresets: readonly ConfidenceGatePreset[] = [
   { id: "strict", label: "Strict", threshold: 0.9 },
   { id: "balanced", label: "Balanced", threshold: 0.75 },
   { id: "aggressive", label: "Aggressive", threshold: 0.55 },
 ]
+
+export const confidenceGatePresets = {
+  en: defaultConfidenceGatePresets,
+  "zh-CN": [
+    { id: "strict", label: "严格", threshold: 0.9 },
+    { id: "balanced", label: "均衡", threshold: 0.75 },
+    { id: "aggressive", label: "宽松", threshold: 0.55 },
+  ],
+} satisfies Record<LimoLocale, readonly ConfidenceGatePreset[]>
 
 export type ConfidenceZone = "rejected" | "review" | "auto"
 
@@ -104,16 +151,14 @@ export interface ConfidenceSummary {
   labeledMistakes: number
 }
 
-const SCORE_EPSILON = 1e-9
-
 export function clampUnit(value: number, fallback = 0) {
   return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback
 }
 
 export function decimalsForStep(step: number) {
-  const text = String(step)
-  const index = text.indexOf(".")
-  return index === -1 ? 0 : Math.min(6, text.length - index - 1)
+  const [coefficient, exponent = "0"] = String(step).split("e")
+  const fraction = coefficient.split(".")[1]?.length ?? 0
+  return Math.min(100, Math.max(0, fraction - Number(exponent)))
 }
 
 export function normalizeStep(step: number | undefined) {
@@ -123,13 +168,16 @@ export function normalizeStep(step: number | undefined) {
 export function snapThreshold(value: number, step: number, fallback = 0.75) {
   const safeStep = normalizeStep(step)
   const clamped = clampUnit(value, fallback)
-  const snapped = Math.round(clamped / safeStep) * safeStep
+  const index = clamped / safeStep
+  if (clamped === 0 || clamped === 1 || index > Number.MAX_SAFE_INTEGER) return clamped
+  const snapped = Math.round(index) * safeStep
+  if (1 - clamped < Math.abs(snapped - clamped)) return 1
   return Number(clampUnit(snapped, fallback).toFixed(decimalsForStep(safeStep)))
 }
 
 export function zoneFor(score: number, threshold: number, rejectAt?: number): ConfidenceZone {
-  if (rejectAt != null && score < rejectAt - SCORE_EPSILON) return "rejected"
-  return score + SCORE_EPSILON >= threshold ? "auto" : "review"
+  if (rejectAt != null && score < rejectAt) return "rejected"
+  return score >= threshold ? "auto" : "review"
 }
 
 export function prepareDecisions(
@@ -178,9 +226,10 @@ export function summarizeDecisions(decisions: readonly PreparedDecision[]): Conf
     if (decision.zone === "auto") {
       labeledAuto += 1
       if (decision.correct) correctAuto += 1
-    } else if (!decision.correct) {
+    }
+    if (!decision.correct) {
       labeledMistakes += 1
-      mistakesCaught += 1
+      if (decision.zone === "review") mistakesCaught += 1
     }
   }
   return {
