@@ -111,6 +111,45 @@ describe("PermissionRequest", () => {
     expect(screen.getByRole("button", { name: "Allow once" })).toBeVisible()
   })
 
+  it.each([
+    { risk: "destructive" },
+    { scopes: [{ id: "once", label: "Once" }] },
+    {
+      scopes: [
+        { id: "once", label: "Once" },
+        { id: "always", label: "Always", durationMs: 60000 },
+      ],
+    },
+  ] satisfies Partial<PermissionRequestProps>[])(
+    "cancels an in-flight grant when its original scope is invalidated by %j",
+    async (updatedPolicy) => {
+      const user = userEvent.setup()
+      let finish!: (result: PermissionOutcome) => void
+      const pendingGrant = new Promise<PermissionOutcome>((resolve) => { finish = resolve })
+      const onAllow = vi
+        .fn<(scope: PermissionScope, action: PermissionAllowAction) => Promise<PermissionOutcome>>()
+        .mockReturnValueOnce(pendingGrant)
+        .mockResolvedValueOnce(undefined)
+      const { rerender } = render(<PermissionRequest {...request} onAllow={onAllow} />)
+      await user.click(screen.getByRole("radio", { name: "Always" }))
+      await user.click(screen.getByRole("button", { name: "Allow always" }))
+      const signal = onAllow.mock.calls[0][1].signal
+
+      rerender(<PermissionRequest {...request} {...updatedPolicy} onAllow={onAllow} />)
+      expect(signal.aborted).toBe(true)
+      expect(screen.getByRole("status")).not.toHaveTextContent("Allowed")
+      await user.click(screen.getByRole("radio", { name: "Once" }))
+      await user.click(screen.getByRole("button", { name: "Allow once" }))
+      expect(screen.getByRole("status")).toHaveTextContent("Allowed")
+      expect(screen.getByRole("status")).toHaveTextContent("Once")
+
+      await act(async () => finish({ error: "Old request failed" }))
+      expect(screen.getByRole("status")).toHaveTextContent("Once")
+      expect(screen.queryByRole("alert")).toBeNull()
+      expect(onAllow).toHaveBeenCalledTimes(2)
+    },
+  )
+
   it("shows a host-provided elapsed deadline as expired and announces expiration once", async () => {
     vi.useFakeTimers()
     const deadline = Date.now() + 2000

@@ -3,11 +3,13 @@
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { ChevronDown, Shield, ShieldAlert } from "lucide-react"
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
 import { Segmented } from "../controls/Segmented.js"
 import { useLimoLocale } from "../locale.js"
 import { permissionCopy } from "./permission-request-copy.js"
+
+const useScopeLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
 export type PermissionRisk = "low" | "medium" | "high" | "destructive"
 export type PermissionStatus = "pending" | "granted" | "denied" | "revoked" | "expired"
@@ -28,6 +30,7 @@ export interface PermissionImpact {
 }
 
 export interface PermissionAllowAction {
+  /** Aborts when the submitted scope changes, becomes unavailable, or the request resets. */
   signal: AbortSignal
 }
 
@@ -214,6 +217,17 @@ export function PermissionRequest({
     },
     [],
   )
+
+  useScopeLayoutEffect(() => {
+    const controller = lock.current
+    const action = lastAttempt.current
+    if (!controller || action?.kind !== "allow" || matchesScope(action.scope, currentScope)) return
+
+    lock.current = null
+    lastAttempt.current = null
+    setSubmitting(undefined)
+    controller.abort()
+  }, [currentScope])
 
   useEffect(() => {
     if (!choices.some((scope) => scope.id === requestedScope) && choices[0]) {
