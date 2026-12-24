@@ -71,7 +71,6 @@
 
 .limo-confidence-plot {
   --limo-confidence-inset: var(--limo-space-2);
-  --limo-confidence-center: -50%;
   position: relative;
   isolation: isolate;
   min-block-size: calc(5.75rem + var(--limo-confidence-lanes, 1) * 0.7rem);
@@ -80,10 +79,6 @@
   border-radius: var(--limo-radius-lg);
   background: var(--limo-subtle);
   overflow: hidden;
-}
-
-.limo-confidence-plot:dir(rtl) {
-  --limo-confidence-center: 50%;
 }
 
 .limo-confidence-plot:focus-within {
@@ -140,20 +135,20 @@
 }
 
 .limo-confidence-marker {
+  --limo-confidence-marker-size: 0.7rem;
   position: absolute;
   inset-block-end: calc(var(--limo-confidence-lane, 0) * 0.85rem);
-  inline-size: 0.7rem;
-  block-size: 0.7rem;
+  box-sizing: border-box;
+  inline-size: var(--limo-confidence-marker-size);
+  block-size: var(--limo-confidence-marker-size);
+  margin-inline-start: calc(var(--limo-confidence-marker-size) / -2);
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--limo-fg) 18%, transparent);
   border-radius: 3px;
   background: var(--limo-accent);
-  transform: translateX(var(--limo-confidence-center));
   pointer-events: auto;
   cursor: pointer;
-  transition:
-    transform var(--limo-fast) var(--limo-ease),
-    box-shadow var(--limo-fast) var(--limo-ease);
+  transition: box-shadow var(--limo-fast) var(--limo-ease);
 }
 
 .limo-confidence-marker[data-outcome="correct"] {
@@ -183,9 +178,10 @@
     var(--limo-confidence-inset) +
     (100% - 2 * var(--limo-confidence-inset)) * var(--limo-confidence-threshold, 0.75)
   );
+  box-sizing: border-box;
   inline-size: 2px;
+  margin-inline-start: -1px;
   background: var(--limo-fg);
-  transform: translateX(var(--limo-confidence-center));
   pointer-events: none;
   transition: inset-inline-start var(--limo-fast) var(--limo-ease);
 }
@@ -194,14 +190,14 @@
   content: "";
   position: absolute;
   inset-block-start: 0.35rem;
-  inset-inline-start: 50%;
+  left: 50%;
+  transform: translateX(-50%);
   inline-size: 0.7rem;
   block-size: 0.7rem;
   border: 2px solid var(--limo-surface);
   border-radius: 50%;
   background: var(--limo-fg);
   box-shadow: var(--limo-shadow-sm);
-  transform: translateX(var(--limo-confidence-center));
 }
 
 .limo-confidence-range {
@@ -329,16 +325,9 @@
   padding-block: var(--limo-space-3);
 }
 
-[dir="rtl"] .limo-confidence-marker,
-[dir="rtl"] .limo-confidence-handle,
-[dir="rtl"] .limo-confidence-handle::after {
-  transform: translateX(50%);
-}
-
 @media (pointer: coarse) {
   .limo-confidence-marker {
-    inline-size: 1.1rem;
-    block-size: 1.1rem;
+    --limo-confidence-marker-size: 1.1rem;
   }
 }
 

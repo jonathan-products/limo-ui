@@ -82,8 +82,11 @@ test("plots markers and the auto-run boundary on the same scale", async ({ page 
 
   for (const width of [224, 320, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    for (const direction of ["ltr", "rtl"] as const) {
-      await gate.evaluate((element, value) => element.setAttribute("dir", value), direction)
+    for (const direction of ["ltr", "rtl", "css-rtl"] as const) {
+      await gate.evaluate((element, value) => {
+        element.setAttribute("dir", value === "css-rtl" ? "ltr" : value)
+        element.style.direction = value === "css-rtl" ? "rtl" : ""
+      }, direction)
       const position = await gate.evaluate((element, value) => {
         function box(selector: string) {
           return element.querySelector(selector)!.getBoundingClientRect()
@@ -96,11 +99,13 @@ test("plots markers and the auto-run boundary on the same scale", async ({ page 
           marker: mark.x + mark.width / 2,
           handle: handle.x + handle.width / 2,
           auto: value === "ltr" ? auto.left : auto.right,
+          scaleWidth: box(".limo-confidence-bands").width,
         }
       }, direction)
       expect(Math.abs(position.handle - position.auto)).toBeLessThanOrEqual(1)
       const insideAuto = direction === "ltr" ? position.marker - position.handle : position.handle - position.marker
       expect(insideAuto).toBeGreaterThan(0)
+      expect(Math.abs(insideAuto - 0.01 * position.scaleWidth)).toBeLessThanOrEqual(1)
     }
   }
 })
