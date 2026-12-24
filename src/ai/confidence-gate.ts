@@ -201,7 +201,7 @@ export function prepareDecisions(
   const order = prepared.map((_, index) => index).sort((left, right) => {
     const a = prepared[left]
     const b = prepared[right]
-    return a.score - b.score || a.id.localeCompare(b.id)
+    return a.score - b.score || left - right
   })
   const lanes: number[] = []
   const minimumGap = Math.max(0.034, markerClearance)

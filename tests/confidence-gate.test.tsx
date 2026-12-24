@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { renderToString } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import { ConfidenceGate, LimoLocaleProvider, type ConfidenceDecision } from "@limo-ui/react"
 import {
@@ -66,6 +67,25 @@ describe("ConfidenceGate helpers", () => {
     expect(prepared.map(({ id }) => id)).toEqual([...tiedDecisions, later].map(({ id }) => id))
     expect(new Set(prepared.slice(0, -1).map(({ lane }) => lane)).size).toBe(8)
     expect(prepared.at(-1)?.lane).toBe(0)
+  })
+
+  it("uses source order for tied international IDs in rendered markup", () => {
+    const tied = [
+      { id: "ž", label: "First marker", score: 0.6 },
+      { id: "ä", label: "Second marker", score: 0.6 },
+    ]
+    expect(prepareDecisions(tied, 0.75).map(({ lane }) => lane)).toEqual([0, 1])
+    const serverDocument = new DOMParser().parseFromString(
+      renderToString(<ConfidenceGate decisions={tied} />),
+      "text/html",
+    )
+    const { container } = render(<ConfidenceGate decisions={tied} />)
+    const styles = (parent: ParentNode) =>
+      [...parent.querySelectorAll<HTMLElement>(".limo-confidence-marker")].map((marker) =>
+        marker.style.getPropertyValue("--limo-confidence-lane"),
+      )
+    expect(styles(serverDocument)).toEqual(["0", "1"])
+    expect(styles(container)).toEqual(["0", "1"])
   })
 
   it("splits near scores when their measured marker clearance exceeds the score separation", () => {
