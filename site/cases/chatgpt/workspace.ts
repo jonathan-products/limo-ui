@@ -1,9 +1,12 @@
+import type { Locale } from "../../i18n"
+import { copy, replyText } from "./copy"
 import type { ResponseRating } from "@limo-ui/react"
-import { buildReply, palettes, type Format, type PaletteFile } from "./palettes"
+import { buildReply, palettes, matchPalette, type Format, type PaletteFile } from "./palettes"
 
 export type Turn = {
   id: number
   file?: PaletteFile
+  fixture?: true
   prompt: string
   source?: boolean
   rating?: ResponseRating
@@ -31,7 +34,7 @@ export type Workspace = {
 
 type Action =
   | { type: "open"; id?: string }
-  | { type: "attach"; file?: PaletteFile }
+  | { type: "attach"; file?: PaletteFile; defaultDraft?: string }
   | { type: "source"; id: number; source: boolean }
   | { type: "rate"; id: number; rating: ResponseRating }
   | { type: "draft"; text: string }
@@ -41,14 +44,31 @@ type Action =
   | { type: "tick"; id: number }
 
 export const lookupTicks = 6
-export function visibleText(turn: Turn) {
-  return turn.answer.words.slice(0, Math.max(0, turn.progress - lookupTicks)).join("")
+export function visibleText(turn: Turn, locale: Locale = "en") {
+  const count = Math.max(0, turn.progress - lookupTicks)
+  if (locale === "en") return turn.answer.words.slice(0, count).join("")
+  const text = replyText(locale, turn, Boolean(matchPalette(turn.prompt)))
+  const glyphs = Array.from(text)
+  const fraction = Math.min(1, count / Math.max(1, turn.answer.words.length))
+  return glyphs.slice(0, Math.ceil(glyphs.length * fraction)).join("")
+}
+export function displayPrompt(turn: Turn, locale: Locale) {
+  return turn.fixture ? copy(locale, turn.prompt) : turn.prompt
+}
+export function displayThreadTitle(thread: Thread, locale: Locale) {
+  return palettes.some((palette) => palette.name === thread.id) || !thread.turns.length
+    ? copy(locale, thread.title)
+    : thread.title
 }
 
-export function transcript(turn: Turn) {
+export function transcript(turn: Turn, locale: Locale = "en") {
   return [
-    visibleText(turn),
-    turn.state === "done" ? turn.answer.code : turn.state === "stopped" ? "Stopped" : "Generating",
+    visibleText(turn, locale),
+    turn.state === "done"
+      ? turn.answer.code
+      : turn.state === "stopped"
+        ? copy(locale, "Stopped")
+        : copy(locale, "Generating"),
   ]
     .filter(Boolean)
     .join("\n\n")
@@ -75,7 +95,7 @@ export function initialWorkspace(): Workspace {
       title,
       draft: "",
       format: "CSS",
-      turns: [{ ...turn, progress: lookupTicks + turn.answer.words.length, state: "done" }],
+      turns: [{ ...turn, fixture: true, progress: lookupTicks + turn.answer.words.length, state: "done" }],
     }
   })
   return { threads, current: threads[0].id, sequence: threads.length }
@@ -92,7 +112,10 @@ function update(thread: Thread, action: Action, sequence: number): Thread {
       return {
         ...thread,
         file: action.file,
-        draft: action.file && !thread.draft.trim() ? "Build a palette from these colors." : thread.draft,
+        draft:
+          action.file && !thread.draft.trim()
+            ? (action.defaultDraft ?? "Build a palette from these colors.")
+            : thread.draft,
       }
     case "source":
       return {
@@ -125,10 +148,10 @@ function update(thread: Thread, action: Action, sequence: number): Thread {
     }
     case "retry":
       if (!last || last.state === "writing") return thread
-      return replaceLast(
-        thread,
-        generate(sequence, last.prompt, last.answer.format, last.revision + 1, last.file),
-      )
+      return replaceLast(thread, {
+        ...generate(sequence, last.prompt, last.answer.format, last.revision + 1, last.file),
+        fixture: last.fixture,
+      })
     case "open":
     case "stop":
       return last?.state === "writing" ? replaceLast(thread, { ...last, state: "stopped" }) : thread

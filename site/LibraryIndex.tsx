@@ -11,13 +11,10 @@ import {
   Layers3,
   PanelsTopLeft,
 } from "lucide-react"
+import { useLocale } from "./i18n"
 import { catalog, categories } from "./catalog"
 
 const sections: Record<string, readonly [string, string][]> = {
-  cases: [
-    ["case-collection", "Product examples"],
-    ["case-roadmap", "Case roadmap"],
-  ],
   docs: [
     ["manual-installation", "Manual installation"],
     ["customize-theme", "Customize the theme"],
@@ -43,11 +40,14 @@ export default function LibraryIndex({
   route,
   current,
   onSearch,
+  caseSections,
 }: {
   route: string
   current?: string
   onSearch: () => void
+  caseSections?: readonly [string, string][]
 }) {
+  const { t, text } = useLocale()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [closed, setClosed] = useState<string[]>([])
@@ -79,12 +79,12 @@ export default function LibraryIndex({
       }
     >
       <div className="library-brand-row">
-        <a href="#/" className="brand">
+        <a href="#/" className="brand" aria-label="Limo UI">
           <img src="./limo.svg" alt="" /> Limo UI
         </a>
         <button
           className="micro"
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={t(collapsed ? "Expand sidebar" : "Collapse sidebar")}
           aria-expanded={!collapsed}
           onClick={() => setCollapsed(!collapsed)}
         >
@@ -98,69 +98,69 @@ export default function LibraryIndex({
             setMobileOpen(!mobileOpen)
           }}
         >
-          {route === "components" ? "Component index" : "Page navigation"} <ChevronDown size={16} />
+          {t(route === "components" ? "Component index" : "Page navigation")} <ChevronDown size={16} />
         </button>
       </div>
       {!collapsed && (
         <div className="library-tools">
           <button className="library-search" onClick={onSearch}>
-            <Search size={16} /> Search <kbd>⌘ K</kbd>
+            <Search size={16} /> {t("Search")} <kbd>⌘ K</kbd>
           </button>
-          <nav className="library-primary" aria-label="Library navigation">
+          <nav className="library-primary" aria-label={t("Library navigation")}>
             <a
               href="#/components"
               aria-current={route === "components" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
             >
-              <Layers3 size={16} /> Components
+              <Layers3 size={16} /> {t("Components")}
             </a>
             <a
               href="#/cases"
               aria-current={route === "cases" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
             >
-              <PanelsTopLeft size={16} /> Cases
+              <PanelsTopLeft size={16} /> {t("Cases")}
             </a>
             <a
               href="#/docs/installation"
               aria-current={route === "docs" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
             >
-              <BookOpen size={16} /> Installation
+              <BookOpen size={16} /> {t("Installation")}
             </a>
             <a
               href="#/tokens"
               aria-current={route === "tokens" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
             >
-              <SlidersHorizontal size={16} /> Design tokens
+              <SlidersHorizontal size={16} /> {t("Design tokens")}
             </a>
             <a
               href="#/playground"
               aria-current={route === "playground" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
             >
-              <FlaskConical size={16} /> Playground
+              <FlaskConical size={16} /> {t("Playground")}
             </a>
             <a
               href="#/roadmap"
               aria-current={route === "roadmap" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
             >
-              <Map size={16} /> Roadmap
+              <Map size={16} /> {t("Roadmap")}
             </a>
           </nav>
         </div>
       )}
       {!collapsed && route === "components" && (
-        <nav ref={index} aria-label="Component index" className="library-index">
+        <nav ref={index} aria-label={t("Component index")} className="library-index">
           <a
             className="library-overview"
             href="#/components"
             aria-current={!current ? "page" : undefined}
             onClick={() => setMobileOpen(false)}
           >
-            All components
+            {t("All components")}
           </a>
           {categories
             .filter((category) => category !== "All")
@@ -179,7 +179,7 @@ export default function LibraryIndex({
                       )
                     }
                   >
-                    {category} <span>{entries.length}</span>
+                    {text(category)} <span>{entries.length}</span>
                     <ChevronDown size={15} />
                   </button>
                   {expanded && (
@@ -202,9 +202,9 @@ export default function LibraryIndex({
         </nav>
       )}
       {!collapsed && route !== "components" && (
-        <nav className="library-index page-index" aria-label="Page sections">
-          <p>On this page</p>
-          {sections[route]?.map(([id, label]) => (
+        <nav className="library-index page-index" aria-label={t("Page sections")}>
+          <p>{t("On this page")}</p>
+          {(route === "cases" ? caseSections : sections[route])?.map(([id, label]) => (
             <button
               key={id}
               onClick={() => {
@@ -216,7 +216,7 @@ export default function LibraryIndex({
                 })
               }}
             >
-              {label}
+              {route === "cases" ? label : text(label)}
             </button>
           ))}
         </nav>

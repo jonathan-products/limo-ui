@@ -39,6 +39,14 @@ from the PR under review. It only reads GitHub and prints JSON.
 5. Report new findings, actual verification, remaining gaps and next action
    in Chinese. Keep working files and logs outside the user's working tree.
 
+For any requirement or finding, follow the requirement-to-harness definition
+of done in [AGENTS.md](../../AGENTS.md): identify the owning spec, behavioral
+regression, CI gate and candidate-bound evidence, or record why no durable
+change is warranted. Preserve existing safeguards. Use the
+[network recovery procedure](../../docs/maintenance.md#ambiguous-writes-and-network-policy)
+for uncertain writes and policy denials; verify deployment and public behavior
+separately from merge and CI.
+
 ## PR lane
 
 Run `node scripts/maintenance.mjs prs` from this skill directory for parent-first

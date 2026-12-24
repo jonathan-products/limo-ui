@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from "@testing-library/react"
+import { LimoLocaleProvider } from "../src/locale"
 import userEvent from "@testing-library/user-event"
 import { expect, it, vi } from "vitest"
 import {
@@ -265,4 +266,55 @@ it("shows indexing progress and reports errors with retry actions", async () => 
   expect(screen.getByText("Interrupted")).toBeVisible()
   await user.click(screen.getByRole("button", { name: "Retry indexing" }))
   expect(retry).toHaveBeenCalledTimes(1)
+})
+
+it("localizes research status, citation navigation and preview without modifying caller content", async () => {
+  const user = userEvent.setup()
+  const retry = vi.fn()
+  const preview = vi.fn()
+  const step = { id: "search", label: "Read original", status: "failed" as const, detail: "Original error" }
+  const { rerender } = render(
+    <LimoLocaleProvider locale="zh-CN">
+      <ResearchProgress label="User progress" steps={[step]} onRetry={retry} />
+      <InlineCitation source={guide} index={1} onPreview={preview} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByText("已完成 0 / 1 步 · 1 步失败")).toBeVisible()
+  expect(screen.getByText("Original error")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "重试 Read original" }))
+  expect(retry).toHaveBeenCalledWith("search")
+  const trigger = screen.getByRole("button", { name: "引用 1: Field guide" })
+  await user.click(trigger)
+  const panel = screen.getByRole("dialog", { name: "引用来源" })
+  expect(within(panel).getByText(guide.excerpt)).toBeVisible()
+  expect(within(panel).getByRole("link", { name: "打开来源" })).toHaveAttribute("href", guide.url)
+  await user.click(within(panel).getByRole("button", { name: "预览 Field guide" }))
+  expect(preview).toHaveBeenCalledWith(guide, trigger)
+  rerender(
+    <LimoLocaleProvider locale="en">
+      <ResearchProgress label="User progress" steps={[step]} onRetry={retry} />
+      <InlineCitation source={guide} index={1} onPreview={preview} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("button", { name: "Retry Read original" })).toBeVisible()
+  expect(screen.getByRole("button", { name: "Citation 1: Field guide" })).toBe(trigger)
+})
+
+it("can name a knowledge result by its full visible metadata without changing the title-only default", () => {
+  const docs = [
+    {
+      id: "guide",
+      title: "Field guide",
+      description: "Ready",
+      collection: "studio",
+      collectionLabel: "Design",
+    },
+  ]
+  const props = { label: "Knowledge base", documents: docs, onSelect: vi.fn() }
+  const { rerender } = render(<KnowledgeBaseBrowser {...props} />)
+  expect(screen.getByRole("button")).toHaveAccessibleName("Field guide")
+  rerender(<KnowledgeBaseBrowser {...props} includeMetadataInName />)
+  // Inline nodes in JSDOM lack the spacing provided by the browser layout.
+  expect(screen.getByRole("button")).not.toHaveAttribute("aria-label")
+  expect(screen.getByRole("button")).toHaveAccessibleName(/^Field guide\s*Ready\s*Design$/)
 })

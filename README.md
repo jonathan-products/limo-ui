@@ -33,11 +33,11 @@ Built with TypeScript, Base UI, and plain CSS.
 
 ## Try it in 30 seconds
 
-Open [AI Chat](https://limoui.com/#/components/AIChat) and select **Load sample conversation**. Scroll up in the conversation, then select **Stream sample reply**. The conversation stays where you are reading while new output arrives; select **Jump to latest** to see it at the bottom.
+Open [AI Chat](https://limoui.com/?lang=en#/components/AIChat) and select **Load sample conversation**. Scroll up, then select **Stream sample reply**. You can keep reading while the reply arrives. Select **Jump to latest** to see the new output.
 
-Also try [AI Task](https://limoui.com/#/components/AITask): use the **Pause task** and **Resume task** controls to pause and start the local timed demo.
+Open [AI Task](https://limoui.com/?lang=en#/components/AITask). Select **Pause task**, then **Resume task** to start the timed demo.
 
-In the [Stack AI case](https://limoui.com/#/cases/stack-ai), enable **Fail next attempt**, select **Test step**, then **Retry** the failed step. Inspect the run trace, then select **Run workflow**. No API key.
+In the [Stack AI case](https://limoui.com/?lang=en#/cases/stack-ai), open **Inspector** if it is collapsed. Enable **Fail next attempt**, select **Test step**, then **Retry** the failed step. Inspect the run trace, then select **Run workflow**. The demo runs without an API key.
 
 ## Is Limo UI for you?
 
@@ -50,7 +50,7 @@ Limo UI gives those decisions a shared home.
 - **Change the feel.** Compare three presets, resize a preview, or tune spacing, corners, shadows, color, and motion independently. Copy the resulting CSS from the Tokens page.
 - **Bring your own data.** The [chat](site/examples/AIChat.tsx) and [task](site/examples/AITask.tsx) demos run locally. Your application controls messages, files, progress, cancellation, and permissions.
 
-Open [Cases](https://limoui.com/#/cases) to try a complete issue tracker, workflow builder or palette assistant. Each links to the controls it uses. See [source and local setup](docs/README.md#product-cases).
+Launch [26 local product cases](docs/README.md#product-cases) from the home page or [browse by workflow](https://limoui.com/#/cases). Search for a task or component, inspect the source of a working example and open the documentation for the controls it uses.
 
 This is a design preview. The [roadmap](docs/roadmap.md) distinguishes working examples from proposed components and patterns. APIs may change before a stable release.
 
@@ -119,7 +119,23 @@ Set `data-limo-theme="dark"` on `<html>` to include menus and dialogs rendered i
 }
 ```
 
-[Browse all tokens](src/tokens.css) · [Try the interaction checklist](docs/design-review.md) · [Read the development guide](docs/README.md)
+[Browse all tokens](src/tokens.css) · [Try the interaction checklist](docs/design-review.md) · [Read the design standards](DESIGN.md) · [Read the motion standards](MOTIONS.md) · [Read the development guide](docs/README.md)
+
+### Opt in to localized built-in labels
+
+The locale provider has no effect on application-owned content or business IDs. Without a provider, existing English labels remain the defaults. The Simplified Chinese built-in coverage is being expanded; [the migration register](docs/i18n.md) distinguishes verified surfaces from outstanding work.
+
+```tsx
+import { AIChat, LimoLocaleProvider } from "@limo-ui/react"
+
+export function Conversation() {
+  return (
+    <LimoLocaleProvider locale="zh-CN">
+      <AIChat messages={[]} onSend={(message) => console.log(message)} />
+    </LimoLocaleProvider>
+  )
+}
+```
 
 ## Contributing
 

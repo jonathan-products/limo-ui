@@ -1,4 +1,5 @@
 "use client"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { useEffect, useRef } from "react"
 
 export type ThinkingOrbState = "idle" | "thinking" | "searching" | "working" | "composing"
@@ -14,13 +15,22 @@ export type ThinkingOrbProps = {
   className?: string
 }
 
-const labels: Record<ThinkingOrbState, string> = {
-  idle: "Idle",
-  thinking: "Thinking",
-  searching: "Searching",
-  working: "Working",
-  composing: "Composing",
-}
+const labels = {
+  en: {
+    idle: "Idle",
+    thinking: "Thinking",
+    searching: "Searching",
+    working: "Working",
+    composing: "Composing",
+  },
+  "zh-CN": {
+    idle: "空闲",
+    thinking: "思考中",
+    searching: "搜索中",
+    working: "处理中",
+    composing: "撰写中",
+  },
+} satisfies Record<LimoLocale, Record<ThinkingOrbState, string>>
 
 const profiles = {
   idle: { rotation: 0.32, tilt: 0.15, pulse: 0, scan: 0, bands: 0 },
@@ -217,6 +227,7 @@ export function ThinkingOrb({
   decorative = false,
   className,
 }: ThinkingOrbProps) {
+  const { locale } = useLimoLocale()
   const phaseState = Object.hasOwn(profiles, state) ? state : "idle"
   const extent = Number.isFinite(size) ? Math.max(12, Math.min(256, size)) : 64
   const rate = Number.isFinite(speed) ? Math.max(0, Math.min(4, speed)) : 1
@@ -236,7 +247,7 @@ export function ThinkingOrb({
       style={{ inlineSize: extent, blockSize: extent }}
       data-theme={theme}
       role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : (label ?? labels[phaseState])}
+      aria-label={decorative ? undefined : (label ?? labels[locale][phaseState])}
       aria-hidden={decorative || undefined}
     >
       <canvas ref={canvas} aria-hidden="true" />

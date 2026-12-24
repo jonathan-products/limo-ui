@@ -14,7 +14,7 @@ vi.mock("../site/cases/registry", async (load) => {
       {
         ...registry.projects[0],
         url: "#/cases/linear",
-        View,
+        loadView: async () => View,
         components: ["Input"],
         files: [
           { path: "Input.tsx", load: async () => text },
@@ -30,7 +30,7 @@ it("keeps the running example mounted while exploring source and component docs"
   history.replaceState(null, "", "/#/cases")
   const user = userEvent.setup()
   render(<App />)
-  await user.click(screen.getByRole("link", { name: "Linear" }))
+  await user.click(await screen.findByRole("link", { name: "Linear" }))
   const input = await screen.findByRole("textbox", { name: "Email" })
   expect(location.hash).toBe("#/cases/linear")
   expect(document.title).toBe("Linear · Limo UI")
@@ -62,4 +62,21 @@ it("keeps the running example mounted while exploring source and component docs"
   await user.keyboard("{Escape}")
   await waitFor(() => expect(source).toHaveFocus())
   expect(input).toHaveValue("draft")
+})
+
+it("keeps the toolbar usable and reports a rejected workspace import", async () => {
+  const { CaseWorkspace } = await import("../site/cases")
+  const { available } = await import("../site/cases/registry")
+  const entry = {
+    ...available[0],
+    loadView: async () => {
+      throw new Error("missing chunk")
+    },
+  }
+  render(<CaseWorkspace entry={entry} theme={{ dark: false, toggle: vi.fn() }} />)
+  expect(screen.getByRole("status")).toHaveTextContent("Loading Linear")
+  expect(screen.getByRole("link", { name: "Cases" })).toHaveAttribute("href", "#/cases")
+  expect(await screen.findByRole("alert")).toHaveTextContent("Linear")
+  expect(screen.getByRole("button", { name: "Reload page" })).toBeEnabled()
+  expect(screen.queryByText("missing chunk")).toBeNull()
 })

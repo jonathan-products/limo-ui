@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import {
   useCallback,
@@ -31,6 +33,12 @@ export interface WheelPickerProps {
   disabled?: boolean
   className?: string
 }
+
+const en = { previous: "Previous ", next: "Next ", empty: "No options available" }
+const copy = {
+  en,
+  "zh-CN": { previous: "上一项：", next: "下一项：", empty: "暂无可用选项" },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 const stepThreshold = 28
 const wheelPause = 160
@@ -108,6 +116,8 @@ export function WheelPicker({
   disabled,
   className,
 }: WheelPickerProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const id = useId()
   const viewport = useRef<HTMLDivElement>(null)
   const typeahead = useRef({ prefix: "", time: 0 })
@@ -200,7 +210,7 @@ export function WheelPicker({
             <Button
               variant="ghost"
               iconOnly
-              aria-label={"Previous " + label}
+              aria-label={m.previous + label}
               aria-disabled={previous === undefined}
               disabled={unavailable}
               onClick={() => choose(previous)}
@@ -210,7 +220,7 @@ export function WheelPicker({
             <Button
               variant="ghost"
               iconOnly
-              aria-label={"Next " + label}
+              aria-label={m.next + label}
               aria-disabled={next === undefined}
               disabled={unavailable}
               onClick={() => choose(next)}
@@ -221,7 +231,7 @@ export function WheelPicker({
         </div>
         {!options.length && (
           <p className="limo-wheel-picker-empty" role="status">
-            No options available
+            {m.empty}
           </p>
         )}
       </AdaptiveHeight>

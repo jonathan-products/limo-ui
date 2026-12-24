@@ -1,72 +1,4 @@
-@import "./source.css";
-
-.case-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 1.8cqi, 24px);
-  margin-block: 26px 52px;
-}
-.case-card {
-  --inset: clamp(16px, 1.8cqi, 24px);
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  border: 1px solid var(--limo-border);
-  border-radius: var(--limo-radius-lg);
-  box-shadow: var(--limo-shadow-sm);
-  transition: border-color var(--limo-fast);
-}
-.case-art {
-  color: light-dark(#6152cc, #b7afff);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: inherit;
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, currentColor 17%, var(--limo-bg)),
-    color-mix(in srgb, currentColor 5%, var(--limo-bg))
-  );
-}
-.case-art[data-project="stack-ai"] {
-  color: light-dark(#2369bf, #8abcff);
-  background:
-    radial-gradient(color-mix(in srgb, currentColor 19%, transparent) 0.8px, transparent 1px) center/10px
-      10px,
-    color-mix(in srgb, currentColor 9%, var(--limo-bg));
-}
-.case-art[data-project="chatgpt"] {
-  color: light-dark(#197b69, #77d4bd);
-}
-.case-art > svg:first-child {
-  width: 100%;
-  max-width: 420px;
-  font-size: 10px;
-  direction: ltr;
-}
-.case-art > svg:last-child {
-  display: none;
-}
-.case-art .sheet {
-  fill: var(--limo-surface);
-  stroke: color-mix(in srgb, currentColor 21%, transparent);
-  filter: drop-shadow(0px 5px 5px rgb(0 0 0 / 8%));
-}
-.case-art text {
-  fill: var(--limo-fg);
-}
-.case-art .secondary {
-  fill: var(--limo-muted);
-  font-size: 9px;
-}
-.case-copy {
-  padding: var(--inset) var(--inset) 0;
-  margin-bottom: 16px;
-  flex: 1;
-}
-.case-copy h2 a,
+.case-copy h3 a,
 .case-links,
 .case-links a,
 .case-toolbar,
@@ -74,46 +6,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.case-meta {
-  display: flex;
-  justify-content: space-between;
-  color: var(--limo-muted);
-  font-size: 12px;
-}
-.cases h2 {
-  font-size: 22px;
-  font-weight: 590;
-  letter-spacing: -0.035em;
-}
-.case-copy h2 {
-  margin-block: 4px 6px;
-}
-.case-copy h2 a {
-  justify-content: space-between;
-  scroll-margin-block: 120px;
-}
-.case-copy h2 svg {
-  color: var(--limo-muted);
-}
-.case-copy h2 a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--limo-radius-lg);
-}
-.case-copy h2 a:focus-visible {
-  outline: 0;
-}
-.case-copy h2 a:focus-visible::after {
-  outline: 2px solid var(--limo-ring);
-  outline-offset: 3px;
-}
-.case-copy p,
-#case-roadmap p {
-  color: var(--limo-muted);
-  line-height: 1.55;
-  text-wrap: pretty;
 }
 .case-links {
   flex-wrap: wrap;
@@ -128,22 +20,11 @@
     background-color var(--limo-fast),
     color var(--limo-fast);
 }
-.case-card > .case-links {
-  margin-inline: var(--inset);
-  padding-block: 9px;
-  border-top: 1px solid var(--limo-border);
-}
-.case-links a svg {
-  color: var(--limo-muted);
-}
-.case-card .case-links a:first-child {
-  margin-inline-start: -8px;
-}
 @media (hover: hover) and (pointer: fine) {
-  .case-card:has(h2 a:hover) {
+  .case-card:has(h3 a:hover) {
     border-color: var(--limo-control-border);
   }
-  .case-copy h2 a:hover svg {
+  .case-copy h3 a:hover svg {
     color: var(--limo-fg);
   }
   .case-links a:hover,
@@ -158,112 +39,8 @@
   background-color: var(--limo-hover);
 }
 .case-toolbar:dir(rtl) a svg,
-.case-copy h2:dir(rtl) svg {
+.case-copy h3:dir(rtl) svg {
   transform: scaleX(-1);
-}
-#case-roadmap ol {
-  padding: 0;
-  margin: 20px 0 0;
-  counter-reset: priority;
-}
-#case-roadmap li {
-  display: grid;
-  align-items: baseline;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 42%);
-  gap: 18px;
-  padding-block: 20px;
-  border-top: 1px solid var(--limo-border);
-  counter-increment: priority;
-}
-#case-roadmap li::before {
-  content: counter(priority, decimal-leading-zero);
-  color: var(--limo-muted);
-  font:
-    12px "Geist Mono Variable",
-    monospace;
-}
-#case-roadmap h3 {
-  font-size: 16px;
-  font-weight: 570;
-  letter-spacing: -0.02em;
-  margin-bottom: 4px;
-}
-#case-roadmap .case-links {
-  justify-content: end;
-  align-self: center;
-  margin: 0;
-}
-
-@container (max-width:810px) {
-  .case-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .case-card {
-    display: grid;
-    grid-template-columns: 38% minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-  }
-  .case-art {
-    grid-row: 1 / 3;
-    border-radius: inherit;
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-  }
-  #case-roadmap li {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 12px;
-  }
-  #case-roadmap .case-links {
-    grid-column: 2;
-    justify-content: start;
-  }
-}
-@container (max-width:535px) {
-  .case-grid {
-    margin-block: 18px 32px;
-    gap: 12px;
-  }
-  .case-card {
-    grid-template-columns: 52px minmax(0, 1fr);
-    --inset: 14px;
-  }
-  .case-card .case-art {
-    height: 38px;
-    width: 38px;
-    margin-block-start: 14px;
-    margin-inline-start: 14px;
-    grid-row: 1;
-    border-radius: 10px;
-  }
-  .case-art > svg:first-child {
-    display: none;
-  }
-  .case-art > svg:last-child {
-    display: block;
-  }
-  .case-card > .case-links {
-    grid-column: 1 / -1;
-    padding-block: 3px;
-    gap: 0;
-  }
-  .case-copy {
-    margin-bottom: 12px;
-  }
-  .case-copy h2 {
-    font-size: 19px;
-    margin-block: 0 3px;
-  }
-  .case-copy p {
-    font-size: 13px;
-  }
-}
-@container (max-width:305px) {
-  .case-card {
-    display: flex;
-  }
-  .case-card .case-art {
-    display: none;
-  }
 }
 .case-workspace {
   display: grid;
@@ -279,6 +56,30 @@
   overflow: auto;
 }
 
+/* Split workspace CSS loads after the library online and before it offline.
+   Keep these equal-specificity rules on the same Limo geometry in both builds. */
+.case-workspace .relay-tools .limo-button[data-icon-only] {
+  padding: 0;
+}
+.case-workspace .sa-inspector-tabs .limo-segmented {
+  gap: var(--limo-space-1);
+  padding: var(--limo-space-1);
+  border-radius: var(--limo-radius-lg);
+}
+@media (pointer: coarse) {
+  .case-workspace .limo-input[data-size] {
+    font-size: max(1rem, 16px);
+  }
+}
+.case-message {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--limo-space-3);
+  min-height: 100%;
+  color: var(--limo-muted);
+  font-size: 14px;
+}
 .case-toolbar {
   padding: 0 clamp(6px, 1.2vw, 18px);
   min-height: 40px;
@@ -296,6 +97,10 @@
   transition:
     background-color var(--limo-fast),
     color var(--limo-fast);
+}
+/* The toolbar is interactive before the PostHog view and its styles arrive. */
+.case-workspace:has(> main[aria-label="PostHog"]) .case-toolbar :is(a, button) {
+  transition: none;
 }
 .case-toolbar .site-btn {
   color: var(--limo-fg);
@@ -319,16 +124,21 @@
     justify-content: center;
   }
 }
-@media (max-width: 310px) {
-  .case-toolbar a span,
+@media (max-width: 359px) {
+  .case-toolbar {
+    gap: 2px;
+    padding-inline: 3px;
+  }
   .case-toolbar .site-btn svg {
     display: none;
   }
-  .case-toolbar a {
-    justify-content: center;
-  }
   .case-toolbar > :is(h1, span) {
     padding-inline-start: 5px;
+  }
+}
+@media (max-width: 310px) {
+  .case-toolbar a {
+    justify-content: center;
   }
   .case-toolbar {
     gap: 0;
@@ -344,7 +154,7 @@
   }
 }
 @media (forced-colors: active) {
-  .case-copy h2 a:focus-visible::after {
+  .case-copy h3 a:focus-visible::after {
     outline-color: Highlight;
   }
 }

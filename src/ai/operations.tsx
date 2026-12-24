@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useEffect, useState } from "react"
 import { Button } from "../controls/actions.js"
@@ -12,6 +14,74 @@ import { TraceFlameGraph } from "./trace-flame.js"
 export { TraceFlameGraph }
 export type { FlameSpan, TraceFlameGraphProps } from "./trace-flame.js"
 
+const en = {
+  over: "over budget",
+  remaining: "remaining",
+  costBreakdown: "Cost breakdown",
+  item: "Item",
+  cost: "Cost",
+  total: "Total",
+  rateLimit: "Rate limit reached",
+  retryAfter: "Retry after",
+  retry: "Retry",
+  findMemories: "Find memories",
+  remove: "Remove",
+  cancel: "Cancel",
+  removeDescription: "This entry will be removed from memory.",
+  noMemory: "No memories found",
+  passed: "passed",
+  failed: "failed",
+  skipped: "skipped",
+  showFailed: "Show failed cases only",
+  noCases: "No matching cases",
+  contextUsage: "Context usage",
+  tokens: "tokens",
+  contextBySource: "Context by source",
+  source: "Source",
+  tokensHeader: "Tokens",
+  share: "Budget share",
+  noSchedules: "No schedules",
+  modelTraffic: "Model traffic",
+  model: "Model",
+  requests: "Requests",
+  errors: "Errors",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    over: "超出预算",
+    remaining: "剩余",
+    costBreakdown: "费用明细",
+    item: "项目",
+    cost: "费用",
+    total: "合计",
+    rateLimit: "已达到速率限制",
+    retryAfter: "重试时间：",
+    retry: "重试",
+    findMemories: "查找记忆",
+    remove: "移除",
+    cancel: "取消",
+    removeDescription: "此条目将从记忆中移除。",
+    noMemory: "未找到记忆",
+    passed: "通过",
+    failed: "失败",
+    skipped: "跳过",
+    showFailed: "仅显示失败用例",
+    noCases: "没有匹配的用例",
+    contextUsage: "上下文使用量",
+    tokens: "令牌",
+    contextBySource: "按来源查看上下文",
+    source: "来源",
+    tokensHeader: "令牌",
+    share: "预算占比",
+    noSchedules: "暂无日程",
+    modelTraffic: "模型流量",
+    model: "模型",
+    requests: "请求数",
+    errors: "错误数",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+
 function quantity(value: number) {
   return Number.isFinite(value) ? Math.max(0, value) : 0
 }
@@ -23,6 +93,8 @@ export interface UsageBudgetProps {
   format?: (value: number) => string
 }
 export function UsageBudget({ label, used, limit, format = String }: UsageBudgetProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const count = quantity(used)
   const allowance = quantity(limit)
   const remaining = allowance - count
@@ -33,7 +105,7 @@ export function UsageBudget({ label, used, limit, format = String }: UsageBudget
         {format(count)} / {format(allowance)}
       </strong>
       <Badge tone={remaining < 0 ? "danger" : "neutral"}>
-        {format(Math.abs(remaining))} {remaining < 0 ? "over budget" : "remaining"}
+        {format(Math.abs(remaining))} {remaining < 0 ? copy.over : copy.remaining}
       </Badge>
     </div>
   )
@@ -50,34 +122,37 @@ export interface CostBreakdownProps {
   format?: (amount: number) => string
 }
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
-export function CostBreakdown({
-  costs,
-  label = "Cost breakdown",
-  format = (amount) => dollars.format(amount),
-}: CostBreakdownProps) {
+export function CostBreakdown({ costs, label, format }: CostBreakdownProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  const formatAmount =
+    format ??
+    (locale === "zh-CN"
+      ? new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format
+      : dollars.format)
   const rows = costs.filter(({ amount }) => Number.isFinite(amount))
   const table = (
     <div className="limo-ops-scroll">
       <table className="limo-ops-table">
-        <caption>{label}</caption>
+        <caption>{label ?? copy.costBreakdown}</caption>
         <thead>
           <tr>
-            <th scope="col">Item</th>
-            <th scope="col">Cost</th>
+            <th scope="col">{copy.item}</th>
+            <th scope="col">{copy.cost}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(({ id, label, amount }) => (
             <tr key={id}>
               <th scope="row">{label}</th>
-              <td>{format(amount)}</td>
+              <td>{formatAmount(amount)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row">Total</th>
-            <td>{format(rows.reduce((sum, { amount }) => sum + amount, 0))}</td>
+            <th scope="row">{copy.total}</th>
+            <td>{formatAmount(rows.reduce((sum, { amount }) => sum + amount, 0))}</td>
           </tr>
         </tfoot>
       </table>
@@ -92,12 +167,9 @@ export interface RateLimitNoticeProps {
   now?: number
   onRetry?: () => void
 }
-export function RateLimitNotice({
-  title = "Rate limit reached",
-  resetAt,
-  now,
-  onRetry,
-}: RateLimitNoticeProps) {
+export function RateLimitNotice({ title, resetAt, now, onRetry }: RateLimitNoticeProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [current, setCurrent] = useState(() => Date.now())
   const time = resetAt?.getTime()
   const future = time != null && Number.isFinite(time) && time > (now ?? current)
@@ -110,16 +182,20 @@ export function RateLimitNotice({
   const notice = (
     <div className="limo-card limo-ops-panel">
       <div role="status">
-        <strong>{title}</strong>
+        <strong>{title ?? copy.rateLimit}</strong>
         {future && (
           <p>
-            Retry after <time dateTime={resetAt!.toISOString()}>{resetAt!.toLocaleTimeString()}</time>.
+            {copy.retryAfter}{" "}
+            <time dateTime={resetAt!.toISOString()}>
+              {resetAt!.toLocaleTimeString(locale === "zh-CN" ? locale : undefined)}
+            </time>
+            {locale === "zh-CN" ? "。" : "."}
           </p>
         )}
       </div>
       {onRetry && (
         <Button variant="secondary" disabled={future} onClick={onRetry}>
-          Retry
+          {copy.retry}
         </Button>
       )}
     </div>
@@ -131,21 +207,27 @@ export interface MemoryEntry {
   id: string
   label: string
   text: string
+  /** Optional stable search terms (for example, alternate language labels). */
+  searchAliases?: readonly string[]
 }
 export interface MemoryManagerProps {
   memories: readonly MemoryEntry[]
   onRemove?: (id: string) => void
 }
 export function MemoryManager({ memories, onRemove }: MemoryManagerProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [query, setQuery] = useState("")
   const filter = query.trim().toLocaleLowerCase()
-  const visible = memories.filter(({ label, text }) =>
-    (label + " " + text).toLocaleLowerCase().includes(filter),
+  const visible = memories.filter(({ label, text, searchAliases }) =>
+    [label + " " + text, ...(searchAliases ?? [])].some((match) =>
+      match.toLocaleLowerCase().includes(filter),
+    ),
   )
   const manager = (
     <div className="limo-ops-panel">
       <label>
-        Find memories
+        {copy.findMemories}
         <input
           className="limo-input"
           type="search"
@@ -164,13 +246,14 @@ export function MemoryManager({ memories, onRemove }: MemoryManagerProps) {
               {onRemove && (
                 <AlertDialog
                   trigger={
-                    <Button variant="secondary" size="sm" aria-label={"Remove " + label}>
-                      Remove
+                    <Button variant="secondary" size="sm" aria-label={copy.remove + " " + label}>
+                      {copy.remove}
                     </Button>
                   }
-                  title={`Remove ${label}?`}
-                  description="This entry will be removed from memory."
-                  confirmLabel="Remove"
+                  title={locale === "zh-CN" ? `移除「${label}」？` : `Remove ${label}?`}
+                  description={copy.removeDescription}
+                  confirmLabel={copy.remove}
+                  cancelLabel={copy.cancel}
                   onConfirm={() => onRemove(id)}
                 />
               )}
@@ -178,7 +261,7 @@ export function MemoryManager({ memories, onRemove }: MemoryManagerProps) {
           ))}
         </ul>
       ) : (
-        <EmptyState title="No memories found" />
+        <EmptyState title={copy.noMemory} />
       )}
     </div>
   )
@@ -192,6 +275,8 @@ export interface EvaluationCase {
   detail?: string
 }
 export function EvaluationResults({ results }: { results: readonly EvaluationCase[] }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [onlyFailures, setOnlyFailures] = useState(false)
   const failures = results.filter(({ status }) => status === "failed")
   const passed = results.filter(({ status }) => status === "passed").length
@@ -199,7 +284,8 @@ export function EvaluationResults({ results }: { results: readonly EvaluationCas
   const panel = (
     <div className="limo-ops-panel">
       <p role="status">
-        {passed} passed · {failures.length} failed · {results.length - passed - failures.length} skipped
+        {passed} {copy.passed} · {failures.length} {copy.failed} ·{" "}
+        {results.length - passed - failures.length} {copy.skipped}
       </p>
       <label>
         <input
@@ -207,7 +293,7 @@ export function EvaluationResults({ results }: { results: readonly EvaluationCas
           checked={onlyFailures}
           onChange={(event) => setOnlyFailures(event.currentTarget.checked)}
         />{" "}
-        Show failed cases only
+        {copy.showFailed}
       </label>
       {visible.length > 0 ? (
         <ul className="limo-ops-list limo-evaluation-results">
@@ -218,13 +304,13 @@ export function EvaluationResults({ results }: { results: readonly EvaluationCas
                 {detail && <p>{detail}</p>}
               </div>
               <Badge tone={status === "passed" ? "success" : status === "failed" ? "danger" : "neutral"}>
-                {status}
+                {copy[status]}
               </Badge>
             </li>
           ))}
         </ul>
       ) : (
-        <EmptyState title="No matching cases" />
+        <EmptyState title={copy.noCases} />
       )}
     </div>
   )
@@ -237,31 +323,34 @@ export interface ContextSource {
   tokens: number
 }
 export function ContextBreakdown({ limit, sources }: { limit: number; sources: readonly ContextSource[] }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  const amountLocale = locale === "zh-CN" ? locale : undefined
   const budget = quantity(limit)
   const used = sources.reduce((sum, source) => sum + quantity(source.tokens), 0)
   const percent = (tokens: number) =>
     budget > 0 ? Math.round((quantity(tokens) / budget) * 100) + "%" : "—"
   const breakdown = (
     <div className="limo-ops-panel">
-      <Meter label="Context usage" value={used} max={budget} />
+      <Meter label={copy.contextUsage} value={used} max={budget} />
       <span>
-        {used.toLocaleString()} / {budget.toLocaleString()} tokens
+        {used.toLocaleString(amountLocale)} / {budget.toLocaleString(amountLocale)} {copy.tokens}
       </span>
       <div className="limo-ops-scroll">
         <table className="limo-ops-table">
-          <caption>Context by source</caption>
+          <caption>{copy.contextBySource}</caption>
           <thead>
             <tr>
-              <th scope="col">Source</th>
-              <th scope="col">Tokens</th>
-              <th scope="col">Budget share</th>
+              <th scope="col">{copy.source}</th>
+              <th scope="col">{copy.tokensHeader}</th>
+              <th scope="col">{copy.share}</th>
             </tr>
           </thead>
           <tbody>
             {sources.map(({ id, label, tokens }) => (
               <tr key={id}>
                 <th scope="row">{label}</th>
-                <td>{quantity(tokens).toLocaleString()}</td>
+                <td>{quantity(tokens).toLocaleString(amountLocale)}</td>
                 <td>{percent(tokens)}</td>
               </tr>
             ))}
@@ -284,10 +373,12 @@ export interface AgentSchedulesProps {
   onEnabledChange?: (id: string, enabled: boolean) => void
 }
 export function AgentSchedules({ schedules, onEnabledChange }: AgentSchedulesProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   if (!schedules.length)
     return (
       <AdaptiveHeight>
-        <EmptyState title="No schedules" />
+        <EmptyState title={copy.noSchedules} />
       </AdaptiveHeight>
     )
   const list = (
@@ -316,30 +407,27 @@ export interface ModelTrafficRow {
   requests: number
   errors: number
 }
-export function ModelTraffic({
-  models,
-  label = "Model traffic",
-}: {
-  models: readonly ModelTrafficRow[]
-  label?: string
-}) {
+export function ModelTraffic({ models, label }: { models: readonly ModelTrafficRow[]; label?: string }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  const amountLocale = locale === "zh-CN" ? locale : undefined
   const table = (
     <div className="limo-ops-scroll">
       <table className="limo-ops-table">
-        <caption>{label}</caption>
+        <caption>{label ?? copy.modelTraffic}</caption>
         <thead>
           <tr>
-            <th scope="col">Model</th>
-            <th scope="col">Requests</th>
-            <th scope="col">Errors</th>
+            <th scope="col">{copy.model}</th>
+            <th scope="col">{copy.requests}</th>
+            <th scope="col">{copy.errors}</th>
           </tr>
         </thead>
         <tbody>
           {models.map(({ id, label, requests, errors }) => (
             <tr key={id}>
               <th scope="row">{label}</th>
-              <td>{quantity(requests).toLocaleString()}</td>
-              <td>{quantity(errors).toLocaleString()}</td>
+              <td>{quantity(requests).toLocaleString(amountLocale)}</td>
+              <td>{quantity(errors).toLocaleString(amountLocale)}</td>
             </tr>
           ))}
         </tbody>

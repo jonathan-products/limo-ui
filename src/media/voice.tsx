@@ -1,9 +1,55 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { LiveRegion } from "../foundations/content.js"
+
+const en = {
+  "Recording is unavailable in this browser.": "Recording is unavailable in this browser.",
+  "The recording did not contain audio.": "The recording did not contain audio.",
+  "The recorder stopped unexpectedly.": "The recorder stopped unexpectedly.",
+  "Microphone access was denied.": "Microphone access was denied.",
+  "The microphone could not be started.": "The microphone could not be started.",
+  "Stop recording": "Stop recording",
+  "Record audio": "Record audio",
+  Recording: "Recording",
+  "Requesting microphone access": "Requesting microphone access",
+  Ready: "Ready",
+  Listening: "Listening",
+  Thinking: "Thinking",
+  Speaking: "Speaking",
+  Error: "Error",
+  "End conversation": "End conversation",
+  "Start conversation": "Start conversation",
+  "Live transcript": "Live transcript",
+  "No speech yet.": "No speech yet.",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    "Recording is unavailable in this browser.": "此浏览器不支持录音。",
+    "The recording did not contain audio.": "录制未包含音频。",
+    "The recorder stopped unexpectedly.": "录音意外停止。",
+    "Microphone access was denied.": "麦克风访问权限被拒绝。",
+    "The microphone could not be started.": "无法启动麦克风。",
+    "Stop recording": "停止录音",
+    "Record audio": "录制音频",
+    Recording: "录音中",
+    "Requesting microphone access": "正在请求麦克风权限",
+    Ready: "就绪",
+    Listening: "聆听中",
+    Thinking: "思考中",
+    Speaking: "说话中",
+    Error: "错误",
+    "End conversation": "结束对话",
+    "Start conversation": "开始对话",
+    "Live transcript": "实时转录",
+    "No speech yet.": "暂无语音。",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface AudioRecorderProps {
   onRecording: (recording: Blob) => void
@@ -24,12 +70,14 @@ export function AudioRecorder(props: AudioRecorderProps) {
 }
 
 function RecordingSession({ onRecording, disabled, mimeType }: AudioRecorderProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const active = useRef(true)
   const session = useRef<{ stream: MediaStream; recorder: MediaRecorder } | null>(null)
   const requesting = useRef(false)
   const callback = useRef(onRecording)
   const [state, setState] = useState<RecorderState>("idle")
-  const [error, setError] = useState("")
+  const [error, setError] = useState<keyof typeof en | "">("")
   useEffect(() => {
     callback.current = onRecording
   }, [onRecording])
@@ -128,17 +176,21 @@ function RecordingSession({ onRecording, disabled, mimeType }: AudioRecorderProp
     <div className="limo-recorder">
       {state === "recording" ? (
         <Button size="sm" variant="danger" onClick={stop}>
-          Stop recording
+          {m["Stop recording"]}
         </Button>
       ) : (
         <Button size="sm" loading={state !== "idle"} disabled={disabled} onClick={start}>
-          Record audio
+          {m["Record audio"]}
         </Button>
       )}
       <LiveRegion>
-        {state === "recording" ? "Recording" : state === "requesting" ? "Requesting microphone access" : ""}
+        {state === "recording"
+          ? m.Recording
+          : state === "requesting"
+            ? m["Requesting microphone access"]
+            : ""}
       </LiveRegion>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{m[error]}</p>}
     </div>
   )
 }
@@ -150,17 +202,15 @@ const names = {
   thinking: "Thinking",
   speaking: "Speaking",
   error: "Error",
-}
+} as const
 export interface VoiceActivityIndicatorProps {
   state: VoiceState
   level?: number
   label?: string
 }
-export function VoiceActivityIndicator({
-  state,
-  level = 0,
-  label = names[state],
-}: VoiceActivityIndicatorProps) {
+export function VoiceActivityIndicator({ state, level = 0, label }: VoiceActivityIndicatorProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const normalized = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0
   return (
     <div className="limo-voice-activity" data-state={state}>
@@ -176,7 +226,7 @@ export function VoiceActivityIndicator({
           />
         ))}
       </div>
-      <LiveRegion>{label}</LiveRegion>
+      <LiveRegion>{label ?? m[names[state]]}</LiveRegion>
     </div>
   )
 }
@@ -187,6 +237,8 @@ export interface VoiceConversationProps extends VoiceActivityIndicatorProps {
   error?: string
 }
 export function VoiceConversation({ state, onStart, onStop, error, ...props }: VoiceConversationProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const activeState = state !== "idle" && state !== "error"
   const conversation = (
     <div className="limo-voice-conversation">
@@ -196,7 +248,7 @@ export function VoiceConversation({ state, onStart, onStop, error, ...props }: V
         size="sm"
         onClick={activeState ? onStop : onStart}
       >
-        {activeState ? "End conversation" : "Start conversation"}
+        {activeState ? m["End conversation"] : m["Start conversation"]}
       </Button>
       {error && <p role="alert">{error}</p>}
     </div>
@@ -209,16 +261,12 @@ export interface TranscriptLine {
   text: string
   provisional?: boolean
 }
-export function LiveTranscript({
-  lines,
-  label = "Live transcript",
-}: {
-  lines: readonly TranscriptLine[]
-  label?: string
-}) {
+export function LiveTranscript({ lines, label }: { lines: readonly TranscriptLine[]; label?: string }) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const last = [...lines].reverse().find((line) => !line.provisional)
   return (
-    <section aria-label={label} className="limo-transcript">
+    <section aria-label={label ?? m["Live transcript"]} className="limo-transcript">
       <AdaptiveHeight>
         <ol>
           {lines.map(({ id, speaker, text, provisional }) => (
@@ -228,7 +276,7 @@ export function LiveTranscript({
             </li>
           ))}
         </ol>
-        {lines.length === 0 && <p>No speech yet.</p>}
+        {lines.length === 0 && <p>{m["No speech yet."]}</p>}
       </AdaptiveHeight>
       <LiveRegion visuallyHidden>{last ? last.speaker + ": " + last.text : ""}</LiveRegion>
     </section>

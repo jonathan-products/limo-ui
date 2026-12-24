@@ -1,8 +1,28 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react"
 import { Button } from "../controls/actions.js"
+
+const en = {
+  canvas: "Workflow canvas",
+  connectTo: "Connect to",
+  choose: "Choose a node",
+  connect: "Connect nodes",
+  connections: "Workflow connections",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    canvas: "工作流画布",
+    connectTo: "连接至",
+    choose: "选择节点",
+    connect: "连接节点",
+    connections: "工作流连接",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface WorkflowPoint {
   x: number
@@ -47,6 +67,8 @@ interface Drag {
 }
 
 export function WorkflowCanvas({ nodes, edges, onNodeMove, onConnect }: WorkflowCanvasProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const surface = useRef<HTMLDivElement>(null)
   const moving = useRef<Drag | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
@@ -107,7 +129,7 @@ export function WorkflowCanvas({ nodes, edges, onNodeMove, onConnect }: Workflow
 
   const editor = (
     <div className="limo-editor-stack">
-      <div className="limo-workflow-canvas" role="group" aria-label="Workflow canvas" ref={surface}>
+      <div className="limo-workflow-canvas" role="group" aria-label={copy.canvas} ref={surface}>
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
           {edges.map(({ from, to }, index) => {
             const start = points.get(from)
@@ -154,9 +176,9 @@ export function WorkflowCanvas({ nodes, edges, onNodeMove, onConnect }: Workflow
       </div>
       {source && onConnect && targets.length > 0 && (
         <div className="limo-editor-actions">
-          <label htmlFor={targetId}>Connect to</label>
+          <label htmlFor={targetId}>{copy.connectTo}</label>
           <select id={targetId} value={target} onChange={(event) => setTarget(event.currentTarget.value)}>
-            <option value="">Choose a node</option>
+            <option value="">{copy.choose}</option>
             {targets.map((node) => (
               <option key={node.id} value={node.id}>
                 {node.label}
@@ -171,12 +193,12 @@ export function WorkflowCanvas({ nodes, edges, onNodeMove, onConnect }: Workflow
               setTarget("")
             }}
           >
-            Connect nodes
+            {copy.connect}
           </Button>
         </div>
       )}
       {edges.length > 0 && (
-        <ul className="limo-workflow-links" aria-label="Workflow connections">
+        <ul className="limo-workflow-links" aria-label={copy.connections}>
           {edges.map(({ from, to }, index) => {
             const start = nodes.find((node) => node.id === from)
             const end = nodes.find((node) => node.id === to)

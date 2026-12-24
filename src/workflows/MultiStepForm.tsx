@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import {
   forwardRef,
   useEffect,
@@ -14,6 +16,24 @@ import { clsx } from "clsx"
 import { Button } from "../controls/actions.js"
 import { AdaptivePanel } from "./AdaptivePanel.js"
 import { Stepper, assertStep } from "./Stepper.js"
+
+const en = {
+  "Couldn’t save this step. Please try again.": "Couldn’t save this step. Please try again.",
+  Back: "Back",
+  Continue: "Continue",
+  Finish: "Finish",
+  Progress: "Progress",
+}
+const copy = {
+  en,
+  "zh-CN": {
+    "Couldn’t save this step. Please try again.": "无法保存此步骤，请重试。",
+    Back: "返回",
+    Continue: "继续",
+    Finish: "完成",
+    Progress: "进度",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface FormStep {
   label: string
@@ -74,13 +94,13 @@ function useSubmit(
   onComplete: MultiStepFormProps["onComplete"],
 ) {
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState("")
+  const [error, setError] = useState<{ message?: string } | null>(null)
   const request = useRef<symbol | null>(null)
   const isLast = active === steps.length - 1
 
   // Ignore stale async results when a controlled form is moved externally or unmounted.
   useEffect(() => {
-    setError("")
+    setError(null)
     setPending(false)
     return () => {
       request.current = null
@@ -90,7 +110,7 @@ function useSubmit(
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (request.current) return
-    setError("")
+    setError(null)
     const invalid = invalidField(event.currentTarget, active, isLast)
     if (invalid) {
       if (invalid.index !== active) move(invalid.index)
@@ -104,11 +124,11 @@ function useSubmit(
     try {
       const message = await steps[active].validate?.(data)
       if (request.current !== token) return
-      if (message) setError(message)
+      if (message) setError({ message })
       else if (isLast) await onComplete(data)
       else move(active + 1)
     } catch {
-      if (request.current === token) setError("Couldn’t save this step. Please try again.")
+      if (request.current === token) setError({})
     } finally {
       if (request.current === token) {
         request.current = null
@@ -126,15 +146,9 @@ interface ActionsProps extends Pick<MultiStepFormProps, "backLabel" | "nextLabel
   move: (step: number) => void
 }
 
-function StepActions({
-  pending,
-  isLast,
-  active,
-  move,
-  backLabel = "Back",
-  nextLabel = "Continue",
-  submitLabel = "Finish",
-}: ActionsProps) {
+function StepActions({ pending, isLast, active, move, backLabel, nextLabel, submitLabel }: ActionsProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   return (
     <div className="limo-step-actions">
       <Button
@@ -144,10 +158,10 @@ function StepActions({
         disabled={pending || active === 0}
         onClick={() => move(active - 1)}
       >
-        {backLabel}
+        {backLabel ?? m.Back}
       </Button>
       <Button type="submit" size="sm" loading={pending}>
-        {isLast ? submitLabel : nextLabel}
+        {isLast ? (submitLabel ?? m.Finish) : (nextLabel ?? m.Continue)}
         {!isLast && <ArrowRight aria-hidden="true" size={14} />}
       </Button>
     </div>
@@ -169,6 +183,8 @@ export const MultiStepForm = forwardRef<HTMLFormElement, MultiStepFormProps>(fun
   },
   ref,
 ) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const [localStep, setLocalStep] = useState(defaultCurrent)
   const active = current ?? localStep
   assertStep(active, steps.length)
@@ -188,6 +204,7 @@ export const MultiStepForm = forwardRef<HTMLFormElement, MultiStepFormProps>(fun
       aria-busy={pending}
     >
       <Stepper
+        aria-label={m.Progress}
         steps={steps.map((step) => step.label)}
         current={active}
         onStepChange={pending ? undefined : move}
@@ -208,7 +225,7 @@ export const MultiStepForm = forwardRef<HTMLFormElement, MultiStepFormProps>(fun
         ))}
         {error && (
           <div role="alert" className="limo-workflow-error">
-            {error}
+            {error.message ?? m["Couldn’t save this step. Please try again."]}
           </div>
         )}
       </AdaptivePanel>

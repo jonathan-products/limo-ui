@@ -14,7 +14,9 @@ import {
   type ResponseRating,
 } from "@limo-ui/react"
 import { Eye, CodeXml, Copy, RefreshCw, Waypoints } from "lucide-react"
-import { lookupTicks, transcript, visibleText, type Turn } from "./workspace"
+import { useLocale } from "../../i18n"
+import { copy } from "./copy"
+import { displayPrompt, lookupTicks, transcript, visibleText, type Turn } from "./workspace"
 
 export function Mark() {
   return (
@@ -32,9 +34,12 @@ export function Mark() {
 }
 
 function ActivityDetails({ calls }: { calls: InspectedToolCall[] }) {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   const [selected, setSelected] = useState("find")
   return (
     <ToolCallInspector
+      label={t("Tool calls")}
       calls={calls}
       value={selected}
       onSelectionChange={setSelected}
@@ -44,6 +49,8 @@ function ActivityDetails({ calls }: { calls: InspectedToolCall[] }) {
 }
 
 function Activity({ turn }: { turn: Turn }) {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   const { palette, format, code } = turn.answer
   const found = turn.progress >= lookupTicks
   const done = turn.state === "done"
@@ -51,46 +58,46 @@ function Activity({ turn }: { turn: Turn }) {
   const calls: InspectedToolCall[] = [
     {
       id: "find",
-      name: turn.file ? "Read palette" : "Search notes",
+      name: t(turn.file ? "Read palette" : "Search notes"),
       status: found ? "completed" : waiting,
-      input: turn.file?.name ?? turn.prompt,
-      output: found ? (turn.file?.values.join(", ") ?? palette.notes) : undefined,
+      input: turn.file?.name ?? displayPrompt(turn, locale),
+      output: found ? (turn.file?.values.join(", ") ?? t(palette.notes)) : undefined,
     },
     {
       id: "build",
-      name: "Build tokens",
+      name: t("Build tokens"),
       status: done ? "completed" : found ? waiting : turn.state === "stopped" ? "cancelled" : "queued",
       input: found
-        ? [palette.name, turn.file?.values.join(", "), format].filter(Boolean).join(" → ")
+        ? [t(palette.name), turn.file?.values.join(", "), format].filter(Boolean).join(" → ")
         : undefined,
       output: done ? code : undefined,
     },
   ]
   const label = done
-    ? "Used 2 tools"
+    ? t("Used 2 tools")
     : turn.state === "stopped"
-      ? "Stopped"
+      ? t("Stopped")
       : found
-        ? "2 of 2 · Building " + format + "…"
+        ? t("2 of 2 · Building ") + format + "…"
         : turn.file
-          ? "1 of 2 · Reading colors…"
-          : "1 of 2 · Searching notes…"
+          ? t("1 of 2 · Reading colors…")
+          : t("1 of 2 · Searching notes…")
   return (
     <Dialog
-      title="Tool activity"
+      title={t("Tool activity")}
       className="folio-activity"
       trigger={
         <Button variant="ghost" size="sm" className="folio-tools" aria-label={label}>
           <Waypoints size={14} aria-hidden />
-          <span>{label}</span>
+          <span>{t(label)}</span>
         </Button>
       }
     >
       <AITask
-        title={turn.state === "stopped" ? "Stopped" : "Palette generation"}
+        title={t(turn.state === "stopped" ? "Stopped" : "Palette generation")}
         steps={calls.map((call) => ({
           id: call.id,
-          label: call.name + (call.status === "cancelled" ? " · cancelled" : ""),
+          label: call.name + (call.status === "cancelled" ? t(" · cancelled") : ""),
           status:
             call.status === "completed" ? "complete" : call.status === "running" ? "running" : "pending",
         }))}
@@ -101,18 +108,22 @@ function Activity({ turn }: { turn: Turn }) {
 }
 
 function Palette({ turn }: { turn: Turn }) {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   return (
-    <div className="folio-colors" role="group" aria-label="Copy a color">
+    <div className="folio-colors" role="group" aria-label={t("Copy a color")}>
       {turn.answer.colors.map(({ hex, label }) => (
         <CopyButton
+          copiedLabel={t("Copied")}
+          errorLabel={t("Copy failed")}
           key={label}
           text={hex}
           variant="ghost"
-          title={"Copy " + hex}
-          aria-label={`Copy ${label} ${hex}`}
+          title={t("Copy ") + hex}
+          aria-label={`${t("Copy ")}${t(label)} ${hex}`}
         >
           <span className="folio-paint" style={{ backgroundColor: hex }} />
-          <span>{label}</span>
+          <span>{t(label)}</span>
           <span dir="ltr">{hex}</span>
         </CopyButton>
       ))}
@@ -121,19 +132,21 @@ function Palette({ turn }: { turn: Turn }) {
 }
 
 function Print({ turn }: { turn: Turn }) {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   const { colors, palette } = turn.answer
   const [ink, blue, soft, paper, sun] = colors.map((c) => c.hex)
   return (
     <div
       className="folio-print"
       role="img"
-      aria-label={palette.name + " palette preview"}
+      aria-label={t(palette.name) + t(" palette preview")}
       style={{ background: paper, color: ink }}
     >
       <div className="folio-caption">
-        <small>FIELD JOURNAL</small>
-        <strong>{palette.name}</strong>
-        <span>Notes from the road</span>
+        <small>{t("FIELD JOURNAL")}</small>
+        <strong>{t(palette.name)}</strong>
+        <span>{t("Notes from the road")}</span>
       </div>
       <span className="folio-sun" style={{ background: sun }} />
       <svg viewBox="0 0 430 180" preserveAspectRatio="none" aria-hidden>
@@ -167,6 +180,8 @@ function Print({ turn }: { turn: Turn }) {
 
 export type SwitchView = (id: number, source: boolean) => void
 function Result({ turn, switchView }: { turn: Turn; switchView: SwitchView }) {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   const source = !!turn.source
   const { format, code } = turn.answer
   return (
@@ -174,21 +189,32 @@ function Result({ turn, switchView }: { turn: Turn; switchView: SwitchView }) {
       <div className="folio-switch">
         <Button size="sm" variant="ghost" aria-pressed={!source} onClick={() => switchView(turn.id, false)}>
           <Eye size={15} aria-hidden />
-          Preview
+          {t("Preview")}
         </Button>
         <Button size="sm" variant="ghost" aria-pressed={source} onClick={() => switchView(turn.id, true)}>
           <CodeXml size={15} aria-hidden />
-          Code
+          {t("Code")}
         </Button>
         {!source && (
-          <CopyButton text={code} variant="ghost" size="sm" aria-label="Copy code">
+          <CopyButton
+            copiedLabel={t("Copied")}
+            errorLabel={t("Copy failed")}
+            text={code}
+            variant="ghost"
+            size="sm"
+            aria-label={t("Copy code")}
+          >
             <Copy size={14} aria-hidden />
-            Copy code
+            {t("Copy code")}
           </CopyButton>
         )}
       </div>
       <AdaptiveHeight>
-        {source ? <CodeBlock code={code} language={format} /> : <Print turn={turn} />}
+        {source ? (
+          <CodeBlock code={code} language={format} copyLabel={t("Copy code")} />
+        ) : (
+          <Print turn={turn} />
+        )}
       </AdaptiveHeight>
       <Palette turn={turn} />
     </div>
@@ -199,9 +225,11 @@ export type Rate = (id: number, rating: ResponseRating) => void
 type ReplyProps = { switchView: SwitchView; turn: Turn; rate: Rate; retry?: () => void }
 
 export const Reply = memo(function Reply({ turn, retry, rate, switchView }: ReplyProps) {
+  const { locale } = useLocale()
+  const t = (key: string) => copy(locale, key)
   const { palette } = turn.answer
   const done = turn.state === "done"
-  const text = visibleText(turn)
+  const text = visibleText(turn, locale)
   return (
     <div className="folio-reply">
       <div className="folio-byline">
@@ -215,21 +243,21 @@ export const Reply = memo(function Reply({ turn, retry, rate, switchView }: Repl
             {text}{" "}
             {done && (
               <InlineCitation
-                label={turn.file ? "Color source" : palette.name + " notes"}
+                label={turn.file ? t("Color source") : t(palette.name) + t(" notes")}
                 source={
                   turn.file
                     ? {
                         id: "file",
                         title: turn.file.name,
-                        location: "Local attachment",
+                        location: t("Local attachment"),
                         excerpt: turn.file.values.join(" · "),
                       }
                     : {
                         id: palette.name,
-                        title: palette.name + " field notes",
+                        title: t(palette.name) + t(" field notes"),
                         publisher: "Folio",
-                        location: "Local collection",
-                        excerpt: palette.notes,
+                        location: t("Local collection"),
+                        excerpt: t(palette.notes),
                       }
                 }
               />
@@ -238,17 +266,21 @@ export const Reply = memo(function Reply({ turn, retry, rate, switchView }: Repl
         </p>
       )}
       <AdaptiveHeight>{done && <Result turn={turn} switchView={switchView} />}</AdaptiveHeight>
-      {turn.state === "stopped" && retry && <div className="folio-stop">Regenerate to try again.</div>}
+      {turn.state === "stopped" && retry && (
+        <div className="folio-stop">{t("Regenerate to try again.")}</div>
+      )}
       {turn.state !== "writing" && (
         <div className="folio-actions">
           {text && (
             <CopyButton
-              text={transcript(turn)}
+              copiedLabel={t("Copied")}
+              errorLabel={t("Copy failed")}
+              text={transcript(turn, locale)}
               size="sm"
               iconOnly
               variant="ghost"
-              aria-label="Copy response"
-              title="Copy response"
+              aria-label={t("Copy response")}
+              title={t("Copy response")}
             >
               <Copy size={16} aria-hidden />
             </CopyButton>
@@ -261,8 +293,8 @@ export const Reply = memo(function Reply({ turn, retry, rate, switchView }: Repl
               variant="ghost"
               size="sm"
               iconOnly
-              aria-label="Regenerate response"
-              title="Regenerate response"
+              aria-label={t("Regenerate response")}
+              title={t("Regenerate response")}
               onClick={retry}
             >
               <RefreshCw size={16} aria-hidden />

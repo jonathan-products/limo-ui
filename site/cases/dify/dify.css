@@ -1,0 +1,674 @@
+.pf-case,
+.pf-drawer {
+  --pf-accent: light-dark(#5340ca, #b9afff);
+  --pf-tint: light-dark(#eeeaff, #302950);
+  --pf-paper: light-dark(#fff, #19191e);
+  --pf-canvas: light-dark(#f5f6f9, #121317);
+  --pf-muted: light-dark(#636b79, #a9acbb);
+  --pf-line: light-dark(#e0e3ea, #30323c);
+  --pf-success: light-dark(#087855, #65dfb0);
+  --limo-accent: light-dark(#5743d9, #6650db);
+  --limo-on-accent: white;
+  --limo-slider-bg: var(--pf-accent);
+  --limo-ring: var(--pf-accent);
+  --limo-radius-md: 8px;
+  --limo-radius-lg: 10px;
+  font: 13px/1.5 var(--limo-font);
+  color: var(--limo-fg);
+  overflow-wrap: anywhere;
+}
+:is(.pf-case, .pf-drawer) * {
+  box-sizing: border-box;
+}
+:is(.pf-case, .pf-drawer) :where(h1, h2, h3, p, dl, dd) {
+  margin: 0;
+}
+:is(.pf-case, .pf-drawer) :where(h1, h2, h3, strong) {
+  font-weight: 570;
+}
+:is(.pf-case, .pf-drawer) :where(h1, h2) {
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.35px;
+}
+:is(.pf-case, .pf-drawer) h3 {
+  font-size: 14px;
+}
+:is(.pf-case, .pf-drawer) small {
+  font-size: 12px;
+  color: var(--pf-muted);
+}
+:is(.pf-case, .pf-drawer) svg {
+  flex: none;
+}
+.pf-case {
+  container: pagefold/inline-size;
+  height: 100cqh;
+  background: var(--pf-paper);
+}
+.pf-work,
+.pf-layout,
+.pf-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+.pf-work {
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+.pf-main {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 60px minmax(0, 1fr);
+}
+.pf-layout {
+  grid-template-columns: clamp(330px, 30cqw, 470px) minmax(0, 1fr);
+}
+.pf-main .pf-panes,
+.pf-main .pf-nav {
+  display: none;
+}
+.pf-row,
+.pf-book,
+.pf-brand span,
+.pf-score,
+.pf-doc,
+.pf-history button,
+.pf-head small,
+.pf-success,
+.pf-query kbd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pf-row :where(b, .pf-num),
+.pf-delta {
+  background: var(--pf-canvas);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pf-muted);
+  padding: 2px 7px;
+  font-variant-numeric: tabular-nums;
+}
+.pf-work > aside,
+.pf-form,
+.pf-output {
+  min-width: 0;
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.pf-work > aside {
+  background: var(--pf-canvas);
+  border-inline-end: 1px solid var(--pf-line);
+}
+.pf-library {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0 14px 16px;
+  gap: 10px;
+  position: relative;
+}
+.pf-library > * {
+  flex-shrink: 0;
+}
+.pf-brand {
+  height: 60px;
+  font-size: 18px;
+  letter-spacing: -0.6px;
+  font-weight: 650;
+  gap: 10px;
+  padding-inline: 6px;
+}
+.pf-brand span {
+  background: linear-gradient(148deg, #8e7bff, #5232c6);
+  color: white;
+  box-shadow:
+    inset 0 1px 2px #ffffff60,
+    0 2px 3px #49299a24;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+.pf-book {
+  border-top: 1px solid var(--pf-line);
+  padding: 17px 8px 4px;
+  font-size: 14px;
+  font-weight: 560;
+}
+.pf-book svg,
+.pf-label,
+.pf-row > svg {
+  color: var(--pf-muted);
+}
+.pf-library > .limo-button {
+  justify-content: start;
+  padding-inline: 10px;
+  font-size: 13px;
+}
+.pf-library .limo-button[aria-pressed="true"],
+.pf-title .limo-button[aria-pressed="true"] {
+  background: var(--pf-tint);
+  color: var(--pf-accent);
+}
+.pf-label {
+  margin: 14px 6px 0;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.pf-label b,
+.pf-history b {
+  background: var(--pf-line);
+  font-size: 11px;
+}
+.pf-library .limo-knowledge-browser {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  position: relative;
+}
+.pf-library .limo-knowledge-browser ul {
+  gap: 2px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pf-library .limo-knowledge-browser li .limo-button {
+  padding: 9px;
+  gap: 9px;
+  align-items: start;
+  font-size: 13px;
+}
+.pf-library .limo-knowledge-browser li .limo-button svg {
+  margin-top: 2px;
+  color: var(--pf-accent);
+}
+.pf-library .limo-knowledge-browser li .limo-button span {
+  gap: 2px;
+}
+.pf-library .limo-knowledge-browser li strong {
+  font-weight: 530;
+}
+.pf-library .limo-knowledge-browser li small {
+  font-size: 11px;
+  font-weight: 420;
+  color: var(--pf-muted);
+}
+.pf-library .limo-knowledge-controls input {
+  min-width: 0;
+  height: 32px;
+  font-size: 13px;
+}
+.pf-note {
+  margin-top: auto;
+  padding: 20px 6px 0;
+  font-size: 12px;
+  color: var(--pf-muted);
+}
+.pf-note .pf-row {
+  padding-top: 15px;
+  border-top: 1px solid var(--pf-line);
+  font-weight: 520;
+}
+.pf-note strong,
+.pf-head small,
+.pf-head > .limo-button:not(.pf-nav),
+.pf-title button,
+.pf-edit-links small,
+.pf-settings button,
+.pf-score,
+.pf-hit-meta button,
+.pf-query button,
+.pf-delta,
+.pf-pair button {
+  margin-inline-start: auto;
+}
+.pf-note p {
+  margin: 7px 0 13px;
+}
+.pf-note small {
+  font-size: 11px;
+}
+.pf-head {
+  border-bottom: 1px solid var(--pf-line);
+  padding-inline: 26px;
+}
+.pf-head > span {
+  font-size: 14px;
+  color: var(--pf-muted);
+}
+.pf-head i {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: var(--pf-success);
+}
+.pf-form,
+.pf-output {
+  padding: 24px clamp(18px, 2cqw, 34px);
+}
+.pf-form {
+  border-inline-end: 1px solid var(--pf-line);
+}
+.pf-output {
+  background: var(--pf-canvas);
+}
+.pf-output > * {
+  max-width: 880px;
+  margin-inline: auto;
+}
+.pf-output:focus-visible {
+  outline: 2px solid var(--pf-accent);
+  outline-offset: -3px;
+}
+.pf-head h1:focus {
+  outline: none;
+}
+.pf-query .limo-textarea {
+  background: var(--pf-canvas);
+  border-color: var(--pf-line);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 104px;
+  resize: vertical;
+  padding: 12px;
+}
+.pf-query .limo-field-label {
+  font-size: 14px;
+  font-weight: 570;
+}
+.pf-query > .pf-row {
+  margin-top: 11px;
+}
+.pf-query kbd {
+  margin-inline-start: 3px;
+  gap: 2px;
+  color: white;
+  font: 11px var(--limo-font);
+  opacity: 0.88;
+}
+.pf-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.pf-settings,
+.pf-history,
+.pf-editor .pf-fields + .pf-fields {
+  border-top: 1px solid var(--pf-line);
+  margin-top: 22px;
+  padding-top: 18px;
+}
+.pf-fields .limo-slider {
+  gap: 2px;
+}
+.pf-fields .limo-slider output {
+  float: inline-end;
+  color: var(--pf-accent);
+  font-size: 12px;
+  font-weight: 580;
+  min-width: 40px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--pf-tint);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.pf-fields .limo-slider-track {
+  height: 4px;
+}
+.pf-fields .limo-slider-thumb {
+  width: 15px;
+  height: 15px;
+  box-shadow: 0 1px 4px #20243e26;
+  border-color: var(--pf-accent);
+}
+.pf-fields .limo-segmented,
+.pf-main .pf-panes {
+  width: 100%;
+  gap: 3px;
+  padding: 3px;
+}
+.pf-fields .limo-segmented .limo-check-label,
+.pf-main .pf-panes .limo-check-label {
+  min-width: 0;
+  min-height: 29px;
+  flex: 1 1 auto;
+  font-size: 12px;
+}
+.pf-history > .pf-row {
+  margin-bottom: 9px;
+}
+.pf-history > .limo-button {
+  width: 100%;
+  padding-inline: 7px;
+  gap: 10px;
+  justify-content: start;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 440;
+}
+.pf-action {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pf-history button span:first-child {
+  font:
+    11px ui-monospace,
+    monospace;
+  color: var(--pf-muted);
+}
+.pf-history button span:nth-child(2) {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.pf-history small {
+  margin-inline-start: auto;
+  font-size: 11px;
+}
+.pf-history button[aria-pressed="true"] {
+  background: var(--pf-tint);
+  color: var(--pf-accent);
+}
+.pf-title {
+  min-height: 32px;
+}
+.pf-title b {
+  background: var(--pf-line);
+}
+.pf-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-block: 12px 19px;
+  color: var(--pf-muted);
+  font-size: 12px;
+}
+.pf-summary strong {
+  font-weight: 450;
+  min-width: 0;
+}
+.pf-summary span {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.pf-hit,
+.pf-breakdown .pf-source {
+  background: var(--pf-paper);
+  border-radius: 13px;
+  padding: 17px 19px 10px;
+  border: 1px solid var(--pf-line);
+  box-shadow: 0 1px 3px #13153605;
+}
+.pf-hit + .pf-hit {
+  margin-top: 12px;
+}
+.pf-hit .pf-doc,
+.pf-breakdown .pf-doc {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 560;
+}
+.pf-doc svg {
+  color: var(--pf-accent);
+}
+.pf-hit .pf-num {
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.pf-score {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  color: var(--pf-success);
+}
+.pf-score > span {
+  display: block;
+  width: 50px;
+  height: 5px;
+  border-radius: 4px;
+  background: var(--pf-line);
+}
+.pf-score i {
+  display: block;
+  height: 100%;
+  background: var(--pf-success);
+  border-radius: inherit;
+}
+.pf-snippet,
+.pf-editor .pf-hit p {
+  margin-block: 13px;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.pf-snippet mark {
+  background: light-dark(#fff0c0, #58471a);
+  color: inherit;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px light-dark(#fff0c0, #58471a);
+}
+.pf-hit-meta {
+  border-top: 1px solid var(--pf-line);
+  padding-top: 8px;
+}
+.pf-hit-meta .limo-button {
+  color: var(--pf-accent);
+  font-size: 12px;
+  padding-inline: 6px;
+  white-space: normal;
+  min-height: 30px;
+  height: auto;
+}
+.pf-notice {
+  margin: 0 0 12px;
+  color: light-dark(#80500b, #ffd986);
+  background: light-dark(#fff4d7, #3d311d);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.pf-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 11px;
+}
+.pf-pair > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: var(--pf-canvas);
+  padding: 6px 8px;
+  border-radius: 8px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.pf-comparison > .pf-pair > div {
+  display: grid;
+  background: var(--pf-paper);
+  font-size: 12px;
+}
+.pf-delta[data-kind="removed"] {
+  color: var(--limo-danger);
+}
+.pf-delta[data-kind="added"] {
+  color: var(--pf-success);
+}
+.pf-delta[data-kind="updated"] {
+  color: var(--pf-accent);
+}
+.pf-pair button {
+  color: var(--pf-accent);
+}
+.pf-breakdown dl,
+.pf-breakdown code,
+.pf-source small,
+.pf-stage {
+  font-variant-numeric: tabular-nums;
+}
+.pf-breakdown dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block: 10px;
+}
+.pf-breakdown dd {
+  text-align: end;
+}
+.pf-breakdown code,
+.pf-stage {
+  display: block;
+  background: var(--pf-canvas);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-block: 10px;
+}
+.pf-breakdown :is(dt, small),
+.pf-breakdown code + p {
+  color: var(--pf-muted);
+}
+.pf-breakdown h3 {
+  margin-block: 18px 8px;
+}
+.pf-breakdown .pf-source {
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.pf-breakdown .pf-source small {
+  display: block;
+}
+.pf-breakdown .pf-source[data-target="true"] {
+  background: var(--pf-tint);
+  border-color: var(--pf-accent);
+}
+.pf-breakdown > .limo-button {
+  width: 100%;
+  margin-top: 8px;
+}
+.pf-drawer .pf-library {
+  padding: 0;
+}
+.pf-drawer .pf-brand {
+  display: none;
+}
+.pf-drawer .limo-overlay-close {
+  margin-inline-end: 0;
+}
+.pf-editor h2 {
+  margin-block: 12px;
+}
+.pf-editor .limo-textarea {
+  min-height: 126px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.pf-editor .limo-segmented {
+  margin-top: 8px;
+}
+.pf-edit-links {
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: -8px;
+}
+.pf-edit-links .limo-button {
+  font-size: 12px;
+  padding-inline: 5px;
+  color: var(--pf-accent);
+}
+.pf-editor .limo-document-indexing,
+.pf-success,
+.pf-submit {
+  margin-block: 12px;
+}
+.pf-submit {
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.pf-success {
+  color: var(--pf-success);
+}
+.pf-chunk {
+  color: var(--pf-muted);
+  font-size: 12px;
+  justify-content: space-between;
+}
+.pf-chunk strong {
+  color: var(--pf-accent);
+}
+.pf-case .pf-failure,
+.pf-drawer .pf-failure {
+  color: light-dark(#a43826, #ffa993);
+  white-space: normal;
+  height: auto;
+  min-height: 32px;
+}
+.pf-snippet mark[data-related="true"] {
+  text-decoration: underline dashed;
+  text-underline-offset: 3px;
+}
+.pf-history button.limo-button {
+  height: auto;
+  text-align: start;
+  padding-block: 6px;
+}
+.pf-history button span small {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.pf-delta {
+  flex: none;
+}
+.pf-editor {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.pf-editor .pf-output {
+  grid-area: 1/2/3/3;
+}
+.pf-editor .pf-form > .limo-button {
+  margin-bottom: 14px;
+}
+.pf-editor .pf-form > small {
+  display: block;
+  margin-top: 14px;
+}
+.pf-footer {
+  padding-inline: clamp(12px, 1.8cqw, 32px);
+  border-top: 1px solid var(--pf-line);
+  border-inline-end: 1px solid var(--pf-line);
+  overflow: auto;
+  max-height: 38cqh;
+}
+.pf-submit small {
+  margin-inline-end: auto;
+}
+.pf-footer .pf-reset {
+  padding-inline: 8px;
+}
+.pf-footer .pf-reset span {
+  display: none;
+}
+.pf-footer .pf-submit > button {
+  font-size: 13px;
+}
+.pf-editor .limo-textarea {
+  line-height: 20px;
+  height: 162px;
+}
+.pf-breakdown .pf-stage > div {
+  margin-block: 3px;
+}

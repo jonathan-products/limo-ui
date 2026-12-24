@@ -1,3 +1,4 @@
+import { useLinearLocale } from "./locale"
 import {
   AdaptiveHeight,
   useRowSelection,
@@ -57,11 +58,12 @@ const icons = {
   "Relay API": Box,
 }
 export function Project({ name }: { name: View }) {
+  const { text } = useLinearLocale()
   const Icon = icons[name]
   return (
     <span className="relay-project" data-project={name}>
       <Icon size={15} aria-hidden />
-      {name}
+      {text(name)}
     </span>
   )
 }
@@ -77,6 +79,7 @@ export function Navigation({
   change: (view: View) => void
   issues: Issue[]
 }) {
+  const { t, field, locale } = useLinearLocale()
   const nav = useRef<HTMLElement>(null)
   useRowSelection(nav, "[aria-current]", view, views)
   function item(name: View) {
@@ -100,15 +103,15 @@ export function Navigation({
         </span>
         Relay
       </div>
-      <nav ref={nav} aria-label="Issue views">
-        <p>Workspace</p>
+      <nav ref={nav} aria-label={t("Issue views")}>
+        <p>{t("Workspace")}</p>
         {views.slice(0, 3).map(item)}
-        <p>Projects</p>
+        <p>{t("Projects")}</p>
         {views.slice(3).map(item)}
       </nav>
       <AdaptiveHeight>
         <div className="relay-pins">
-          <p>Favorites</p>
+          <p>{t("Favorites")}</p>
           {issues.some((i) => i.favorite) ? (
             issues
               .filter((i) => i.favorite)
@@ -116,16 +119,20 @@ export function Navigation({
                 <button
                   type="button"
                   key={issue.id}
-                  title={issue.title}
-                  aria-label={"Open favorite " + issue.title}
+                  title={field(issue, "title")}
+                  aria-label={
+                    locale === "zh-CN"
+                      ? "打开收藏问题：" + field(issue, "title")
+                      : "Open favorite " + issue.title
+                  }
                   onClick={() => jump(issue)}
                 >
                   <Star size={14} />
-                  <span>{issue.title}</span>
+                  <span>{field(issue, "title")}</span>
                 </button>
               ))
           ) : (
-            <small>Star an issue to keep it here.</small>
+            <small>{t("Star an issue to keep it here.")}</small>
           )}
         </div>
       </AdaptiveHeight>
@@ -133,7 +140,7 @@ export function Navigation({
         <Avatar alt={me.name} fallback={me.initials} data-person={me.id} size="sm" />
         <div>
           {me.name}
-          <small>Linear-inspired demo</small>
+          <small>{t("Linear-inspired demo")}</small>
         </div>
       </div>
     </div>
@@ -173,6 +180,7 @@ export function Toolbar({
   multi,
   selectMany,
 }: ToolbarProps) {
+  const { t, text, locale } = useLinearLocale()
   return (
     <>
       <header className="relay-top">
@@ -180,42 +188,43 @@ export function Toolbar({
           <Project name={view} />
         </h2>
         <div className="relay-mobile">
-          <Choice label="Issue view" options={views} value={view} onChange={change} />
+          <Choice label={t("Issue view")} options={views} value={view} onChange={change} />
         </div>
-        <span className="relay-count" role="status" aria-label="Issue count">
+        <span className="relay-count" role="status" aria-label={t("Issue count")}>
           {count}
         </span>
         <Button
           variant="ghost"
           size="sm"
           className="relay-trigger"
-          aria-label="Commands"
-          title="Commands (⌘ K / Ctrl K)"
+          aria-label={t("Commands")}
+          title={t("Commands (⌘ K / Ctrl K)")}
           aria-keyshortcuts="Meta+k Control+k"
           onClick={commands}
         >
           <Command size={14} />
           <span>K</span>
-          <span className="relay-command-label">Commands</span>
+          <span className="relay-command-label">{t("Commands")}</span>
         </Button>
         <Button
           variant="accent"
           size="sm"
           onClick={() => start()}
           aria-keyshortcuts="c"
-          aria-label="New issue"
+          aria-label={t("New issue")}
         >
           <Plus size={15} />
-          <span>New issue</span> <kbd aria-hidden="true" data-key="C" />
+          <span>{t("New issue")}</span> <kbd aria-hidden="true" data-key="C" />
         </Button>
       </header>
       <div className="relay-tools">
         <SearchField
           size="sm"
           ref={search}
-          aria-label="Search issues"
+          aria-label={t("Search issues")}
           aria-keyshortcuts="/"
-          placeholder="Search issues…"
+          placeholder={t("Search issues…")}
+          clearLabel={t("Clear search")}
           value={query}
           onValueChange={setQuery}
         />
@@ -227,15 +236,15 @@ export function Toolbar({
           aria-pressed={multi}
           disabled={!count && !multi}
           onClick={selectMany}
-          aria-label="Select issues"
-          title="Select issues (X)"
+          aria-label={t("Select issues")}
+          title={t("Select issues (X)")}
         >
           <ListChecks size={17} />
         </Button>
         <FilterMenu filters={filters} filter={filter} />
         <div className="relay-sort">
           <ArrowDownWideNarrow size={14} />
-          <Choice label="Sort by" options={orders} value={order} onChange={sort} />
+          <Choice label={t("Sort by")} options={orders} value={order} onChange={sort} />
         </div>
       </div>
       <AdaptiveHeight>
@@ -249,13 +258,17 @@ export function Toolbar({
                   key={key}
                   size="sm"
                   variant="ghost"
-                  aria-label={label + ", remove " + key + " filter"}
+                  aria-label={
+                    locale === "zh-CN"
+                      ? `${text(label)}，移除${text(key[0].toUpperCase() + key.slice(1))}筛选`
+                      : label + ", remove " + key + " filter"
+                  }
                   onClick={() => {
                     filter({ ...filters, [key]: "" })
                     search.current?.focus()
                   }}
                 >
-                  {label}
+                  {text(label)}
                   <X size={12} />
                 </Button>
               )
@@ -267,6 +280,7 @@ export function Toolbar({
 }
 
 function FilterMenu({ filters, filter }: Pick<ToolbarProps, "filters" | "filter">) {
+  const { t, text } = useLinearLocale()
   const count = Object.values(filters).filter(Boolean).length
   function field(key: keyof Filters, label: string, options: { value: string; label: string }[]) {
     return (
@@ -274,33 +288,34 @@ function FilterMenu({ filters, filter }: Pick<ToolbarProps, "filters" | "filter"
         aria-label={label}
         size="sm"
         value={filters[key]}
-        options={[{ value: "", label: "Any " + key }, ...options]}
+        options={[{ value: "", label: text("Any " + key) }, ...options]}
         onValueChange={(next) => filter({ ...filters, [key]: next })}
       />
     )
   }
-  const options = (items: readonly string[]) => items.map((value) => ({ value, label: value }))
+  const options = (items: readonly string[]) => items.map((value) => ({ value, label: text(value) }))
   return (
     <Popover
-      title="Filter issues"
+      title={t("Filter issues")}
       className="relay-popover"
       align="end"
       trigger={
         <Button size="sm" variant="secondary" data-active={count > 0}>
           <ListFilter size={15} />
-          Filter{count > 0 ? " · " + count : ""}
+          {t("Filter")}
+          {count > 0 ? " · " + count : ""}
         </Button>
       }
     >
       <div className="relay-form">
-        {field("status", "Filter by status", options(statuses))}
-        {field("priority", "Filter by priority", options(priorities))}
-        {field("assignee", "Filter by assignee", [
-          { value: "none", label: "Unassigned" },
+        {field("status", t("Filter by status"), options(statuses))}
+        {field("priority", t("Filter by priority"), options(priorities))}
+        {field("assignee", t("Filter by assignee"), [
+          { value: "none", label: t("Unassigned") },
           ...people.map(({ id, name }) => ({ value: id, label: name })),
         ])}
         <Button size="sm" variant="ghost" disabled={!count} onClick={() => filter(emptyFilters)}>
-          Reset filters
+          {t("Reset filters")}
         </Button>
       </div>
     </Popover>
@@ -318,6 +333,7 @@ function IssueRow({
   active: boolean
   open: () => void
 }) {
+  const { t, text, field } = useLinearLocale()
   const person = owner(issue.assignee)
   return (
     <button type="button" className="relay-row" data-issue={issue.id} aria-pressed={active} onClick={open}>
@@ -328,7 +344,7 @@ function IssueRow({
       )}
       <span className="relay-id">{issue.id}</span>
       <StatusMark status={issue.status} />
-      <span className="relay-summary">{issue.title}</span>
+      <span className="relay-summary">{field(issue, "title")}</span>
       <span className="relay-row-meta">
         {issue.steps && (
           <span className="relay-step-count">
@@ -337,7 +353,7 @@ function IssueRow({
         )}
         {issue.label && (
           <span className="relay-label" data-label={issue.label}>
-            {issue.label}
+            {text(issue.label)}
           </span>
         )}
         <Project name={issue.project} />
@@ -351,7 +367,7 @@ function IssueRow({
           fallback={person.initials}
         />
       ) : (
-        <UserRound role="img" aria-label="Unassigned" size={16} />
+        <UserRound role="img" aria-label={t("Unassigned")} size={16} />
       )}
     </button>
   )
@@ -379,6 +395,7 @@ export function IssueList({
   open,
   reset,
 }: ListProps) {
+  const { t, text, locale } = useLinearLocale()
   const list = useRef<HTMLDivElement>(null)
   useRowSelection(
     list,
@@ -399,19 +416,19 @@ export function IssueList({
   if (!rows.length)
     return (
       <EmptyState
-        title={filtered ? "No matching issues" : "No issues in this view"}
-        description={
-          filtered ? "Try a different search or clear your filters." : "Open all issues to find more work."
-        }
+        title={t(filtered ? "No matching issues" : "No issues in this view")}
+        description={t(
+          filtered ? "Try a different search or clear your filters." : "Open all issues to find more work.",
+        )}
         action={
           <Button variant="secondary" onClick={reset}>
-            {filtered ? "Clear filters" : "Show all issues"}
+            {t(filtered ? "Clear filters" : "Show all issues")}
           </Button>
         }
       />
     )
   return (
-    <div ref={list} className="relay-rows" data-batch={!!batch} role="group" aria-label="Issues">
+    <div ref={list} className="relay-rows" data-batch={!!batch} role="group" aria-label={t("Issues")}>
       {groups.length
         ? groups.map((status) => {
             const items = rows.filter((issue) => issue.status === status)
@@ -419,14 +436,18 @@ export function IssueList({
               <section key={status}>
                 <h3>
                   <StatusMark status={status} />
-                  {status}
+                  {text(status)}
                   <span>{items.length}</span>
                   <Button
                     iconOnly
                     variant="ghost"
                     size="sm"
-                    aria-label={"Create issue in " + status}
-                    title={"Create issue in " + status}
+                    aria-label={
+                      locale === "zh-CN" ? "在" + text(status) + "中新建问题" : "Create issue in " + status
+                    }
+                    title={
+                      locale === "zh-CN" ? "在" + text(status) + "中新建问题" : "Create issue in " + status
+                    }
                     onClick={() => start(status)}
                   >
                     <Plus size={15} />
@@ -452,47 +473,48 @@ interface BatchProps {
   dismiss: () => void
 }
 export function BatchBar({ checked, rows, batch, setBatch, run, message, restore, dismiss }: BatchProps) {
+  const { t, locale } = useLinearLocale()
   const count = checked.length
   const all = rows.length === count
   return (
     <AdaptiveHeight>
       {batch ? (
         <div className="relay-batch">
-          <span role="status">{count} selected</span>
+          <span role="status">{locale === "zh-CN" ? `已选择 ${count} 项` : `${count} selected`}</span>
           <Button
             size="sm"
             variant="ghost"
             onClick={() => setBatch(all ? [] : rows.map((item) => item.id))}
           >
-            {all ? "Clear" : "Select all"}
+            {t(all ? "Clear" : "Select all")}
           </Button>
           <Button
             size="sm"
             variant="ghost"
             disabled={!canApply(checked, "assign")}
-            aria-label="Assign selected to me"
-            title="Assign selected to me"
+            aria-label={t("Assign selected to me")}
+            title={t("Assign selected to me")}
             onClick={() => run("assign")}
           >
             <UserCheck size={16} />
-            <span>Assign to me</span>
+            <span>{t("Assign to me")}</span>
           </Button>
           <Button
             size="sm"
             variant="ghost"
             disabled={!canApply(checked, "complete")}
-            aria-label="Complete selected"
-            title="Complete selected"
+            aria-label={t("Complete selected")}
+            title={t("Complete selected")}
             onClick={() => run("complete")}
           >
             <Check size={16} />
-            <span>Complete</span>
+            <span>{t("Complete")}</span>
           </Button>
           <Button
             iconOnly
             size="sm"
             variant="ghost"
-            aria-label="Exit selection"
+            aria-label={t("Exit selection")}
             onClick={(event) => {
               event.currentTarget
                 .closest(".relay-list")
@@ -508,9 +530,9 @@ export function BatchBar({ checked, rows, batch, setBatch, run, message, restore
         <div className="relay-batch">
           <span role="status">{message}</span>
           <Button variant="ghost" size="sm" onClick={restore}>
-            Undo
+            {t("Undo")}
           </Button>
-          <Button iconOnly size="sm" variant="ghost" aria-label="Dismiss update" onClick={dismiss}>
+          <Button iconOnly size="sm" variant="ghost" aria-label={t("Dismiss update")} onClick={dismiss}>
             <X size={15} />
           </Button>
         </div>

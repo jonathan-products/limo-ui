@@ -4,8 +4,31 @@ import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useId, useMemo, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import { clsx } from "clsx"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { layoutSankey, sankeyLineage } from "./sankey-layout.js"
 import type { DrawnLink, SankeyLayout, SankeyLink, SankeyNode, SankeySelection } from "./sankey-layout.js"
+
+const en = {
+  directions: (incoming: number, outgoing: number) => `${incoming} incoming · ${outgoing} outgoing`,
+  inspect: "Select a node or flow to inspect it.",
+  omitted: (count: number) => `${count} ${count === 1 ? "link" : "links"} omitted`,
+  empty: "No flow data",
+  nodes: "Nodes",
+  values: "Flow values",
+  flows: "Flows",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    directions: (incoming: number, outgoing: number) => `${incoming} 条流入 · ${outgoing} 条流出`,
+    inspect: "选择一个节点或流向以查看详情。",
+    omitted: (count: number) => `已省略 ${count} 条连接`,
+    empty: "暂无流向数据",
+    nodes: "节点",
+    values: "流向数值",
+    flows: "流向",
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 export type { SankeyLink, SankeyNode } from "./sankey-layout.js"
 
@@ -18,7 +41,10 @@ export interface SankeyChartProps {
   className?: string
 }
 
-const exactValue = new Intl.NumberFormat("en", { maximumSignificantDigits: 21 })
+const exactValues = {
+  en: new Intl.NumberFormat("en", { maximumSignificantDigits: 21 }),
+  "zh-CN": new Intl.NumberFormat("zh-CN", { maximumSignificantDigits: 21 }),
+}
 
 const shades = [
   "var(--limo-accent)",
@@ -144,6 +170,8 @@ function FlowSummary({
   selection?: SankeySelection
   formatValue: (value: number) => string
 }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const node = selection?.type === "node" && layout.nodes.get(selection.id)
   const link = selection?.type === "link" && layout.links.get(selection.id)
   const incoming = node ? (layout.incoming.get(node.id)?.length ?? 0) : 0
@@ -160,12 +188,10 @@ function FlowSummary({
       {node && (
         <>
           <strong>{node.label}</strong>
-          <span>
-            {incoming} incoming · {outgoing} outgoing
-          </span>
+          <span>{copy.directions(incoming, outgoing)}</span>
         </>
       )}
-      {!selection && <span>Select a node or flow to inspect it.</span>}
+      {!selection && <span>{copy.inspect}</span>}
     </div>
   )
 }
@@ -174,9 +200,12 @@ export function SankeyChart({
   title,
   nodes,
   links,
-  formatValue = (value) => exactValue.format(value),
+  formatValue: providedFormat,
   className,
 }: SankeyChartProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  const formatValue = providedFormat ?? ((value: number) => exactValues[locale].format(value))
   const id = useId()
   const layout = useMemo(() => layoutSankey(nodes, links), [nodes, links])
   const [selected, setSelected] = useState<SankeySelection>()
@@ -211,18 +240,14 @@ export function SankeyChart({
       <AdaptiveHeight contentClassName="limo-sankey-layout">
         <header className="limo-sankey-header">
           <strong id={id}>{title}</strong>
-          {omitted > 0 && (
-            <span>
-              {omitted} {omitted === 1 ? "link" : "links"} omitted
-            </span>
-          )}
+          {omitted > 0 && <span>{copy.omitted(omitted)}</span>}
         </header>
         {layout.links.size === 0 ? (
-          <p className="limo-sankey-summary">No flow data</p>
+          <p className="limo-sankey-summary">{copy.empty}</p>
         ) : (
           <>
             <FlowPlot {...interactions} layout={layout} active={active} />
-            <ul className="limo-sankey-keys" role="list" aria-label="Nodes">
+            <ul className="limo-sankey-keys" role="list" aria-label={copy.nodes}>
               {[...layout.nodes.values()].map((node) => (
                 <li key={node.id}>
                   <MarkButton
@@ -237,8 +262,8 @@ export function SankeyChart({
             </ul>
             <FlowSummary layout={layout} selection={active} formatValue={formatValue} />
             <details className="limo-sankey-values">
-              <summary>Flow values</summary>
-              <ul role="list" aria-label="Flows">
+              <summary>{copy.values}</summary>
+              <ul role="list" aria-label={copy.flows}>
                 {[...layout.links.values()].map((link) => (
                   <li key={link.id}>
                     <MarkButton
