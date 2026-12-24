@@ -84,6 +84,30 @@ describe("Composing messages", () => {
     rerender(<AIChat messages={[{ ...reply, content: <p>More!</p> }]} onSend={vi.fn()} />)
     expect(jump).toHaveAccessibleName("Jump to latest, New output")
   })
+  it("lets a host hide the jump control while keeping the detached reader and focus", () => {
+    const reply = { id: "a", role: "assistant" as const, content: "Reply" }
+    const onSend = vi.fn()
+    const { rerender } = render(<AIChat messages={[reply]} onSend={onSend} />)
+    const log = screen.getByRole("log")
+    Object.defineProperties(log, {
+      clientHeight: { value: 100 },
+      scrollHeight: { value: 500 },
+    })
+    log.scrollTop = 0
+    fireEvent.scroll(log)
+    screen.getByRole("button", { name: "Jump to latest" }).focus()
+    rerender(<AIChat messages={[reply]} onSend={onSend} showScrollToBottom={false} />)
+    expect(screen.queryByRole("button", { name: /Jump to latest/ })).toBeNull()
+    expect(log).toHaveFocus()
+
+    const extended = { ...reply, content: "Reply with more detail" }
+    rerender(<AIChat messages={[extended]} onSend={onSend} showScrollToBottom={false} />)
+    expect(log.scrollTop).toBe(0)
+    expect(screen.queryByRole("button", { name: /Jump to latest/ })).toBeNull()
+    rerender(<AIChat messages={[extended]} onSend={onSend} scrollToBottomLabel="Newest message" />)
+    expect(screen.getByRole("button", { name: "Newest message, New output" })).toBeVisible()
+    expect(log).toHaveFocus()
+  })
   it("shows a conversation, pending state, retry and literal untrusted text", () => {
     const retry = vi.fn()
     const props = {

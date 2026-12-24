@@ -30,7 +30,7 @@ export const originalCatalog = [
     "AI Chat",
     "AI",
     "Build a conversation with a custom empty state, attachments, cancellation and retry. This local demo supports simple text transformations.",
-    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, scrollToBottomLabel, newOutputLabel",
+    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, showScrollToBottom, scrollToBottomLabel, newOutputLabel",
   ),
   entry(
     "MultiStepForm",

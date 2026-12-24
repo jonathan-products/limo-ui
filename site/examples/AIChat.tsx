@@ -8,7 +8,7 @@ import {
   useLimoLocale,
   type LimoLocale,
 } from "@limo-ui/react"
-import { ChevronDown, Sparkles } from "lucide-react"
+import { ArrowDownToLine, ChevronDown, Sparkles } from "lucide-react"
 
 const en = {
   Auto: "Auto",
@@ -17,6 +17,7 @@ const en = {
   welcome: "How can I help?",
   load: "Load sample conversation",
   stream: "Stream sample reply",
+  showJump: "Show jump button",
   received: "Local preview received your message. Try Rewrite or Summarize for a text transformation.",
   rewrite: (text: string) => "Could you help me with " + text.toLowerCase().replace(/[.?!]+$/, "") + "?",
   q1: "What changed in the project brief?",
@@ -39,6 +40,7 @@ const messagesByLocale = {
     welcome: "有什么可以帮你？",
     load: "加载示例对话",
     stream: "流式生成示例回复",
+    showJump: "显示跳转按钮",
     received: "本地预览已收到你的消息。选择改写或摘要可以体验文本转换。",
     rewrite: (text: string) => "可以帮我处理" + text.replace(/[。？！.?!]+$/, "") + "吗？",
     q1: "项目简报有哪些变化？",
@@ -122,6 +124,7 @@ export default function Example() {
   const [mode, setMode] = useState<Mode>("Auto")
   const [loading, setLoading] = useState(false)
   const [sample, setSample] = useState(false)
+  const [showScrollToBottom, setShowScrollToBottom] = useState(true)
   const [updates, setUpdates] = useState(0)
   const sampleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -170,6 +173,7 @@ export default function Example() {
           </>
         }
         allowAttachments
+        showScrollToBottom={showScrollToBottom}
         loading={loading}
         onSend={send}
         onStop={() => {
@@ -190,9 +194,21 @@ export default function Example() {
               onSelect={(id) => setMode(id as Mode)}
             />
             {sample && (
-              <Button autoFocus size="sm" variant="ghost" onClick={streamSampleReply}>
-                {copy.stream}
-              </Button>
+              <>
+                <Button autoFocus size="sm" variant="ghost" onClick={streamSampleReply}>
+                  {copy.stream}
+                </Button>
+                <Button
+                  size="sm"
+                  variant={showScrollToBottom ? "secondary" : "ghost"}
+                  iconOnly
+                  aria-label={copy.showJump}
+                  aria-pressed={showScrollToBottom}
+                  onClick={() => setShowScrollToBottom((visible) => !visible)}
+                >
+                  <ArrowDownToLine size={14} aria-hidden="true" />
+                </Button>
+              </>
             )}
           </>
         }
