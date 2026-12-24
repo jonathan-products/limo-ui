@@ -194,19 +194,29 @@ export function prepareDecisions(
         ...decision,
         score,
         zone: zoneFor(score, threshold, rejectAt),
-        lane: 0,
       },
     ]
   })
-  const ordered = [...prepared].sort((a, b) => a.score - b.score || a.id.localeCompare(b.id))
+  const order = prepared.map((_, index) => index).sort((left, right) => {
+    const a = prepared[left]
+    const b = prepared[right]
+    return a.score - b.score || a.id.localeCompare(b.id)
+  })
   const lanes: number[] = []
-  for (const item of ordered) {
-    let lane = 0
-    while (lanes[lane] != null && item.score - lanes[lane] < 0.034) lane += 1
-    lanes[lane] = item.score
-    item.lane = Math.min(lane, 4)
+  let oldest = 0
+  let nextLane = 0
+  for (const index of order) {
+    const prior = order[oldest]
+    // A lane is reusable once its previous marker lies clear of the current score.
+    if (prepared[index].score - prepared[prior].score >= 0.034) {
+      lanes[index] = lanes[prior]
+      oldest += 1
+    } else {
+      lanes[index] = nextLane
+      nextLane += 1
+    }
   }
-  return prepared
+  return prepared.map((decision, index) => ({ ...decision, lane: lanes[index] }))
 }
 
 export function summarizeDecisions(decisions: readonly PreparedDecision[]): ConfidenceSummary {

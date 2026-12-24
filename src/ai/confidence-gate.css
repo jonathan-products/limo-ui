@@ -71,9 +71,11 @@
 
 .limo-confidence-plot {
   --limo-confidence-inset: var(--limo-space-2);
+  --limo-confidence-marker-size: 0.7rem;
+  --limo-confidence-lane-height: 0.85rem;
   position: relative;
   isolation: isolate;
-  min-block-size: calc(5.75rem + var(--limo-confidence-lanes, 1) * 0.7rem);
+  min-block-size: calc(5.75rem + var(--limo-confidence-lanes, 1) * var(--limo-confidence-marker-size));
   padding: var(--limo-space-3) var(--limo-confidence-inset) 1.4rem;
   border: 1px solid var(--limo-border);
   border-radius: var(--limo-radius-lg);
@@ -130,14 +132,13 @@
 .limo-confidence-markers {
   position: relative;
   z-index: 2;
-  min-block-size: calc(2.4rem + var(--limo-confidence-lanes, 1) * 0.85rem);
+  min-block-size: calc(2.4rem + var(--limo-confidence-lanes, 1) * var(--limo-confidence-lane-height));
   pointer-events: none;
 }
 
 .limo-confidence-marker {
-  --limo-confidence-marker-size: 0.7rem;
   position: absolute;
-  inset-block-end: calc(var(--limo-confidence-lane, 0) * 0.85rem);
+  inset-block-end: calc(var(--limo-confidence-lane, 0) * var(--limo-confidence-lane-height));
   box-sizing: border-box;
   inline-size: var(--limo-confidence-marker-size);
   block-size: var(--limo-confidence-marker-size);
@@ -326,8 +327,9 @@
 }
 
 @media (pointer: coarse) {
-  .limo-confidence-marker {
+  .limo-confidence-plot {
     --limo-confidence-marker-size: 1.1rem;
+    --limo-confidence-lane-height: 1.5rem;
   }
 }
 

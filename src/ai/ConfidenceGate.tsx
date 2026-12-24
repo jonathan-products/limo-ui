@@ -157,6 +157,7 @@ export function ConfidenceGate({
   const [selectedId, setSelectedId] = useState<string>()
   const [focusedId, setFocusedId] = useState<string>()
   const [live, setLive] = useState("")
+  const draftDirty = useRef(false)
   const dragging = useRef(false)
   const latest = useRef(current)
   latest.current = current
@@ -187,6 +188,7 @@ export function ConfidenceGate({
   const summaryText = (locale === "zh-CN" ? chineseSummary : englishSummary) + rejection
 
   useEffect(() => {
+    draftDirty.current = false
     setDraft(displayValue(current, scale, safeStep))
   }, [current, scale, safeStep])
 
@@ -250,12 +252,11 @@ export function ConfidenceGate({
   }
 
   function commitDraft() {
-    const parsed = parseDraft(draft, scale)
-    if (!Number.isFinite(parsed)) {
-      setDraft(displayValue(current, scale, safeStep))
-      return
-    }
-    apply(parsed, true)
+    if (!draftDirty.current) return
+    draftDirty.current = false
+    const next = snapThreshold(parseDraft(draft, scale), safeStep, current)
+    if (!locked && next !== current) apply(next, true)
+    setDraft(displayValue(controlled || locked ? current : next, scale, safeStep))
   }
 
   const autoCutoff = Math.max(current, rejectCutoff ?? 0)
@@ -337,7 +338,10 @@ export function ConfidenceGate({
                 value={draft}
                 disabled={locked}
                 aria-label={copy.numeric}
-                onChange={(event) => setDraft(event.currentTarget.value)}
+                onChange={(event) => {
+                  draftDirty.current = true
+                  setDraft(event.currentTarget.value)
+                }}
                 onBlur={commitDraft}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {

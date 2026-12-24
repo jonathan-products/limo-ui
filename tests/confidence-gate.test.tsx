@@ -19,6 +19,12 @@ const decisions: readonly ConfidenceDecision[] = [
   { id: "", label: "Missing id", score: 0.5 },
 ]
 
+const tiedDecisions = Array.from({ length: 8 }, (_, index) => ({
+  id: "tied-" + index,
+  label: "Tied decision " + index,
+  score: 0.6,
+}))
+
 const slider = () => screen.getByRole("slider", { name: "Confidence threshold" })
 
 describe("ConfidenceGate helpers", () => {
@@ -52,6 +58,14 @@ describe("ConfidenceGate helpers", () => {
       { id: "c", label: "Auto error", score: 0.9, correct: false },
     ], 0.75, 0.4))
     expect(summary.mistakesCaught).toBe(1)
+  })
+
+  it("assigns a distinct lane to each tied score and reuses lanes for distant scores", () => {
+    const later = { id: "later", label: "Later score", score: 0.9 }
+    const prepared = prepareDecisions([...tiedDecisions, later], 0.75)
+    expect(prepared.map(({ id }) => id)).toEqual([...tiedDecisions, later].map(({ id }) => id))
+    expect(new Set(prepared.slice(0, -1).map(({ lane }) => lane)).size).toBe(8)
+    expect(prepared.at(-1)?.lane).toBe(0)
   })
 
   it("routes scores below rejectAt into the rejected band", () => {
@@ -198,6 +212,58 @@ describe("ConfidenceGate", () => {
       "aria-valuetext", expect.stringContaining("共 4 项，自动运行 2 项（50%），人工复核 2 项"),
     )
     expect(screen.getByRole("button", { name: /Refund request.*错误.*人工复核/ })).toBeVisible()
+  })
+
+  it("keeps each dense marker in its own lane and reachable by keyboard", async () => {
+    const user = userEvent.setup()
+    render(<ConfidenceGate decisions={tiedDecisions} />)
+    const markers = screen.getAllByRole("button", { name: /^Tied decision/ })
+    expect(markers).toHaveLength(8)
+    expect(new Set(markers.map((marker) => marker.style.getPropertyValue("--limo-confidence-lane"))).size).toBe(8)
+    expect(screen.getByText("Human review", { selector: "dt" }).closest("div")).toHaveTextContent("8 / 8")
+    act(() => markers[0].focus())
+    for (const marker of markers.slice(1)) {
+      await user.tab()
+      expect(marker).toHaveFocus()
+    }
+    expect(screen.getByRole("status", { name: "Selected decision" })).toHaveTextContent("Tied decision 7")
+  })
+
+  it("does not commit a visited, equivalent or invalid numeric draft", async () => {
+    const user = userEvent.setup()
+    const onThresholdCommit = vi.fn()
+    const onThresholdChange = vi.fn()
+    render(<ConfidenceGate decisions={decisions} onThresholdCommit={onThresholdCommit} onThresholdChange={onThresholdChange} />)
+    const numeric = screen.getByRole("textbox", { name: "Threshold value" })
+    await user.click(numeric)
+    await user.tab()
+    fireEvent.change(numeric, { target: { value: "0.751" } })
+    await user.click(numeric)
+    await user.keyboard("{Enter}")
+    expect(numeric).toHaveValue("0.75")
+    fireEvent.change(numeric, { target: { value: "invalid" } })
+    await user.tab()
+    expect(numeric).toHaveValue("0.75")
+    expect(onThresholdCommit).not.toHaveBeenCalled()
+    expect(onThresholdChange).not.toHaveBeenCalled()
+  })
+
+  it("commits each numeric change once, including when a controlled host retains its value", async () => {
+    const user = userEvent.setup()
+    const onThresholdCommit = vi.fn()
+    const onThresholdChange = vi.fn()
+    render(<ConfidenceGate decisions={decisions} threshold={0.75} onThresholdCommit={onThresholdCommit} onThresholdChange={onThresholdChange} />)
+    const numeric = screen.getByRole("textbox", { name: "Threshold value" })
+    await user.click(numeric)
+    fireEvent.change(numeric, { target: { value: "0.85" } })
+    await user.keyboard("{Enter}{Enter}")
+    await user.tab()
+    await user.click(numeric)
+    fireEvent.change(numeric, { target: { value: "0.65" } })
+    await user.tab()
+    expect(onThresholdCommit.mock.calls).toEqual([[0.85], [0.65]])
+    expect(onThresholdChange.mock.calls).toEqual([[0.85], [0.65]])
+    expect(numeric).toHaveValue("0.75")
   })
 
   it("applies presets, numeric steppers and out-of-range fallbacks", async () => {
