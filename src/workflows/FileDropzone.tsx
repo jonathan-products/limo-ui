@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { forwardRef, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react"
 import { File as FileIcon, CloudUpload, X } from "lucide-react"
@@ -18,6 +20,36 @@ export interface FileDropzoneProps {
   description?: ReactNode
   className?: string
 }
+
+const en = {
+  unsupported: "Unsupported file type.",
+  duplicate: "Already added.",
+  drop: "Drop files here or ",
+  browse: "choose files",
+  selected: "Selected files",
+  remove: (name: string) => `Remove ${name}`,
+  larger: (limit: string) => `Larger than ${limit}.`,
+  limit: (max: number) => `File limit reached (${max}).`,
+  hint: (size: string) => `Up to ${size} each`,
+}
+const copy = {
+  en,
+  "zh-CN": {
+    unsupported: "不支持的文件类型。",
+    duplicate: "已添加。",
+    drop: "拖放文件到此处或",
+    browse: "选择文件",
+    selected: "所选文件",
+    remove: (name: string) => `移除 ${name}`,
+    larger: (limit: string) => `文件大于 ${limit}。`,
+    limit: (max: number) => `已达到文件数量上限（${max}）。`,
+    hint: (size: string) => `单个文件最大 ${size}`,
+  },
+} satisfies Record<LimoLocale, typeof en>
+
+type FileErrorReason =
+  { kind: "unsupported" | "duplicate" } | { kind: "larger"; bytes: number } | { kind: "limit"; max: number }
+type FileError = { name: string } & FileErrorReason
 
 const formatSize = (bytes: number) => {
   if (bytes < 1024) return `${bytes} B`
@@ -53,17 +85,17 @@ function filterFiles(
 ) {
   return Array.from(incoming).reduce(
     (result, file) => {
-      const reject = (reason: string) => ({
+      const reject = (reason: FileErrorReason) => ({
         ...result,
-        errors: [...result.errors, `${file.name}: ${reason}`],
+        errors: [...result.errors, { name: file.name, ...reason }],
       })
-      if (!accepts(file, accept)) return reject("Unsupported file type.")
-      if (file.size > maxSize) return reject(`Larger than ${formatSize(maxSize)}.`)
-      if (result.next.some((existing) => sameFile(existing, file))) return reject("Already added.")
-      if (result.next.length >= maxFiles) return reject(`File limit reached (${maxFiles}).`)
+      if (!accepts(file, accept)) return reject({ kind: "unsupported" })
+      if (file.size > maxSize) return reject({ kind: "larger", bytes: maxSize })
+      if (result.next.some((existing) => sameFile(existing, file))) return reject({ kind: "duplicate" })
+      if (result.next.length >= maxFiles) return reject({ kind: "limit", max: maxFiles })
       return { ...result, next: [...result.next, file] }
     },
-    { next: [...files], errors: [] as string[] },
+    { next: [...files], errors: [] as FileError[] },
   )
 }
 
@@ -80,7 +112,7 @@ function useFileSelection({
     throw new RangeError("Use a positive integer for maxFiles and a non-negative maxSize.")
   }
   const [localFiles, setLocalFiles] = useState(defaultValue)
-  const [errors, setErrors] = useState<string[]>([])
+  const [errors, setErrors] = useState<FileError[]>([])
   const files = value ?? localFiles
 
   function update(next: File[]) {
@@ -112,6 +144,8 @@ interface TargetProps {
 }
 
 function DropTarget({ trigger, disabled, description, browse, add }: TargetProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   const [dragging, setDragging] = useState(false)
   const hintId = useId()
   return (
@@ -139,7 +173,8 @@ function DropTarget({ trigger, disabled, description, browse, add }: TargetProps
       >
         <CloudUpload size={25} strokeWidth={1.6} aria-hidden="true" />
         <span>
-          Drop files here or <span className="limo-drop-browse">choose files</span>
+          {m.drop}
+          <span className="limo-drop-browse">{m.browse}</span>
         </span>
       </button>
       <span className="limo-drop-hint" id={hintId}>
@@ -156,8 +191,10 @@ interface ListProps {
 }
 
 function SelectedFiles({ files, disabled, remove }: ListProps) {
+  const { locale } = useLimoLocale()
+  const m = copy[locale]
   return (
-    <ul aria-live="polite" aria-label="Selected files" className="limo-file-list">
+    <ul aria-live="polite" aria-label={m.selected} className="limo-file-list">
       {files.map((file, index) => (
         <li key={`${file.name}-${file.size}-${file.lastModified}`}>
           <FileIcon size={16} aria-hidden="true" />
@@ -166,7 +203,7 @@ function SelectedFiles({ files, disabled, remove }: ListProps) {
           <button
             type="button"
             disabled={disabled}
-            aria-label={`Remove ${file.name}`}
+            aria-label={m.remove(file.name)}
             onClick={() => remove(index)}
           >
             <X size={14} aria-hidden="true" />
@@ -179,12 +216,14 @@ function SelectedFiles({ files, disabled, remove }: ListProps) {
 
 export const FileDropzone = forwardRef<HTMLButtonElement, FileDropzoneProps>(
   function FileDropzone(props, ref) {
+    const { locale } = useLimoLocale()
+    const m = copy[locale]
     const { accept, maxFiles = 1, maxSize = Infinity, disabled, description, className } = props
     const { files, errors, add, remove } = useFileSelection(props)
     const input = useRef<HTMLInputElement>(null)
     const target = useRef<HTMLButtonElement>(null)
     useImperativeHandle(ref, () => target.current!, [])
-    const hint = [accept, Number.isFinite(maxSize) && `Up to ${formatSize(maxSize)} each`]
+    const hint = [accept, Number.isFinite(maxSize) && m.hint(formatSize(maxSize))]
       .filter(Boolean)
       .join(" · ")
 
@@ -218,9 +257,21 @@ export const FileDropzone = forwardRef<HTMLButtonElement, FileDropzoneProps>(
           <SelectedFiles files={files} disabled={disabled} remove={removeAndFocus} />
           {errors.length > 0 && (
             <div role="alert" className="limo-workflow-error">
-              {errors.map((message, index) => (
-                <div key={index}>{message}</div>
-              ))}
+              {errors.map((error, index) => {
+                const reason =
+                  error.kind === "larger"
+                    ? m.larger(formatSize(error.bytes))
+                    : error.kind === "limit"
+                      ? m.limit(error.max)
+                      : m[error.kind]
+                return (
+                  <div key={index}>
+                    {error.name}
+                    {locale === "zh-CN" ? "：" : ": "}
+                    {reason}
+                  </div>
+                )
+              })}
             </div>
           )}
         </AdaptiveHeight>

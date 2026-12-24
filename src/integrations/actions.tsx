@@ -4,6 +4,12 @@ import { AlertDialog as Alert } from "@base-ui/react/alert-dialog"
 import { useRef, useState, type ReactNode } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
+const messages = {
+  en: { cancel: "Cancel", failure: "Could not complete this action. Try again." },
+  "zh-CN": { cancel: "取消", failure: "无法完成此操作，请重试。" },
+} satisfies Record<LimoLocale, { cancel: string; failure: string }>
 
 type ActionState = "idle" | "pending" | "complete" | "failed"
 
@@ -47,6 +53,8 @@ export function SettingsConfirmation({
   confirmLabel: string
   onConfirm: () => void | Promise<void>
 }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [open, setOpen] = useState(false)
   const cancel = useRef<HTMLButtonElement>(null)
   const action = useIntegrationAction()
@@ -75,12 +83,12 @@ export function SettingsConfirmation({
             </div>
             {action.state === "failed" && (
               <p className="limo-integration-error" role="alert">
-                Could not complete this action. Try again.
+                {copy.failure}
               </p>
             )}
             <div className="limo-overlay-footer">
               <Alert.Close ref={cancel} render={<Button variant="secondary" disabled={pending} />}>
-                Cancel
+                {copy.cancel}
               </Alert.Close>
               <Button variant="danger" loading={pending} onClick={confirm}>
                 {confirmLabel}

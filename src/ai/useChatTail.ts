@@ -25,7 +25,16 @@ function getTailUpdates(previous: readonly ChatMessage[], messages: readonly Cha
 function readOutput(content: HTMLDivElement | null) {
   const row = content?.lastElementChild
   if (!row || row.getAttribute("data-role") === "user") return
-  return { row, text: row.textContent, width: row.clientWidth, height: row.scrollHeight }
+  // The library's translated role prefix is not part of the model output.
+  // Ignore only that owned node, preserving the host's entire message content.
+  const prefix = row.firstElementChild
+  const prefixLength = prefix?.hasAttribute("data-limo-role-label") ? (prefix.textContent?.length ?? 0) : 0
+  return {
+    row,
+    text: row.textContent?.slice(prefixLength),
+    width: row.clientWidth,
+    height: row.scrollHeight,
+  }
 }
 
 export function useChatTail(messages: readonly ChatMessage[], loading: boolean, visible: boolean) {
@@ -39,14 +48,28 @@ export function useChatTail(messages: readonly ChatMessage[], loading: boolean, 
   const mode = useRef<TailMode>("pinned")
   const [state, setState] = useState<TailMode>("pinned")
 
-  const changeMode = useCallback((next: TailMode) => {
-    if (mode.current === next) return
-    if (next === "pinned" && control.current?.ownerDocument.activeElement === control.current) {
-      log.current?.focus({ preventScroll: true })
-    }
-    mode.current = next
-    setState(next)
+  const returnControlFocus = useCallback(() => {
+    const button = control.current
+    if (button?.ownerDocument.activeElement === button) log.current?.focus({ preventScroll: true })
   }, [])
+
+  const setControl = useCallback(
+    (button: HTMLButtonElement | null) => {
+      if (!button) returnControlFocus()
+      control.current = button
+    },
+    [returnControlFocus],
+  )
+
+  const changeMode = useCallback(
+    (next: TailMode) => {
+      if (mode.current === next) return
+      if (next === "pinned") returnControlFocus()
+      mode.current = next
+      setState(next)
+    },
+    [returnControlFocus],
+  )
 
   const pin = useCallback(
     (behavior: ScrollBehavior = "instant") => {
@@ -165,5 +188,5 @@ export function useChatTail(messages: readonly ChatMessage[], loading: boolean, 
     pin(reduce ? "instant" : "smooth")
   }
 
-  return { log, content, control, state, onScroll, jump, noteScrollIntent }
+  return { log, content, setControl, state, onScroll, jump, noteScrollIntent }
 }

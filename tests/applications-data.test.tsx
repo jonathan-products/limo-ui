@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, it, vi } from "vitest"
+import { LimoLocaleProvider } from "../src/locale"
 import {
   BulkActionBar,
   DataGrid,
@@ -265,4 +266,47 @@ it("preserves protected views and ignores empty names on keyboard save", async (
   await user.selectOptions(screen.getByRole("combobox", { name: "Views" }), "mine")
   expect(change).toHaveBeenCalledWith("mine")
   expect(screen.getByRole("combobox", { name: "Views" })).toHaveValue("all")
+})
+
+it("localizes grid controls without changing selected IDs or caller content", async () => {
+  const user = userEvent.setup()
+  const change = vi.fn()
+  const { rerender } = render(
+    <LimoLocaleProvider locale="zh-CN">
+      <DataGrid
+        label="Contributors"
+        rows={rows}
+        columns={columns}
+        selectable
+        resizable
+        onSelectionChange={change}
+      />
+    </LimoLocaleProvider>,
+  )
+  const grid = screen.getByRole("grid", { name: "Contributors" })
+  expect(within(grid).getByRole("columnheader", { name: "选择" })).toBeVisible()
+  expect(within(grid).getByRole("slider", { name: "Name 列宽" })).toBeVisible()
+  await user.click(within(grid).getByRole("checkbox", { name: "选择 Bea" }))
+  expect(change).toHaveBeenCalledWith(["b"])
+  rerender(
+    <LimoLocaleProvider locale="en">
+      <DataGrid
+        label="Contributors"
+        rows={rows}
+        columns={columns}
+        selectable
+        resizable
+        onSelectionChange={change}
+      />
+    </LimoLocaleProvider>,
+  )
+  expect(within(grid).getByRole("checkbox", { name: "Select Bea" })).toBeChecked()
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <DataGrid label="Contributors" rows={[]} columns={columns} />
+      <Table label="Contributors table" rows={[]} columns={columns} emptyMessage="Custom empty" />
+    </LimoLocaleProvider>,
+  )
+  expect(within(screen.getByRole("grid")).getByText("暂无数据")).toBeVisible()
+  expect(within(screen.getByRole("table")).getByText("Custom empty")).toBeVisible()
 })

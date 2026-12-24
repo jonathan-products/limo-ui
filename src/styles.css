@@ -8,6 +8,7 @@
 @import "./patterns/styles.css";
 @import "./controls/one-time-code.css";
 @import "./ai/tool-approval.css";
+@import "./ai/permission-request.css";
 @import "./ai/run-trace.css";
 @import "./controls/hold-to-confirm.css";
 @import "./controls/wheel-picker.css";
@@ -64,3 +65,4 @@
 @import "./ai/thinking-orb.css";
 @import "./ai/border-beam.css";
 @import "./media/voice-aura.css";
+@import "./ai/confidence-gate.css";

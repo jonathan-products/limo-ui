@@ -1,6 +1,7 @@
 "use client"
 
 import { clsx } from "clsx"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { useMemo, useRef, useState } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
@@ -21,17 +22,30 @@ export interface TransferListMessages {
   noMatches: string
 }
 
-const defaultMessages: TransferListMessages = {
-  available: "Available",
-  included: "Included",
-  searchAvailable: "Search available",
-  searchIncluded: "Search included",
-  include: "Include selected",
-  remove: "Remove selected",
-  emptyAvailable: "No available items",
-  emptyIncluded: "No included items",
-  noMatches: "No matches",
-}
+const defaultMessages = {
+  en: {
+    available: "Available",
+    included: "Included",
+    searchAvailable: "Search available",
+    searchIncluded: "Search included",
+    include: "Include selected",
+    remove: "Remove selected",
+    emptyAvailable: "No available items",
+    emptyIncluded: "No included items",
+    noMatches: "No matches",
+  },
+  "zh-CN": {
+    available: "可用",
+    included: "已选",
+    searchAvailable: "搜索可用项",
+    searchIncluded: "搜索已选项",
+    include: "添加选中项",
+    remove: "移除选中项",
+    emptyAvailable: "没有可用项",
+    emptyIncluded: "没有已选项",
+    noMatches: "没有匹配项",
+  },
+} satisfies Record<LimoLocale, TransferListMessages>
 
 export interface TransferListProps {
   label: string
@@ -171,9 +185,10 @@ export function TransferList({
   disabled = false,
   className,
 }: TransferListProps) {
+  const { locale } = useLimoLocale()
   const [local, setLocal] = useState(defaultValue)
   const [checks, setChecks] = useState<Checks>({ available: [], included: [] })
-  const words = { ...defaultMessages, ...messages }
+  const words = { ...defaultMessages[locale], ...messages }
   const ordered = useMemo(() => uniqueOptions(options), [options])
   const membership = new Set(value ?? local)
   const available = ordered.filter(({ value }) => !membership.has(value))

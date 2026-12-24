@@ -30,7 +30,7 @@ export const originalCatalog = [
     "AI Chat",
     "AI",
     "Build a conversation with a custom empty state, attachments, cancellation and retry. This local demo supports simple text transformations.",
-    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, scrollToBottomLabel, newOutputLabel",
+    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, showScrollToBottom, scrollToBottomLabel, newOutputLabel",
   ),
   entry(
     "MultiStepForm",
@@ -314,6 +314,13 @@ export const originalCatalog = [
     "request, onDecision, resolvedDecision, disabled",
   ),
   entry(
+    "PermissionRequest",
+    "Permission Request",
+    "AI",
+    "Grant a scoped, time-bounded agent capability, then revoke it or retry if the host can’t save the decision.",
+    "agent, title, target, reason, risk, impacts, scopes, selectedScope, status, expiresAt, busy, error, onAllow, onDeny, onRevoke, onReset",
+  ),
+  entry(
     "RunTrace",
     "Run Trace",
     "AI",
@@ -373,8 +380,8 @@ export const originalCatalog = [
     "FileTree",
     "File Tree",
     "Display",
-    "Browse files and directories and read the selected entry’s path.",
-    "entries, label, selectedId, expandedIds, onSelectedChange, onExpandedChange, typeLabels",
+    "Browse files and directories. onItemActivate receives the ID on every activation, including the current item. onSelectedChange reports a new selection and its path.",
+    "entries, label, selectedId, expandedIds, onSelectedChange, onItemActivate, onExpandedChange, typeLabels",
   ),
   entry(
     "AgentNetwork",
@@ -417,6 +424,13 @@ export const originalCatalog = [
     "Inputs",
     "Browse successive categories and confirm an option at the end of a path.",
     "label, options, value, defaultValue, onValueChange, placeholder, disabled, messages, className",
+  ),
+  entry(
+    "ConfidenceGate",
+    "Confidence Gate",
+    "AI",
+    "Set a confidence cutoff and watch auto-run versus human review update across scored decisions.",
+    "decisions, threshold, defaultThreshold, step, onThresholdChange, onThresholdCommit, loading, error, onRetry, disabled, readOnly, presets, rejectAt, messages",
   ),
   entry(
     "Mentions",

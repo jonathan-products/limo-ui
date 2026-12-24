@@ -3,8 +3,35 @@
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useEffect, useState } from "react"
 import { Button } from "../controls/actions.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { Field, Textarea } from "../controls/fields.js"
 import { Alert } from "../controls/status.js"
+
+const en = {
+  edit: "Edit ",
+  array: "Array",
+  object: "Object",
+  value: "JSON value",
+  invalid: "Enter valid JSON before applying changes.",
+  apply: "Apply value",
+  remove: "Remove selected value",
+  structure: "JSON structure",
+  root: "Root",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    edit: "编辑 ",
+    array: "数组",
+    object: "对象",
+    value: "JSON 值",
+    invalid: "请先输入有效的 JSON 再应用更改。",
+    apply: "应用值",
+    remove: "移除所选值",
+    structure: "JSON 结构",
+    root: "根节点",
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 export type JsonValue =
   null | boolean | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue }
@@ -42,13 +69,15 @@ interface JsonNodeProps {
 }
 
 function JsonNode({ name, value, path, selected, choose }: JsonNodeProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const key = JSON.stringify(path)
   const nested = entries(value)
   const control = (
     <Button
       size="sm"
       variant={key === selected ? "secondary" : "ghost"}
-      aria-label={"Edit " + name}
+      aria-label={copy.edit + name}
       aria-pressed={key === selected}
       onClick={() => choose(path)}
     >
@@ -67,7 +96,7 @@ function JsonNode({ name, value, path, selected, choose }: JsonNodeProps) {
     <li>
       <details open>
         <summary>
-          {name} <span>{Array.isArray(value) ? "Array" : "Object"}</span>
+          {name} <span>{Array.isArray(value) ? copy.array : copy.object}</span>
         </summary>
         {control}
         <ul>
@@ -96,6 +125,8 @@ function JsonValueEditor({
   apply: (value: JsonValue) => void
   remove?: () => void
 }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const source = JSON.stringify(value, null, 2)
   const [draft, setDraft] = useState(source)
   const [invalid, setInvalid] = useState(false)
@@ -122,7 +153,7 @@ function JsonValueEditor({
 
   return (
     <div className="limo-editor-stack">
-      <Field label="JSON value">
+      <Field label={copy.value}>
         <Textarea
           rows={4}
           value={draft}
@@ -133,14 +164,14 @@ function JsonValueEditor({
           spellCheck={false}
         />
       </Field>
-      {invalid && <Alert tone="danger">Enter valid JSON before applying changes.</Alert>}
+      {invalid && <Alert tone="danger">{copy.invalid}</Alert>}
       <div className="limo-editor-actions">
         <Button size="sm" onClick={save}>
-          Apply value
+          {copy.apply}
         </Button>
         {remove && (
           <Button size="sm" variant="secondary" onClick={remove}>
-            Remove selected value
+            {copy.remove}
           </Button>
         )}
       </div>
@@ -155,6 +186,8 @@ export interface JsonTreeEditorProps {
 }
 
 export function JsonTreeEditor({ value, defaultValue = empty, onValueChange }: JsonTreeEditorProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [local, setLocal] = useState(defaultValue)
   const [selected, setSelected] = useState<Path>([])
   const document = value === undefined ? local : value
@@ -168,8 +201,14 @@ export function JsonTreeEditor({ value, defaultValue = empty, onValueChange }: J
   }
   const editor = (
     <div className="limo-editor-stack">
-      <ul className="limo-json-tree" aria-label="JSON structure">
-        <JsonNode name="Root" value={document} path={[]} selected={selectionKey} choose={setSelected} />
+      <ul className="limo-json-tree" aria-label={copy.structure}>
+        <JsonNode
+          name={copy.root}
+          value={document}
+          path={[]}
+          selected={selectionKey}
+          choose={setSelected}
+        />
       </ul>
       <JsonValueEditor
         key={selectionKey}

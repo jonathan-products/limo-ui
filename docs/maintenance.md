@@ -1,7 +1,8 @@
 # Maintaining Limo UI
 
 The [project instructions](../AGENTS.md) extend ECC with product-specific
-checks. The [maintenance skill](../skills/limo-maintenance/SKILL.md) describes
+checks. Visual and motion contracts live in [DESIGN.md](../DESIGN.md) and
+[MOTIONS.md](../MOTIONS.md). The [maintenance skill](../skills/limo-maintenance/SKILL.md) describes
 the workers and recovery protocol. The existing PR worker is the only writer
 for authorized integration. GitHub Actions verifies the candidate without
 an agent credential. The local Codex schedule is separate from CI.
@@ -58,6 +59,34 @@ runs on PRs and before [Pages](../.github/workflows/pages.yml) builds the
 deployment. Only the deployment job receives Pages write permissions. A
 repository administrator controls required checks separately.
 
+The project job and three case jobs run in parallel on separate runners.
+Each has 25 minutes and records the event commit, tree and parents before
+installing dependencies. **PR quality checks** runs even after a failure.
+It requires all four jobs to succeed, all four commit IDs to match
+`GITHUB_SHA` and all four tree IDs to match. A missing output fails the check.
+Inspect the individual job logs for the candidate revision and failing suite.
+
+| Browser job | Suites in execution order |
+| --- | --- |
+| Case workflows (1/3) | linear, stack-ai, chatgpt, perplexity, v0, codex, multica, orca, langfuse |
+| Case workflows (2/3) | opencode, cursor, n8n, dify, openrouter, supabase, sentry, posthog |
+| Case workflows (3/3) | airtable, notion, slack, calendly, figma, gamma, elevenlabs, granola, raycast |
+
+Each case shard checks its configured Playwright ports against that runner's
+Linux ephemeral range and probes loopback availability before running suites.
+Keep the port preflight and `node --test tests/ci-ports.test.mjs` in CI. The
+probe closes its sockets; another process can still bind before a server starts,
+so a later EADDRINUSE remains a real failure. Do not kill an unknown process or
+claim a port's owner without evidence. Configurations that use a port variable
+to attach to an existing server must keep that behavior: CI uses their default.
+
+When adding a case, include it in exactly one `CASE_DIRS` list and register
+its coverage command. Run `ruby tests/ci.rb` from the repository root with
+Ruby's standard library, Bash, Git and Node. This checks the workflow against
+the case configs, simulates failed suites and exercises the actual gate with
+missing, skipped, cancelled and mismatched results. It records the npm
+commands without starting browsers. Run the suites below for product coverage.
+
 Until this harness lands, run its helper tests in the pinned trusted snapshot
 and use the target project's existing checks on the target tree. Do not copy
 Draft code into other candidates or block an older base on a missing new script.
@@ -67,13 +96,33 @@ Once the checks land, removing a gate is a change requiring explicit review.
    `npm run coverage -- --maxWorkers=2`. Library statements, branches, functions
    and lines each require 80%. The maintenance suite enforces 80% for lines,
    branches and functions separately from the library.
+   Run `npm run coverage -- --config site/cases/<folder>/vitest.config.ts --maxWorkers=2`
+   for each of the 23 cases from `perplexity` through `raycast` in the table.
+   Each suite enforces the same four 80% thresholds independently. The root
+   suite runs `tests/linear-case.test.tsx` and imports the Stack AI and ChatGPT
+   locale tests through `tests/case-locale.test.ts`.
 2. Run `npm run roadmap` and inspect `git diff --exit-code HEAD -- docs/roadmap.md`
    in a clean candidate. If a change is needed, review and commit the corrected
    file before repeating the check.
 3. Install Chromium with `./node_modules/.bin/playwright install chromium`.
    Use `LIMO_TEST_LIVE=0 LIMO_TEST_PORT=<free-port> npm run e2e -- --workers=2`.
    Playwright starts a production preview after typechecking and building
-   the library, site and offline page. For dev entry changes also start a
+   the library, site and offline page. The offline tests open isolated HTML copies
+   with networking disabled. Run `node --test tests/seo.test.mjs` after the
+   build to verify the bilingual guide pages. Then run
+   `npm run e2e -- --config site/cases/<folder>/playwright.config.ts --workers=1`
+   for every row's cases, one suite at a time per checkout to avoid Vite locks.
+   Copy each job's environment from the workflow. Set `MULTICA_INTEGRATED=1`,
+   `OPENCODE_INTEGRATED=1`, `DIFY_INTEGRATED=1`, `SENTRY_INTEGRATED=1`,
+   `NOTION_INTEGRATED=1`, `FIGMA_INTEGRATED=1` and `GRANOLA_INTEGRATED=1`
+   for gallery entry. Leave `PATCHWORK_ISOLATED`, `LUMEN_ISOLATED`,
+   `ORCA_LOCALE_ISOLATED`, `*_PREVIEW` and `*_LOCAL_HOST` flags unset.
+   Set `PATCHWORK_PORT`, `LUMEN_PORT`, `SWITCHYARD_PORT`, `GROVE_PORT`,
+   `ATLAS_PORT`, `RELAYTIME_PORT`, `SONORA_PORT` or `GLINT_PORT` only to
+   attach to an existing server. Otherwise Codex, Langfuse, n8n, Supabase,
+   Airtable, Calendly, ElevenLabs and Raycast start their own servers on
+   24572, 24672, 24881, 24961, 24967, 24973, 24979 and 24989 respectively.
+   For dev entry changes also start a
    private Vite server and run `npm run check:dev` with the matching `LIMO_PORT`.
 4. Run `npm run check:package`. Confirm any new public symbols, declarations
    and CSS separately. For visual changes, check Soft in light and dark,
@@ -87,41 +136,38 @@ Once the checks land, removing a gate is a change requiring explicit review.
 
 ## Cloud preflight and recovery
 
-Before cloud work, check the selected environment's observed network policy,
+Before cloud work, inspect the selected environment's observed network policy,
 repository access, checkout, remote, current main SHA, worktree and existing
-branches and PRs. Use the intended client to test required destinations. A
-proxy 403 can be a destination-policy denial, not a GitHub permission error:
-stop and report the exact host and error. Do not bypass policy or blindly retry
-403. Ask an environment owner to review the smallest necessary host grants;
-retain existing required grants. The [Cloud environment guide](https://learn.chatgpt.com/docs/environments/cloud-environments#connect-to-services)
-explains saving and republishing settings. Verify a new task after publication;
-existing tasks retain their state. The current host-based policy covers all
-methods and paths, so a host grant is not a GET/HEAD-only grant.
+branches and PRs. Use the intended client to check required destinations. When
+requesting an authorized policy change, retain existing required grants and
+verify the scope of each host grant, which may cover all methods and paths.
+Verify the change on the intended instance; a published configuration does not
+by itself prove that an existing task or a new checkout has the expected tools.
 
-For site checks, `limoui.com` is the observed denied host. For the locked
-Playwright version, run `./node_modules/.bin/playwright install --dry-run chromium`
-to inspect current download hosts and use the official installer during setup.
-The observed blocked host was `cdn.playwright.dev`; the installer also lists
-`playwright.download.prss.microsoft.com` as an FFmpeg fallback. Chrome for
-Testing may redirect to `storage.googleapis.com`: verify the actual redirect
-before requesting that additional host. Do not grant wildcard or unrestricted
-access. Prepare the matching browser binaries and system dependencies in the
-published environment, using the same `PLAYWRIGHT_BROWSERS_PATH` for setup and
-tasks when configuring a shared cache. Recheck after Playwright or the lockfile
-changes. A system Chromium smoke test is useful evidence, but is not a pass for
-the required suite with Playwright's matching browser.
+For the locked Playwright version, inspect the installer's planned destinations
+with `./node_modules/.bin/playwright install --dry-run chromium`. Provision the
+matching browser and system dependencies only through permitted setup. When
+using a shared browser cache, use the same `PLAYWRIGHT_BROWSERS_PATH` during
+setup and testing; recheck it when Playwright or the lockfile changes.
 
-For an uncertain push or PR creation, first read the remote branch SHA and
-query PRs by head and base, including closed PRs. If the branch has the intended
-SHA, the push succeeded; if the intended PR with that head SHA and base exists,
-record its URL. Do not repeat a completed write. If the branch has a different
-SHA, the PR is ambiguous, or the read fails, stop and investigate; never
-force-push to resolve uncertainty. Only when reads establish the write did not
-happen may a transient error such as a temporary HTTP 503 be retried. Inspect
-the response: a proxy size-limit error requires fixing the cause, not retries.
-Use bounded exponential
-backoff with jitter (for example, at most three total attempts), rechecking
-remote state after each uncertain result. Respect `Retry-After` when supplied.
-Stop on permission errors, policy denials, persistent failures or ambiguous
-state and report the error and verified state. Never recreate the commit just to
-retry a push.
+## Ambiguous writes and network policy
+
+For a timeout or 503 on a push or PR creation, first read the exact branch, PR
+head and target. If the intended write is present, treat it as completed; do
+not repeat it. If it is absent and the error is clearly transient, retry at most
+2 times with increasing delays and perform the same read-back after each
+uncertain result. Respect `Retry-After` when supplied; a proxy size-limit error
+requires fixing the cause rather than retries. If state changed, is ambiguous,
+or differs from the intended object, stop for review. Never repeat a commit or
+create another PR to guess at
+an unknown outcome. A 403 or explicit policy denial is not transient: stop,
+report the domain and operation, and request an authorized configuration
+change rather than working around the policy. Never print credentials.
+
+Use the Playwright version in the lockfile and its matching installed browser
+for CI-equivalent E2E, including offline runs. A locally available different
+browser can provide diagnostic evidence, labelled with its version and limits;
+it cannot stand in for the pinned run. Record what was not exercised.
+After a merge, check the exact Pages verification, build and deploy run for the
+main SHA, then separately verify the public user journey. A green PR gate or
+merged status does not establish public deployment or search indexing.

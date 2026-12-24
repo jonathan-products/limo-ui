@@ -1,6 +1,7 @@
 "use client"
 
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { clsx } from "clsx"
 import { File, Folder, RotateCcw, X } from "lucide-react"
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
@@ -9,6 +10,40 @@ import { Badge, Progress, type Tone } from "../controls/status.js"
 
 export * from "./files-edit.js"
 export * from "./files-log.js"
+
+const en = {
+  emptyFolder: "This folder is empty.",
+  file: "File",
+  folder: "Folder",
+  path: "Folder path",
+  queued: "Queued",
+  uploading: "Uploading",
+  complete: "Complete",
+  failed: "Failed",
+  emptyQueue: "No files in the queue.",
+  cancel: "Cancel ",
+  retry: "Retry ",
+  choose: "Choose a file to preview.",
+  unavailable: "Preview unavailable.",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    emptyFolder: "此文件夹为空。",
+    file: "文件",
+    folder: "文件夹",
+    path: "文件夹路径",
+    queued: "排队中",
+    uploading: "上传中",
+    complete: "已完成",
+    failed: "失败",
+    emptyQueue: "队列中没有文件。",
+    cancel: "取消 ",
+    retry: "重试 ",
+    choose: "选择文件进行预览。",
+    unavailable: "无法预览。",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface FileEntry {
   id: string
@@ -53,9 +88,11 @@ export function FileBrowser({
   items,
   onFileOpen,
   typeLabels,
-  emptyMessage = "This folder is empty.",
+  emptyMessage,
   className,
 }: FileBrowserProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [path, setPath] = useState<string[]>([])
   const { folders, current } = browseTo(items, path)
   const typeId = useId()
@@ -70,13 +107,13 @@ export function FileBrowser({
   return (
     <section className={clsx("limo-file-browser", className)} aria-label={label}>
       <span hidden id={typeId + "-file"}>
-        {typeLabels?.file ?? "File"}
+        {typeLabels?.file ?? copy.file}
       </span>
       <span hidden id={typeId + "-folder"}>
-        {typeLabels?.folder ?? "Folder"}
+        {typeLabels?.folder ?? copy.folder}
       </span>
       <AdaptiveHeight>
-        <nav aria-label="Folder path" className="limo-file-path">
+        <nav aria-label={copy.path} className="limo-file-path">
           <Button
             size="sm"
             variant="ghost"
@@ -127,7 +164,7 @@ export function FileBrowser({
           </ul>
         ) : (
           <p className="limo-files-empty" role="status">
-            {emptyMessage}
+            {emptyMessage === undefined ? copy.emptyFolder : emptyMessage}
           </p>
         )}
       </AdaptiveHeight>
@@ -170,9 +207,11 @@ export function UploadQueue({
   uploads,
   onCancel,
   onRetry,
-  emptyMessage = "No files in the queue.",
+  emptyMessage,
   className,
 }: UploadQueueProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   return (
     <section className={clsx("limo-upload-queue", className)} aria-label={label}>
       <AdaptiveHeight>
@@ -182,13 +221,13 @@ export function UploadQueue({
               <li key={item.id}>
                 <div className="limo-upload-row">
                   <strong>{item.name}</strong>
-                  <Badge tone={uploadStatus[item.status].tone}>{uploadStatus[item.status].label}</Badge>
+                  <Badge tone={uploadStatus[item.status].tone}>{copy[item.status]}</Badge>
                   {(item.status === "queued" || item.status === "uploading") && onCancel && (
                     <Button
                       size="sm"
                       variant="ghost"
                       iconOnly
-                      aria-label={"Cancel " + item.name}
+                      aria-label={copy.cancel + item.name}
                       onClick={() => onCancel(item.id)}
                     >
                       <X size={15} aria-hidden="true" />
@@ -199,7 +238,7 @@ export function UploadQueue({
                       size="sm"
                       variant="ghost"
                       iconOnly
-                      aria-label={"Retry " + item.name}
+                      aria-label={copy.retry + item.name}
                       onClick={() => onRetry(item.id)}
                     >
                       <RotateCcw size={15} aria-hidden="true" />
@@ -215,7 +254,7 @@ export function UploadQueue({
           </ul>
         ) : (
           <p className="limo-files-empty" role="status">
-            {emptyMessage}
+            {emptyMessage === undefined ? copy.emptyQueue : emptyMessage}
           </p>
         )}
       </AdaptiveHeight>
@@ -268,22 +307,19 @@ function filePreview(file: PreviewFile, unavailable: ReactNode) {
   return <video src={source} aria-label={file.name} controls preload="metadata" />
 }
 
-export function FilePreview({
-  file,
-  emptyMessage = "Choose a file to preview.",
-  unavailableMessage = "Preview unavailable.",
-  className,
-}: FilePreviewProps) {
+export function FilePreview({ file, emptyMessage, unavailableMessage, className }: FilePreviewProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const preview = (
     <figure className={clsx("limo-file-preview", className)}>
       {file ? (
         <>
           <figcaption>{file.name}</figcaption>
-          {filePreview(file, unavailableMessage)}
+          {filePreview(file, unavailableMessage === undefined ? copy.unavailable : unavailableMessage)}
         </>
       ) : (
         <p className="limo-files-empty" role="status">
-          {emptyMessage}
+          {emptyMessage === undefined ? copy.choose : emptyMessage}
         </p>
       )}
     </figure>

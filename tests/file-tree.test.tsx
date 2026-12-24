@@ -31,6 +31,25 @@ function item(name: string) {
 }
 
 describe("FileTree", () => {
+  it("reopens a selected file by keyboard without reporting another selection", async () => {
+    const user = userEvent.setup()
+    const activate = vi.fn()
+    const select = vi.fn()
+    render(
+      <FileTree
+        entries={entries}
+        defaultExpandedIds={["project", "references"]}
+        onItemActivate={activate}
+        onSelectedChange={select}
+      />,
+    )
+    await user.click(screen.getByText("Guide.md"))
+    await user.keyboard("{Enter}")
+    expect(activate.mock.calls).toEqual([["guide"], ["guide"]])
+    expect(select).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("tree")).toHaveFocus()
+  })
+
   it("reuses the tree keyboard behavior and reports the selected file with its full ancestry", async () => {
     const user = userEvent.setup()
     const select = vi.fn()

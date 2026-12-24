@@ -84,6 +84,30 @@ describe("Composing messages", () => {
     rerender(<AIChat messages={[{ ...reply, content: <p>More!</p> }]} onSend={vi.fn()} />)
     expect(jump).toHaveAccessibleName("Jump to latest, New output")
   })
+  it("lets a host hide the jump control while keeping the detached reader and focus", () => {
+    const reply = { id: "a", role: "assistant" as const, content: "Reply" }
+    const onSend = vi.fn()
+    const { rerender } = render(<AIChat messages={[reply]} onSend={onSend} />)
+    const log = screen.getByRole("log")
+    Object.defineProperties(log, {
+      clientHeight: { value: 100 },
+      scrollHeight: { value: 500 },
+    })
+    log.scrollTop = 0
+    fireEvent.scroll(log)
+    screen.getByRole("button", { name: "Jump to latest" }).focus()
+    rerender(<AIChat messages={[reply]} onSend={onSend} showScrollToBottom={false} />)
+    expect(screen.queryByRole("button", { name: /Jump to latest/ })).toBeNull()
+    expect(log).toHaveFocus()
+
+    const extended = { ...reply, content: "Reply with more detail" }
+    rerender(<AIChat messages={[extended]} onSend={onSend} showScrollToBottom={false} />)
+    expect(log.scrollTop).toBe(0)
+    expect(screen.queryByRole("button", { name: /Jump to latest/ })).toBeNull()
+    rerender(<AIChat messages={[extended]} onSend={onSend} scrollToBottomLabel="Newest message" />)
+    expect(screen.getByRole("button", { name: "Newest message, New output" })).toBeVisible()
+    expect(log).toHaveFocus()
+  })
   it("shows a conversation, pending state, retry and literal untrusted text", () => {
     const retry = vi.fn()
     const props = {
@@ -134,6 +158,33 @@ describe("AI display", () => {
     expect(retry).toHaveBeenCalledOnce()
     rerender(<AITask title="Publish" steps={[]} />)
     expect(screen.getByText("0 of 0")).toBeVisible()
+  })
+  it("renders host-confirmed pause and lets completion win a pending pause request", () => {
+    const pause = vi.fn(), resume = vi.fn(), retry = vi.fn()
+    const props = { title: "Report", onPause: pause, onResume: resume, onRetry: retry }
+    const running = [{ id: "draft", label: "Draft", status: "running" as const, details: "Saved draft" }]
+    const complete = [{ ...running[0], status: "complete" as const }]
+    const { rerender } = render(<AITask {...props} steps={running} />)
+    fireEvent.click(screen.getByRole("button", { name: "Pause task" }))
+    expect(pause).toHaveBeenCalledOnce()
+    // A request alone does not change the host-controlled state.
+    expect(screen.queryByRole("button", { name: "Resume task" })).not.toBeInTheDocument()
+    rerender(<AITask {...props} steps={complete} />)
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 1")
+    expect(screen.queryByRole("button", { name: "Resume task" })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByText("Draft"))
+    expect(screen.getByText("Saved draft")).toBeVisible()
+    expect(screen.getByRole("button", { name: "Restart task" })).toBeVisible()
+
+    rerender(<AITask {...props} steps={running} paused />)
+    expect(screen.getByRole("status")).toHaveTextContent("Paused")
+    fireEvent.click(screen.getByRole("button", { name: "Resume task" }))
+    expect(resume).toHaveBeenCalledOnce()
+    // Even stale paused input cannot make a terminal result resumable.
+    rerender(<AITask {...props} steps={complete} paused />)
+    expect(screen.getByRole("status")).not.toHaveTextContent("Paused")
+    expect(screen.queryByRole("button", { name: "Resume task" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Restart task" })).toBeVisible()
   })
   it("keeps text accessible and supports custom highlight and transitions", () => {
     const { rerender } = render(<AnimatedText text="Built with care" highlight={["care"]} />)

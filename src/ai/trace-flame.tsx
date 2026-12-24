@@ -1,8 +1,36 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useMemo, useState, type CSSProperties } from "react"
 import { EmptyState } from "../foundations/content.js"
+
+const en = {
+  empty: "No trace spans",
+  spans: "spans",
+  unit: "ms",
+  started: "Started at",
+  view: "View spans",
+  timing: "timing",
+  span: "Span",
+  startMs: "Start (ms)",
+  durationMs: "Duration (ms)",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    empty: "暂无追踪跨度",
+    spans: "跨度",
+    unit: "毫秒",
+    started: "开始于",
+    view: "查看跨度",
+    timing: "耗时",
+    span: "跨度",
+    startMs: "开始（毫秒）",
+    durationMs: "时长（毫秒）",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 export interface FlameSpan {
   id: string
@@ -16,6 +44,19 @@ export interface TraceFlameGraphProps {
   spans: readonly FlameSpan[]
   selectedId?: string | null
   onSelect?: (id: string) => void
+  labels?: {
+    empty?: string
+    spans?: (label: string) => string
+    timing?: (label: string) => string
+    /** Selected span's start time, including the ms unit. */
+    startedAt?: (start: string) => string
+    viewSpans?: string
+    span?: string
+    /** Table column heading, including the ms unit. */
+    start?: string
+    /** Table column heading, including the ms unit. */
+    duration?: string
+  }
 }
 
 function layout(spans: readonly FlameSpan[]) {
@@ -59,7 +100,9 @@ function layout(spans: readonly FlameSpan[]) {
   return { rows, first, extent: last - first || 1 }
 }
 
-export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFlameGraphProps) {
+export function TraceFlameGraph({ label, spans, selectedId, onSelect, labels }: TraceFlameGraphProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [local, setLocal] = useState<string | null>(null)
   const { rows, first, extent } = useMemo(() => layout(spans), [spans])
   const all = rows.flatMap((row) => row.spans)
@@ -67,22 +110,22 @@ export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFla
   if (!rows.length)
     return (
       <AdaptiveHeight>
-        <EmptyState title="No trace spans" />
+        <EmptyState title={labels?.empty ?? copy.empty} />
       </AdaptiveHeight>
     )
   const graph = (
     <figure className="limo-flame">
       <figcaption>{label}</figcaption>
       <div className="limo-flame-scroll">
-        <ol aria-label={label + " spans"}>
+        <ol aria-label={labels?.spans?.(label) ?? label + " " + copy.spans}>
           {rows.map((row, index) => (
             <li key={index} data-tone={row.depth % 3}>
               {row.spans.map((span) => (
                 <button
                   key={span.id}
                   type="button"
-                  title={span.label + " · " + span.duration + " ms"}
-                  aria-label={`${span.label}, ${span.duration} ms`}
+                  title={span.label + " · " + span.duration + " " + copy.unit}
+                  aria-label={`${span.label}${locale === "zh-CN" ? "，" : ", "}${span.duration} ${copy.unit}`}
                   aria-pressed={selected?.id === span.id}
                   style={
                     {
@@ -104,18 +147,25 @@ export function TraceFlameGraph({ label, spans, selectedId, onSelect }: TraceFla
       </div>
       {selected && (
         <p role="status">
-          {selected.label} · {selected.duration} ms · <span>Started at {selected.start} ms</span>
+          {selected.label} · {selected.duration} {copy.unit} ·{" "}
+          <span>
+            {labels?.startedAt?.(selected.start + " " + copy.unit) ??
+              copy.started + " " + selected.start + " " + copy.unit}
+          </span>
         </p>
       )}
       <details>
-        <summary>View spans</summary>
+        <summary>{labels?.viewSpans ?? copy.view}</summary>
         <div className="limo-ops-scroll">
-          <table className="limo-ops-table" aria-label={label + " timing"}>
+          <table
+            className="limo-ops-table"
+            aria-label={labels?.timing?.(label) ?? label + " " + copy.timing}
+          >
             <thead>
               <tr>
-                <th scope="col">Span</th>
-                <th scope="col">Start (ms)</th>
-                <th scope="col">Duration (ms)</th>
+                <th scope="col">{labels?.span ?? copy.span}</th>
+                <th scope="col">{labels?.start ?? copy.startMs}</th>
+                <th scope="col">{labels?.duration ?? copy.durationMs}</th>
               </tr>
             </thead>
             <tbody>

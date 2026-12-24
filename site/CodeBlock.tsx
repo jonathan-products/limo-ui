@@ -1,17 +1,19 @@
+import { useLocale } from "./i18n"
 import { Check, Copy } from "lucide-react"
 import { useEffect, useState } from "react"
 
 export function CopyButton({
   text,
-  label = "Copy code",
+  label,
   showText = false,
 }: {
   text: string
   label?: string
   showText?: boolean
 }) {
+  const { t, text: localize } = useLocale()
+  const localizedLabel = label ? localize(label) : t("Copy code")
   const [status, setStatus] = useState("")
-  const manualCopy = "Select and copy manually"
   useEffect(() => {
     if (!status) return
     const timer = setTimeout(() => setStatus(""), 2200)
@@ -19,25 +21,26 @@ export function CopyButton({
   }, [status])
   return (
     <button
+      data-copy-error={status === "Select and copy manually" || undefined}
       className={showText ? "site-btn copy copy-sentence" : "site-btn copy"}
-      aria-label={showText ? `${label} ${text}` : undefined}
-      title={showText ? status || label : undefined}
+      aria-label={showText ? `${localizedLabel} ${text}` : undefined}
+      title={showText ? (status ? localize(status) : localizedLabel) : undefined}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text)
           setStatus("Copied")
         } catch {
-          setStatus(manualCopy)
+          setStatus("Select and copy manually")
         }
       }}
     >
       {status === "Copied" ? <Check size={15} /> : <Copy size={15} />}
       {showText && <span className="copy-value">{text}</span>}
       <span
-        className={showText && status !== manualCopy ? "limo-visually-hidden" : undefined}
+        className={showText && status !== "Select and copy manually" ? "limo-visually-hidden" : undefined}
         aria-live="polite"
       >
-        {showText ? status : status || label}
+        {showText ? localize(status) : status ? localize(status) : localizedLabel}
       </span>
     </button>
   )
@@ -49,24 +52,30 @@ export function CodeBlock({ text, label }: { text: string; label: string }) {
         {label}
         <CopyButton text={text} />
       </div>
-      <pre tabIndex={0}>
-        <code>
-          {text
-            .trim()
-            .split(
-              /("[^"\n]*"|'[^'\n]*'|\b(?:import|from|export|return|const|function|default|type|if|true|false)\b|\/\/[^\n]*)/g,
-            )
-            .map((word, i) =>
-              i % 2 ? (
-                <span key={i} data-token={/["']/.test(word) ? "string" : "keyword"}>
-                  {word}
-                </span>
-              ) : (
-                word
-              ),
-            )}
-        </code>
+      <pre lang="en" tabIndex={0}>
+        <CodeText text={text} />
       </pre>
     </div>
+  )
+}
+
+export function CodeText({ text }: { text: string }) {
+  return (
+    <code>
+      {text
+        .trim()
+        .split(
+          /("[^"\n]*"|'[^'\n]*'|\b(?:import|from|export|return|const|function|default|type|if|true|false)\b|\/\/[^\n]*)/g,
+        )
+        .map((word, i) =>
+          i % 2 ? (
+            <span key={i} data-token={/["']/.test(word) ? "string" : "keyword"}>
+              {word}
+            </span>
+          ) : (
+            word
+          ),
+        )}
+    </code>
   )
 }

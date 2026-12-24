@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, it, vi } from "vitest"
+import { LimoLocaleProvider, type LimoLocale } from "../src/locale"
 import {
   APIKeyManager,
   AuditLog,
@@ -311,5 +312,125 @@ it("requires an MCP name and a valid endpoint and does not submit inactive comma
     name: "Documents",
     transport: "streamable-http",
     url: "https://example.test/mcp",
+  })
+})
+
+it("preserves category IDs and bilingual search input across directory and audit locale changes", async () => {
+  const user = userEvent.setup()
+  const open = vi.fn()
+  function View({ locale }: { locale: LimoLocale }) {
+    const zh = locale === "zh-CN"
+    return (
+      <LimoLocaleProvider locale={locale}>
+        <IntegrationDirectory
+          label="Directory"
+          integrations={[
+            {
+              id: "calendar",
+              name: zh ? "团队日历" : "Calendar",
+              description: "Raw description",
+              category: "schedule",
+              categoryLabel: zh ? "日程" : "Scheduling",
+              searchAliases: ["Calendar", "团队日历", "Scheduling", "日程"],
+            },
+            {
+              id: "issues",
+              name: "Issues",
+              description: "Raw description",
+              category: "planning",
+              categoryLabel: zh ? "计划" : "Planning",
+            },
+          ]}
+          onOpen={open}
+        />
+        <AuditLog
+          label="Audit"
+          events={[
+            {
+              id: "1",
+              action: zh ? "事件更新" : "Event updated",
+              actor: "Avery",
+              timestamp: "09:00",
+              category: "schedule",
+              categoryLabel: zh ? "日程" : "Scheduling",
+              searchAliases: ["Event updated", "事件更新", "Scheduling", "日程"],
+            },
+            {
+              id: "2",
+              action: "Raw action",
+              actor: "Avery",
+              timestamp: "09:01",
+              category: "planning",
+              categoryLabel: zh ? "计划" : "Planning",
+            },
+          ]}
+        />
+      </LimoLocaleProvider>
+    )
+  }
+  const { rerender } = render(<View locale="en" />)
+  const directory = screen.getByRole("region", { name: "Directory" })
+  const audit = screen.getByRole("region", { name: "Audit" })
+  await user.selectOptions(within(directory).getByRole("combobox", { name: "Category" }), "schedule")
+  await user.selectOptions(within(audit).getByRole("combobox", { name: "Category" }), "schedule")
+  await user.type(within(directory).getByRole("searchbox"), "Calendar")
+  await user.type(within(audit).getByRole("searchbox"), "Event updated")
+  rerender(<View locale="zh-CN" />)
+  expect(within(directory).getByRole("combobox", { name: "分类" })).toHaveValue("schedule")
+  expect(within(audit).getByRole("combobox", { name: "分类" })).toHaveValue("schedule")
+  expect(within(directory).getByRole("searchbox")).toHaveValue("Calendar")
+  expect(within(audit).getByRole("searchbox")).toHaveValue("Event updated")
+  expect(within(directory).getByRole("option", { name: "日程" })).toBeInTheDocument()
+  expect(within(audit).getByText("事件更新")).toBeVisible()
+  expect(within(audit).queryByText("Raw action")).not.toBeInTheDocument()
+  await user.click(within(directory).getByRole("button", { name: "设置 团队日历" }))
+  expect(open).toHaveBeenCalledWith("calendar")
+  await user.clear(within(directory).getByRole("searchbox"))
+  await user.type(within(directory).getByRole("searchbox"), "团队日历")
+  rerender(<View locale="en" />)
+  expect(within(directory).getByRole("button", { name: "Set up Calendar" })).toBeVisible()
+})
+
+it("updates credential and editor error text after a locale switch without altering identifiers or inputs", async () => {
+  const user = userEvent.setup()
+  const create = vi.fn(async () => {})
+  const save = vi.fn(async () => {})
+  function View({ locale }: { locale: LimoLocale }) {
+    return (
+      <LimoLocaleProvider locale={locale}>
+        <APIKeyManager
+          label="Keys"
+          keys={[{ id: "key1", name: "Raw name", prefix: "metadata-only", status: "active" }]}
+          onCreate={create}
+        />
+        <WebhookEditor events={[{ id: "issue.updated", label: "Raw event" }]} onSave={save} />
+      </LimoLocaleProvider>
+    )
+  }
+  const { rerender } = render(<View locale="en" />)
+  expect(screen.getByText("metada••••")).toBeVisible()
+  await user.type(screen.getByRole("textbox", { name: "Key name" }), "my runner")
+  await user.type(screen.getByRole("textbox", { name: "Name" }), "raw hook")
+  await user.type(screen.getByRole("textbox", { name: "Endpoint URL" }), "http://example.test")
+  await user.click(screen.getByRole("button", { name: "Save webhook" }))
+  expect(screen.getByRole("alert")).toHaveTextContent("Enter a valid HTTPS URL.")
+  rerender(<View locale="zh-CN" />)
+  expect(screen.getByRole("textbox", { name: "密钥名称" })).toHaveValue("my runner")
+  expect(screen.getByRole("textbox", { name: "名称" })).toHaveValue("raw hook")
+  expect(screen.getByRole("alert")).toHaveTextContent("请输入有效的 HTTPS URL。")
+  expect(screen.getByText("Raw name")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "创建密钥" }))
+  expect(create).toHaveBeenCalledWith("my runner")
+  expect(await screen.findByText("密钥已创建。")).toBeVisible()
+  const endpoint = screen.getByRole("textbox", { name: "端点 URL" })
+  await user.clear(endpoint)
+  await user.type(endpoint, "https://example.test/hook")
+  await user.click(screen.getByRole("checkbox", { name: "Raw event" }))
+  await user.click(screen.getByRole("button", { name: "保存 Webhook" }))
+  expect(save).toHaveBeenCalledWith({
+    name: "raw hook",
+    url: "https://example.test/hook",
+    events: ["issue.updated"],
+    enabled: true,
   })
 })

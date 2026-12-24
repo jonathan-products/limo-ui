@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import type { Field as BaseField } from "@base-ui/react/field"
 import {
   forwardRef,
@@ -13,6 +15,26 @@ import {
 } from "react"
 import { Field, Input, type InputProps } from "../controls/fields.js"
 import { useFormReset } from "./form-reset.js"
+
+const en = {
+  instruction: "Enter whole minutes.",
+  min: "min",
+  equivalent: "Equivalent",
+  equivalentLabel: "Duration equivalent",
+  minutes: (value: number) => (value === 1 ? "1 minute" : value + " minutes"),
+  hours: (value: number) => (value === 1 ? "1 hour" : value + " hours"),
+}
+const copy = {
+  en,
+  "zh-CN": {
+    instruction: "请输入整数分钟。",
+    min: "分钟",
+    equivalent: "等效时长",
+    equivalentLabel: "时长换算",
+    minutes: (value: number) => value + " 分钟",
+    hours: (value: number) => value + " 小时",
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect
 
@@ -41,13 +63,13 @@ function wholeMinutes(value: number | null | undefined) {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null
 }
 
-function durationEquivalent(minutes: number | null) {
+function durationEquivalent(minutes: number | null, words: typeof en) {
   if (minutes === null) return "—"
   const hours = Math.floor(minutes / 60)
   const remaining = minutes % 60
-  const minuteText = remaining === 1 ? "1 minute" : remaining + " minutes"
+  const minuteText = words.minutes(remaining)
   if (!hours) return minuteText
-  const hourText = hours === 1 ? "1 hour" : hours + " hours"
+  const hourText = words.hours(hours)
   return remaining ? hourText + " " + minuteText : hourText
 }
 
@@ -69,6 +91,8 @@ export const DurationField = forwardRef<HTMLInputElement, DurationFieldProps>(fu
   },
   ref,
 ) {
+  const { locale } = useLimoLocale()
+  const words = copy[locale]
   const input = useRef<HTMLInputElement>(null)
   const field = useRef<BaseField.Root.Actions>(null)
   const controlled = value !== undefined
@@ -92,7 +116,12 @@ export const DurationField = forwardRef<HTMLInputElement, DurationFieldProps>(fu
   return (
     <Field
       label={label}
-      description={<>Enter whole minutes.{description != null && <> {description}</>}</>}
+      description={
+        <>
+          {words.instruction}
+          {description != null && <> {description}</>}
+        </>
+      }
       error={error}
       actionsRef={field}
     >
@@ -126,13 +155,13 @@ export const DurationField = forwardRef<HTMLInputElement, DurationFieldProps>(fu
           }}
         />
         <span className="limo-duration-field-unit" aria-hidden="true">
-          min
+          {words.min}
         </span>
       </div>
       <div className="limo-duration-field-summary">
-        <span>Equivalent</span>
-        <output aria-label="Duration equivalent" aria-live="off">
-          {durationEquivalent(minutes)}
+        <span>{words.equivalent}</span>
+        <output aria-label={words.equivalentLabel} aria-live="off">
+          {durationEquivalent(minutes, words)}
         </output>
       </div>
     </Field>
