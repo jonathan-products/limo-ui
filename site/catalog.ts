@@ -426,6 +426,13 @@ export const originalCatalog = [
     "label, options, value, defaultValue, onValueChange, placeholder, disabled, messages, className",
   ),
   entry(
+    "ConfidenceGate",
+    "Confidence Gate",
+    "AI",
+    "Set a confidence cutoff and watch auto-run versus human review update across scored decisions.",
+    "decisions, threshold, defaultThreshold, step, onThresholdChange, onThresholdCommit, loading, error, onRetry, disabled, readOnly, presets, rejectAt, messages",
+  ),
+  entry(
     "Mentions",
     "Mentions",
     "Inputs",

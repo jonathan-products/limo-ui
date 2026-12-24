@@ -2,6 +2,10 @@
   "legacyEnglishExampleIds": [],
   "fullyLocalizedExamples": [
     {
+      "id": "ConfidenceGate",
+      "evidence": "e2e/confidence-gate.spec.ts checks English and Simplified Chinese controls, live split summary, preserved threshold and selected marker, extraction triage, and retry at 364px."
+    },
+    {
       "id": "PermissionRequest",
       "evidence": "e2e/permission-request.spec.ts exercises English keyboard grant and both themes, plus Simplified Chinese impact expansion, destructive grant, retry focus and revocation."
     }

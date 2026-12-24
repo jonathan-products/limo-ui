@@ -236,6 +236,8 @@ const zh = {
     "搜索层级结构并选择节点，同时保留其父级路径。",
   "Browse successive categories and confirm an option at the end of a path.":
     "逐级浏览分类，并在路径末尾确认选项。",
+  "Set a confidence cutoff and watch auto-run versus human review update across scored decisions.":
+    "设置置信度阈值，查看已评分判定在自动运行与人工复核之间的分布如何变化。",
   "Suggest handles at the caret and insert a mention without changing nearby text.":
     "在光标处推荐用户昵称，插入提及而不改变相邻文本。",
   "Track setup steps with completion totals and host-controlled task state.":
