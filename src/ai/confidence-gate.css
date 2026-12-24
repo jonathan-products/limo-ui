@@ -70,14 +70,20 @@
 }
 
 .limo-confidence-plot {
+  --limo-confidence-inset: var(--limo-space-2);
+  --limo-confidence-center: -50%;
   position: relative;
   isolation: isolate;
   min-block-size: calc(5.75rem + var(--limo-confidence-lanes, 1) * 0.7rem);
-  padding: var(--limo-space-3) var(--limo-space-2) 1.4rem;
+  padding: var(--limo-space-3) var(--limo-confidence-inset) 1.4rem;
   border: 1px solid var(--limo-border);
   border-radius: var(--limo-radius-lg);
   background: var(--limo-subtle);
   overflow: hidden;
+}
+
+.limo-confidence-plot:dir(rtl) {
+  --limo-confidence-center: 50%;
 }
 
 .limo-confidence-plot:focus-within {
@@ -87,7 +93,7 @@
 
 .limo-confidence-bands {
   position: absolute;
-  inset: 0 0 1.4rem;
+  inset: 0 var(--limo-confidence-inset) 1.4rem;
   display: flex;
   pointer-events: none;
 }
@@ -111,7 +117,7 @@
 
 .limo-confidence-histogram {
   position: absolute;
-  inset-inline: var(--limo-space-2);
+  inset-inline: var(--limo-confidence-inset);
   inset-block: var(--limo-space-3) 1.7rem;
   display: flex;
   align-items: end;
@@ -142,7 +148,7 @@
   border: 1px solid color-mix(in srgb, var(--limo-fg) 18%, transparent);
   border-radius: 3px;
   background: var(--limo-accent);
-  transform: translateX(-50%);
+  transform: translateX(var(--limo-confidence-center));
   pointer-events: auto;
   cursor: pointer;
   transition:
@@ -173,10 +179,13 @@
   position: absolute;
   z-index: 1;
   inset-block: 0 1.4rem;
-  inset-inline-start: calc(var(--limo-confidence-threshold, 0.75) * 100%);
+  inset-inline-start: calc(
+    var(--limo-confidence-inset) +
+    (100% - 2 * var(--limo-confidence-inset)) * var(--limo-confidence-threshold, 0.75)
+  );
   inline-size: 2px;
   background: var(--limo-fg);
-  transform: translateX(-50%);
+  transform: translateX(var(--limo-confidence-center));
   pointer-events: none;
   transition: inset-inline-start var(--limo-fast) var(--limo-ease);
 }
@@ -192,7 +201,7 @@
   border-radius: 50%;
   background: var(--limo-fg);
   box-shadow: var(--limo-shadow-sm);
-  transform: translateX(-50%);
+  transform: translateX(var(--limo-confidence-center));
 }
 
 .limo-confidence-range {
@@ -216,7 +225,7 @@
 
 .limo-confidence-scale {
   position: absolute;
-  inset-inline: var(--limo-space-2);
+  inset-inline: var(--limo-confidence-inset);
   inset-block-end: 0.3rem;
   display: flex;
   justify-content: space-between;

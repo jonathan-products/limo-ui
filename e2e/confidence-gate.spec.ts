@@ -71,3 +71,36 @@ test("keeps calibration and focused marker details across English and Chinese", 
   await expect(gate.getByRole("alert")).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(364)
 })
+
+test("plots markers and the auto-run boundary on the same scale", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/?lang=en#/components/ConfidenceGate")
+  const gate = page.locator(".limo-confidence-gate")
+  await gate.getByRole("button", { name: "Strict" }).click()
+  const marker = gate.getByRole("button", { name: /Track shipment/ })
+  await expect(marker).toHaveAttribute("data-zone", "auto")
+
+  for (const width of [224, 320, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const direction of ["ltr", "rtl"] as const) {
+      await gate.evaluate((element, value) => element.setAttribute("dir", value), direction)
+      const position = await gate.evaluate((element, value) => {
+        function box(selector: string) {
+          return element.querySelector(selector)!.getBoundingClientRect()
+        }
+
+        const mark = box('button[aria-label^="Track shipment,"]')
+        const handle = box(".limo-confidence-handle")
+        const auto = box('.limo-confidence-bands [data-zone="auto"]')
+        return {
+          marker: mark.x + mark.width / 2,
+          handle: handle.x + handle.width / 2,
+          auto: value === "ltr" ? auto.left : auto.right,
+        }
+      }, direction)
+      expect(Math.abs(position.handle - position.auto)).toBeLessThanOrEqual(1)
+      const insideAuto = direction === "ltr" ? position.marker - position.handle : position.handle - position.marker
+      expect(insideAuto).toBeGreaterThan(0)
+    }
+  }
+})
