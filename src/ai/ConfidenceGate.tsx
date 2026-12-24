@@ -157,15 +157,19 @@ export function ConfidenceGate({
   const [selectedId, setSelectedId] = useState<string>()
   const [focusedId, setFocusedId] = useState<string>()
   const [live, setLive] = useState("")
+  // A 10% gap keeps touch markers separated in 224px previews until layout is measurable.
+  const [markerClearance, setMarkerClearance] = useState(0.1)
+  const markerTrack = useRef<HTMLDivElement>(null)
   const draftDirty = useRef(false)
   const dragging = useRef(false)
   const latest = useRef(current)
   latest.current = current
 
   const prepared = useMemo(
-    () => prepareDecisions(decisions, current, rejectCutoff),
-    [decisions, current, rejectCutoff],
+    () => prepareDecisions(decisions, current, rejectCutoff, markerClearance),
+    [decisions, current, rejectCutoff, markerClearance],
   )
+  const firstMarkerId = prepared[0]?.id
   const summary = useMemo(() => summarizeDecisions(prepared), [prepared])
   const bins = useMemo(() => histogramBins(prepared), [prepared])
   const focused = prepared.find((decision) => decision.id === focusedId)
@@ -186,6 +190,32 @@ export function ConfidenceGate({
       ? `，${rejectZone} ${rejectedCount} 项`
       : `, ${rejectedCount} ${rejectedLabel ?? copy.rejected.toLowerCase()}`
   const summaryText = (locale === "zh-CN" ? chineseSummary : englishSummary) + rejection
+
+  useEffect(() => {
+    const track = markerTrack.current
+    const marker = track?.querySelector(".limo-confidence-marker")
+    const view = track?.ownerDocument.defaultView
+    if (!track || !marker || !view) return
+
+    const measure = () => {
+      const trackWidth = track.getBoundingClientRect().width
+      const markerWidth = marker.getBoundingClientRect().width
+      if (trackWidth > 0 && markerWidth > 0) {
+        setMarkerClearance((markerWidth + 1) / trackWidth)
+      }
+    }
+
+    measure()
+    const Observer = view.ResizeObserver
+    if (!Observer) {
+      view.addEventListener("resize", measure)
+      return () => view.removeEventListener("resize", measure)
+    }
+    const observer = new Observer(measure)
+    observer.observe(track)
+    observer.observe(marker, { box: "border-box" })
+    return () => observer.disconnect()
+  }, [firstMarkerId, loading])
 
   useEffect(() => {
     draftDirty.current = false
@@ -344,10 +374,9 @@ export function ConfidenceGate({
                 }}
                 onBlur={commitDraft}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault()
-                    commitDraft()
-                  }
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return
+                  event.preventDefault()
+                  commitDraft()
                 }}
               />
             </label>
@@ -392,7 +421,7 @@ export function ConfidenceGate({
                 ))}
               </div>
             )}
-            <div className="limo-confidence-markers">
+            <div className="limo-confidence-markers" ref={markerTrack}>
               {prepared.map((decision) => (
                 <button
                   key={decision.id}

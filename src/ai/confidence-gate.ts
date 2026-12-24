@@ -184,6 +184,7 @@ export function prepareDecisions(
   decisions: readonly ConfidenceDecision[],
   threshold: number,
   rejectAt?: number,
+  markerClearance = 0.034,
 ): PreparedDecision[] {
   const prepared = decisions.flatMap((decision) => {
     if (!decision.id) return []
@@ -203,12 +204,13 @@ export function prepareDecisions(
     return a.score - b.score || a.id.localeCompare(b.id)
   })
   const lanes: number[] = []
+  const minimumGap = Math.max(0.034, markerClearance)
   let oldest = 0
   let nextLane = 0
   for (const index of order) {
     const prior = order[oldest]
     // A lane is reusable once its previous marker lies clear of the current score.
-    if (prepared[index].score - prepared[prior].score >= 0.034) {
+    if (prepared[index].score - prepared[prior].score >= minimumGap) {
       lanes[index] = lanes[prior]
       oldest += 1
     } else {

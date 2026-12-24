@@ -68,6 +68,17 @@ describe("ConfidenceGate helpers", () => {
     expect(prepared.at(-1)?.lane).toBe(0)
   })
 
+  it("splits near scores when their measured marker clearance exceeds the score separation", () => {
+    const near = [
+      { id: "before", label: "Before", score: 0.5 },
+      { id: "after", label: "After", score: 0.535 },
+    ]
+    const narrow = prepareDecisions(near, 0.75, undefined, 18.6 / 206)
+    expect(narrow.map(({ lane }) => lane)).toEqual([0, 1])
+    const wide = prepareDecisions(near, 0.75, undefined, 18.6 / 622)
+    expect(wide.map(({ lane }) => lane)).toEqual([0, 0])
+  })
+
   it("routes scores below rejectAt into the rejected band", () => {
     const prepared = prepareDecisions(decisions, 0.75, 0.4)
     expect(prepared.find((item) => item.id === "d")?.zone).toBe("rejected")
@@ -264,6 +275,24 @@ describe("ConfidenceGate", () => {
     expect(onThresholdCommit.mock.calls).toEqual([[0.85], [0.65]])
     expect(onThresholdChange.mock.calls).toEqual([[0.85], [0.65]])
     expect(numeric).toHaveValue("0.75")
+  })
+
+  it("does not commit a partial numeric input when Enter confirms composition", () => {
+    const onThresholdCommit = vi.fn()
+    render(<ConfidenceGate decisions={decisions} onThresholdCommit={onThresholdCommit} />)
+    const numeric = screen.getByRole("textbox", { name: "Threshold value" })
+    fireEvent.compositionStart(numeric)
+    fireEvent.change(numeric, { target: { value: "0.8" } })
+    fireEvent.keyDown(numeric, { key: "Enter", isComposing: true })
+    expect(onThresholdCommit).not.toHaveBeenCalled()
+    expect(numeric).toHaveValue("0.8")
+    expect(slider()).toHaveValue("0.75")
+    fireEvent.keyDown(numeric, { key: "Enter", keyCode: 229 })
+    expect(onThresholdCommit).not.toHaveBeenCalled()
+    fireEvent.compositionEnd(numeric)
+    fireEvent.change(numeric, { target: { value: "0.85" } })
+    fireEvent.keyDown(numeric, { key: "Enter", isComposing: false })
+    expect(onThresholdCommit.mock.calls).toEqual([[0.85]])
   })
 
   it("applies presets, numeric steppers and out-of-range fallbacks", async () => {
