@@ -65,7 +65,7 @@ test("keeps calibration and focused marker details across English and Chinese", 
   await page.getByRole("radio", { name: "字段提取" }).click()
   await expect(gate.getByRole("heading", { name: "字段提取分流" })).toBeVisible()
   await expect(gate.locator("dt").filter({ hasText: /^拒绝$/ })).toBeVisible()
-  await page.getByRole("button", { name: "错误" }).click()
+  await page.getByRole("button", { name: "错误", exact: true }).click()
   await expect(gate.getByRole("alert")).toContainText("无法刷新最新判定。")
   await gate.getByRole("button", { name: "重试" }).click()
   await expect(gate.getByRole("alert")).toHaveCount(0)
