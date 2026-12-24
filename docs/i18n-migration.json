@@ -2,6 +2,10 @@
   "legacyEnglishExampleIds": [],
   "fullyLocalizedExamples": [
     {
+      "id": "PermissionRequest",
+      "evidence": "e2e/permission-request.spec.ts exercises English keyboard grant and both themes, plus Simplified Chinese impact expansion, destructive grant, retry focus and revocation."
+    },
+    {
       "id": "SourceMap",
       "evidence": "e2e/source-map.spec.ts and tests/source-map.test.tsx cover English and Simplified Chinese labels, locale changes during editing, and unchanged literal spans and drafts."
     }
