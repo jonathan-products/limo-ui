@@ -104,3 +104,53 @@ test("changes interface language during an edit without changing the literal sou
   await expect(crm.getByText("从 CRM 查询", { exact: true })).toBeVisible()
   await expect(crm.getByText("来源中未找到", { exact: true })).toHaveCount(0)
 })
+
+test("corrects a field without submitting a surrounding form and restores focus on revert", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/?lang=en#/components/SourceMap")
+
+  const map = page.getByRole("region", { name: "Invoice extraction" })
+  await expect(map).toBeVisible()
+  // The gallery demo also works when mounted inside a consumer's native form.
+  await page.locator("#root").evaluate((app) => {
+    const host = document.createElement("form")
+    host.dataset.submissions = "0"
+    host.setAttribute("aria-label", "Host invoice review")
+    host.addEventListener("submit", (event) => {
+      event.preventDefault()
+      host.dataset.submissions = String(Number(host.dataset.submissions) + 1)
+    })
+    const submit = document.createElement("button")
+    submit.type = "submit"
+    submit.textContent = "Submit host invoice review"
+    app.before(host)
+    host.append(app, submit)
+  })
+  const host = page.getByRole("form", { name: "Host invoice review" })
+  const row = map.locator(".limo-source-map-field").filter({ hasText: "Total due" })
+  const select = row.getByRole("button", { name: /^Total due/ })
+  await row.getByRole("button", { name: "Edit" }).click()
+  const input = row.getByRole("textbox", { name: "Correct Total due" })
+  await input.fill("$5,900.00")
+  await input.press("Enter")
+  await expect(row.locator("ins")).toContainText("$5,900.00")
+  await expect(host).toHaveAttribute("data-submissions", "0")
+  await expect(select).toBeFocused()
+
+  await row.getByRole("button", { name: "Revert" }).focus()
+  await page.keyboard.press("Enter")
+  await expect(row.locator("ins")).toHaveCount(0)
+  await expect(select).toBeFocused()
+
+  await row.getByRole("button", { name: "Edit" }).click()
+  await input.fill("$5,800.00")
+  await input.dispatchEvent("keydown", { key: "Enter", isComposing: true })
+  await input.dispatchEvent("keydown", { key: "Escape", isComposing: true })
+  await expect(input).toHaveValue("$5,800.00")
+  await expect(input).toBeFocused()
+  await row.getByRole("button", { name: "Save" }).click()
+  await expect(row.locator("ins")).toContainText("$5,800.00")
+  await expect(host).toHaveAttribute("data-submissions", "0")
+  await host.getByRole("button", { name: "Submit host invoice review" }).click()
+  await expect(host).toHaveAttribute("data-submissions", "1")
+})

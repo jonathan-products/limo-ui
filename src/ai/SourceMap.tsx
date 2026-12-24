@@ -101,6 +101,7 @@ export function normalizeSpans(fields: readonly SourceMapField[], sourceLength: 
   for (const field of fields) {
     if (field.provenance ? field.provenance !== "source" : field.lookupSource) continue
     for (const span of field.spans ?? []) {
+      if (!Number.isFinite(span.start) || !Number.isFinite(span.end)) continue
       const start = Math.max(0, Math.min(sourceLength, Math.floor(span.start)))
       const end = Math.max(0, Math.min(sourceLength, Math.floor(span.end)))
       if (end > start) spans.push({ start, end, fieldId: field.id })
@@ -161,8 +162,8 @@ function fieldHasSpans(field: SourceMapField, spans: readonly NormalizedSpan[]) 
 }
 
 function provenanceOf(field: SourceMapField, spans: readonly NormalizedSpan[]): SourceMapProvenance {
-  if (field.provenance) return field.provenance
-  if (field.lookupSource) return "lookup"
+  const provenance = field.provenance ?? (field.lookupSource ? "lookup" : "source")
+  if (provenance !== "source") return provenance
   return fieldHasSpans(field, spans) ? "source" : "not_in_input"
 }
 
@@ -503,26 +504,24 @@ export function SourceMap(props: SourceMapProps) {
                         </span>
                       </button>
                       {editing ? (
-                        <form
-                          className="limo-source-map-edit"
-                          onSubmit={(event) => {
-                            event.preventDefault()
-                            saveEdit(field.id)
-                          }}
-                        >
+                        <div className="limo-source-map-edit">
                           <Input
                             ref={editInput}
                             aria-label={copy.correct(field.label)}
                             value={draft}
                             onChange={(event) => setDraft(event.currentTarget.value)}
                             onKeyDown={(event) => {
-                              if (event.key === "Escape") {
+                              if (event.nativeEvent.isComposing || event.keyCode === 229) return
+                              if (event.key === "Enter") {
+                                event.preventDefault()
+                                saveEdit(field.id)
+                              } else if (event.key === "Escape") {
                                 event.preventDefault()
                                 cancelEdit(field.id)
                               }
                             }}
                           />
-                          <Button size="sm" type="submit">
+                          <Button size="sm" type="button" onClick={() => saveEdit(field.id)}>
                             {copy.save}
                           </Button>
                           <Button
@@ -533,7 +532,7 @@ export function SourceMap(props: SourceMapProps) {
                           >
                             {copy.cancel}
                           </Button>
-                        </form>
+                        </div>
                       ) : (
                         <div className="limo-source-map-actions">
                           {onVerify && (
@@ -562,7 +561,17 @@ export function SourceMap(props: SourceMapProps) {
                             </Button>
                           )}
                           {corrected && onRevertField && (
-                            <Button size="sm" variant="ghost" onClick={() => onRevertField(field.id)}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={(event) => {
+                                const button = event.currentTarget
+                                if (button === button.ownerDocument.activeElement) {
+                                  fieldButtons.current.get(field.id)?.focus()
+                                }
+                                onRevertField(field.id)
+                              }}
+                            >
                               {copy.revert}
                             </Button>
                           )}

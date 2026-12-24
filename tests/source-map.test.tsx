@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import type { FormEvent } from "react"
 import { hydrateRoot, type Root } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 import { LimoLocaleProvider } from "../src/locale"
@@ -110,6 +111,38 @@ it("keeps missing and lookup values out of source highlights even if stale spans
   await user.click(fieldOption(/^Lookup/))
   expect(screen.getByText("From CRM")).toBeInTheDocument()
   expect(mark).not.toHaveAttribute("data-selected")
+  expect(within(sourcePane).queryByRole("status")).toBeNull()
+})
+
+it("marks explicitly source-backed fields missing when no usable range links them", async () => {
+  const user = userEvent.setup()
+  const displayFields: SourceMapField[] = [
+    { id: "empty", label: "Empty range", value: "Invoice", provenance: "source", spans: [] },
+    { id: "outside", label: "Outside range", value: "Invoice", provenance: "source", spans: [{ start: 12, end: 18 }] },
+    { id: "unbounded", label: "Unbounded range", value: "Invoice", provenance: "source", spans: [{ start: -Infinity, end: Infinity }] },
+    { id: "actually-linked", label: "Linked", value: "Invoice", provenance: "source", spans: [{ start: 0, end: 7 }] },
+    { id: "overlap", label: "Overlap", value: "In", spans: [{ start: 0, end: 2 }] },
+    { id: "lookup", label: "Exhibit", value: "Missing", provenance: "lookup" },
+  ]
+  render(<SourceMap fields={displayFields} sourceText="Invoice" />)
+  const linked = fieldOption(/^Linked/)
+  await user.click(linked)
+  const sourcePane = screen.getByRole("region", { name: "Source document" })
+  const selected = () => within(sourcePane).getAllByRole("button").filter((mark) =>
+    mark.getAttribute("data-selected") === "true",
+  )
+  expect(selected().map((mark) => mark.textContent).join("")).toBe("Invoice")
+  expect(selected()[0]).toHaveAccessibleName("Source span for Linked, Overlap: In")
+
+  for (const name of [/^Empty range/, /^Outside range/, /^Unbounded range/]) {
+    const field = fieldOption(name)
+    await user.click(field)
+    expect(within(field).getByText("Not in input")).toBeVisible()
+    expect(within(sourcePane).getByRole("status")).toHaveTextContent("has no source span")
+    expect(selected()).toHaveLength(0)
+  }
+  await user.click(fieldOption(/^Exhibit/))
+  expect(screen.getByText("Looked up")).toBeVisible()
   expect(within(sourcePane).queryByRole("status")).toBeNull()
 })
 
@@ -310,6 +343,72 @@ it("records a correction, restores it on revert, and cancels an edit with Escape
   await user.click(within(total).getByRole("button", { name: "Edit" }))
   await user.keyboard("{Escape}")
   expect(screen.queryByRole("textbox", { name: "Correct Total due" })).toBeNull()
+  expect(fieldOption(/^Total due/)).toHaveFocus()
+})
+
+it("keeps correction submission inside a host form", async () => {
+  const user = userEvent.setup()
+  const onCorrectField = vi.fn()
+  const onHostSubmit = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault())
+  render(
+    <form aria-label="Invoice review" onSubmit={onHostSubmit}>
+      <SourceMap sourceText={source} fields={fields} onCorrectField={onCorrectField} />
+      <button type="submit">Submit review</button>
+    </form>,
+  )
+
+  const total = fieldOption(/^Total due/)
+  const row = total.closest(".limo-source-map-field") as HTMLElement
+  await user.click(within(row).getByRole("button", { name: "Edit" }))
+  const input = screen.getByRole("textbox", { name: "Correct Total due" })
+  await user.clear(input)
+  await user.type(input, "¥120")
+  await user.keyboard("{Enter}")
+  expect(onCorrectField).toHaveBeenCalledExactlyOnceWith("total", "¥120")
+  expect(onHostSubmit).not.toHaveBeenCalled()
+  expect(total).toHaveFocus()
+
+  await user.click(within(row).getByRole("button", { name: "Edit" }))
+  await user.click(within(row).getByRole("button", { name: "Save" }))
+  expect(onCorrectField).toHaveBeenCalledTimes(2)
+  expect(onHostSubmit).not.toHaveBeenCalled()
+  await user.click(screen.getByRole("button", { name: "Submit review" }))
+  expect(onHostSubmit).toHaveBeenCalledOnce()
+})
+
+it("leaves Enter and Escape to the input method during composition", async () => {
+  const user = userEvent.setup()
+  const onCorrectField = vi.fn()
+  render(<SourceMap sourceText={source} fields={fields} onCorrectField={onCorrectField} />)
+  const row = fieldOption(/^Total due/).closest(".limo-source-map-field") as HTMLElement
+  await user.click(within(row).getByRole("button", { name: "Edit" }))
+  const input = screen.getByRole("textbox", { name: "Correct Total due" })
+  await user.clear(input)
+  await user.type(input, "¥120")
+  fireEvent.keyDown(input, { key: "Enter", isComposing: true })
+  fireEvent.keyDown(input, { key: "Escape", isComposing: true })
+  expect(input).toHaveFocus()
+  expect(input).toHaveValue("¥120")
+  expect(onCorrectField).not.toHaveBeenCalled()
+  await user.keyboard("{Escape}")
+  expect(input).not.toBeInTheDocument()
+  expect(fieldOption(/^Total due/)).toHaveFocus()
+})
+
+it("keeps focus on the field when Revert removes the focused action", async () => {
+  const user = userEvent.setup()
+  const onRevertField = vi.fn()
+  const corrected = fields.map((field) =>
+    field.id === "total" ? { ...field, correctedValue: "¥120" } : field,
+  )
+  const view = <SourceMap sourceText={source} fields={fields} onRevertField={onRevertField} />
+  const { rerender } = render(<SourceMap sourceText={source} fields={corrected} onRevertField={onRevertField} />)
+  const revert = screen.getByRole("button", { name: "Revert" })
+  act(() => revert.focus())
+  await user.keyboard("{Enter}")
+  expect(onRevertField).toHaveBeenCalledExactlyOnceWith("total")
+  rerender(view)
+  expect(revert).not.toBeInTheDocument()
   expect(fieldOption(/^Total due/)).toHaveFocus()
 })
 
