@@ -1,3 +1,4 @@
+import { issueText, useLinearLocale } from "./locale"
 import { Avatar, AssigneePicker, Button, Dialog, Field, Input, Select, Textarea } from "@limo-ui/react"
 import { Circle, CircleCheck, CircleDot, CircleDashed, UserRound } from "lucide-react"
 import { useRef, useState, type RefObject } from "react"
@@ -21,21 +22,23 @@ const marks = {
   Done: CircleCheck,
 }
 export function StatusMark({ status }: { status: Issue["status"] }) {
+  const { text } = useLinearLocale()
   const Mark = marks[status]
   return (
-    <span role="img" aria-label={status} title={status} data-status={status}>
+    <span role="img" aria-label={text(status)} title={text(status)} data-status={status}>
       <Mark aria-hidden size={15} />
     </span>
   )
 }
 
 export function PriorityMark({ priority }: { priority: Issue["priority"] }) {
+  const { locale, text } = useLinearLocale()
   return (
     <span
       className="relay-priority"
       role="img"
-      aria-label={priority + " priority"}
-      title={priority + " priority"}
+      aria-label={locale === "zh-CN" ? text(priority) + "优先级" : priority + " priority"}
+      title={locale === "zh-CN" ? text(priority) + "优先级" : priority + " priority"}
       data-priority={priority}
     >
       {priority === "Urgent" ? (
@@ -57,12 +60,13 @@ interface ChoiceProps<T extends string> {
   onChange: (choice: T) => void
 }
 export function Choice<T extends string>({ label, options, value, onChange }: ChoiceProps<T>) {
+  const { text } = useLinearLocale()
   return (
     <Select
       size="sm"
-      aria-label={label}
+      aria-label={text(label)}
       value={value}
-      options={options.map((value) => ({ value, label: value }))}
+      options={options.map((value) => ({ value, label: text(value) }))}
       onValueChange={(next) => {
         const choice = options.find((option) => option === next)
         if (choice) onChange(choice)
@@ -78,6 +82,7 @@ export function IssueFields({
   value: Properties
   onChange: (next: Properties) => void
 }) {
+  const { t } = useLinearLocale()
   const { status, priority, assignee } = value
   const person = owner(assignee)
   const fields = { status, priority, assignee }
@@ -85,7 +90,7 @@ export function IssueFields({
     <div className="relay-fields">
       <span>
         <StatusMark status={status} />
-        Status
+        {t("Status")}
       </span>
       <Choice
         label="Status"
@@ -95,7 +100,7 @@ export function IssueFields({
       />
       <span>
         <PriorityMark priority={priority} />
-        Priority
+        {t("Priority")}
       </span>
       <Choice
         label="Priority"
@@ -109,9 +114,11 @@ export function IssueFields({
         ) : (
           <UserRound size={15} />
         )}
-        Assignee
+        {t("Assignee")}
       </span>
       <AssigneePicker
+        label={t("Assignee")}
+        unassignedLabel={t("Unassigned")}
         people={people}
         value={assignee}
         onValueChange={(assignee) => onChange({ ...fields, assignee })}
@@ -129,15 +136,17 @@ interface CreateProps {
   returnTo: RefObject<HTMLElement | null>
 }
 export function CreateIssue({ initial, view, open, close, create, returnTo }: CreateProps) {
+  const { t } = useLinearLocale()
   const titleRef = useRef<HTMLInputElement>(null)
   return (
     <Dialog
       className="relay-dialog"
+      closeLabel={t("Close")}
       open={open}
       onOpenChange={(next) => {
         if (!next) close()
       }}
-      title="New issue"
+      title={t("New issue")}
       initialFocus={titleRef}
       finalFocus={returnTo}
     >
@@ -155,6 +164,7 @@ function IssueForm({
 }: Pick<CreateProps, "initial" | "view" | "create" | "close"> & {
   titleRef: RefObject<HTMLInputElement | null>
 }) {
+  const { t } = useLinearLocale()
   const [draft, setDraft] = useState<Draft>({
     title: "",
     description: "",
@@ -170,29 +180,29 @@ function IssueForm({
         if (title) create({ ...draft, title, description: draft.description.trim() })
       }}
     >
-      <Field label="Issue title">
+      <Field label={t("Issue title")}>
         <Input
           ref={titleRef}
           required
           maxLength={150}
-          placeholder="What needs to happen?"
+          placeholder={t("What needs to happen?")}
           value={draft.title}
           onValueChange={(title) => setDraft({ ...draft, title })}
         />
       </Field>
-      <Field label="Description">
+      <Field label={t("Description")}>
         <Textarea
           rows={3}
           maxLength={3000}
-          placeholder="Add context…"
+          placeholder={t("Add context…")}
           value={draft.description}
           onValueChange={(description) => setDraft({ ...draft, description })}
         />
       </Field>
       <div className="relay-fields">
-        <span>Project</span>
+        <span>{t("Project")}</span>
         <Choice
-          label="Project"
+          label={t("Project")}
           options={projects}
           value={draft.project}
           onChange={(project) => setDraft({ ...draft, project })}
@@ -201,10 +211,10 @@ function IssueForm({
       <IssueFields value={draft} onChange={(fields) => setDraft({ ...draft, ...fields })} />
       <footer>
         <Button variant="ghost" onClick={close}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button variant="accent" type="submit" disabled={!title}>
-          Create issue
+          {t("Create issue")}
         </Button>
       </footer>
     </form>
@@ -216,17 +226,23 @@ export function EditIssue({
   close,
   save,
 }: {
-  issue: Pick<Draft, "title" | "description">
+  issue: Pick<Issue, "title" | "description" | "seededTitle" | "seededDescription">
   close: () => void
   save: (next: Pick<Draft, "title" | "description">) => void
 }) {
-  const [title, setTitle] = useState(issue.title)
-  const [description, setDescription] = useState(issue.description)
+  const { t, locale } = useLinearLocale()
+  const [original] = useState(() => ({
+    title: issueText(locale, issue, "title"),
+    description: issueText(locale, issue, "description"),
+  }))
+  const [title, setTitle] = useState(original.title)
+  const [description, setDescription] = useState(original.description)
   const input = useRef<HTMLInputElement>(null)
   return (
     <Dialog
       className="relay-dialog"
-      title="Edit issue"
+      closeLabel={t("Close")}
+      title={t("Edit issue")}
       open
       initialFocus={input}
       onOpenChange={(open) => {
@@ -237,10 +253,15 @@ export function EditIssue({
         className="relay-form"
         onSubmit={(event) => {
           event.preventDefault()
-          if (title.trim()) save({ title: title.trim(), description: description.trim() })
+          if (title.trim())
+            save({
+              title: title.trim() === original.title ? issue.title : title.trim(),
+              description:
+                description.trim() === original.description ? issue.description : description.trim(),
+            })
         }}
       >
-        <Field label="Issue title">
+        <Field label={t("Issue title")}>
           <Input
             ref={input}
             value={title}
@@ -251,18 +272,18 @@ export function EditIssue({
         </Field>
         {!title.trim() && (
           <div className="relay-error" role="alert">
-            Enter an issue title
+            {t("Enter an issue title")}
           </div>
         )}
-        <Field label="Description">
+        <Field label={t("Description")}>
           <Textarea rows={5} value={description} maxLength={3000} onValueChange={setDescription} />
         </Field>
         <footer>
           <Button variant="ghost" onClick={close}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button type="submit" variant="accent" disabled={!title.trim()}>
-            Save changes
+            {t("Save changes")}
           </Button>
         </footer>
       </form>

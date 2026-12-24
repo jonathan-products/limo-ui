@@ -1,3 +1,4 @@
+import { useLocale } from "./i18n"
 import { AdaptiveHeight } from "../src/AdaptiveHeight"
 import { motion } from "motion/react"
 import { useState } from "react"
@@ -24,10 +25,11 @@ import ScaledPreview from "./ScaledPreview"
 export { Preview } from "./Preview"
 
 function Customize({ theme }: { theme: ThemeSettings }) {
+  const { t } = useLocale()
   return (
     <Drawer
-      title="Customize"
-      description="Changes apply across all previews."
+      title={t("Customize")}
+      description={t("Changes apply across all previews.")}
       trigger={
         <button className="site-btn customize">
           <SlidersHorizontal size={16} />
@@ -37,9 +39,9 @@ function Customize({ theme }: { theme: ThemeSettings }) {
     >
       <Editor theme={theme} />
       <div className="custom-actions">
-        <CopyButton text={theme.css} label="Copy CSS" />
+        <CopyButton text={theme.css} label={t("Copy CSS")} />
         <a href="#/tokens">
-          Design tokens <ArrowUpRight size={15} />
+          {t("Design tokens")} <ArrowUpRight size={15} />
         </a>
       </div>
     </Drawer>
@@ -47,12 +49,13 @@ function Customize({ theme }: { theme: ThemeSettings }) {
 }
 
 function CodeLink({ item }: { item: Entry }) {
+  const { t, locale } = useLocale()
   return (
     <a
       href={item.url + "/code"}
       className="micro"
-      aria-label={"View " + item.title + " code"}
-      title="View code"
+      aria-label={locale === "zh-CN" ? `查看 ${item.title} 的代码` : "View " + item.title + " code"}
+      title={t("View code")}
     >
       <CodeXml size={17} />
     </a>
@@ -89,6 +92,7 @@ export function useGallery() {
 type GalleryState = ReturnType<typeof useGallery>
 
 function ExampleCard({ item, g }: { item: Entry; g: GalleryState }) {
+  const { t, text, locale } = useLocale()
   const saved = g.saved.includes(item.id)
   return (
     <motion.article
@@ -101,8 +105,8 @@ function ExampleCard({ item, g }: { item: Entry; g: GalleryState }) {
           <div className="card-tools">
             <button
               className="micro"
-              title={saved ? "Remove bookmark" : "Bookmark"}
-              aria-label={"Bookmark " + item.title}
+              title={t(saved ? "Remove bookmark" : "Bookmark")}
+              aria-label={locale === "zh-CN" ? `收藏 ${item.title}` : "Bookmark " + item.title}
               aria-pressed={saved}
               onClick={() => g.bookmark(item.id)}
             >
@@ -113,9 +117,9 @@ function ExampleCard({ item, g }: { item: Entry; g: GalleryState }) {
           <ScaledPreview item={item} defer />
           <a
             href={item.url}
-            aria-label={"Expand " + item.title}
+            aria-label={locale === "zh-CN" ? `展开 ${item.title}` : "Expand " + item.title}
             className="micro expand"
-            title="Open preview"
+            title={t("Open preview")}
           >
             <Maximize2 size={15} />
           </a>
@@ -124,16 +128,16 @@ function ExampleCard({ item, g }: { item: Entry; g: GalleryState }) {
       <div className="caption">
         <div className="caption-text">
           <a href={item.url}>{item.title}</a>
-          {!g.list && <p>{item.description}</p>}
+          {!g.list && <p>{text(item.description)}</p>}
         </div>
-        {g.list && <small>{item.category}</small>}
+        {g.list && <small>{text(item.category)}</small>}
         {g.list && (
           <>
             <CodeLink item={item} />
             <button
               className="micro"
-              title={saved ? "Remove bookmark" : "Bookmark"}
-              aria-label={"Bookmark " + item.title}
+              title={t(saved ? "Remove bookmark" : "Bookmark")}
+              aria-label={locale === "zh-CN" ? `收藏 ${item.title}` : "Bookmark " + item.title}
               aria-pressed={saved}
               onClick={() => g.bookmark(item.id)}
             >
@@ -146,25 +150,28 @@ function ExampleCard({ item, g }: { item: Entry; g: GalleryState }) {
   )
 }
 export function Gallery({ theme, g }: { theme: ThemeSettings; g: GalleryState }) {
+  const { t, text } = useLocale()
   return (
     <main className="page gallery">
       <div className="intro">
         <div>
-          <p className="library-eyebrow">Library</p>
-          <h1>Components</h1>
-          <p className="subtitle">Open-source React components, from everyday controls to AI workflows.</p>
+          <p className="library-eyebrow">{t("Library")}</p>
+          <h1>{t("Components")}</h1>
+          <p className="subtitle">
+            {t("Open-source React components, from everyday controls to AI workflows.")}
+          </p>
         </div>
       </div>
       <div className="filters">
-        <nav aria-label="Filter components">
+        <nav aria-label={t("Filter components")}>
           {categories.map((name) => (
             <button
               className="site-btn filter"
-              key={name}
+              key={text(name)}
               aria-pressed={g.category === name}
               onClick={() => g.setCategory(name)}
             >
-              {name}
+              {text(name)}
               {name === "All" && <span>{catalog.length}</span>}
             </button>
           ))}
@@ -174,15 +181,15 @@ export function Gallery({ theme, g }: { theme: ThemeSettings; g: GalleryState })
           <button
             className="micro"
             aria-pressed={g.onlySaved}
-            aria-label="Show bookmarks"
-            title="Bookmarks"
+            aria-label={t("Show bookmarks")}
+            title={t("Bookmarks")}
             onClick={() => g.setOnlySaved(!g.onlySaved)}
           >
             <Bookmark fill={g.onlySaved ? "currentColor" : "none"} size={17} />
           </button>
           <div className="view-switch">
             <button
-              aria-label="Grid view"
+              aria-label={t("Grid view")}
               className="micro"
               aria-pressed={!g.list}
               onClick={() => g.setList(false)}
@@ -190,7 +197,7 @@ export function Gallery({ theme, g }: { theme: ThemeSettings; g: GalleryState })
               <Grid2x2 size={16} />
             </button>
             <button
-              aria-label="List view"
+              aria-label={t("List view")}
               className="micro"
               aria-pressed={g.list}
               onClick={() => g.setList(true)}
@@ -208,15 +215,15 @@ export function Gallery({ theme, g }: { theme: ThemeSettings; g: GalleryState })
       {!g.items.length && (
         <div className="empty">
           <Bookmark />
-          <h2>No bookmarks here yet</h2>
-          <p>Use the bookmark beside a component to save it here.</p>
+          <h2>{t("No bookmarks here yet")}</h2>
+          <p>{t("Use the bookmark beside a component to save it here.")}</p>
           <Button
             onClick={() => {
               g.setCategory("All")
               g.setOnlySaved(false)
             }}
           >
-            Browse all components
+            {t("Browse all components")}
           </Button>
         </div>
       )}
@@ -231,19 +238,20 @@ const detailTabs = [
 ]
 
 export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme: ThemeSettings }) {
+  const { t, text, locale } = useLocale()
   const [key, setKey] = useState(0)
   const preview = tab !== "code" && tab !== "prompt"
   const active = preview ? "" : "/" + tab
   return (
     <main className="page inner-page detail">
       <a href="#/components" className="back">
-        <ArrowLeft size={15} /> Components
+        <ArrowLeft size={15} /> {t("Components")}
       </a>
-      <p className="page-kicker">Component</p>
+      <p className="page-kicker">{t("Component")}</p>
       <h1>{item.title}</h1>
-      <p className="subtitle">{item.description}</p>
+      <p className="subtitle">{text(item.description)}</p>
       <div className="detail-controls">
-        <nav className="page-tabs" aria-label="Component views">
+        <nav className="page-tabs" aria-label={t("Component views")}>
           {detailTabs.map(({ route, label }) => (
             <a
               key={route}
@@ -251,7 +259,7 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
               className="site-btn filter"
               aria-current={route === active ? "page" : undefined}
             >
-              {label}
+              {text(label)}
             </a>
           ))}
         </nav>
@@ -259,8 +267,8 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
           <div className="preview-actions">
             <button
               className="micro"
-              title="Reset preview"
-              aria-label="Reset preview"
+              title={t("Reset preview")}
+              aria-label={t("Reset preview")}
               onClick={() => setKey((k) => k + 1)}
             >
               <RotateCcw size={16} />
@@ -272,22 +280,41 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
       <AdaptiveHeight>
         {tab === "code" ? (
           <section>
-            <h2>Code Example</h2>
+            <h2>{t("Code Example")}</h2>
             <CodeBlock label={item.id + ".tsx"} text={item.code} />
             <p className="example-note">
-              Load <code>@limo-ui/react/styles.css</code> once at your app’s entry point.
+              {locale === "zh-CN" ? (
+                <>
+                  在应用入口处加载一次 <code>@limo-ui/react/styles.css</code>。
+                </>
+              ) : (
+                <>
+                  Load <code>@limo-ui/react/styles.css</code> once at your app’s entry point.
+                </>
+              )}
               {item.code.includes('from "lucide-react"') && (
                 <>
                   {" "}
-                  This example also imports icons from <code>lucide-react</code>.
+                  {locale === "zh-CN" ? (
+                    <>
+                      此示例还从 <code>lucide-react</code> 导入图标。
+                    </>
+                  ) : (
+                    <>
+                      This example also imports icons from <code>lucide-react</code>.
+                    </>
+                  )}
                 </>
               )}
-              {item.code.includes("./photos/") && " Replace the demo image paths with your own assets."}
+              {item.code.includes("./photos/") &&
+                (locale === "zh-CN"
+                  ? " 请使用自己的资源替换示例图片路径。"
+                  : " Replace the demo image paths with your own assets.")}
             </p>
           </section>
         ) : tab === "prompt" ? (
           <section>
-            <h2>Prompt</h2>
+            <h2>{t("Prompt")}</h2>
             <PromptBlock text={componentPrompt(item)} />
           </section>
         ) : (
@@ -298,7 +325,7 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
       </AdaptiveHeight>
       <div className="api">
         <h2>
-          <Braces size={20} /> Props
+          <Braces size={20} /> {t("Props")}
         </h2>
         <div>
           {item.props.split(", ").map((p) => (
@@ -307,9 +334,18 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
         </div>
       </div>
       <p>
-        See the <a href="#/docs/installation">installation guide</a> for setup. Import{" "}
-        <code>{item.id === "Toast" ? "ToastProvider, useToast" : item.id}</code> from{" "}
-        <code>@limo-ui/react</code>.
+        {locale === "zh-CN" ? (
+          <>
+            参阅 <a href="#/docs/installation">安装指南</a> 完成设置，然后从 <code>@limo-ui/react</code>{" "}
+            导入 <code>{item.id === "Toast" ? "ToastProvider, useToast" : item.id}</code>。
+          </>
+        ) : (
+          <>
+            See the <a href="#/docs/installation">installation guide</a> for setup. Import{" "}
+            <code>{item.id === "Toast" ? "ToastProvider, useToast" : item.id}</code> from{" "}
+            <code>@limo-ui/react</code>.
+          </>
+        )}
       </p>
     </main>
   )

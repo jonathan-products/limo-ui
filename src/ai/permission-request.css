@@ -85,7 +85,7 @@
   letter-spacing: -0.01em;
 }
 
-.limo-permission-request :is(h2, summary, .limo-permission-more):focus-visible {
+.limo-permission-request :is(h2, summary, .limo-permission-more, .limo-permission-error):focus-visible {
   outline: 2px solid var(--limo-ring);
   outline-offset: 3px;
   border-radius: var(--limo-radius-sm);
@@ -227,11 +227,6 @@
   max-inline-size: 100%;
 }
 
-.limo-permission-scopes .limo-segmented-label > :last-child {
-  overflow-wrap: normal;
-  white-space: nowrap;
-}
-
 .limo-permission-grant {
   display: flex;
   flex-wrap: wrap;
@@ -300,6 +295,22 @@
   flex-wrap: wrap;
   gap: var(--limo-space-2);
   margin-inline-start: auto;
+  min-inline-size: 0;
+}
+
+.limo-permission-actions .limo-button {
+  max-inline-size: 100%;
+  min-block-size: var(--limo-size);
+  block-size: auto;
+  padding-block: var(--limo-space-1);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  .limo-permission-actions .limo-button {
+    min-block-size: max(44px, var(--limo-size));
+  }
 }
 
 @keyframes limo-permission-outcome {

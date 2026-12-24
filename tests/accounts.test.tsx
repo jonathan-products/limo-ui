@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react"
 import { renderToString } from "react-dom/server"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
+import { LimoLocaleProvider } from "../src/locale"
 import {
   PasswordRecovery,
   PermissionMatrix,
@@ -163,4 +164,34 @@ describe("Account access", () => {
     await user.keyboard("{Escape}")
     expect(trigger).toHaveFocus()
   })
+})
+
+it("localizes account form chrome without discarding credential drafts or overriding host feedback", async () => {
+  const user = userEvent.setup()
+  const submit = vi.fn(async () => false)
+  const { rerender } = render(
+    <LimoLocaleProvider locale="en">
+      <SignIn onSubmit={submit} />
+    </LimoLocaleProvider>,
+  )
+  await user.type(screen.getByLabelText("Email"), "demo@example.test")
+  await user.type(screen.getByLabelText("Password"), "raw-password")
+  await user.click(screen.getByRole("button", { name: "Sign in" }))
+  expect(await screen.findByText("Could not sign in. Check the details and try again.")).toBeVisible()
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <SignIn onSubmit={submit} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByLabelText("电子邮箱")).toHaveValue("demo@example.test")
+  expect(screen.getByLabelText("密码")).toHaveValue("raw-password")
+  expect(screen.getByText("无法登录。请核对信息后重试。")).toBeVisible()
+  expect(screen.getByRole("button", { name: "显示密码" })).toBeVisible()
+  expect(submit).toHaveBeenCalledWith({ email: "demo@example.test", password: "raw-password" })
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <SignIn onSubmit={submit} failureMessage="Host failure" />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByText("Host failure")).toBeVisible()
 })

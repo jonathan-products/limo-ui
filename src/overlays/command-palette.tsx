@@ -5,8 +5,14 @@ import { Dialog } from "@base-ui/react/dialog"
 import { clsx } from "clsx"
 import { Search, X } from "lucide-react"
 import { forwardRef, useMemo, useRef, type ReactNode, type RefObject } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { ActionLabel, rootProps, type ActionItem, type OverlayProps } from "./shared.js"
+
+const commandCopy = {
+  en: { title: "Commands", placeholder: "Search commands…", empty: "No matching commands", close: "Close" },
+  "zh-CN": { title: "命令", placeholder: "搜索命令…", empty: "没有匹配的命令", close: "关闭" },
+} satisfies Record<LimoLocale, { title: string; placeholder: string; empty: string; close: string }>
 
 export interface CommandItem extends ActionItem {
   group?: string
@@ -74,14 +80,9 @@ interface SearchProps extends CommandPaletteProps {
   select: (item: CommandItem) => void
 }
 
-function CommandSearch({
-  items,
-  input,
-  select,
-  placeholder = "Search commands…",
-  empty = "No matching commands",
-  closeLabel = "Close",
-}: SearchProps) {
+function CommandSearch({ items, input, select, placeholder, empty, closeLabel }: SearchProps) {
+  const { locale } = useLimoLocale()
+  const copy = commandCopy[locale]
   const groups = useMemo(() => groupCommands(items), [items])
   return (
     <Autocomplete.Root
@@ -98,14 +99,16 @@ function CommandSearch({
         <Autocomplete.Input
           ref={input}
           className="limo-command-input"
-          aria-label={placeholder}
-          placeholder={placeholder}
+          aria-label={placeholder ?? copy.placeholder}
+          placeholder={placeholder ?? copy.placeholder}
         />
-        <Dialog.Close className="limo-overlay-close" aria-label={closeLabel}>
+        <Dialog.Close className="limo-overlay-close" aria-label={closeLabel ?? copy.close}>
           <X size={16} aria-hidden />
         </Dialog.Close>
       </div>
-      <Autocomplete.Empty className="limo-command-empty">{empty}</Autocomplete.Empty>
+      <Autocomplete.Empty className="limo-command-empty">
+        {empty === undefined ? copy.empty : empty}
+      </Autocomplete.Empty>
       <CommandResults select={select} />
     </Autocomplete.Root>
   )
@@ -114,7 +117,8 @@ function CommandSearch({
 /** A searchable dialog. Bind global shortcuts to your own controlled open state. */
 export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
   function CommandPalette(props, ref) {
-    const { trigger, onSelect, title = "Commands", className, style } = props
+    const { trigger, onSelect, title, className, style } = props
+    const { locale } = useLimoLocale()
     const actions = useRef<Dialog.Root.Actions>(null)
     const input = useRef<HTMLInputElement>(null)
 
@@ -132,7 +136,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
           <Dialog.Backdrop className="limo-backdrop limo-command-backdrop" />
           <Dialog.Popup
             ref={ref}
-            aria-label={title}
+            aria-label={title ?? commandCopy[locale].title}
             initialFocus={input}
             className={clsx("limo-overlay limo-dialog limo-command", className)}
             style={style}

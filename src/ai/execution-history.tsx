@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { clsx } from "clsx"
 import { useRef, useState, type ReactNode } from "react"
@@ -7,6 +9,44 @@ import { Button } from "../controls/actions.js"
 import { Badge } from "../controls/status.js"
 import { Text } from "../foundations/layout.js"
 import { Dialog } from "../overlays/surfaces.js"
+
+const en = {
+  cancel: "Cancel",
+  noCheckpoints: "No checkpoints",
+  checkpoints: "Run checkpoints",
+  current: "Current",
+  restore: "Restore",
+  restoreCheckpoint: "Restore checkpoint",
+  resume: "Resume the run from this saved checkpoint.",
+  noChanges: "No changes",
+  ledger: "Agent change ledger",
+  undone: "Undone",
+  undo: "Undo",
+  undoChange: "Undo change",
+  dependent: "Undoing this change also affects these dependent changes.",
+  locked: "Resolve locked changes before undoing this change.",
+  noDependents: "No other applied changes depend on this change.",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    cancel: "取消",
+    noCheckpoints: "暂无检查点",
+    checkpoints: "运行检查点",
+    current: "当前",
+    restore: "恢复",
+    restoreCheckpoint: "恢复检查点",
+    resume: "从此已保存的检查点继续运行。",
+    noChanges: "暂无变更",
+    ledger: "智能体变更记录",
+    undone: "已撤销",
+    undo: "撤销",
+    undoChange: "撤销变更",
+    dependent: "撤销此变更也会影响以下依赖变更。",
+    locked: "撤销前请先处理被锁定的变更。",
+    noDependents: "没有其他已应用变更依赖此变更。",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
 interface ConfirmActionProps {
   title: string
@@ -31,6 +71,8 @@ function ConfirmAction({
   disabled,
   confirmDisabled,
 }: ConfirmActionProps) {
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
   const [open, setOpen] = useState(false)
   const pending = useRef(false)
   const safeAction = useRef<HTMLButtonElement>(null)
@@ -54,7 +96,7 @@ function ConfirmAction({
       footer={
         <>
           <Button size="sm" ref={safeAction} variant="secondary" onClick={() => setDialog(false)}>
-            Cancel
+            {m.cancel}
           </Button>
           <Button
             size="sm"
@@ -93,16 +135,18 @@ export interface RunCheckpointsProps {
 }
 
 export function RunCheckpoints({ checkpoints, onRestore, pendingId, className }: RunCheckpointsProps) {
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
   if (!checkpoints.length)
     return (
       <AdaptiveHeight className="limo-execution-size">
         <Text className={className} size="sm" tone="muted">
-          No checkpoints
+          {m.noCheckpoints}
         </Text>
       </AdaptiveHeight>
     )
   const history = (
-    <ol aria-label="Run checkpoints" className={clsx("limo-execution-history", className)}>
+    <ol aria-label={m.checkpoints} className={clsx("limo-execution-history", className)}>
       {checkpoints.map((point) => (
         <li key={point.id}>
           <div>
@@ -126,18 +170,18 @@ export function RunCheckpoints({ checkpoints, onRestore, pendingId, className }:
             )}
           </div>
           {point.current ? (
-            <Badge tone="accent">Current</Badge>
+            <Badge tone="accent">{m.current}</Badge>
           ) : (
             <ConfirmAction
-              title={`Restore ${point.title}?`}
-              triggerLabel={`Restore ${point.title}`}
-              label="Restore"
-              confirmLabel="Restore checkpoint"
+              title={locale === "zh-CN" ? `恢复「${point.title}」？` : `Restore ${point.title}?`}
+              triggerLabel={locale === "zh-CN" ? `恢复 ${point.title}` : `Restore ${point.title}`}
+              label={m.restore}
+              confirmLabel={m.restoreCheckpoint}
               busy={pendingId === point.id}
               disabled={!!point.blockedReason || (pendingId !== undefined && pendingId !== point.id)}
               onConfirm={() => onRestore(point.id)}
             >
-              <Text size="sm">Resume the run from this saved checkpoint.</Text>
+              <Text size="sm">{m.resume}</Text>
             </ConfirmAction>
           )}
         </li>
@@ -195,17 +239,19 @@ function affectedChanges(
 }
 
 export function AgentChangeLedger({ changes, onUndo, pendingId, className }: AgentChangeLedgerProps) {
+  const { locale } = useLimoLocale()
+  const m = messages[locale]
   if (!changes.length)
     return (
       <AdaptiveHeight className="limo-execution-size">
         <Text className={className} size="sm" tone="muted">
-          No changes
+          {m.noChanges}
         </Text>
       </AdaptiveHeight>
     )
   const relations = indexDependents(changes)
   const ledger = (
-    <ol aria-label="Agent change ledger" className={clsx("limo-execution-history", className)}>
+    <ol aria-label={m.ledger} className={clsx("limo-execution-history", className)}>
       {changes.map((change) => {
         const affected = change.undone ? [] : affectedChanges(changes, relations, change.id)
         const hasLockedDependents = affected.some((entry) => !!entry.blockedReason)
@@ -227,13 +273,13 @@ export function AgentChangeLedger({ changes, onUndo, pendingId, className }: Age
               )}
             </div>
             {change.undone ? (
-              <Badge>Undone</Badge>
+              <Badge>{m.undone}</Badge>
             ) : (
               <ConfirmAction
-                title={`Undo ${change.title}?`}
-                triggerLabel={`Undo ${change.title}`}
-                label="Undo"
-                confirmLabel="Undo change"
+                title={locale === "zh-CN" ? `撤销「${change.title}」？` : `Undo ${change.title}?`}
+                triggerLabel={locale === "zh-CN" ? `撤销 ${change.title}` : `Undo ${change.title}`}
+                label={m.undo}
+                confirmLabel={m.undoChange}
                 busy={pendingId === change.id}
                 disabled={!!change.blockedReason || (pendingId !== undefined && pendingId !== change.id)}
                 confirmDisabled={hasLockedDependents}
@@ -246,7 +292,7 @@ export function AgentChangeLedger({ changes, onUndo, pendingId, className }: Age
               >
                 {affected.length ? (
                   <>
-                    <Text size="sm">Undoing this change also affects these dependent changes.</Text>
+                    <Text size="sm">{m.dependent}</Text>
                     <ul className="limo-execution-affected">
                       {affected.map((entry) => (
                         <li key={entry.id}>
@@ -261,12 +307,12 @@ export function AgentChangeLedger({ changes, onUndo, pendingId, className }: Age
                     </ul>
                     {hasLockedDependents && (
                       <Text size="sm" tone="danger">
-                        Resolve locked changes before undoing this change.
+                        {m.locked}
                       </Text>
                     )}
                   </>
                 ) : (
-                  <Text size="sm">No other applied changes depend on this change.</Text>
+                  <Text size="sm">{m.noDependents}</Text>
                 )}
               </ConfirmAction>
             )}

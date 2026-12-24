@@ -5,6 +5,7 @@ import { clsx } from "clsx"
 import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Card, type CardProps } from "../controls/status.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 
 export type ResultStatus = "success" | "warning" | "error" | "info"
 
@@ -22,11 +23,16 @@ export interface ResultProps extends Omit<CardProps, "title" | "children"> {
 }
 
 const variants = {
-  success: { label: "Success", Icon: CircleCheck },
-  warning: { label: "Warning", Icon: TriangleAlert },
-  error: { label: "Error", Icon: CircleX },
-  info: { label: "Information", Icon: Info },
+  success: { Icon: CircleCheck },
+  warning: { Icon: TriangleAlert },
+  error: { Icon: CircleX },
+  info: { Icon: Info },
 }
+
+const messages = {
+  en: { success: "Success", warning: "Warning", error: "Error", info: "Information" },
+  "zh-CN": { success: "成功", warning: "警告", error: "错误", info: "信息" },
+} satisfies Record<LimoLocale, Record<ResultStatus, string>>
 
 function hasContent(content: ReactNode) {
   return content != null && content !== "" && typeof content !== "boolean"
@@ -47,9 +53,11 @@ export const Result = forwardRef<HTMLDivElement, ResultProps>(function Result(
   },
   ref,
 ) {
+  const { locale } = useLimoLocale()
+  const label = messages[locale][status]
   const id = useId()
   const Heading = `h${headingLevel}` as const
-  const { label, Icon } = variants[status]
+  const { Icon } = variants[status]
   const mark = icon === undefined ? <Icon size={22} strokeWidth={1.75} focusable="false" /> : icon
   const showDescription = hasContent(description)
 

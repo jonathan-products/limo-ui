@@ -7,6 +7,22 @@ import { ReorderList } from "../ReorderList.js"
 import { Button } from "../controls/actions.js"
 import { Card } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
+const en = {
+  moveToColumn: (title: string) => `Move ${title} to column`,
+  empty: "No cards",
+  move: (label: string, direction: "up" | "down") => `Move ${label} ${direction}`,
+}
+const messages = {
+  en,
+  "zh-CN": {
+    moveToColumn: (title: string) => `将 ${title} 移至列`,
+    empty: "暂无卡片",
+    move: (label: string, direction: "up" | "down") =>
+      `${direction === "up" ? "向上" : "向下"}移动 ${label}`,
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 export interface KanbanColumn {
   id: string
@@ -33,10 +49,13 @@ export function KanbanBoard({
   columns,
   cards,
   onMove,
-  moveLabel = ({ title }) => `Move ${title} to column`,
-  emptyLabel = "No cards",
+  moveLabel: providedMoveLabel,
+  emptyLabel,
   className,
 }: KanbanBoardProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  const moveLabel = providedMoveLabel ?? ((card: KanbanCard) => copy.moveToColumn(card.title))
   const prefix = useId()
   const dragging = useRef<KanbanCard | null>(null)
   const pendingFocus = useRef<{ cardId: string; columnId: string } | null>(null)
@@ -140,7 +159,7 @@ export function KanbanBoard({
               </ul>
             ) : (
               <Text size="sm" tone="muted">
-                {emptyLabel}
+                {emptyLabel ?? copy.empty}
               </Text>
             )}
           </section>
@@ -168,9 +187,14 @@ export function SortableList({
   items,
   label,
   onReorder,
-  moveLabel = (item, direction) => `Move ${item.label} ${direction}`,
+  moveLabel: providedMoveLabel,
   className,
 }: SortableListProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  const moveLabel =
+    providedMoveLabel ??
+    ((item: SortableItem, direction: "up" | "down") => copy.move(item.label, direction))
   const dragId = useRef<string | null>(null)
   const [target, setTarget] = useState<string>()
 

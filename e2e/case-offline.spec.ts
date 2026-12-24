@@ -10,6 +10,26 @@ const workspaces = [
   ["perplexity", "textbox", "Research question"],
   ["v0", "button", "Export CSV"],
   ["codex", "button", "Review & apply"],
+  ["multica", "button", "New issue"],
+  ["orca", "button", "Run again"],
+  ["langfuse", "searchbox", "Search traces"],
+  ["opencode", "textbox", "Prompt"],
+  ["cursor", "button", "Run checks"],
+  ["n8n", "button", "Debug in editor"],
+  ["dify", "textbox", "Test query"],
+  ["openrouter", "button", "Run simulation"],
+  ["supabase", "button", "Open issue 1042"],
+  ["sentry", "button", "Resolve"],
+  ["posthog", "button", "Retention"],
+  ["airtable", "button", "Edit The last lighthouse"],
+  ["notion", "button", "AI rewrite"],
+  ["slack", "textbox", "Message #night-train"],
+  ["calendly", "button", "Schedule"],
+  ["figma", "button", "Compare versions"],
+  ["gamma", "button", "Outline"],
+  ["elevenlabs", "link", "Download WAV"],
+  ["granola", "button", "Privacy"],
+  ["raycast", "combobox", "Search commands…"],
 ] as const
 
 async function checkProjectFiles(page: Page) {
@@ -66,3 +86,33 @@ for (const [id, role, name] of workspaces) {
     expect(dependencies).toEqual([])
   })
 }
+
+test("offline HTML switches languages and retains choice through hash-only navigation", async ({
+  page,
+  context,
+}, info) => {
+  const file = info.outputPath("Limo-UI.html")
+  copyFileSync("site-dist/Limo-UI.html", file)
+  const url = pathToFileURL(file)
+  const external: string[] = []
+  page.on("request", (request) => {
+    const target = new URL(request.url())
+    if (
+      !["data:", "blob:"].includes(target.protocol) &&
+      (target.protocol !== "file:" || target.pathname !== url.pathname)
+    )
+      external.push(request.url())
+  })
+  await context.setOffline(true)
+  await page.goto(url.href + "?lang=en#/")
+  await page.getByRole("combobox", { name: "Website language", exact: true }).selectOption("zh-CN")
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN")
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: "案例" }).click()
+  await expect(page.getByRole("heading", { name: "案例", level: 1 })).toBeVisible()
+  await page.getByRole("main").locator('a[href="#/cases/linear"]').click()
+  await expect(page.getByRole("combobox", { name: "网站语言", exact: true })).toHaveValue("zh-CN")
+  await page.getByRole("combobox", { name: "网站语言", exact: true }).selectOption("en")
+  await expect(page.getByRole("button", { name: "New issue", exact: true })).toBeVisible()
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  expect(external).toEqual([])
+})

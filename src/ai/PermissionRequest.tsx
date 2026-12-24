@@ -6,6 +6,8 @@ import { ChevronDown, Shield, ShieldAlert } from "lucide-react"
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
 import { Segmented } from "../controls/Segmented.js"
+import { useLimoLocale } from "../locale.js"
+import { permissionCopy } from "./permission-request-copy.js"
 
 export type PermissionRisk = "low" | "medium" | "high" | "destructive"
 export type PermissionStatus = "pending" | "granted" | "denied" | "revoked" | "expired"
@@ -67,26 +69,12 @@ export interface PermissionRequestProps {
   ) => PermissionOutcome | Promise<PermissionOutcome>
   onDeny?: (action: PermissionDenyAction) => PermissionOutcome | Promise<PermissionOutcome>
   onRevoke?: (action: PermissionRevokeAction) => PermissionOutcome | Promise<PermissionOutcome>
+  /** Retry handler for a host-provided error or an action failure handled by the host. */
   onRetry?: () => void
   onReset?: () => void
   onExpire?: () => void
   className?: string
 }
-
-const defaultScopes: readonly PermissionScope[] = [
-  { id: "once", label: "Once" },
-  { id: "hour", label: "For 1 hour", durationMs: 60 * 60 * 1000 },
-  { id: "always", label: "Always", persistent: true },
-]
-
-const riskLabels: Record<PermissionRisk, string> = {
-  low: "Low risk",
-  medium: "Medium risk",
-  high: "High risk",
-  destructive: "Destructive",
-}
-
-const defaultError = "Unable to save the permission. Try again."
 
 type PendingAction =
   { kind: "allow"; scope: PermissionScope } | { kind: "deny"; always?: boolean } | { kind: "revoke" }
@@ -105,33 +93,31 @@ function toTimestamp(value?: number | Date) {
   return Number.isFinite(time) ? time : undefined
 }
 
-function allowLabel(scope: PermissionScope) {
-  if (scope.label === "Once") return "Allow once"
-  return "Allow " + scope.label.charAt(0).toLowerCase() + scope.label.slice(1)
-}
-
 function formatRemaining(ms: number) {
   const total = Math.max(0, Math.ceil(ms / 1000))
   const hours = Math.floor(total / 3600)
   const minutes = Math.floor((total % 3600) / 60)
   const seconds = total % 60
-  const clock =
-    hours > 0
-      ? hours + ":" + String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0")
-      : minutes + ":" + String(seconds).padStart(2, "0")
-  return clock + " remaining"
+  return hours > 0
+    ? hours + ":" + String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0")
+    : minutes + ":" + String(seconds).padStart(2, "0")
 }
 
-function statusCopy(status: PermissionStatus, scope?: PermissionScope) {
-  if (status === "granted") return scope ? "Allowed · " + scope.label : "Allowed"
-  if (status === "denied") return "Denied"
-  if (status === "revoked") return "Revoked"
-  if (status === "expired") return "Expired"
-  return ""
+function matchesScope(left: PermissionScope, right?: PermissionScope) {
+  return (
+    right &&
+    left.id === right.id &&
+    left.durationMs === right.durationMs &&
+    Boolean(left.persistent) === Boolean(right.persistent)
+  )
 }
 
 function availableScopes(scopes: readonly PermissionScope[], risk: PermissionRisk) {
-  return risk === "destructive" ? scopes.filter((scope) => !scope.persistent) : scopes
+  return scopes.filter(
+    ({ persistent, durationMs }) =>
+      !(risk === "destructive" && persistent) &&
+      (durationMs == null || (Number.isFinite(durationMs) && durationMs > 0)),
+  )
 }
 
 export function PermissionRequest({
@@ -142,7 +128,7 @@ export function PermissionRequest({
   risk = "medium",
   impacts = [],
   impactPreviewLimit = 3,
-  scopes = defaultScopes,
+  scopes,
   selectedScope,
   defaultSelectedScope,
   onSelectedScopeChange,
@@ -162,12 +148,26 @@ export function PermissionRequest({
   onExpire,
   className,
 }: PermissionRequestProps) {
+  const { locale } = useLimoLocale()
+  const copy = permissionCopy[locale]
   const titleId = useId()
   const heading = useRef<HTMLHeadingElement>(null)
+  const alert = useRef<HTMLParagraphElement>(null)
   const lock = useRef<AbortController | null>(null)
   const lastAttempt = useRef<PendingAction | null>(null)
   const expiredFor = useRef<number | undefined>(undefined)
-  const choices = useMemo(() => availableScopes(scopes, risk), [risk, scopes])
+  const choices = useMemo(
+    () =>
+      availableScopes(
+        scopes ?? [
+          { id: "once", label: copy.once },
+          { id: "hour", label: copy.hour, durationMs: 60 * 60 * 1000 },
+          { id: "always", label: copy.always, persistent: true },
+        ],
+        risk,
+      ),
+    [copy, risk, scopes],
+  )
   const fallbackScope = choices[0]?.id ?? "once"
   const [internalScope, setInternalScope] = useState(defaultSelectedScope ?? fallbackScope)
   const [internalStatus, setInternalStatus] = useState<PermissionStatus>(defaultStatus)
@@ -176,18 +176,33 @@ export function PermissionRequest({
   const [submitting, setSubmitting] = useState<PendingAction["kind"]>()
   const [internalError, setInternalError] = useState<string>()
   const [expanded, setExpanded] = useState(false)
-  const [now, setNow] = useState(() => Date.now())
+  const [now, setNow] = useState<number>()
 
-  const currentStatus = status ?? internalStatus
+  const suppliedStatus = status ?? internalStatus
+  const deadline = toTimestamp(expiresAt) ?? internalExpiry
+  const remaining = deadline != null && now != null ? deadline - now : undefined
+  const overdue = suppliedStatus === "granted" && remaining != null && remaining <= 0
+  const currentStatus = overdue ? "expired" : suppliedStatus
   const pending = currentStatus === "pending"
   const requestedScope = selectedScope ?? internalScope
   const currentScope = choices.find((scope) => scope.id === requestedScope) ?? choices[0]
-  const resolvedScope = grantedScope ?? currentScope
-  const deadline = toTimestamp(expiresAt) ?? internalExpiry
-  const remaining = deadline != null ? deadline - now : undefined
-  const timedGrant = currentStatus === "granted" && remaining != null
+  const resolvedScope =
+    (grantedScope && choices.find((scope) => matchesScope(grantedScope, scope))) ??
+    grantedScope ??
+    currentScope
+  const timedGrant = currentStatus === "granted" && deadline != null
   const locked = disabled || busy || Boolean(submitting)
-  const shownError = pending ? (error ?? internalError) : undefined
+  const shownError = pending || currentStatus === "granted" ? (error ?? internalError) : undefined
+  const lastAction = lastAttempt.current
+  const retryAction =
+    error == null &&
+    internalError &&
+    lastAction &&
+    ((lastAction.kind === "allow" && pending && matchesScope(lastAction.scope, currentScope)) ||
+      (lastAction.kind === "deny" && pending && (!lastAction.always || alwaysDeny)) ||
+      (lastAction.kind === "revoke" && currentStatus === "granted" && onRevoke))
+      ? lastAction
+      : undefined
   const visibleImpacts = expanded ? impacts : impacts.slice(0, impactPreviewLimit)
   const hiddenCount = Math.max(0, impacts.length - impactPreviewLimit)
   const destructive = risk === "destructive"
@@ -219,12 +234,19 @@ export function PermissionRequest({
   }, [deadline, timedGrant])
 
   useEffect(() => {
-    if (currentStatus !== "granted" || remaining == null || remaining > 0) return
+    if (!overdue) return
     if (expiredFor.current === deadline) return
     expiredFor.current = deadline
     if (status == null) setInternalStatus("expired")
     onExpire?.()
-  }, [currentStatus, deadline, onExpire, remaining, status])
+  }, [deadline, onExpire, overdue, status])
+
+  useEffect(() => {
+    const message = alert.current
+    if (internalError && message && message.ownerDocument.activeElement === message.ownerDocument.body) {
+      message.focus({ preventScroll: true })
+    }
+  }, [internalError])
 
   const focusHeading = useCallback(() => {
     heading.current?.focus({ preventScroll: true })
@@ -239,7 +261,12 @@ export function PermissionRequest({
   async function run(action: PendingAction) {
     if (lock.current || locked) return
     if (action.kind !== "revoke" && !pending) return
-    if (action.kind === "revoke" && currentStatus !== "granted") return
+    if (action.kind === "allow" && !matchesScope(action.scope, currentScope)) return
+    if (
+      action.kind === "revoke" &&
+      (currentStatus !== "granted" || (deadline != null && deadline <= Date.now()))
+    )
+      return
 
     const controller = new AbortController()
     lock.current = controller
@@ -257,9 +284,9 @@ export function PermissionRequest({
       } else {
         outcome = (await onRevoke?.({ signal: controller.signal })) ?? undefined
       }
-      if (outcome) failure = outcome.error || defaultError
+      if (outcome) failure = outcome.error || copy.error
     } catch {
-      failure = defaultError
+      failure = copy.error
     }
 
     if (controller.signal.aborted) return
@@ -272,9 +299,11 @@ export function PermissionRequest({
     }
 
     if (action.kind === "allow") {
-      const nextExpiry = action.scope.durationMs != null ? Date.now() + action.scope.durationMs : undefined
+      const grantedAt = Date.now()
+      const nextExpiry = action.scope.durationMs != null ? grantedAt + action.scope.durationMs : undefined
       setGrantedScope(action.scope)
       setInternalExpiry(nextExpiry)
+      setNow(grantedAt)
       expiredFor.current = undefined
       if (status == null) setInternalStatus("granted")
     } else if (action.kind === "deny") {
@@ -286,10 +315,9 @@ export function PermissionRequest({
   }
 
   function retry() {
-    onRetry?.()
-    const attempt = lastAttempt.current
-    if (attempt) void run(attempt)
-    else if (currentScope) void run({ kind: "allow", scope: currentScope })
+    if (lock.current || locked) return
+    if (onRetry) onRetry()
+    else if (retryAction) void run(retryAction)
   }
 
   function reset() {
@@ -309,11 +337,11 @@ export function PermissionRequest({
 
   const submittingLabel =
     submitting === "deny"
-      ? "Submitting denial…"
+      ? copy.denying
       : submitting === "revoke"
-        ? "Revoking grant…"
+        ? copy.revoking
         : submitting === "allow" || busy
-          ? "Submitting grant…"
+          ? copy.allowing
           : ""
 
   return (
@@ -333,7 +361,7 @@ export function PermissionRequest({
             </h2>
           </div>
           <span className="limo-permission-risk" data-risk={risk}>
-            {riskLabels[risk]}
+            {copy.risk[risk]}
           </span>
         </header>
 
@@ -342,7 +370,7 @@ export function PermissionRequest({
 
         {pending && impacts.length > 0 && (
           <div className="limo-permission-impacts">
-            <p className="limo-permission-impacts-label">What will happen</p>
+            <p className="limo-permission-impacts-label">{copy.impact}</p>
             <ul>
               {visibleImpacts.map((impact, index) => (
                 <li key={impactKey(impact, index)}>{impactLabel(impact)}</li>
@@ -356,7 +384,7 @@ export function PermissionRequest({
                 disabled={locked}
                 onClick={() => setExpanded((open) => !open)}
               >
-                {expanded ? "Show less" : "+" + hiddenCount + " more"}
+                {expanded ? copy.less : copy.more(hiddenCount)}
               </button>
             )}
           </div>
@@ -365,7 +393,7 @@ export function PermissionRequest({
         {pending && details != null && (
           <details className="limo-permission-details">
             <summary>
-              <ChevronDown size={14} aria-hidden /> Review details
+              <ChevronDown size={14} aria-hidden /> {copy.details}
             </summary>
             <div>{details}</div>
           </details>
@@ -373,7 +401,7 @@ export function PermissionRequest({
 
         {pending && choices.length > 0 && currentScope && (
           <div className="limo-permission-scopes">
-            <p id={titleId + "-scope"}>Grant duration</p>
+            <p id={titleId + "-scope"}>{copy.duration}</p>
             <Segmented
               aria-labelledby={titleId + "-scope"}
               options={choices.map((scope) => ({ value: scope.id, label: scope.label }))}
@@ -391,7 +419,7 @@ export function PermissionRequest({
             )}
             {timedGrant && remaining != null && remaining > 0 && (
               <span className="limo-permission-countdown" aria-live="off">
-                {formatRemaining(remaining)}
+                {copy.remaining(formatRemaining(remaining))}
               </span>
             )}
             {target != null && <span className="limo-permission-target">{target}</span>}
@@ -404,17 +432,27 @@ export function PermissionRequest({
             role="status"
             data-status={pending ? undefined : currentStatus}
           >
-            {pending ? submittingLabel : statusCopy(currentStatus, resolvedScope)}
+            {submittingLabel ||
+              (currentStatus === "granted"
+                ? copy.allowed(resolvedScope?.label)
+                : currentStatus === "pending"
+                  ? ""
+                  : copy[currentStatus])}
           </p>
           {shownError && (
-            <p className="limo-permission-error" role="alert">
+            <p className="limo-permission-error" role="alert" tabIndex={-1} ref={alert}>
               {shownError}
             </p>
           )}
           <div className="limo-permission-actions">
-            {pending && shownError && (
-              <Button variant="secondary" disabled={disabled} onClick={retry}>
-                Retry
+            {shownError && (onRetry || retryAction) && (
+              <Button
+                variant="secondary"
+                disabled={disabled}
+                aria-disabled={locked || undefined}
+                onClick={retry}
+              >
+                {copy.retry}
               </Button>
             )}
             {pending && alwaysDeny && (
@@ -424,7 +462,7 @@ export function PermissionRequest({
                 aria-disabled={locked || undefined}
                 onClick={() => void run({ kind: "deny", always: true })}
               >
-                Always deny
+                {copy.alwaysDeny}
               </Button>
             )}
             {pending && (
@@ -435,7 +473,7 @@ export function PermissionRequest({
                   aria-disabled={locked || undefined}
                   onClick={() => void run({ kind: "deny" })}
                 >
-                  Deny
+                  {copy.deny}
                 </Button>
                 {currentScope && (
                   <Button
@@ -444,7 +482,7 @@ export function PermissionRequest({
                     loading={busy || submitting === "allow"}
                     onClick={() => void run({ kind: "allow", scope: currentScope })}
                   >
-                    {allowLabel(currentScope)}
+                    {copy.allow(currentScope.label)}
                   </Button>
                 )}
               </>
@@ -457,12 +495,12 @@ export function PermissionRequest({
                 loading={busy || submitting === "revoke"}
                 onClick={() => void run({ kind: "revoke" })}
               >
-                Revoke
+                {copy.revoke}
               </Button>
             )}
             {!pending && currentStatus !== "granted" && onReset && (
               <Button variant="secondary" size="sm" disabled={disabled} onClick={reset}>
-                Reset
+                {copy.reset}
               </Button>
             )}
           </div>

@@ -1,6 +1,7 @@
 "use client"
 
 import { clsx } from "clsx"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { ArrowUpRight } from "lucide-react"
 import {
   useEffect,
@@ -42,6 +43,12 @@ export interface WorkflowSurfaceProps {
   className?: string
   style?: CSSProperties
 }
+
+type SurfaceMessages = { surface: string; connectFrom: (label: string) => string }
+const surfaceMessages = {
+  en: { surface: "Workflow surface", connectFrom: (label: string) => "Connect from " + label },
+  "zh-CN": { surface: "工作流画布", connectFrom: (label: string) => "从 " + label + " 连接" },
+} satisfies Record<LimoLocale, SurfaceMessages>
 
 const directions: Record<string, WorkflowPoint> = {
   ArrowLeft: { x: -16, y: 0 },
@@ -184,6 +191,8 @@ function getLayout({ nodes, edges, nodeSize }: WorkflowSurfaceProps) {
 
 /** Controlled editing plane. Place in a scrollable parent and use style.zoom for a scaled view. */
 export function WorkflowSurface(props: WorkflowSurfaceProps) {
+  const { locale } = useLimoLocale()
+  const messages = surfaceMessages[locale]
   const { size, cards, links, width, height } = getLayout(props)
   const { selectedId, onSelect, onConnect, onSourceChange } = props
   const vertical = props.orientation === "vertical"
@@ -194,7 +203,7 @@ export function WorkflowSurface(props: WorkflowSurfaceProps) {
   return (
     <div
       role="group"
-      aria-label={props.label ?? "Workflow surface"}
+      aria-label={props.label ?? messages.surface}
       className={clsx("limo-workflow-surface", props.className)}
       data-vertical={vertical || undefined}
       style={{ width, height, ...props.style }}
@@ -260,8 +269,8 @@ export function WorkflowSurface(props: WorkflowSurfaceProps) {
                 type="button"
                 className="limo-workflow-port"
                 disabled={!onSourceChange}
-                aria-label={"Connect from " + node.label}
-                title={"Connect from " + node.label}
+                aria-label={messages.connectFrom(node.label)}
+                title={messages.connectFrom(node.label)}
                 aria-pressed={armed}
                 onClick={() => onSourceChange?.(armed ? undefined : node.id)}
               >

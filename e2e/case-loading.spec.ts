@@ -19,6 +19,26 @@ function observeCaseAssets(page: Page) {
       "quarry-report",
       "vb-studio",
       "pw-case",
+      "td-case",
+      "oc-ide",
+      "lf-case",
+      "sb-case",
+      "pc-ide",
+      "sw-case",
+      "pf-case",
+      "br-app",
+      "gv-case",
+      "at-case",
+      "it-analysis",
+      "fl-case",
+      "fn-case",
+      "cp-app",
+      "mr-case",
+      "fg-case",
+      "pr-app",
+      "sn-case",
+      "gn-case",
+      "gl-top",
       "export function LinearCase(",
       "export function Dashboard(",
     ].filter((marker) => files.some((file) => file.includes(marker)))
@@ -27,11 +47,18 @@ function observeCaseAssets(page: Page) {
 
 test("home and Cases defer workspace assets and Source loads text separately", async ({ page }) => {
   const loaded = observeCaseAssets(page)
+  const resources = new Set<string>()
+  page.on("request", (request) => {
+    if (["script", "stylesheet"].includes(request.resourceType())) resources.add(request.url())
+  })
   await page.goto("/")
   const cases = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Cases" })
   await expect(cases).toBeVisible()
   expect(await loaded()).toEqual([])
+  // The original six-workspace build requested 12 scripts and styles in total.
+  expect(resources.size).toBeLessThanOrEqual(12)
   await cases.click()
+  await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
   const launch = page.getByRole("link", { name: "Linear", exact: true })
   await expect(launch).toBeVisible()
   expect(await loaded()).toEqual([])
@@ -121,6 +148,7 @@ test("v0 opens only the requested view and reads Dashboard source on demand", as
   const loaded = observeCaseAssets(page)
   await page.goto("/")
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Cases" }).click()
+  await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible()
   await page.getByRole("link", { name: "v0", exact: true }).click()
   await expect(page.getByRole("button", { name: "Export CSV" })).toBeVisible()
   expect(await loaded()).toEqual(["vb-studio"])
@@ -130,4 +158,31 @@ test("v0 opens only the requested view and reads Dashboard source on demand", as
   await page.getByRole("treeitem", { name: "Dashboard.tsx" }).click()
   await expect(page.getByLabel("TSX code")).toContainText("function Dashboard")
   expect(await loaded()).toEqual(["vb-studio", "export function Dashboard("])
+})
+
+test("a cold launch keeps workspace controls while the case index is unavailable", async ({ page }) => {
+  await page.goto("/")
+  const launch = page.locator("#home-launch-linear")
+  await expect(launch).toBeVisible()
+  let resume!: () => void
+  const stalled = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route("**/*.js", async (route) => {
+    await stalled
+    await route.abort()
+  })
+  try {
+    await launch.press("Enter")
+    await expect(page.locator("main [role=status]")).toContainText("Loading Linear")
+    await page.getByRole("button", { name: "Switch to dark theme" }).press("Enter")
+  } finally {
+    resume()
+  }
+  await expect(page.getByRole("alert")).toContainText("Linear")
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeFocused()
+  await expect(page.getByRole("link", { name: "Cases", exact: true })).toHaveAttribute("href", "#/cases")
+  await page.unroute("**/*.js")
+  await page.getByRole("button", { name: "Reload page" }).press("Enter")
+  await expect(page.getByRole("button", { name: "New issue", exact: true })).toBeVisible()
 })

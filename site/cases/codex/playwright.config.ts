@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test"
 
-const port = Number(process.env.PATCHWORK_PORT ?? 57572)
+const port = Number(process.env.PATCHWORK_PORT ?? 24572)
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PATCHWORK_PORT")
 const baseURL = "http://127.0.0.1:" + port
 export default defineConfig({

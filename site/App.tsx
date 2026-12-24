@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 
 import { MotionConfig } from "motion/react"
 import { Search, Sun, Moon, Menu } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
-import { Cases, CaseWorkspace, available } from "./cases"
+import { featuredCopy, projects } from "./cases/projects"
+import { CaseRoute } from "./cases/Route"
 import { catalog } from "./catalog"
 import { Gallery, Detail, useGallery } from "./Gallery"
 import { useTheme, TokenStudio } from "./theme"
@@ -12,12 +13,17 @@ import Docs from "./Docs"
 import Playground from "./Playground"
 import Home from "./Home"
 import LibraryIndex from "./LibraryIndex"
+import { LocaleProvider, LanguageControl, useLocale } from "./i18n"
 
 const githubRepo = "https://github.com/jonathan-products/limo-ui"
 const githubApi = "https://api.github.com/repos/jonathan-products/limo-ui"
-const compactStars = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 })
 
 function GitHubLink() {
+  const { locale, t } = useLocale()
+  const compactStars = new Intl.NumberFormat(locale, {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  })
   const [stars, setStars] = useState<number>()
   useEffect(() => {
     // The same site is also shipped as an offline playground.
@@ -39,11 +45,13 @@ function GitHubLink() {
     return () => controller.abort()
   }, [])
 
-  const count = stars?.toLocaleString("en-US")
+  const count = stars?.toLocaleString(locale)
   const label =
     count === undefined
-      ? "Limo UI on GitHub"
-      : `Limo UI on GitHub, ${count} ${stars === 1 ? "star" : "stars"}`
+      ? t("Limo UI on GitHub")
+      : locale === "zh-CN"
+        ? `Limo UI 的 GitHub 仓库，${count} 个 Star`
+        : `Limo UI on GitHub, ${count} ${stars === 1 ? "star" : "stars"}`
   return (
     <a className="site-btn github-link" href={githubRepo} aria-label={label} title={label}>
       <img src="./github-mark.svg" width={16} height={16} alt="" />
@@ -84,11 +92,11 @@ const searchItems = [
           ? ["examples", "products"]
           : [],
   })),
-  ...available.map((entry) => ({
-    id: entry.url,
+  ...projects.map((entry) => ({
+    id: "#/cases/" + entry.id,
     label: entry.name,
     group: "Cases",
-    keywords: [entry.category, entry.summary],
+    keywords: [entry.category, entry.categoryZh, entry.summary, entry.summaryZh],
   })),
   ...catalog.map((c) => ({
     id: c.url,
@@ -98,20 +106,43 @@ const searchItems = [
   })),
 ]
 export function App() {
+  return (
+    <LocaleProvider>
+      <SiteApp />
+    </LocaleProvider>
+  )
+}
+
+function SiteApp() {
+  const { locale, t, text } = useLocale()
+  const localizedSearchItems = searchItems.map((item) => ({
+    ...item,
+    label: text(item.label),
+    group: text(item.group),
+    keywords: [...item.keywords, item.label, ...item.keywords.map(text)],
+  }))
   const [hash, setHash] = useState(location.hash)
+  const lastHash = useRef(hash)
   const [, route = "", id, tab] = hash.split("/")
+  const filters = useRef({ query: "", group: "" })
+  const [caseSections, setCaseSections] = useState<[string, string][]>([])
   const [returnTo, setReturnTo] = useState<string>()
   const [search, setSearch] = useState(false)
   const [menu, setMenu] = useState(false)
   const theme = useTheme()
   const gallery = useGallery()
   const item = catalog.find((c) => c.id === id)
-  const activeCase = available.find((entry) => entry.url === hash)
+  const activeCase = projects.find((entry) => "#/cases/" + entry.id === hash)
   const workspace = Object.hasOwn(pageLabels, route)
-  const pageLabel = pageLabels[route] ?? ""
+  const pageLabel = text(pageLabels[route] ?? "")
   useEffect(() => {
     function change() {
-      setReturnTo(location.hash === "#/cases" ? activeCase?.id : undefined)
+      // Back can cross language queries without firing hashchange. Handle each route once.
+      if (location.hash === lastHash.current) return
+      const previous = projects.find((entry) => "#/cases/" + entry.id === lastHash.current)
+      lastHash.current = location.hash
+      setReturnTo(["", "#/", "#/cases"].includes(location.hash) ? previous?.id : undefined)
+      if (!location.hash || location.hash === "#/") filters.current = { query: "", group: "" }
       setHash(location.hash)
       setMenu(false)
       setSearch(false)
@@ -123,27 +154,43 @@ export function App() {
         setSearch(true)
       }
     }
+    window.addEventListener("popstate", change)
     window.addEventListener("hashchange", change)
     if (!activeCase) window.addEventListener("keydown", shortcut)
     return () => {
+      window.removeEventListener("popstate", change)
       window.removeEventListener("hashchange", change)
       window.removeEventListener("keydown", shortcut)
     }
   }, [activeCase])
   useEffect(() => {
     document.title =
-      (activeCase?.name ?? document.querySelector("h1")?.textContent ?? "Playground") + " · Limo UI"
-  }, [hash, activeCase])
+      (activeCase?.name ??
+        (route === "cases" ? featuredCopy[locale].cases : document.querySelector("h1")?.textContent) ??
+        t("Playground")) + " · Limo UI"
+    document
+      .querySelector<HTMLMetaElement>('meta[name="description"]')
+      ?.setAttribute(
+        "content",
+        t("Explore interactive React components for everyday interfaces and AI workflows."),
+      )
+  }, [hash, activeCase, route, locale, t])
+  useEffect(() => {
+    if (route || !returnTo) return
+    const card = document.getElementById("home-launch-" + returnTo)
+    card?.focus({ preventScroll: true })
+    card?.scrollIntoView?.({ block: "center" })
+  }, [returnTo, route])
   if (activeCase) {
     return (
       <MotionConfig reducedMotion="user">
         <style>{theme.css}</style>
-        <CaseWorkspace key={activeCase.id} entry={activeCase} theme={theme} />
+        <CaseRoute locale={locale} key={activeCase.id} project={activeCase} theme={theme} />
       </MotionConfig>
     )
   }
   const nav = (
-    <nav aria-label="Main">
+    <nav aria-label={t("Main")}>
       {pages.map(([path, label]) => (
         <a
           key={path}
@@ -151,14 +198,14 @@ export function App() {
           onClick={() => setMenu(false)}
           aria-current={route === path.split("/")[0] ? "page" : undefined}
         >
-          {label}
+          {text(label)}
         </a>
       ))}
     </nav>
   )
   const footer = (
     <footer className="page">
-      Limo UI · MIT License <a href={"#/" + installationPath}>Documentation</a>
+      Limo UI · {t("MIT License")} <a href={"#/" + installationPath}>{t("Documentation")}</a>
     </footer>
   )
   return (
@@ -168,6 +215,7 @@ export function App() {
         {workspace && (
           <LibraryIndex
             route={route}
+            caseSections={caseSections}
             current={route === "components" ? item?.id : undefined}
             onSearch={() => setSearch(true)}
           />
@@ -176,26 +224,26 @@ export function App() {
           <div className="page">
             {workspace && (
               <span className="library-crumb">
-                <a href="#/">Home</a> /{" "}
+                <a href="#/">{t("Home")}</a> /{" "}
                 {item && route === "components" ? (
                   <>
-                    <a href="#/components">Components</a> / {item.title}
+                    <a href="#/components">{t("Components")}</a> / {item.title}
                   </>
                 ) : (
                   pageLabel
                 )}
               </span>
             )}
-            <a href="#/" className="brand">
+            <a href="#/" className="brand" aria-label="Limo UI">
               <img src="./limo.svg" alt="" />
               Limo UI
             </a>
             {nav}
             <div className="spacer" />
             <CommandPalette
-              title="Search Limo UI"
-              placeholder="Search components…"
-              items={searchItems}
+              title={t("Search Limo UI")}
+              placeholder={t("Search components…")}
+              items={localizedSearchItems}
               open={search}
               onOpenChange={setSearch}
               onSelect={(url) => {
@@ -205,30 +253,31 @@ export function App() {
               trigger={
                 <button className="site-btn search" aria-keyshortcuts="Meta+K Control+K">
                   <Search size={16} />
-                  <span>Search</span>
+                  <span>{t("Search")}</span>
                   <kbd>⌘ K</kbd>
                 </button>
               }
             />
             <button
               className="micro mode"
-              title="Toggle theme"
-              aria-label={"Switch to " + (theme.dark ? "light" : "dark") + " theme"}
+              title={t("Toggle theme")}
+              aria-label={t(theme.dark ? "Switch to light theme" : "Switch to dark theme")}
               onClick={theme.toggle}
             >
               {theme.dark ? <Sun size={19} /> : <Moon size={18} />}
             </button>
+            <LanguageControl />
             <GitHubLink />
             {!route && (
               <a className="header-browse" href="#/components">
-                Browse library
+                {t("Browse library")}
               </a>
             )}
             <Drawer
               className="mobile-drawer"
               title="Limo UI"
               trigger={
-                <button className="micro mobile-menu" aria-label="Open navigation">
+                <button className="micro mobile-menu" aria-label={t("Open navigation")}>
                   <Menu size={21} />
                 </button>
               }
@@ -246,7 +295,7 @@ export function App() {
             <Gallery g={gallery} theme={theme} />
           )
         ) : route === "cases" ? (
-          <Cases returnTo={returnTo} />
+          <CaseRoute locale={locale} returnTo={returnTo} filters={filters} onSections={setCaseSections} />
         ) : route === "tokens" ? (
           <TokenStudio theme={theme} />
         ) : route === "docs" ? (

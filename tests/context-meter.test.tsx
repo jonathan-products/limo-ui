@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
-import { ContextMeter } from "@limo-ui/react"
+import { ContextMeter, LimoLocaleProvider } from "@limo-ui/react"
 
 const segments = [
   { label: "Chat", value: 42300 },
@@ -133,4 +133,35 @@ describe("ContextMeter", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("0.001")
     expect(buttons[89]).toHaveAttribute("aria-describedby", screen.getByRole("tooltip").id)
   })
+})
+
+it("retains pinned inspection over locale and translated label changes, and preserves caller labels", () => {
+  const { rerender } = render(
+    <LimoLocaleProvider locale="en">
+      <ContextMeter label="Custom" max={100} segments={[{ id: "chat", label: "Chat", value: 30 }]} />
+    </LimoLocaleProvider>,
+  )
+  const segment = screen.getByRole("button", { name: "Chat, 30, 30%" })
+  fireEvent.click(segment)
+  expect(segment).toHaveAttribute("aria-pressed", "true")
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <ContextMeter label="Custom" max={100} segments={[{ id: "chat", label: "对话", value: 30 }]} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("meter", { name: "Custom" })).toHaveAttribute(
+    "aria-valuetext",
+    "已用 30，总量 100",
+  )
+  expect(screen.getByRole("button", { name: "对话，30，30%" })).toBe(segment)
+  expect(segment).toHaveAttribute("aria-pressed", "true")
+  expect(screen.getByRole("button", { name: "剩余，70，70%" })).toBeVisible()
+  expect(screen.getByRole("tooltip", { name: "占总量 100" })).toHaveTextContent("对话")
+  rerender(
+    <LimoLocaleProvider locale="zh-CN">
+      <ContextMeter max={100} segments={[{ id: "chat", label: "对话", value: 30 }]} />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("meter", { name: "上下文" })).toBeVisible()
+  expect(segment).toHaveAttribute("aria-pressed", "true")
 })

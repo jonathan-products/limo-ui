@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { hydrateRoot, type Root } from "react-dom/client"
+import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   PermissionRequest,
@@ -68,6 +70,93 @@ describe("PermissionRequest", () => {
     renderRequest({ impacts: [] })
     expect(screen.queryByRole("button", { name: /\+\d+ more/ })).toBeNull()
     expect(screen.queryByText("What will happen")).toBeNull()
+  })
+
+  it("retains the granted state on a failed revocation and can retry revoking", async () => {
+    const user = userEvent.setup()
+    const onRevoke = vi
+      .fn<() => PermissionOutcome>()
+      .mockReturnValueOnce({ error: "Revocation unavailable" })
+      .mockReturnValueOnce(undefined)
+    renderRequest({ onRevoke })
+    await user.click(screen.getByRole("button", { name: "Allow once" }))
+    await user.click(screen.getByRole("button", { name: "Revoke" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("Revocation unavailable")
+    expect(screen.getByRole("status")).toHaveTextContent("Allowed")
+    await user.click(screen.getByRole("button", { name: "Retry" }))
+    expect(onRevoke).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole("status")).toHaveTextContent("Revoked")
+  })
+
+  it("delegates a host error to onRetry without starting a grant", async () => {
+    const onRetry = vi.fn()
+    const { onAllow } = renderRequest({ error: "Network unavailable", onRetry })
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }))
+    expect(onRetry).toHaveBeenCalledOnce()
+    expect(onAllow).not.toHaveBeenCalled()
+  })
+
+  it("does not retry a persistent grant after the risk or available scope changes", async () => {
+    const user = userEvent.setup()
+    const onAllow = vi.fn(() => ({ error: "Permission unavailable" }))
+    const { rerender } = render(<PermissionRequest {...request} onAllow={onAllow} />)
+    await user.click(screen.getByRole("radio", { name: "Always" }))
+    await user.click(screen.getByRole("button", { name: "Allow always" }))
+    expect(onAllow).toHaveBeenCalledOnce()
+    expect(screen.getByRole("button", { name: "Retry" })).toBeVisible()
+
+    rerender(<PermissionRequest {...request} risk="destructive" onAllow={onAllow} />)
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull()
+    expect(onAllow).toHaveBeenCalledOnce()
+    expect(screen.getByRole("button", { name: "Allow once" })).toBeVisible()
+  })
+
+  it("shows a host-provided elapsed deadline as expired and announces expiration once", async () => {
+    vi.useFakeTimers()
+    const deadline = Date.now() + 2000
+    const onExpire = vi.fn()
+    renderRequest({ status: "granted", expiresAt: deadline, onExpire, onRevoke: vi.fn() })
+    expect(screen.getByRole("status")).toHaveTextContent("Allowed")
+    await act(async () => vi.advanceTimersByTimeAsync(2000))
+    expect(screen.getByRole("status")).toHaveTextContent("Expired")
+    expect(screen.queryByRole("button", { name: "Revoke" })).toBeNull()
+    await act(async () => vi.advanceTimersByTimeAsync(1000))
+    expect(onExpire).toHaveBeenCalledOnce()
+  })
+
+  it("hydrates a timed grant even when time passes between server and client renders", async () => {
+    vi.useFakeTimers()
+    const expiresAt = Date.now() + 3000
+    const view = <PermissionRequest {...request} status="granted" expiresAt={expiresAt} />
+    const container = document.createElement("div")
+    container.innerHTML = renderToString(view)
+    document.body.append(container)
+    vi.setSystemTime(Date.now() + 2000)
+    const onRecoverableError = vi.fn()
+    let root: Root | undefined
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, view, { onRecoverableError })
+      })
+      expect(onRecoverableError).not.toHaveBeenCalled()
+      expect(within(container).getByText("0:01 remaining")).toBeVisible()
+    } finally {
+      await act(async () => {
+        root?.unmount()
+      })
+      container.remove()
+    }
+  })
+
+  it("excludes malformed timed scopes from grant choices", () => {
+    renderRequest({
+      scopes: [
+        { id: "once", label: "Once" },
+        { id: "bad", label: "Invalid duration", durationMs: Infinity },
+      ],
+    })
+    expect(screen.queryByRole("radio", { name: "Invalid duration" })).toBeNull()
+    expect(screen.getByRole("radio", { name: "Once" })).toBeChecked()
   })
 
   it("lets pointer and keyboard users choose a scope and passes it to onAllow", async () => {

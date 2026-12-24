@@ -1,0 +1,91 @@
+import { it, expect } from "vitest"
+import { render, screen, fireEvent } from "@testing-library/react"
+import { LimoLocaleProvider } from "@limo-ui/react"
+import { PostHogCase } from "./PostHogCase"
+import { copy } from "./copy"
+function app(locale: "en" | "zh-CN" = "en") {
+  return (
+    <LimoLocaleProvider locale={locale}>
+      <PostHogCase locale={locale} />
+    </LimoLocaleProvider>
+  )
+}
+const button = (name: string | RegExp) => screen.getByRole("button", { name })
+const click = (name: string | RegExp) => fireEvent.click(button(name))
+it("ships aligned static dictionaries", () => {
+  expect(Object.keys(copy.en).sort()).toEqual(Object.keys(copy["zh-CN"]).sort())
+})
+it("keeps selected funnel stage and filter through a locale change", () => {
+  const { rerender } = render(app())
+  click("Mobile creators")
+  click(/2 · Show created/)
+  expect(button(/2 · Show created/)).toHaveAttribute("aria-pressed", "true")
+  rerender(app("zh-CN"))
+  expect(button(/2 · 已创建节目/)).toHaveAttribute("aria-pressed", "true")
+  expect(screen.getByRole("combobox", { name: "设备" })).toHaveTextContent("移动端")
+  click("重置筛选")
+  expect(screen.getByRole("combobox", { name: "设备" })).toHaveTextContent("全部设备")
+})
+it("opens a live creator roster, pages, inspects events and clears an empty search", async () => {
+  render(app())
+  click(/Dropped off/)
+  const search = await screen.findByLabelText("Search creator ID")
+  expect(screen.getByText("Event history · UTC")).toBeVisible()
+  click("Next page")
+  expect(screen.getByText("7–12 / 239")).toBeVisible()
+  click("Previous page")
+  fireEvent.click(screen.getAllByRole("button", { name: /^P-/ })[2])
+  fireEvent.change(search, { target: { value: "missing" } })
+  expect(screen.getByRole("status")).toHaveTextContent("No matching creator ID")
+  click("Clear search")
+  expect(screen.getByText("1–6 / 239")).toBeVisible()
+})
+it("shows a saved comparison until removed, independent of the active segment", () => {
+  render(app())
+  click("Compare Mobile creators")
+  expect(button("Compare Mobile creators")).toHaveAttribute("aria-pressed", "true")
+  click(/Organic/)
+  expect(screen.getByRole("combobox", { name: "Channel" })).toHaveTextContent("Organic")
+  click("End comparison")
+  expect(screen.queryByText("Previous period")).toBeNull()
+  click("Volume chart")
+  expect(button("Compare rates")).toBeVisible()
+  click("Compare rates")
+  fireEvent.click(screen.getByRole("radio", { name: "Step by step" }))
+  const stage = button(/3 · Audio uploaded/)
+  fireEvent.mouseEnter(stage)
+  fireEvent.focus(stage)
+  fireEvent.keyDown(stage, { key: "Escape" })
+  fireEvent.blur(stage)
+  fireEvent.mouseLeave(stage)
+  click(/1 · Signed up/)
+  expect(stage).toHaveAttribute("aria-pressed", "false")
+})
+it("blocks duplicates and snapshots validated names and dates", async () => {
+  render(app())
+  click("Save view")
+  const field = await screen.findByLabelText("View name")
+  click("Save")
+  expect(screen.getByRole("alert")).toHaveTextContent("Enter a name")
+  fireEvent.change(field, { target: { value: "Partner referrals" } })
+  click("Save")
+  expect(screen.getByRole("alert")).toHaveTextContent("Choose a different name")
+  fireEvent.change(field, { target: { value: "  Radio Team  " } })
+  click("Save")
+  expect(await screen.findByRole("button", { name: "Radio Team" })).toBeVisible()
+  click("Compare Radio Team")
+  expect(button("Compare Radio Team")).toHaveAttribute("aria-pressed", "true")
+  click("Delete Radio Team")
+  await screen.findByText("Delete saved view?")
+  click("Delete")
+  expect(screen.queryByRole("button", { name: "Radio Team" })).toBeNull()
+})
+it("applies a week preset and switches between insight types", async () => {
+  render(app())
+  click(/May 4/)
+  fireEvent.click(await screen.findByRole("button", { name: "Last 7 days" }))
+  click("Apply changes")
+  expect(await screen.findByRole("button", { name: /May 25/ })).toBeVisible()
+  fireEvent.click(screen.getAllByRole("button", { name: "Retention" })[0])
+  expect(screen.getByText("Editing retention")).toBeVisible()
+})

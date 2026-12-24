@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
+import { LimoLocaleProvider } from "../src/locale"
 import userEvent from "@testing-library/user-event"
 import { expect, it, vi } from "vitest"
 import {
@@ -128,4 +129,44 @@ it("keeps the same frame from generation through load and failure", () => {
   fireEvent.error(image)
   expect(screen.getByRole("status")).toHaveTextContent("Image unavailable")
   expect(error).toHaveBeenCalledTimes(1)
+})
+
+it("localizes artifact controls and restores the original version id without translating source", async () => {
+  const user = userEvent.setup()
+  const restore = vi.fn()
+  const artifacts = [{ id: "notes", title: "Notebook", kind: "text" as const, content: "Original text" }]
+  const versions = [
+    { id: "new", title: "Version 2", timestamp: "Today", body: "Current content" },
+    { id: "old", title: "Version 1", timestamp: "Yesterday", body: "Original content" },
+  ]
+  const { rerender } = render(
+    <LimoLocaleProvider locale="zh-CN">
+      <ArtifactPanel label="Original artifacts" artifacts={artifacts} />
+      <ArtifactVersionHistory
+        label="Version history"
+        versions={versions}
+        currentId="new"
+        onRestore={restore}
+      />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("combobox", { name: "制品" })).toHaveValue("notes")
+  expect(screen.getByText("Original text")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "Version 1" }))
+  expect(screen.getByText("Original content")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "恢复 Version 1" }))
+  expect(restore).toHaveBeenCalledWith("old")
+  rerender(
+    <LimoLocaleProvider locale="en">
+      <ArtifactPanel label="Original artifacts" artifacts={artifacts} />
+      <ArtifactVersionHistory
+        label="Version history"
+        versions={versions}
+        currentId="new"
+        onRestore={restore}
+      />
+    </LimoLocaleProvider>,
+  )
+  expect(screen.getByRole("button", { name: "Version 1" })).toHaveAttribute("aria-pressed", "true")
+  expect(screen.getByRole("button", { name: "Restore Version 1" })).toBeVisible()
 })

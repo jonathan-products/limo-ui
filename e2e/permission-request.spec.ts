@@ -58,3 +58,30 @@ test("hides Always for a destructive refund and retries a failed grant", async (
   await billing.getByRole("button", { name: "Retry" }).click()
   await expect(billing.getByRole("status")).toContainText("Allowed")
 })
+
+test("localizes the mock permission workflow and keeps recovery reachable on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/?lang=zh-CN#/components/PermissionRequest")
+  const coding = page.getByRole("region", { name: "向 main 推送提交" })
+  const refund = page.getByRole("region", { name: "向客户退款" })
+  await expect(coding.getByRole("radiogroup", { name: "授权时长" })).toBeVisible()
+  await coding.getByRole("button", { name: "另有 2 项" }).click()
+  await expect(coding.getByText("通知发布频道")).toBeVisible()
+  await expect(refund.getByRole("radio", { name: "始终允许" })).toHaveCount(0)
+  expect(
+    (await refund.getByRole("button", { name: "允许 · 仅本次" }).boundingBox())!.height,
+  ).toBeGreaterThanOrEqual(32)
+  await refund.getByRole("button", { name: "允许 · 仅本次" }).press("Enter")
+  await expect(refund.getByRole("alert")).toHaveText("账单服务暂不可用。")
+  await expect(refund.getByRole("alert")).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(refund.getByRole("button", { name: "重试" })).toBeFocused()
+  expect((await refund.getByRole("button", { name: "重试" }).boundingBox())!.height).toBeGreaterThanOrEqual(
+    32,
+  )
+  await page.keyboard.press("Enter")
+  await expect(refund.getByRole("status")).toHaveText("已允许 · 仅本次")
+  await refund.getByRole("button", { name: "撤销" }).click()
+  await expect(refund.getByRole("status")).toHaveText("已撤销")
+})

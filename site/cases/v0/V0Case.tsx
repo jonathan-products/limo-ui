@@ -1,6 +1,7 @@
 import { useRef, useState, useLayoutEffect } from "react"
 import { Button, Segmented } from "@limo-ui/react"
 import { Monitor, Smartphone, Maximize2, Minimize2 } from "lucide-react"
+import { useV0 } from "./locale"
 import { Conversation } from "./Conversation"
 import { Dashboard } from "./Dashboard"
 import { Files, History } from "./Workspace"
@@ -16,24 +17,30 @@ const tabs = [
 const phoneTabs = [{ value: "chat", label: "Chat" }, ...tabs]
 
 function Notice({ state, chat }: { state: Builder; chat: () => void }) {
+  const { t, locale } = useV0()
   const { build, shown, latest, running } = state
   if (build)
     return (
       <div className="vb-notice vb-working vb-row" role="status">
         <span>
-          {running ? "Generating" : build.paused ? "Paused" : "Check request"} · from {build.base.id}
+          {running ? t("Generating") : build.paused ? t("Paused") : t("Check request")} ·{" "}
+          {locale === "zh-CN" ? "基于" : "from"} {build.base.id}
         </span>
         <Button size="sm" variant="ghost" onClick={chat}>
-          Open chat
+          {t("Open chat")}
         </Button>
       </div>
     )
   if (shown !== latest)
     return (
       <div className="vb-notice vb-row">
-        <span>Viewing {shown.id} · edits start here</span>
+        <span>
+          {locale === "zh-CN"
+            ? `正在查看 ${shown.id} · 基于此版本编辑`
+            : `Viewing ${shown.id} · edits start here`}
+        </span>
         <Button size="sm" variant="ghost" onClick={() => state.select(latest.id)}>
-          Latest {latest.id}
+          {locale === "zh-CN" ? "最新版本" : "Latest"} {latest.id}
         </Button>
       </div>
     )
@@ -41,6 +48,7 @@ function Notice({ state, chat }: { state: Builder; chat: () => void }) {
 }
 
 export function V0Case() {
+  const { t, display } = useV0()
   const state = useBuilder()
   const { shown } = state
   const [tab, setTab] = useState("preview")
@@ -112,7 +120,7 @@ export function V0Case() {
     <section
       className="vb-studio"
       ref={host}
-      aria-label="UI builder"
+      aria-label={t("UI builder")}
       data-chat={chat}
       data-expanded={expanded}
       onKeyDown={(e) => {
@@ -127,7 +135,7 @@ export function V0Case() {
       <header className="vb-tools vb-row">
         <Segmented
           ref={tabsRef}
-          aria-label="Workspace view"
+          aria-label={t("Workspace view")}
           onKeyDown={(event) => {
             if (chat && event.key === "Tab" && !event.shiftKey) {
               const field = host.current?.querySelector<HTMLElement>(
@@ -140,7 +148,7 @@ export function V0Case() {
             }
           }}
           value={chat ? "chat" : tab}
-          options={phone ? phoneTabs : tabs}
+          options={(phone ? phoneTabs : tabs).map((tab) => ({ ...tab, label: display(tab.label) }))}
           onValueChange={(value) => {
             toggle(value === "chat")
             if (value !== "chat") setTab(value)
@@ -156,8 +164,8 @@ export function V0Case() {
               size="sm"
               variant="ghost"
               iconOnly
-              title="Desktop preview"
-              aria-label="Desktop preview"
+              title={t("Desktop preview")}
+              aria-label={t("Desktop preview")}
               aria-pressed={!narrow}
               onClick={() => resize(false)}
             >
@@ -167,8 +175,8 @@ export function V0Case() {
               size="sm"
               variant="ghost"
               iconOnly
-              title="Mobile preview"
-              aria-label="Mobile preview"
+              title={t("Mobile preview")}
+              aria-label={t("Mobile preview")}
               aria-pressed={narrow}
               onClick={() => resize(true)}
             >
@@ -181,8 +189,8 @@ export function V0Case() {
           variant="ghost"
           iconOnly
           className="vb-expand"
-          aria-label={expanded ? "Exit expanded view" : "Expand workspace"}
-          title={expanded ? "Exit expanded view" : "Expand workspace"}
+          aria-label={expanded ? t("Exit expanded view") : t("Expand workspace")}
+          title={expanded ? t("Exit expanded view") : t("Expand workspace")}
           onClick={() => expand(!expanded)}
         >
           {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
@@ -197,7 +205,7 @@ export function V0Case() {
             ref={scope}
             role="region"
             tabIndex={0}
-            aria-label={"Live preview " + shown.id}
+            aria-label={t("Live preview") + " " + shown.id}
           >
             <Dashboard key={shown.id} design={shown.design} />
           </div>
