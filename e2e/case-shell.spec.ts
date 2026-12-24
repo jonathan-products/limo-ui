@@ -38,7 +38,10 @@ test("returning to Cases restores keyboard position on the launch card", async (
   ]) {
     const card = page.getByRole("link", { name, exact: true })
     await card.press("Enter")
-    await expect(page.getByRole("main", { name })).toBeVisible()
+    const workspace = page.getByRole("main", { name })
+    await expect(workspace).toBeVisible()
+    // Lazy cases can move focus as they mount. Finish loading before testing keyboard return.
+    await expect(workspace.locator(":scope > .case-message")).toHaveCount(0)
     if (name === "ChatGPT") await page.goBack()
     else await page.getByRole("link", { name: "Cases", exact: true }).press("Enter")
     await expect(card).toBeFocused()
