@@ -1,0 +1,13 @@
+import { defineConfig } from "vitest/config"
+import base from "../../../vite.config"
+
+export default defineConfig((env) => {
+  const root = base(env)
+  return {
+    ...root,
+    test: {
+      ...root.test,
+      include: ["site/cases/stack-ai/*.test.tsx"],
+    },
+  }
+})

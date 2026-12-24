@@ -3,9 +3,15 @@
 import { Popover as Floating } from "@base-ui/react/popover"
 import { clsx } from "clsx"
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { Button } from "../controls/actions.js"
 import { Popover } from "./anchored.js"
 import type { AnchoredProps, FocusProps } from "./shared.js"
+
+const confirmCopy = {
+  en: { cancel: "Cancel", confirm: "Confirm" },
+  "zh-CN": { cancel: "取消", confirm: "确认" },
+} satisfies Record<LimoLocale, { cancel: string; confirm: string }>
 
 export interface PopconfirmProps extends AnchoredProps, Pick<FocusProps, "finalFocus"> {
   title: ReactNode
@@ -19,8 +25,8 @@ export interface PopconfirmProps extends AnchoredProps, Pick<FocusProps, "finalF
 
 export const Popconfirm = forwardRef<HTMLDivElement, PopconfirmProps>(function Popconfirm(
   {
-    cancelLabel = "Cancel",
-    confirmLabel = "Confirm",
+    cancelLabel,
+    confirmLabel,
     confirmVariant = "primary",
     onConfirm,
     className,
@@ -31,6 +37,8 @@ export const Popconfirm = forwardRef<HTMLDivElement, PopconfirmProps>(function P
   },
   ref,
 ) {
+  const { locale } = useLimoLocale()
+  const copy = confirmCopy[locale]
   const cancel = useRef<HTMLButtonElement>(null)
   const confirmedThisOpening = useRef(false)
   const [confirmed, setConfirmed] = useState(false)
@@ -57,7 +65,7 @@ export const Popconfirm = forwardRef<HTMLDivElement, PopconfirmProps>(function P
     >
       <div className="limo-overlay-footer limo-popconfirm-actions">
         <Floating.Close ref={cancel} render={<Button variant="secondary" />}>
-          {cancelLabel}
+          {cancelLabel ?? copy.cancel}
         </Floating.Close>
         <Floating.Close
           render={<Button variant={confirmVariant} />}
@@ -72,7 +80,7 @@ export const Popconfirm = forwardRef<HTMLDivElement, PopconfirmProps>(function P
             onConfirm()
           }}
         >
-          {confirmLabel}
+          {confirmLabel ?? copy.confirm}
         </Floating.Close>
       </div>
     </Popover>

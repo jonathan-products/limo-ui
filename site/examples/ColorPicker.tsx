@@ -1,3 +1,4 @@
+import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
 import { ColorPicker } from "@limo-ui/react"
 
 const colors = [
@@ -7,6 +8,20 @@ const colors = [
   { label: "Plum", value: "#7458a8" },
 ]
 
+const en = { label: "Cover color", colors: ["Cobalt", "Teal", "Clay", "Plum"] }
+const messages = {
+  en,
+  "zh-CN": { label: "封面颜色", colors: ["钴蓝", "蓝绿", "陶土", "梅紫"] },
+} satisfies Record<LimoLocale, typeof en>
+
 export default function ColorPickerExample() {
-  return <ColorPicker label="Cover color" defaultValue="#205fe7" colors={colors} />
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
+  return (
+    <ColorPicker
+      label={copy.label}
+      defaultValue="#205fe7"
+      colors={colors.map((color, index) => ({ ...color, label: copy.colors[index] }))}
+    />
+  )
 }

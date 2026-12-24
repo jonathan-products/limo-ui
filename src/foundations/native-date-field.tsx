@@ -29,6 +29,8 @@ export const NativeDateField = forwardRef<
     if (!error && input.current?.getAttribute("aria-invalid") === "true") field.current?.validate()
   })
 
+  // Date and datetime-local picker chrome/native validation belong to the browser.
+  // Keep the input’s ISO-compatible value and do not override the host OS locale.
   return (
     <Field label={label} description={description} error={error} actionsRef={field}>
       <Input

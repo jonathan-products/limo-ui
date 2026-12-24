@@ -39,19 +39,29 @@ const consumer = `
   import { readFileSync } from "node:fs"
   import { createElement as h, version } from "react"
   import { renderToString } from "react-dom/server"
-  import { Button, AIChat, MultiStepForm, TeamAccess } from "@limo-ui/react"
+  import { Button, AIChat, MultiStepForm, TeamAccess, WorkflowSurface, AdaptiveHeight, useRowSelection, LimoLocaleProvider } from "@limo-ui/react"
 
   const css = readFileSync(new URL(import.meta.resolve("@limo-ui/react/styles.css")), "utf8")
   assert.ok(css.includes(".limo-composer") && css.includes(".limo-select-popup") && !css.includes("@import"))
+  assert.ok(css.includes(".limo-workflow-surface"))
+  assert.equal(typeof useRowSelection, "function")
   const html = renderToString(h("div", {},
     h(Button, {}, "Ready"),
+    h(AdaptiveHeight, {}, h(WorkflowSurface, {
+      nodes: [{id: "task", label: "Independent node", x: 20, y: 30}],
+      edges: [],
+    })),
     h(AIChat, { messages: [], onSend: () => {} }),
     h(MultiStepForm, { steps: [{ label: "Start", content: "Hello" }], onComplete: () => {} }),
     h(TeamAccess, { members: [{ id: "1", name: "Ava", role: "Editor" }], roles: ["Editor", "Viewer"], onRoleChange: () => {} }),
   ))
-  for (const word of ["Ready", "Ask anything", "Start", "Finish", "Role for Ava", "limo-select"]) {
+  for (const word of ["Ready", "Independent node", "Ask anything", "Start", "Finish", "Role for Ava", "limo-select"]) {
     assert.ok(html.includes(word), "Missing " + word)
   }
+  const localized = renderToString(h(LimoLocaleProvider, { locale: "zh-CN" }, h(AIChat, { messages: [], onSend: () => {} })))
+  assert.ok(localized.includes("问问我吧…"), "Provider locale did not reach the packed AIChat")
+  const explicit = renderToString(h(LimoLocaleProvider, { locale: "zh-CN" }, h(AIChat, { messages: [], onSend: () => {}, placeholder: "Caller placeholder" })))
+  assert.ok(explicit.includes("Caller placeholder"), "Caller strings must take precedence over built-in translations")
   console.log("Verified the packed library with React " + version)
 `
 

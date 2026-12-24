@@ -1,5 +1,6 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { clsx } from "clsx"
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react"
 
@@ -22,6 +23,11 @@ export interface ColorAreaProps {
   saturationLabel?: string
   brightnessLabel?: string
 }
+
+const axisCopy = {
+  en: { saturation: "Saturation", brightness: "Brightness" },
+  "zh-CN": { saturation: "饱和度", brightness: "亮度" },
+} satisfies Record<LimoLocale, { saturation: string; brightness: string }>
 
 const initialValue: ColorAreaValue = { saturation: 50, brightness: 80 }
 
@@ -89,9 +95,11 @@ export function ColorArea({
   onValueChange,
   disabled,
   className,
-  saturationLabel = "Saturation",
-  brightnessLabel = "Brightness",
+  saturationLabel,
+  brightnessLabel,
 }: ColorAreaProps) {
+  const { locale } = useLimoLocale()
+  const copy = axisCopy[locale]
   const [local, setLocal] = useState(() => normalize(defaultValue))
   const group = useRef<HTMLFieldSetElement>(null)
   const drag = useRef<{ id: number; last: ColorAreaValue } | null>(null)
@@ -162,12 +170,12 @@ export function ColorArea({
           <code>{color}</code>
         </div>
         <ColorAxis
-          label={saturationLabel}
+          label={saturationLabel ?? copy.saturation}
           value={channels.saturation}
           onChange={(saturation) => update({ ...channels, saturation: percentage(saturation) })}
         />
         <ColorAxis
-          label={brightnessLabel}
+          label={brightnessLabel ?? copy.brightness}
           value={channels.brightness}
           onChange={(brightness) => update({ ...channels, brightness: percentage(brightness) })}
         />

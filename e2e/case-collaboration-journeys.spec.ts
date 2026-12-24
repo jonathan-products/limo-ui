@@ -1,0 +1,146 @@
+import { expect, test, type Page } from "@playwright/test"
+
+const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true })
+const textbox = (page: Page, name: string) => page.getByRole("textbox", { name, exact: true })
+const language = (page: Page, locale: "en" | "zh-CN") =>
+  page.locator(".case-toolbar .site-language select").selectOption(locale)
+
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route("**/*", (route) =>
+    new URL(route.request().url()).origin === new URL(baseURL!).origin ? route.continue() : route.abort(),
+  )
+  await page.goto("/?lang=en#/")
+  await expect(page.getByRole("region", { name: "Featured cases" })).toBeVisible()
+})
+
+test("Notion restores an unsent comment only with its original block after a version rollback", async ({
+  page,
+}) => {
+  const launch = page.getByRole("link", { name: "Notion", exact: true })
+  await expect(launch).toHaveCount(1)
+  await launch.press("Enter")
+  await expect(page).toHaveURL(/#\/cases\/notion$/)
+  const line = "Insert a pause before the last horn."
+  const draft = "保留环境声 / Take 2"
+  await textbox(page, "Block 1").press("Control+Enter")
+  const inserted = textbox(page, "Block 2")
+  await expect(inserted).toBeFocused()
+  await inserted.fill(line)
+  await button(page, "Discuss block 2").press("Enter")
+  const reply = textbox(page, "Add a comment…")
+  await expect(reply).toBeFocused()
+  await reply.fill(draft)
+  await language(page, "zh-CN")
+  await expect(textbox(page, "添加评论…")).toHaveValue(draft)
+  await button(page, "版本操作").press("Enter")
+  await page.getByRole("menuitem", { name: "恢复已存版本" }).press("Enter")
+  const first = textbox(page, "段落 1")
+  await expect(first).toBeFocused()
+  await expect(first).toBeInViewport()
+  await expect(page.locator(".fn-page")).not.toContainText(line)
+  await expect(textbox(page, "添加评论…")).toHaveValue("")
+  await first.press("Control+z")
+  await expect(textbox(page, "段落 2")).toHaveText(line)
+  await button(page, "评论段落 2").press("Enter")
+  await language(page, "en")
+  await expect(reply).toHaveValue(draft)
+  await reply.press("Control+Enter")
+  await expect(page.getByText(draft, { exact: true })).toBeVisible()
+  await page.goBack()
+  await expect(launch).toBeFocused()
+  await expect(launch).toBeInViewport({ ratio: 1 })
+})
+
+test("Slack switches from site search to channel search without exposing a sibling draft", async ({
+  page,
+}) => {
+  await page.keyboard.press("Control+k")
+  await page.getByPlaceholder("Search components…").fill("Slack")
+  const option = page.getByRole("option", { name: "Slack", exact: true })
+  await expect(option).toHaveCount(1)
+  await option.click()
+  await expect(page).toHaveURL(/#\/cases\/slack$/)
+  const draft = "Cut 17 / 仅供内部校对"
+  const sent = "Cut 17 / Final caption"
+  const message = textbox(page, "Message #night-train")
+  await message.fill(draft)
+  await button(page, /3 replies/).press("Enter")
+  await textbox(page, "Reply in thread").fill(sent)
+  await language(page, "zh-CN")
+  const drafts = button(page, "草稿")
+  await expect(drafts).toHaveAccessibleDescription("2")
+  await drafts.press("Enter")
+  await expect(page.locator(".cp-collection .cp-result")).toHaveCount(2)
+  await button(page, /Final caption/).press("Enter")
+  const reply = textbox(page, "在讨论串回复")
+  await expect(reply).toHaveValue(sent)
+  await reply.press("Enter")
+  await expect(drafts).toHaveAccessibleDescription("1")
+  await language(page, "en")
+  await button(page, "Open art-desk").press("Enter")
+  await page.keyboard.press("Control+k")
+  const search = page.getByRole("searchbox", { name: "Search channels, people and messages" })
+  await expect(search).toBeFocused()
+  await search.fill("Cut 17")
+  const results = page.locator(".cp-searchdialog .cp-result")
+  await expect(results).toHaveCount(1)
+  await expect(results).toContainText(sent)
+  await results.press("Enter")
+  const match = page.locator(".cp-panel [data-post]").filter({ hasText: sent })
+  await expect(match).toBeFocused()
+  await expect(match).toBeInViewport()
+  await expect(message).toHaveValue(draft)
+  await expect(textbox(page, "Reply in thread")).toHaveValue("")
+})
+
+test.describe("touch scheduling", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    contextOptions: { reducedMotion: "reduce" },
+  })
+  test("Calendly transfers a contested slot and identifies the new blocker in the other language", async ({
+    page,
+  }) => {
+    await page.getByRole("link", { name: /View all cases/ }).tap()
+    const query = page.getByRole("searchbox", { name: "Search cases" })
+    await query.fill("Calendly")
+    const launch = page.getByRole("link", { name: "Calendly", exact: true })
+    await launch.tap()
+    await expect(page).toHaveURL(/#\/cases\/calendly$/)
+    await button(page, /Bookings/).tap()
+    const ivo = page.locator(".mr-entries").getByRole("button", { name: /Ivo Ray/ })
+    const ana = page.locator(".mr-entries").getByRole("button", { name: /Ana Vale/ })
+    await ivo.tap()
+    const heading = page.locator(".mr-record h2")
+    await expect(heading).toBeFocused()
+    const times = page.locator(".mr-record .mr-when strong")
+    await expect(times).toHaveCount(2)
+    const original = await times.allTextContents()
+    await button(page, "Restore booking").tap()
+    const conflict = page.getByRole("alert")
+    await expect(conflict).toContainText("Already booked")
+    await language(page, "zh-CN")
+    await expect(conflict).toContainText("已被预约")
+    await conflict.getByRole("button", { name: /Ana Vale/ }).tap()
+    await expect(heading).toHaveText("Ana Vale · #1")
+    await expect(heading).toBeFocused()
+    await button(page, "取消预约").tap()
+    await expect(ana).toContainText("已取消")
+    await ivo.tap()
+    await button(page, "恢复预约").tap()
+    await expect(heading).toBeFocused()
+    await expect(heading).toBeInViewport()
+    await expect(ivo).toContainText("已确认")
+    await expect(page.locator(".mr-record li").first()).toContainText("已恢复预约")
+    await language(page, "en")
+    await expect(times).toHaveText(original)
+    await ana.tap()
+    await button(page, "Restore booking").tap()
+    await expect(conflict.getByRole("button", { name: /Ivo Ray/ })).toBeVisible()
+    await expect(ana).toContainText("Canceled")
+    await page.locator(".case-toolbar a[href='#/cases']").tap()
+    await expect(query).toHaveValue("Calendly")
+    await expect(launch).toBeFocused()
+  })
+})

@@ -549,7 +549,7 @@
     display: none;
   }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1320px) {
   .header-browse {
     display: none;
   }
@@ -568,6 +568,50 @@
   }
   .showcase-card .showcase-stage {
     height: 235px;
+  }
+}
+
+/* Make room for the primary links when the repository count loads. */
+@media (min-width: 841px) and (max-width: 1280px) {
+  .topbar .page {
+    gap: 9px;
+  }
+  .topbar nav {
+    gap: clamp(10px, calc(5vw - 32px), 18px);
+  }
+  .topbar .brand {
+    margin-inline-end: 0;
+  }
+}
+@media (max-width: 380px) {
+  .topbar .brand {
+    margin-inline-end: 0;
+  }
+  .topbar .github-count {
+    display: none;
+  }
+}
+@media (max-width: 310px) {
+  .topbar .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .topbar .page {
+    gap: 1px;
+  }
+  .topbar .micro,
+  .topbar .search {
+    width: 34px;
+  }
+}
+
+@media (min-width: 761px) and (max-height: 480px) {
+  .library-sidebar {
+    overflow-y: auto;
+  }
+  .library-index {
+    flex: none;
+    overflow: visible;
   }
 }
 
@@ -689,5 +733,77 @@
   .library-shell .gallery .intro,
   .library-shell .playground .intro {
     padding: 0 0 18px;
+  }
+}
+
+.site-language {
+  position: relative;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  flex: 0 0 auto;
+  font-size: 12px;
+  min-width: 0;
+}
+.site-language select {
+  max-width: 100px;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 5px 3px;
+}
+.site-language select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.site-language select option {
+  color: CanvasText;
+  background: Canvas;
+}
+@media (max-width: 420px) {
+  .site-language > svg {
+    display: none;
+  }
+  .site-language select {
+    max-width: 76px;
+    font-size: 11px;
+  }
+}
+
+/* The extra language control must not displace navigation or theme controls. */
+@media (min-width: 841px) and (max-width: 1180px) {
+  .topbar:not(.library-shell .topbar) nav {
+    display: none;
+  }
+  .topbar:not(.library-shell .topbar) .mobile-menu {
+    display: flex;
+  }
+}
+@media (max-width: 420px) {
+  .topbar .brand {
+    font-size: 0;
+    gap: 0;
+    margin: 0;
+  }
+  .topbar .page,
+  .library-shell .topbar .page {
+    gap: 3px;
+  }
+  .topbar .github-count {
+    display: none;
+  }
+  .case-toolbar > :is(h1, span) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .case-toolbar > a span {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .site-language select {
+    min-height: 44px;
   }
 }

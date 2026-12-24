@@ -2,10 +2,66 @@
 
 import { clsx } from "clsx"
 import { useId, useState, type ReactNode } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Badge, type Tone } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
+
+const en = {
+  "Checkout summary": "Checkout summary",
+  "Order summary": "Order summary",
+  "Nothing to check out": "Nothing to check out",
+  Total: "Total",
+  Continue: "Continue",
+  "Saved payment methods": "Saved payment methods",
+  "No saved payment methods": "No saved payment methods",
+  "Invoice history": "Invoice history",
+  "Invoice status": "Invoice status",
+  All: "All",
+  Paid: "Paid",
+  Open: "Open",
+  Void: "Void",
+  Invoices: "Invoices",
+  Invoice: "Invoice",
+  Issued: "Issued",
+  Status: "Status",
+  Amount: "Amount",
+  Download: "Download",
+  "Download invoice": "Download invoice",
+  "No invoices match this status": "No invoices match this status",
+}
+const checkoutCopy = {
+  en,
+  "zh-CN": {
+    "Checkout summary": "结算摘要",
+    "Order summary": "订单摘要",
+    "Nothing to check out": "没有待结算的商品",
+    Total: "总计",
+    Continue: "继续",
+    "Saved payment methods": "已保存的付款方式",
+    "No saved payment methods": "暂无已保存的付款方式",
+    "Invoice history": "账单历史",
+    "Invoice status": "账单状态",
+    All: "全部",
+    Paid: "已支付",
+    Open: "未结清",
+    Void: "作废",
+    Invoices: "账单",
+    Invoice: "账单编号",
+    Issued: "开具日期",
+    Status: "状态",
+    Amount: "金额",
+    Download: "下载",
+    "Download invoice": "下载账单",
+    "No invoices match this status": "没有符合当前状态的账单",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+
+function useCheckoutCopy() {
+  const { locale } = useLimoLocale()
+  return { locale, t: (key: keyof typeof en) => checkoutCopy[locale][key] }
+}
 
 function canFormatAmount(amount: number, currency: string) {
   return Number.isFinite(amount) && /^[A-Za-z]{3}$/.test(currency)
@@ -48,22 +104,24 @@ export function CheckoutSummary({
   adjustments = [],
   total,
   currency,
-  locale = "en-US",
+  locale,
   onContinue,
-  continueLabel = "Continue",
+  continueLabel,
   disabled,
   busy,
   className,
 }: CheckoutSummaryProps) {
+  const { t, locale: language } = useCheckoutCopy()
+  const formatLocale = locale ?? (language === "en" ? "en-US" : language)
   return (
-    <section aria-label="Checkout summary" className={clsx("limo-checkout-summary", className)}>
+    <section aria-label={t("Checkout summary")} className={clsx("limo-checkout-summary", className)}>
       <Heading level={3} size="sm">
-        Order summary
+        {t("Order summary")}
       </Heading>
       <AdaptiveHeight contentClassName="limo-commerce-stack">
         {items.length === 0 && (
           <Text size="sm" tone="muted">
-            Nothing to check out
+            {t("Nothing to check out")}
           </Text>
         )}
         <dl>
@@ -74,13 +132,13 @@ export function CheckoutSummary({
                   {item.label}
                   {item.quantity !== undefined && item.quantity > 1 ? ` × ${item.quantity}` : ""}
                 </dt>
-                <dd>{formatAmount(item.amount, currency, locale)}</dd>
+                <dd>{formatAmount(item.amount, currency, formatLocale)}</dd>
               </div>
             )),
           )}
           <div className="limo-checkout-total">
-            <dt>Total</dt>
-            <dd>{formatAmount(total, currency, locale)}</dd>
+            <dt>{t("Total")}</dt>
+            <dd>{formatAmount(total, currency, formatLocale)}</dd>
           </div>
         </dl>
       </AdaptiveHeight>
@@ -91,7 +149,7 @@ export function CheckoutSummary({
             disabled={disabled || !items.length || !canFormatAmount(total, currency)}
             onClick={onContinue}
           >
-            {continueLabel}
+            {continueLabel ?? t("Continue")}
           </Button>
         </div>
       )}
@@ -124,14 +182,15 @@ export function PaymentMethodPicker({
   value,
   onValueChange,
   name,
-  label = "Saved payment methods",
+  label,
   disabled,
   className,
 }: PaymentMethodPickerProps) {
+  const { t, locale } = useCheckoutCopy()
   const generated = useId()
   const picker = (
     <fieldset disabled={disabled} className={clsx("limo-payment-picker", className)}>
-      <legend>{label}</legend>
+      <legend>{label ?? t("Saved payment methods")}</legend>
       {methods.length ? (
         methods.map((method) => (
           <label key={method.id} data-selected={value === method.id ? "" : undefined}>
@@ -147,7 +206,11 @@ export function PaymentMethodPicker({
             <span className="limo-payment-label">
               <Text as="span" size="sm" weight="medium">
                 {method.label}
-                {method.lastFour && /^\d{4}$/.test(method.lastFour) ? ` ending in ${method.lastFour}` : ""}
+                {method.lastFour && /^\d{4}$/.test(method.lastFour)
+                  ? locale === "en"
+                    ? ` ending in ${method.lastFour}`
+                    : `（尾号 ${method.lastFour}）`
+                  : ""}
               </Text>
               {method.detail && (
                 <Text as="span" size="xs" tone="muted">
@@ -159,7 +222,7 @@ export function PaymentMethodPicker({
         ))
       ) : (
         <Text size="sm" tone="muted">
-          No saved payment methods
+          {t("No saved payment methods")}
         </Text>
       )}
     </fieldset>
@@ -186,7 +249,7 @@ export interface InvoiceHistoryProps {
   className?: string
 }
 
-const invoiceStatuses: Record<InvoiceStatus, { label: string; tone: Tone }> = {
+const invoiceStatuses: Record<InvoiceStatus, { label: keyof typeof en; tone: Tone }> = {
   paid: { label: "Paid", tone: "success" },
   open: { label: "Open", tone: "warning" },
   void: { label: "Void", tone: "neutral" },
@@ -196,17 +259,19 @@ export function InvoiceHistory({
   invoices,
   onDownload,
   downloadingId,
-  locale = "en-US",
+  locale,
   className,
 }: InvoiceHistoryProps) {
+  const { t, locale: language } = useCheckoutCopy()
+  const formatLocale = locale ?? (language === "en" ? "en-US" : language)
   const filterId = useId()
   const [filter, setFilter] = useState<InvoiceStatus | "all">("all")
   const displayed = filter === "all" ? invoices : invoices.filter(({ status }) => status === filter)
 
   return (
-    <section aria-label="Invoice history" className={clsx("limo-invoice-history", className)}>
+    <section aria-label={t("Invoice history")} className={clsx("limo-invoice-history", className)}>
       <div className="limo-invoice-filter">
-        <label htmlFor={filterId}>Invoice status</label>
+        <label htmlFor={filterId}>{t("Invoice status")}</label>
         <select
           id={filterId}
           value={filter}
@@ -215,25 +280,25 @@ export function InvoiceHistory({
             setFilter(Object.hasOwn(invoiceStatuses, value) ? (value as InvoiceStatus) : "all")
           }}
         >
-          <option value="all">All</option>
+          <option value="all">{t("All")}</option>
           {Object.entries(invoiceStatuses).map(([id, status]) => (
             <option key={id} value={id}>
-              {status.label}
+              {t(status.label)}
             </option>
           ))}
         </select>
       </div>
       <AdaptiveHeight>
         {displayed.length ? (
-          <div className="limo-commerce-table-scroll" role="region" aria-label="Invoices" tabIndex={0}>
-            <table className="limo-commerce-table" aria-label="Invoices">
+          <div className="limo-commerce-table-scroll" role="region" aria-label={t("Invoices")} tabIndex={0}>
+            <table className="limo-commerce-table" aria-label={t("Invoices")}>
               <thead>
                 <tr>
-                  <th scope="col">Invoice</th>
-                  <th scope="col">Issued</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Amount</th>
-                  {onDownload && <th scope="col">Download</th>}
+                  <th scope="col">{t("Invoice")}</th>
+                  <th scope="col">{t("Issued")}</th>
+                  <th scope="col">{t("Status")}</th>
+                  <th scope="col">{t("Amount")}</th>
+                  {onDownload && <th scope="col">{t("Download")}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -246,19 +311,19 @@ export function InvoiceHistory({
                         <time dateTime={invoice.issued.dateTime}>{invoice.issued.label}</time>
                       </td>
                       <td>
-                        <Badge tone={status.tone}>{status.label}</Badge>
+                        <Badge tone={status.tone}>{t(status.label)}</Badge>
                       </td>
-                      <td>{formatAmount(invoice.amount, invoice.currency, locale)}</td>
+                      <td>{formatAmount(invoice.amount, invoice.currency, formatLocale)}</td>
                       {onDownload && (
                         <td>
                           <Button
                             size="sm"
                             variant="ghost"
                             loading={downloadingId === invoice.id}
-                            aria-label={`Download invoice ${invoice.number}`}
+                            aria-label={`${t("Download invoice")} ${invoice.number}`}
                             onClick={() => onDownload(invoice.id)}
                           >
-                            Download
+                            {t("Download")}
                           </Button>
                         </td>
                       )}
@@ -270,7 +335,7 @@ export function InvoiceHistory({
           </div>
         ) : (
           <Text size="sm" tone="muted" role="status">
-            No invoices match this status
+            {t("No invoices match this status")}
           </Text>
         )}
       </AdaptiveHeight>

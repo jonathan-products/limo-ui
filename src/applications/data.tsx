@@ -2,11 +2,36 @@
 
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { clsx } from "clsx"
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
 
 export * from "./data-views.js"
+
+type DataLabels = {
+  noRows: string
+  noItems: string
+  select: string
+  selectRow: (name: string | number) => string
+  widthFor: (name: string) => string
+}
+const dataLabels = {
+  en: {
+    noRows: "No rows",
+    noItems: "No items",
+    select: "Select",
+    selectRow: (name) => "Select " + name,
+    widthFor: (name) => "Width for " + name,
+  },
+  "zh-CN": {
+    noRows: "暂无数据",
+    noItems: "暂无项目",
+    select: "选择",
+    selectRow: (name) => "选择 " + name,
+    widthFor: (name) => name + " 列宽",
+  },
+} satisfies Record<LimoLocale, DataLabels>
 
 export interface TableRow {
   id: string
@@ -37,9 +62,11 @@ export function Table<Row extends TableRow>({
   label,
   rows,
   columns,
-  emptyMessage = "No rows",
+  emptyMessage,
   className,
 }: TableProps<Row>) {
+  const { locale } = useLimoLocale()
+  const copy = dataLabels[locale]
   const table = (
     <div className={clsx("limo-data-scroll", className)}>
       <table className="limo-data-table" aria-label={label}>
@@ -62,7 +89,9 @@ export function Table<Row extends TableRow>({
           ))}
           {!rows.length && (
             <tr>
-              <td colSpan={Math.max(1, columns.length)}>{emptyMessage}</td>
+              <td colSpan={Math.max(1, columns.length)}>
+                {emptyMessage === undefined ? copy.noRows : emptyMessage}
+              </td>
             </tr>
           )}
         </tbody>
@@ -122,6 +151,7 @@ interface GridHeaderProps<Row extends TableRow> {
 }
 
 function GridHeader<Row extends TableRow>({ column, sort, onSort, width, onResize }: GridHeaderProps<Row>) {
+  const { locale } = useLimoLocale()
   const direction = sort?.column === column.id ? sort.direction : undefined
   const Icon = direction === "ascending" ? ArrowUp : direction === "descending" ? ArrowDown : ArrowUpDown
   return (
@@ -142,7 +172,7 @@ function GridHeader<Row extends TableRow>({ column, sort, onSort, width, onResiz
           max={480}
           step={8}
           value={width}
-          aria-label={"Width for " + column.label}
+          aria-label={dataLabels[locale].widthFor(column.label)}
           onChange={(event) => onResize(event.currentTarget.valueAsNumber)}
         />
       )}
@@ -196,9 +226,11 @@ export function DataGrid<Row extends TableRow>({
     onSelectionChange !== undefined,
   resizable,
   onColumnResize,
-  emptyMessage = "No rows",
+  emptyMessage,
   className,
 }: DataGridProps<Row>) {
+  const { locale } = useLimoLocale()
+  const copy = dataLabels[locale]
   const [localSort, setLocalSort] = useState(defaultSort)
   const [localSelected, setLocalSelected] = useState(defaultSelectedIds)
   const [widths, setWidths] = useState<Readonly<Record<string, number>>>({})
@@ -273,7 +305,7 @@ export function DataGrid<Row extends TableRow>({
           <tr role="row">
             {selectable && (
               <th scope="col" role="columnheader">
-                Select
+                {copy.select}
               </th>
             )}
             {columns.map((column) => (
@@ -298,7 +330,7 @@ export function DataGrid<Row extends TableRow>({
                 <td role="gridcell">
                   <input
                     type="checkbox"
-                    aria-label={"Select " + (columns[0]?.value(row) ?? row.id)}
+                    aria-label={copy.selectRow(columns[0]?.value(row) ?? row.id)}
                     checked={selected.has(row.id)}
                     onChange={() => toggle(row.id)}
                   />
@@ -320,7 +352,7 @@ export function DataGrid<Row extends TableRow>({
           {!ordered.length && (
             <tr role="row">
               <td role="gridcell" colSpan={Math.max(1, columns.length + Number(selectable))}>
-                {emptyMessage}
+                {emptyMessage === undefined ? copy.noRows : emptyMessage}
               </td>
             </tr>
           )}
@@ -356,9 +388,11 @@ export function VirtualList<Item>({
   itemHeight,
   height,
   overscan = 3,
-  emptyMessage = "No items",
+  emptyMessage,
   className,
 }: VirtualListProps<Item>) {
+  const { locale } = useLimoLocale()
+  const copy = dataLabels[locale]
   const [scroll, setScroll] = useState(0)
   const rowSize = positiveSize(itemHeight, 32)
   const viewport = positiveSize(height, 240)
@@ -398,7 +432,7 @@ export function VirtualList<Item>({
           })}
         </div>
       ) : (
-        <div role="listitem">{emptyMessage}</div>
+        <div role="listitem">{emptyMessage === undefined ? copy.noItems : emptyMessage}</div>
       )}
     </div>
   )

@@ -373,8 +373,8 @@ export const originalCatalog = [
     "FileTree",
     "File Tree",
     "Display",
-    "Browse files and directories and read the selected entry’s path.",
-    "entries, label, selectedId, expandedIds, onSelectedChange, onExpandedChange, typeLabels",
+    "Browse files and directories. onItemActivate receives the ID on every activation, including the current item. onSelectedChange reports a new selection and its path.",
+    "entries, label, selectedId, expandedIds, onSelectedChange, onItemActivate, onExpandedChange, typeLabels",
   ),
   entry(
     "AgentNetwork",

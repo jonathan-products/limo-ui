@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar"
@@ -48,6 +50,8 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
   )
 })
 
+const spinnerLabels = { en: "Loading", "zh-CN": "加载中" } satisfies Record<LimoLocale, string>
+
 export interface SpinnerProps extends ComponentPropsWithoutRef<"span"> {
   size?: number
 }
@@ -56,10 +60,11 @@ export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(function Spinne
   { size = 16, className, style, ...props },
   ref,
 ) {
+  const { locale } = useLimoLocale()
   return (
     <span
       role="status"
-      aria-label="Loading"
+      aria-label={spinnerLabels[locale]}
       {...props}
       style={{ width: size, height: size, ...style }}
       ref={ref}

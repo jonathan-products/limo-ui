@@ -159,6 +159,33 @@ describe("AI display", () => {
     rerender(<AITask title="Publish" steps={[]} />)
     expect(screen.getByText("0 of 0")).toBeVisible()
   })
+  it("renders host-confirmed pause and lets completion win a pending pause request", () => {
+    const pause = vi.fn(), resume = vi.fn(), retry = vi.fn()
+    const props = { title: "Report", onPause: pause, onResume: resume, onRetry: retry }
+    const running = [{ id: "draft", label: "Draft", status: "running" as const, details: "Saved draft" }]
+    const complete = [{ ...running[0], status: "complete" as const }]
+    const { rerender } = render(<AITask {...props} steps={running} />)
+    fireEvent.click(screen.getByRole("button", { name: "Pause task" }))
+    expect(pause).toHaveBeenCalledOnce()
+    // A request alone does not change the host-controlled state.
+    expect(screen.queryByRole("button", { name: "Resume task" })).not.toBeInTheDocument()
+    rerender(<AITask {...props} steps={complete} />)
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 1")
+    expect(screen.queryByRole("button", { name: "Resume task" })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByText("Draft"))
+    expect(screen.getByText("Saved draft")).toBeVisible()
+    expect(screen.getByRole("button", { name: "Restart task" })).toBeVisible()
+
+    rerender(<AITask {...props} steps={running} paused />)
+    expect(screen.getByRole("status")).toHaveTextContent("Paused")
+    fireEvent.click(screen.getByRole("button", { name: "Resume task" }))
+    expect(resume).toHaveBeenCalledOnce()
+    // Even stale paused input cannot make a terminal result resumable.
+    rerender(<AITask {...props} steps={complete} paused />)
+    expect(screen.getByRole("status")).not.toHaveTextContent("Paused")
+    expect(screen.queryByRole("button", { name: "Resume task" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Restart task" })).toBeVisible()
+  })
   it("keeps text accessible and supports custom highlight and transitions", () => {
     const { rerender } = render(<AnimatedText text="Built with care" highlight={["care"]} />)
     expect(screen.getByText("care").tagName).toBe("MARK")

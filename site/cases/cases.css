@@ -1,0 +1,160 @@
+.case-copy h3 a,
+.case-links,
+.case-links a,
+.case-toolbar,
+.case-toolbar a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.case-links {
+  flex-wrap: wrap;
+}
+.case-links a {
+  position: relative;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  transition:
+    background-color var(--limo-fast),
+    color var(--limo-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  .case-card:has(h3 a:hover) {
+    border-color: var(--limo-control-border);
+  }
+  .case-copy h3 a:hover svg {
+    color: var(--limo-fg);
+  }
+  .case-links a:hover,
+  .case-toolbar :is(a, button):hover {
+    background-color: var(--limo-hover);
+    color: var(--limo-fg);
+  }
+}
+.case-toolbar :is(a, button):active,
+.case-links a:active {
+  transform: none;
+  background-color: var(--limo-hover);
+}
+.case-toolbar:dir(rtl) a svg,
+.case-copy h3:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.case-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+}
+.case-workspace > main {
+  container: workspace / size;
+  --linear-case-height: 100cqh;
+  --folio-height: 100%;
+  min-width: 0;
+  overflow: auto;
+}
+
+/* Split workspace CSS loads after the library online and before it offline.
+   Keep these equal-specificity rules on the same Limo geometry in both builds. */
+.case-workspace .relay-tools .limo-button[data-icon-only] {
+  padding: 0;
+}
+.case-workspace .sa-inspector-tabs .limo-segmented {
+  gap: var(--limo-space-1);
+  padding: var(--limo-space-1);
+  border-radius: var(--limo-radius-lg);
+}
+@media (pointer: coarse) {
+  .case-workspace .limo-input[data-size] {
+    font-size: max(1rem, 16px);
+  }
+}
+.case-message {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--limo-space-3);
+  min-height: 100%;
+  color: var(--limo-muted);
+  font-size: 14px;
+}
+.case-toolbar {
+  padding: 0 clamp(6px, 1.2vw, 18px);
+  min-height: 40px;
+  gap: 4px;
+  border-bottom: 1px solid var(--limo-border);
+  font-size: 13px;
+  background: color-mix(in srgb, var(--limo-subtle) 55%, var(--limo-bg));
+}
+.case-toolbar :is(a, button) {
+  border-radius: 7px;
+  padding-inline: 8px;
+  height: 32px;
+  font: inherit;
+  color: var(--limo-muted);
+  transition:
+    background-color var(--limo-fast),
+    color var(--limo-fast);
+}
+/* The toolbar is interactive before the PostHog view and its styles arrive. */
+.case-workspace:has(> main[aria-label="PostHog"]) .case-toolbar :is(a, button) {
+  transition: none;
+}
+.case-toolbar .site-btn {
+  color: var(--limo-fg);
+  font-weight: 500;
+  gap: 6px;
+}
+.case-toolbar > :is(h1, span) {
+  font: inherit;
+  letter-spacing: -0.015em;
+  font-weight: 560;
+  margin-inline-end: auto;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--limo-border);
+}
+@media (pointer: coarse) {
+  .case-links a,
+  .case-toolbar :is(button, a) {
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+}
+@media (max-width: 359px) {
+  .case-toolbar {
+    gap: 2px;
+    padding-inline: 3px;
+  }
+  .case-toolbar .site-btn svg {
+    display: none;
+  }
+  .case-toolbar > :is(h1, span) {
+    padding-inline-start: 5px;
+  }
+}
+@media (max-width: 310px) {
+  .case-toolbar a {
+    justify-content: center;
+  }
+  .case-toolbar {
+    gap: 0;
+    padding: 0;
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-card,
+  .case-toolbar :is(a, button),
+  .case-links a {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .case-copy h3 a:focus-visible::after {
+    outline-color: Highlight;
+  }
+}

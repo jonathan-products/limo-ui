@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import { clsx } from "clsx"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
@@ -7,10 +9,42 @@ import { Input } from "../controls/fields.js"
 import { Text } from "../foundations/layout.js"
 import type { ClarificationOption } from "./execution-editor.js"
 
+const en = {
+  optional: " (optional)",
+  other: "Other…",
+  answer: "Answer",
+  customAnswer: "Custom answer",
+  skip: "Skip & use defaults",
+  questions: "Clarification questions",
+  empty: "No questions to answer.",
+  submitted: "Answers submitted",
+  skipped: "Clarification skipped",
+  submit: "Submit answers",
+  reset: "Reset answers",
+}
+const messages = {
+  en,
+  "zh-CN": {
+    optional: "（选填）",
+    other: "其他…",
+    answer: "回答",
+    customAnswer: "自定义回答",
+    skip: "跳过并使用默认值",
+    questions: "澄清问题",
+    empty: "暂无需要回答的问题。",
+    submitted: "回答已提交",
+    skipped: "已跳过澄清",
+    submit: "提交回答",
+    reset: "重置回答",
+  },
+} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+
 export interface ClarificationQuestion {
   /** Unique within the batch. Reusing the ID with new question text starts a fresh answer. */
   id: string
   question: string
+  /** Translated presentation of the canonical question; changing only this leaves its answer intact. */
+  displayQuestion?: ReactNode
   description?: ReactNode
   options?: readonly ClarificationOption[]
   multiple?: boolean
@@ -108,6 +142,8 @@ function BatchQuestion({
   locked: boolean
   update: (next: AnswerDraft) => void
 }) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const name = useId()
   const customId = useId()
   const descriptionId = useId()
@@ -126,8 +162,10 @@ function BatchQuestion({
   return (
     <fieldset disabled={locked} aria-describedby={question.description != null ? descriptionId : undefined}>
       <legend>
-        {question.question}
-        {question.required === false && <span className="limo-clarification-optional"> (optional)</span>}
+        {question.displayQuestion ?? question.question}
+        {question.required === false && (
+          <span className="limo-clarification-optional">{copy.optional}</span>
+        )}
       </legend>
       {question.description != null && (
         <div id={descriptionId} className="limo-clarification-detail">
@@ -167,12 +205,12 @@ function BatchQuestion({
               update({ ...draft, other, optionIds: question.multiple ? draft.optionIds : [] })
             }}
           />
-          <span>Other…</span>
+          <span>{copy.other}</span>
         </label>
       )}
       {(freeText || showingOther) && (
         <div className="limo-clarification-custom">
-          <label htmlFor={customId}>{freeText ? "Answer" : "Custom answer"}</label>
+          <label htmlFor={customId}>{freeText ? copy.answer : copy.customAnswer}</label>
           <Input
             id={customId}
             ref={customInput}
@@ -192,7 +230,7 @@ export function ClarificationBatch({
   questions,
   onSubmitAnswers,
   onSkip,
-  skipLabel = "Skip & use defaults",
+  skipLabel,
   onReset,
   busy,
   answered,
@@ -200,6 +238,8 @@ export function ClarificationBatch({
   error,
   className,
 }: ClarificationBatchProps) {
+  const { locale } = useLimoLocale()
+  const copy = messages[locale]
   const [drafts, setDrafts] = useState<ReadonlyMap<string, AnswerDraft>>(() => new Map())
   const [skippedScope, setSkippedScope] = useState<string>()
   const headingId = useId()
@@ -281,11 +321,13 @@ export function ClarificationBatch({
       }}
     >
       <h2 className="limo-heading" data-size="sm" id={headingId} ref={heading} tabIndex={-1}>
-        Clarification questions
+        {copy.questions}
       </h2>
       {questions.length > 1 && (
         <Text size="sm" tone="muted" role="status">
-          {entries.length} of {questions.length} answered
+          {locale === "zh-CN"
+            ? `已回答 ${entries.length} / ${questions.length} 个问题`
+            : `${entries.length} of ${questions.length} answered`}
         </Text>
       )}
       {questions.map((question) => {
@@ -302,7 +344,7 @@ export function ClarificationBatch({
       })}
       {questions.length === 0 && (
         <Text size="sm" tone="muted">
-          No questions to answer.
+          {copy.empty}
         </Text>
       )}
       {error && (
@@ -311,12 +353,12 @@ export function ClarificationBatch({
         </Text>
       )}
       <p ref={status} tabIndex={-1} role="status" className="limo-clarification-outcome">
-        {answered ? "Answers submitted" : isSkipped ? "Clarification skipped" : null}
+        {answered ? copy.submitted : isSkipped ? copy.skipped : null}
       </p>
       {!finished && questions.length > 0 && (
         <div className="limo-execution-actions">
           <Button ref={submit} type="submit" size="sm" disabled={!ready} loading={busy}>
-            Submit answers
+            {copy.submit}
           </Button>
           <Button
             type="button"
@@ -329,7 +371,7 @@ export function ClarificationBatch({
               onReset?.()
             }}
           >
-            Reset answers
+            {copy.reset}
           </Button>
           {onSkip && (
             <Button
@@ -343,7 +385,7 @@ export function ClarificationBatch({
                 onSkip()
               }}
             >
-              {skipLabel}
+              {skipLabel ?? copy.skip}
             </Button>
           )}
         </div>

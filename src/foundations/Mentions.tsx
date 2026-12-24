@@ -1,5 +1,7 @@
 "use client"
 
+import { useLimoLocale, type LimoLocale } from "../locale.js"
+
 import {
   forwardRef,
   useEffect,
@@ -12,6 +14,11 @@ import {
 } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Textarea, type TextareaProps } from "../controls/fields.js"
+
+const mentionsMessages = { en: "Mention suggestions", "zh-CN": "提及建议" } satisfies Record<
+  LimoLocale,
+  string
+>
 
 export interface MentionOption {
   /** Unique handle, using letters, marks, numbers, underscores, or hyphens. */
@@ -71,7 +78,7 @@ export const Mentions = forwardRef<HTMLTextAreaElement, MentionsProps>(function 
     options,
     value,
     defaultValue = "",
-    suggestionsLabel = "Mention suggestions",
+    suggestionsLabel,
     onChange,
     onValueChange,
     onMentionSelect,
@@ -90,6 +97,7 @@ export const Mentions = forwardRef<HTMLTextAreaElement, MentionsProps>(function 
   },
   ref,
 ) {
+  const { locale } = useLimoLocale()
   const controlled = value !== undefined
   const [localText, setLocalText] = useState(defaultValue)
   const text = (value ?? localText).replace(/\r\n?/g, "\n")
@@ -270,7 +278,12 @@ export const Mentions = forwardRef<HTMLTextAreaElement, MentionsProps>(function 
       <div className="limo-mentions-popup" data-open={open || undefined}>
         <AdaptiveHeight className="limo-mentions-results">
           {open && (
-            <ul id={listId} role="listbox" aria-label={suggestionsLabel} className="limo-mentions-list">
+            <ul
+              id={listId}
+              role="listbox"
+              aria-label={suggestionsLabel ?? mentionsMessages[locale]}
+              className="limo-mentions-list"
+            >
               {matches.map((option, position) => (
                 <li
                   id={optionId(position)}

@@ -6,6 +6,7 @@ import { clsx } from "clsx"
 import { X } from "lucide-react"
 import { forwardRef, type ReactNode } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { rootProps, type FocusProps, type OverlayProps } from "./shared.js"
 
 export interface DialogProps extends OverlayProps, FocusProps {
@@ -20,7 +21,13 @@ export interface DrawerProps extends DialogProps {
   side?: "left" | "right" | "bottom"
 }
 
-function Header({ title, description, closeLabel = "Close", drawer }: DialogProps & { drawer?: boolean }) {
+const surfaceLabels = { en: { close: "Close" }, "zh-CN": { close: "关闭" } } satisfies Record<
+  LimoLocale,
+  { close: string }
+>
+
+function Header({ title, description, closeLabel, drawer }: DialogProps & { drawer?: boolean }) {
+  const { locale } = useLimoLocale()
   const { Title, Description, Close } = drawer ? Sheet : Modal
   return (
     <div className="limo-surface-header">
@@ -30,7 +37,7 @@ function Header({ title, description, closeLabel = "Close", drawer }: DialogProp
           <Description className="limo-overlay-description">{description}</Description>
         )}
       </div>
-      <Close aria-label={closeLabel} className="limo-overlay-close">
+      <Close aria-label={closeLabel ?? surfaceLabels[locale].close} className="limo-overlay-close">
         <X size={16} aria-hidden />
       </Close>
     </div>

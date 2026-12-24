@@ -8,6 +8,7 @@ import { PreviewCard } from "@base-ui/react/preview-card"
 import { clsx } from "clsx"
 import { ChevronDown } from "lucide-react"
 import { useRef, useState, type ReactElement, type ReactNode } from "react"
+import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Drawer, type DrawerProps } from "../overlays/surfaces.js"
@@ -19,6 +20,11 @@ import {
   type OverlayProps,
 } from "../overlays/shared.js"
 import { DropdownMenu, type DropdownMenuItem } from "../overlays/anchored.js"
+
+const alertCopy = {
+  en: { confirm: "Confirm", cancel: "Cancel" },
+  "zh-CN": { confirm: "确认", cancel: "取消" },
+} satisfies Record<LimoLocale, { confirm: string; cancel: string }>
 
 export interface AlertDialogProps extends OverlayProps, Pick<FocusProps, "finalFocus"> {
   title: ReactNode
@@ -32,8 +38,8 @@ export function AlertDialog({
   title,
   description,
   children,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   onConfirm,
   trigger,
   className,
@@ -41,6 +47,8 @@ export function AlertDialog({
   finalFocus,
   ...props
 }: AlertDialogProps) {
+  const { locale } = useLimoLocale()
+  const copy = alertCopy[locale]
   const cancel = useRef<HTMLButtonElement>(null)
   return (
     <Alert.Root {...rootProps(props)}>
@@ -63,10 +71,10 @@ export function AlertDialog({
             {children}
             <div className="limo-overlay-footer">
               <Alert.Close ref={cancel} render={<Button variant="secondary" />}>
-                {cancelLabel}
+                {cancelLabel ?? copy.cancel}
               </Alert.Close>
               <Alert.Close render={<Button variant="danger" />} onClick={onConfirm}>
-                {confirmLabel}
+                {confirmLabel ?? copy.confirm}
               </Alert.Close>
             </div>
           </AdaptiveHeight>

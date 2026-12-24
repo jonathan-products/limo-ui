@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { expect, it } from "vitest"
-import { catalog } from "../site/catalog"
+import { catalog, categories } from "../site/catalog"
 
 const sorted = (names: readonly string[]) => [...names].sort()
 
@@ -8,6 +8,10 @@ it("gives every example exactly one catalog entry and a unique route", () => {
   const files = readdirSync("site/examples").filter((file) => file.endsWith(".tsx"))
   expect(sorted(catalog.map(({ id }) => id + ".tsx"))).toEqual(sorted(files))
   expect(new Set(catalog.map(({ url }) => url)).size).toBe(catalog.length)
+  for (const item of catalog) {
+    expect(categories.slice(1), item.id).toContain(item.category)
+    expect(item.props, item.id).toBeTruthy()
+  }
 })
 
 it("includes every library stylesheet exactly once in the packed CSS entry", () => {
@@ -18,6 +22,29 @@ it("includes every library stylesheet exactly once in the packed CSS entry", () 
   const entry = readFileSync("src/styles.css", "utf8")
   const imports = Array.from(entry.matchAll(/^@import "(.+?)";/gm), (match) => match[1])
   expect(sorted(imports)).toEqual(sorted(sheets))
+})
+
+it("points the agent harness at the design and motion contracts", () => {
+  const files = ["AGENTS.md", "DESIGN.md", "MOTIONS.md"] as const
+  const docs = Object.fromEntries(files.map((file) => [file, readFileSync(file, "utf8")]))
+  expect(docs["AGENTS.md"]).toContain("](DESIGN.md)")
+  expect(docs["AGENTS.md"]).toContain("](MOTIONS.md)")
+  expect(docs["AGENTS.md"]).toContain("docs/design-review.md")
+  expect(docs["DESIGN.md"]).toContain("src/tokens.css")
+  expect(docs["DESIGN.md"]).toContain("--limo-surface")
+  expect(docs["MOTIONS.md"]).toContain("prefers-reduced-motion")
+  expect(docs["MOTIONS.md"]).toContain("--limo-duration")
+  expect(docs["MOTIONS.md"]).toContain("NumericTicker")
+
+  for (const file of files) {
+    const dir = file.includes("/") ? file.slice(0, file.lastIndexOf("/")) : "."
+    for (const match of docs[file].matchAll(/\]\(([^)]+)\)/g)) {
+      const target = match[1].split("#")[0]
+      if (!target || /^[a-z]+:/i.test(target)) continue
+      const resolved = target.startsWith("/") ? target.slice(1) : `${dir}/${target}`.replace(/^\.\//, "")
+      expect(existsSync(resolved), `${file} -> ${target}`).toBe(true)
+    }
+  }
 })
 
 it("keeps published example counts and checked roadmap items in sync with the gallery", () => {

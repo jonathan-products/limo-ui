@@ -25,7 +25,16 @@ function getTailUpdates(previous: readonly ChatMessage[], messages: readonly Cha
 function readOutput(content: HTMLDivElement | null) {
   const row = content?.lastElementChild
   if (!row || row.getAttribute("data-role") === "user") return
-  return { row, text: row.textContent, width: row.clientWidth, height: row.scrollHeight }
+  // The library's translated role prefix is not part of the model output.
+  // Ignore only that owned node, preserving the host's entire message content.
+  const prefix = row.firstElementChild
+  const prefixLength = prefix?.hasAttribute("data-limo-role-label") ? (prefix.textContent?.length ?? 0) : 0
+  return {
+    row,
+    text: row.textContent?.slice(prefixLength),
+    width: row.clientWidth,
+    height: row.scrollHeight,
+  }
 }
 
 export function useChatTail(messages: readonly ChatMessage[], loading: boolean, visible: boolean) {

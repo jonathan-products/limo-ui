@@ -17,7 +17,9 @@ export function PromptBlock({ text }: { text: string }) {
         <CopyButton text={text} label="Copy prompt" />
         <AgentLauncher text={text} />
       </div>
-      <pre tabIndex={0}>{text}</pre>
+      <pre lang="en" tabIndex={0}>
+        {text}
+      </pre>
     </div>
   )
 }
