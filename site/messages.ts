@@ -206,6 +206,8 @@ const zh = {
     "通过单个原生输入框输入或粘贴验证码，并分段显示反馈。",
   "Review a tool’s scope and risk, submit one decision, and retry if the host can’t save it.":
     "审查工具范围与风险，提交一次决策，并在宿主保存失败时重试。",
+  "Grant a scoped, time-bounded agent capability, then revoke it or retry if the host can’t save the decision.":
+    "为助手授予有范围和时限的权限，支持撤销授权，以及在宿主保存决定失败时重试。",
   "Inspect nested spans on a shared timeline, filter by name or status, and view the selected span’s details.":
     "在共享时间轴上查看嵌套跨度，按名称或状态筛选并阅读所选跨度详情。",
   "Require a deliberate hold before confirming an action, with a confirmation dialog for keyboard or assistive activation.":
