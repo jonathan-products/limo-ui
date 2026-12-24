@@ -235,6 +235,7 @@ export function SourceMap(props: SourceMapProps) {
   const sourcePane = useRef<HTMLDivElement>(null)
   const fieldPane = useRef<HTMLDivElement>(null)
   const fieldButtons = useRef(new Map<string, HTMLButtonElement>())
+  const pointerSelection = useRef<{ id: string; focused: boolean } | null>(null)
   const spanNodes = useRef(new Map<string, HTMLElement>())
   const editInput = useRef<HTMLInputElement>(null)
   const reducedMotion = usePrefersReducedMotion()
@@ -448,8 +449,25 @@ export function SourceMap(props: SourceMapProps) {
                         className="limo-source-map-field-main"
                         aria-current={selected ? "true" : undefined}
                         aria-pressed={selected}
-                        onClick={() => selectField(field.id)}
-                        onFocus={() => selectField(field.id)}
+                        onPointerDown={(event) => {
+                          pointerSelection.current = event.button === 0 ? { id: field.id, focused: false } : null
+                        }}
+                        onPointerCancel={() => {
+                          pointerSelection.current = null
+                        }}
+                        onClick={(event) => {
+                          const pointer = pointerSelection.current
+                          pointerSelection.current = null
+                          // Pointer activation may already have selected through focus.
+                          // Keyboard and non-focusing clicks still select here.
+                          if (event.detail === 0 || pointer?.id !== field.id || !pointer.focused) selectField(field.id)
+                        }}
+                        onFocus={() => {
+                          if (pointerSelection.current?.id === field.id) {
+                            pointerSelection.current = { id: field.id, focused: true }
+                          }
+                          selectField(field.id)
+                        }}
                         onKeyDown={(event) => onFieldKeyDown(event, field.id)}
                       >
                         <span className="limo-source-map-field-label">

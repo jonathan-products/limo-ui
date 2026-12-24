@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { hydrateRoot, type Root } from "react-dom/client"
 import { renderToString } from "react-dom/server"
@@ -178,6 +178,39 @@ it("selects a field and highlights every linked source span", async () => {
   expect(vendorSpans).toHaveLength(2)
   for (const span of vendorSpans) expect(span).toHaveAttribute("data-selected", "true")
   expect(screen.getByText("0 of 5 verified")).toBeVisible()
+})
+
+it("notifies a controlled host once per click, even when the click moves focus", async () => {
+  const user = userEvent.setup()
+  const onSelectField = vi.fn()
+  const onSelectedFieldChange = vi.fn()
+  render(
+    <SourceMap
+      sourceText={source}
+      fields={fields}
+      selectedFieldId="total"
+      onSelectField={onSelectField}
+      onSelectedFieldChange={onSelectedFieldChange}
+    />,
+  )
+
+  const vendor = fieldOption(/^Vendor/)
+  await user.click(vendor)
+  expect(vendor).toHaveFocus()
+  expect(vendor).toHaveAttribute("aria-pressed", "false")
+  expect(fieldOption(/^Total due/)).toHaveAttribute("aria-pressed", "true")
+  expect(onSelectField.mock.calls).toEqual([["vendor"]])
+  expect(onSelectedFieldChange.mock.calls).toEqual([["vendor"]])
+
+  await user.click(vendor)
+  await user.keyboard("{Enter}")
+  const invoice = fieldOption(/^Invoice #/)
+  // Some platforms activate a button with a tap without moving focus.
+  fireEvent.pointerDown(invoice, { pointerType: "touch", button: 0 })
+  fireEvent.click(invoice, { detail: 1 })
+  expect(vendor).toHaveFocus()
+  expect(onSelectField.mock.calls).toEqual([["vendor"], ["vendor"], ["vendor"], ["invoice"]])
+  expect(onSelectedFieldChange.mock.calls).toEqual(onSelectField.mock.calls)
 })
 
 it("selects the matching field when a highlighted source span is activated", async () => {
