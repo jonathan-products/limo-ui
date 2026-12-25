@@ -95,10 +95,9 @@ test("the setup page copies the prompt and offers an agent menu", async ({ conte
     "href",
     `conductor://prompt=${encodeURIComponent(sentence)}`,
   )
-  await expect(menu.getByRole("menuitem", { name: "WorkBuddy Copy & open", exact: true })).toHaveAttribute(
-    "href",
-    "workbuddy://home",
-  )
+  await expect(
+    menu.getByRole("menuitem", { name: "WorkBuddy Copy & open", exact: true }),
+  ).not.toHaveAttribute("href", /.+/)
   await expect(menu.getByRole("menuitem", { name: "Open in Pi", exact: true })).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await expect(menu).toHaveCSS("opacity", "1")
@@ -120,25 +119,87 @@ test("WorkBuddy copies the prompt before handing off to the app", async ({ conte
 
   await page.evaluate(async () => {
     await navigator.clipboard.writeText("Unrelated text")
-    document.addEventListener(
-      "click",
-      (event) => {
-        if (!(event.target instanceof Element)) return
-        const link = event.target.closest<HTMLAnchorElement>('a[href="workbuddy://home"]')
-        if (!link) return
-        event.preventDefault()
-        document.documentElement.dataset.testWorkBuddyHref = link.href
-      },
-      { capture: true },
-    )
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || !(event.target instanceof Element)) return
+      const link = event.target.closest<HTMLAnchorElement>('a[href="workbuddy://home"]')
+      if (!link) return
+      event.preventDefault()
+      document.documentElement.dataset.testWorkBuddyHref = link.href
+    })
   })
   await page.getByRole("button", { name: "Choose an agent", exact: true }).click()
   await page.getByRole("menuitem", { name: "WorkBuddy Copy & open", exact: true }).click()
   await expect(page.locator("html")).toHaveAttribute("data-test-work-buddy-href", "workbuddy://home")
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(sentence)
   await expect(
-    page.getByRole("link", { name: "Copy prompt and open WorkBuddy", exact: true }),
+    page.getByRole("button", { name: "Copy prompt and open WorkBuddy", exact: true }),
   ).toBeVisible()
+})
+
+test("WorkBuddy waits for clipboard completion from the narrow menu and selected action", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 224, height: 350 })
+  await page.goto("/#/docs/installation")
+  const html = page.locator("html")
+  await page.evaluate(() => {
+    const root = document.documentElement
+    root.dataset.handoffs = "0"
+    root.dataset.clipboardWrites = "0"
+    let resolveWrite: () => void
+    let rejectWrite: () => void
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      value: () =>
+        new Promise<void>((resolve, reject) => {
+          root.dataset.clipboard = "pending"
+          root.dataset.clipboardWrites = String(Number(root.dataset.clipboardWrites) + 1)
+          resolveWrite = () => {
+            root.dataset.clipboard = "copied"
+            resolve()
+          }
+          rejectWrite = () => {
+            root.dataset.clipboard = "denied"
+            reject(new DOMException("Denied", "NotAllowedError"))
+          }
+        }),
+    })
+    document.addEventListener("test:clipboard-resolve", () => resolveWrite())
+    document.addEventListener("test:clipboard-reject", () => rejectWrite())
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || !(event.target instanceof Element)) return
+      if (!event.target.closest('a[href="workbuddy://home"]')) return
+      event.preventDefault()
+      root.dataset.handoffs = String(Number(root.dataset.handoffs) + 1)
+      root.dataset.clipboardAtHandoff = root.dataset.clipboard
+    })
+  })
+
+  const chooser = page.getByRole("button", { name: "Choose an agent", exact: true })
+  await chooser.click()
+  await page.getByRole("menuitem", { name: "WorkBuddy Copy & open", exact: true }).click()
+  await expect(html).toHaveAttribute("data-clipboard", "pending")
+  await expect(html).toHaveAttribute("data-handoffs", "0")
+  await expect(chooser).toBeFocused()
+  const selected = page.getByRole("button", { name: "Copy prompt and open WorkBuddy", exact: true })
+  await selected.press("Enter")
+  await expect(html).toHaveAttribute("data-clipboard-writes", "1")
+  await page.evaluate(() => document.dispatchEvent(new Event("test:clipboard-resolve")))
+  await expect(html).toHaveAttribute("data-handoffs", "1")
+  await expect(html).toHaveAttribute("data-clipboard-at-handoff", "copied")
+  const manualOpen = page.getByRole("link", { name: "Open WorkBuddy", exact: true })
+  await expect(manualOpen).toBeInViewport({ ratio: 1 })
+  await manualOpen.click()
+  await expect(html).toHaveAttribute("data-handoffs", "2")
+
+  await selected.evaluate((button) => window.scrollBy(0, button.getBoundingClientRect().top - 16))
+  await selected.press("Enter")
+  await expect(html).toHaveAttribute("data-clipboard", "pending")
+  await expect(html).toHaveAttribute("data-handoffs", "2")
+  await page.evaluate(() => document.dispatchEvent(new Event("test:clipboard-reject")))
+  await expect(
+    page.getByRole("status").filter({ hasText: "Copy the prompt and paste it into WorkBuddy." }),
+  ).toBeInViewport({ ratio: 1 })
+  await expect(html).toHaveAttribute("data-handoffs", "2")
 })
 
 test("the setup copy control shares the row background in both themes", async ({ page }) => {

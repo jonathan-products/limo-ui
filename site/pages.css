@@ -253,18 +253,27 @@ kbd {
 .agent-menu small + .agent-selected {
   margin-inline-start: 0;
 }
-.agent-copy-error {
+.agent-copy-feedback {
+  --agent-feedback-gap: 6px;
   position: absolute;
   z-index: 1;
-  inset-block-start: calc(100% + 6px);
+  inset-block-start: calc(100% + var(--agent-feedback-gap));
   inset-inline-end: 0;
   width: max-content;
-  max-width: 13rem;
+  box-sizing: border-box;
+  max-width: min(13rem, calc(100vw - 3rem));
   padding: 6px 10px;
   border: 1px solid var(--limo-border);
   border-radius: var(--limo-radius-md);
   background: var(--limo-surface);
   font-size: 12px;
+}
+.agent-launcher a.agent-copy-feedback {
+  text-decoration: underline;
+}
+.agent-copy-feedback[data-above] {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--agent-feedback-gap));
 }
 .setup-prompt {
   display: flex;
