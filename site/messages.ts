@@ -638,6 +638,7 @@ const zh = {
   "Choose an agent": "选择智能体",
   "Copy & open": "复制并打开",
   "Copy the prompt and paste it into WorkBuddy.": "请复制提示词并粘贴到 WorkBuddy 中。",
+  "Open WorkBuddy": "打开 WorkBuddy",
   Blue: "蓝色",
   Teal: "青绿色",
   Amber: "琥珀色",

@@ -18,6 +18,7 @@ Try Soft with Bouncy under **Customize → Motion feel** to separate the respons
 - Open **Editor** in Team Access. A checkmark identifies the selected role. A subtle gray fill tracks the highlighted option. The trigger's chevron turns as the popup opens.
 - Open **Mentions** or **Auto** with a pointer. The popup starts at 95% scale, 5 px toward its trigger, then settles over 220 ms. Closing takes 130 ms without a bounce. Near a viewport edge, the origin and direction follow the resolved placement.
 - Repeat with the keyboard and with reduced motion. Menu options should appear immediately. Escape should return focus to the trigger.
+- In Installation, open the agent picker at 224×350 and scroll to WorkBuddy. Keep the picker anchored and the item clickable above its backdrop. Select WorkBuddy with a pointer or keyboard. Wait for the clipboard write to finish before handing off, provide a manual open link after success, and show copy guidance on failure. The same controls and focus behavior apply with reduced motion.
 
 ## What to try
 
