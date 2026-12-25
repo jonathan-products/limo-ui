@@ -9,6 +9,7 @@ import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { Badge, Progress, type Tone } from "../controls/status.js"
 import { Dialog, type DialogProps } from "../overlays/surfaces.js"
+import { ActivityFrame, type ActivityMotion } from "./activity.js"
 
 export {
   CitationClaim,
@@ -221,6 +222,7 @@ export interface ResearchProgressProps {
   steps: readonly ResearchStep[]
   onRetry?: (id: string) => void
   emptyMessage?: ReactNode
+  activity?: ActivityMotion
   className?: string
 }
 
@@ -229,6 +231,7 @@ export function ResearchProgress({
   steps,
   onRetry,
   emptyMessage,
+  activity = false,
   className,
 }: ResearchProgressProps) {
   const copy = useResearchCopy()
@@ -244,26 +247,39 @@ export function ResearchProgress({
               {copy.summary(complete, steps.length, failed)}
             </div>
             <ol>
-              {steps.map((step) => (
-                <li key={step.id} aria-current={step.status === "running" ? "step" : undefined}>
-                  <div className="limo-source-heading">
-                    <span>{step.label}</span>
-                    <Badge tone={researchStatus[step.status].tone}>{copy[step.status]}</Badge>
-                    {step.status === "failed" && onRetry && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        iconOnly
-                        aria-label={copy.retry(step.label)}
-                        onClick={() => onRetry(step.id)}
-                      >
-                        <RotateCcw size={15} aria-hidden="true" />
-                      </Button>
+              {steps.map((step) => {
+                const body = (
+                  <>
+                    <div className="limo-source-heading">
+                      <span>{step.label}</span>
+                      <Badge tone={researchStatus[step.status].tone}>{copy[step.status]}</Badge>
+                      {step.status === "failed" && onRetry && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          iconOnly
+                          aria-label={copy.retry(step.label)}
+                          onClick={() => onRetry(step.id)}
+                        >
+                          <RotateCcw size={15} aria-hidden="true" />
+                        </Button>
+                      )}
+                    </div>
+                    {step.detail && <div className="limo-research-detail">{step.detail}</div>}
+                  </>
+                )
+                return (
+                  <li key={step.id} aria-current={step.status === "running" ? "step" : undefined}>
+                    {activity && step.status === "running" ? (
+                      <ActivityFrame activity={activity} active>
+                        <div className="limo-research-step-activity">{body}</div>
+                      </ActivityFrame>
+                    ) : (
+                      body
                     )}
-                  </div>
-                  {step.detail && <div className="limo-research-detail">{step.detail}</div>}
-                </li>
-              ))}
+                  </li>
+                )
+              })}
             </ol>
           </>
         ) : (

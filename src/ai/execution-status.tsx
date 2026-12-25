@@ -9,6 +9,8 @@ import { useState, type ReactNode } from "react"
 import { Button } from "../controls/actions.js"
 import { Badge, Progress, Spinner, type Tone } from "../controls/status.js"
 import { Heading, Text } from "../foundations/layout.js"
+import { ActivityFrame, type ActivityMotion } from "./activity.js"
+import { ThinkingOrb } from "./ThinkingOrb.js"
 
 export type AgentRunStatus =
   "idle" | "queued" | "running" | "waiting" | "completed" | "failed" | "cancelled"
@@ -102,6 +104,7 @@ export interface AgentActivityIndicatorProps {
   status: AgentRunStatus
   label?: string
   accessibleLabel?: string
+  indicator?: "spinner" | "orb"
   className?: string
 }
 
@@ -109,6 +112,7 @@ export function AgentActivityIndicator({
   status,
   label,
   accessibleLabel,
+  indicator = "spinner",
   className,
 }: AgentActivityIndicatorProps) {
   const { locale } = useLimoLocale()
@@ -119,7 +123,15 @@ export function AgentActivityIndicator({
       role="status"
       aria-label={accessibleLabel ?? copy.activity}
     >
-      {status === "running" ? <Spinner size={13} aria-hidden /> : <ExecutionBadge status={status} />}
+      {status === "running" ? (
+        indicator === "orb" ? (
+          <ThinkingOrb state="working" size={14} decorative />
+        ) : (
+          <Spinner size={13} aria-hidden />
+        )
+      ) : (
+        <ExecutionBadge status={status} />
+      )}
       {status === "running" && <span className="limo-visually-hidden">{copy.running}</span>}
       {label && (
         <Text size="sm" as="span">
@@ -317,6 +329,7 @@ export interface BackgroundTaskQueueProps {
   onCancel?: (id: string) => void
   pendingId?: string
   label?: string
+  activity?: ActivityMotion
   className?: string
 }
 
@@ -330,6 +343,7 @@ export function BackgroundTaskQueue({
   onCancel,
   pendingId,
   label,
+  activity = false,
   className,
 }: BackgroundTaskQueueProps) {
   const { locale } = useLimoLocale()
@@ -367,8 +381,8 @@ export function BackgroundTaskQueue({
               typeof task.progress === "number" && Number.isFinite(task.progress)
                 ? Math.min(100, Math.max(0, task.progress))
                 : undefined
-            return (
-              <li key={task.id}>
+            const body = (
+              <>
                 <div className="limo-execution-row">
                   <Text size="sm" weight="semibold">
                     {task.title}
@@ -411,6 +425,18 @@ export function BackgroundTaskQueue({
                       {copy.cancel}
                     </Button>
                   </div>
+                )}
+              </>
+            )
+            const live = Boolean(activity) && task.status === "running"
+            return (
+              <li key={task.id} data-activity={live ? activity : undefined}>
+                {live ? (
+                  <ActivityFrame activity={activity} active>
+                    <div className="limo-background-task-card">{body}</div>
+                  </ActivityFrame>
+                ) : (
+                  body
                 )}
               </li>
             )

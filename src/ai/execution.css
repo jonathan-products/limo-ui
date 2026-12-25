@@ -70,6 +70,10 @@
   display: inline-flex;
   color: var(--limo-accent);
 }
+.limo-agent-activity .limo-thinking-orb {
+  flex: none;
+  color: inherit;
+}
 .limo-agent-plan-editor .limo-execution-actions .limo-button[data-icon-only][aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
@@ -156,6 +160,25 @@
 .limo-background-task-queue > ul > li {
   display: grid;
   gap: var(--limo-space-2);
+}
+.limo-background-task-queue,
+.limo-background-task-queue > ul,
+.limo-background-task-queue > ul > li[data-activity] {
+  overflow: visible;
+}
+.limo-background-task-queue > ul > li[data-activity] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.limo-background-task-card {
+  display: grid;
+  gap: var(--limo-space-2);
+  padding: var(--limo-space-3);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-surface);
+  min-inline-size: 0;
 }
 .limo-tool-inspector {
   display: grid;

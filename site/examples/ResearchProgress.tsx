@@ -10,6 +10,7 @@ const en = {
   detail: "Reviewing public examples",
   replay: "Replay research",
   next: "Finish current step",
+  activity: "Running halo",
 }
 const copy = {
   en,
@@ -21,6 +22,7 @@ const copy = {
     detail: "正在审查公开示例",
     replay: "重新研究",
     next: "完成当前步骤",
+    activity: "运行光晕",
   },
 } satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
@@ -39,9 +41,19 @@ export default function ResearchProgressExample() {
   const { locale } = useLimoLocale()
   const text = copy[locale]
   const [steps, setSteps] = useState(initial)
+  const [halo, setHalo] = useState(true)
   return (
     <div style={{ display: "grid", gap: "var(--limo-space-2)" }}>
+      <Button
+        size="sm"
+        variant={halo ? "secondary" : "ghost"}
+        aria-pressed={halo}
+        onClick={() => setHalo((value) => !value)}
+      >
+        {text.activity}
+      </Button>
       <ResearchProgress
+        activity={halo ? "pulse" : false}
         label={text.label}
         steps={steps.map((step) => ({
           ...step,

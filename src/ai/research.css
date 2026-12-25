@@ -159,6 +159,15 @@
   padding: 0;
   list-style: none;
 }
+.limo-research-progress,
+.limo-research-progress ol,
+.limo-research-step-activity {
+  overflow: visible;
+}
+.limo-research-step-activity {
+  padding: var(--limo-space-2);
+  border-radius: var(--limo-radius-md);
+}
 
 .limo-knowledge-controls .limo-input {
   flex: 1 1 8rem;

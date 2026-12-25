@@ -30,7 +30,7 @@ export const originalCatalog = [
     "AI Chat",
     "AI",
     "Build a conversation with a custom empty state, attachments, cancellation and retry. This local demo supports simple text transformations.",
-    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, showScrollToBottom, scrollToBottomLabel, newOutputLabel",
+    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, activity, showScrollToBottom, scrollToBottomLabel, newOutputLabel",
   ),
   entry(
     "MultiStepForm",
@@ -51,7 +51,7 @@ export const originalCatalog = [
     "AI Task",
     "AI",
     "Inspect an agent’s progress one step at a time. Pause and resume this sample to run it to completion.",
-    "title, steps, paused, onPause, onResume, onRetry",
+    "title, steps, paused, onPause, onResume, onRetry, activity",
   ),
   entry(
     "ImageCompare",
@@ -114,7 +114,7 @@ export const originalCatalog = [
     "Chat Composer",
     "AI",
     "Compose multiline messages. Enter sends and Shift + Enter inserts a new line.",
-    "onSend, value, onValueChange, allowAttachments, accept, actions",
+    "onSend, value, onValueChange, allowAttachments, accept, actions, loading, activity",
   ),
   entry(
     "Tabs",

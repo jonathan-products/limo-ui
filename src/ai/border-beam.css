@@ -6,6 +6,10 @@
   --limo-beam-light: var(--limo-accent);
   --limo-beam-mid: color-mix(in srgb, var(--limo-accent) 64%, transparent);
 }
+/* AIChat centers flex children; keep a wrapped composer as wide as the log. */
+.limo-chat > .limo-border-beam {
+  inline-size: 100%;
+}
 .limo-border-beam[data-palette="spectrum"] {
   --limo-beam-mid: color-mix(in srgb, var(--limo-success) 82%, var(--limo-accent));
 }
@@ -70,6 +74,91 @@
   background: linear-gradient(115deg, currentColor, var(--limo-beam-mid));
   animation-name: limo-border-beam-pulse;
 }
+.limo-border-beam:where([data-variant="pulse-inner"], [data-variant="pulse-outside"]) {
+  overflow: visible;
+}
+.limo-border-beam:where([data-variant="pulse-inner"], [data-variant="pulse-outside"])
+  > .limo-border-beam-effect {
+  z-index: -1;
+  padding: 0;
+  mask: none;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Paint the inward halo on the host surface so opaque cards cannot hide it. */
+.limo-border-beam:where([data-variant="pulse-inner"]) > .limo-border-beam-effect {
+  z-index: 1;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--limo-beam-light) 34%, transparent),
+    inset 0 0 calc(10px + 14px * var(--limo-beam-intensity))
+      color-mix(in srgb, var(--limo-beam-light) 36%, transparent);
+}
+/* Keep the inward halo above opaque hosts while a nested control holds focus. */
+.limo-border-beam:focus-within:where([data-variant="pulse-inner"]) > .limo-border-beam-effect {
+  z-index: 1;
+  margin: 0;
+}
+/* AdaptiveHeight clips while interpolating; keep the outward bloom visible. */
+.limo-adaptive:is([data-limo-growing], [data-limo-resizing]):has(
+  .limo-border-beam[data-variant="pulse-outside"]
+) {
+  overflow: visible;
+}
+.limo-border-beam:where([data-variant="pulse-outside"]) > .limo-border-beam-effect {
+  overflow: visible;
+  box-shadow:
+    0 0 calc(8px + 12px * var(--limo-beam-intensity))
+      color-mix(in srgb, var(--limo-beam-light) 52%, transparent),
+    0 0 calc(18px + 24px * var(--limo-beam-intensity))
+      color-mix(in srgb, var(--limo-beam-mid) 46%, transparent);
+}
+.limo-border-beam:where([data-variant="pulse-inner"], [data-variant="pulse-outside"])
+  > .limo-border-beam-effect::before {
+  inset: 0;
+  width: auto;
+  height: auto;
+  transform: none;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--limo-beam-light) 46%, transparent),
+    transparent 74%
+  );
+  animation-name: limo-border-beam-breathe;
+  animation-timing-function: var(--limo-ease);
+}
+.limo-border-beam:where([data-variant="pulse-inner"]) > .limo-border-beam-effect::before {
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--limo-beam-light) 32%, transparent),
+      transparent 24%
+    ),
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--limo-beam-light) 32%, transparent),
+      transparent 24%
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--limo-beam-light) 26%, transparent),
+      transparent 18%
+    ),
+    linear-gradient(
+      to left,
+      color-mix(in srgb, var(--limo-beam-light) 26%, transparent),
+      transparent 18%
+    );
+}
+.limo-border-beam:where([data-variant="pulse-outside"]) > .limo-border-beam-effect::before {
+  inset: -12px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--limo-beam-light) 34%, transparent),
+    transparent 70%
+  );
+  animation-name: limo-border-beam-bloom;
+}
 @keyframes limo-border-beam-rotate {
   from {
     transform: translate(-50%, -50%) rotate(0turn);
@@ -95,6 +184,26 @@
     opacity: 1;
   }
 }
+@keyframes limo-border-beam-breathe {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes limo-border-beam-bloom {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .limo-border-beam-effect {
     transition: none;
@@ -105,6 +214,44 @@
     height: auto;
     background: currentColor;
     animation: none;
+  }
+  .limo-border-beam:where([data-variant="pulse-inner"], [data-variant="pulse-outside"])
+    > .limo-border-beam-effect::before {
+    inset: 0;
+    transform: none;
+    animation: none;
+    opacity: 0.78;
+  }
+  .limo-border-beam:where([data-variant="pulse-inner"]) > .limo-border-beam-effect::before {
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--limo-beam-light) 32%, transparent),
+        transparent 24%
+      ),
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--limo-beam-light) 32%, transparent),
+        transparent 24%
+      ),
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--limo-beam-light) 26%, transparent),
+        transparent 18%
+      ),
+      linear-gradient(
+        to left,
+        color-mix(in srgb, var(--limo-beam-light) 26%, transparent),
+        transparent 18%
+      );
+  }
+  .limo-border-beam:where([data-variant="pulse-outside"]) > .limo-border-beam-effect::before {
+    inset: -12px;
+    background: radial-gradient(
+      ellipse at 50% 50%,
+      color-mix(in srgb, var(--limo-beam-light) 34%, transparent),
+      transparent 70%
+    );
   }
 }
 
@@ -117,5 +264,27 @@
   }
   .limo-border-beam > .limo-border-beam-effect::before {
     display: none;
+  }
+  .limo-border-beam:where([data-variant="pulse-inner"], [data-variant="pulse-outside"])
+    > .limo-border-beam-effect {
+    border: 0;
+  }
+  .limo-border-beam:where([data-variant="pulse-outside"]) > .limo-border-beam-effect::before {
+    display: block;
+  }
+  .limo-border-beam:where([data-variant="pulse-inner"]) > .limo-border-beam-effect::before {
+    display: block;
+  }
+}
+@media (forced-colors: active) {
+  .limo-border-beam:where([data-variant="pulse-inner"], [data-variant="pulse-outside"])
+    > .limo-border-beam-effect {
+    box-shadow: none;
+  }
+  .limo-border-beam:where([data-variant="pulse-inner"], [data-variant="pulse-outside"])
+    > .limo-border-beam-effect::before {
+    background: none;
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
   }
 }

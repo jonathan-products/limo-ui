@@ -18,6 +18,7 @@ const en = {
   load: "Load sample conversation",
   stream: "Stream sample reply",
   showJump: "Show jump button",
+  beam: "Loading beam",
   received: "Local preview received your message. Try Rewrite or Summarize for a text transformation.",
   rewrite: (text: string) => "Could you help me with " + text.toLowerCase().replace(/[.?!]+$/, "") + "?",
   q1: "What changed in the project brief?",
@@ -41,6 +42,7 @@ const messagesByLocale = {
     load: "加载示例对话",
     stream: "流式生成示例回复",
     showJump: "显示跳转按钮",
+    beam: "加载光束",
     received: "本地预览已收到你的消息。选择改写或摘要可以体验文本转换。",
     rewrite: (text: string) => "可以帮我处理" + text.replace(/[。？！.?!]+$/, "") + "吗？",
     q1: "项目简报有哪些变化？",
@@ -123,6 +125,7 @@ export default function Example() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [mode, setMode] = useState<Mode>("Auto")
   const [loading, setLoading] = useState(false)
+  const [beam, setBeam] = useState(true)
   const [sample, setSample] = useState(false)
   const [showScrollToBottom, setShowScrollToBottom] = useState(true)
   const [updates, setUpdates] = useState(0)
@@ -152,67 +155,78 @@ export default function Example() {
   }
   return (
     <sampleUpdates.Provider value={updates}>
-      <AIChat
-        messages={messages}
-        emptyState={
-          <>
-            <AIOrb />
-            <strong style={{ fontSize: 20, fontWeight: 550, letterSpacing: "-.035em" }}>
-              {copy.welcome}
-            </strong>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setSample(true)
-                setMessages(sampleMessages)
-              }}
-            >
-              {copy.load}
-            </Button>
-          </>
-        }
-        allowAttachments
-        showScrollToBottom={showScrollToBottom}
-        loading={loading}
-        onSend={send}
-        onStop={() => {
-          clearTimeout(timer.current)
-          setLoading(false)
-        }}
-        actions={
-          <>
-            <DropdownMenu
-              trigger={
-                <button type="button" style={{ gap: 6, fontSize: 13, padding: "6px 8px" }}>
-                  <Sparkles size={15} />
-                  {copy[mode]}
-                  <ChevronDown className="limo-menu-chevron" size={13} />
-                </button>
-              }
-              items={(["Auto", "Rewrite", "Summarize"] as const).map((id) => ({ id, label: copy[id] }))}
-              onSelect={(id) => setMode(id as Mode)}
-            />
-            {sample && (
-              <>
-                <Button autoFocus size="sm" variant="ghost" onClick={streamSampleReply}>
-                  {copy.stream}
-                </Button>
-                <Button
-                  size="sm"
-                  variant={showScrollToBottom ? "secondary" : "ghost"}
-                  iconOnly
-                  aria-label={copy.showJump}
-                  aria-pressed={showScrollToBottom}
-                  onClick={() => setShowScrollToBottom((visible) => !visible)}
-                >
-                  <ArrowDownToLine size={14} aria-hidden="true" />
-                </Button>
-              </>
-            )}
-          </>
-        }
-      />
+      <div style={{ display: "grid", gap: "var(--limo-space-3)" }}>
+        <Button
+          size="sm"
+          variant={beam ? "secondary" : "ghost"}
+          aria-pressed={beam}
+          onClick={() => setBeam((value) => !value)}
+        >
+          {copy.beam}
+        </Button>
+        <AIChat
+          activity={beam ? "beam" : false}
+          messages={messages}
+          emptyState={
+            <>
+              <AIOrb />
+              <strong style={{ fontSize: 20, fontWeight: 550, letterSpacing: "-.035em" }}>
+                {copy.welcome}
+              </strong>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setSample(true)
+                  setMessages(sampleMessages)
+                }}
+              >
+                {copy.load}
+              </Button>
+            </>
+          }
+          allowAttachments
+          showScrollToBottom={showScrollToBottom}
+          loading={loading}
+          onSend={send}
+          onStop={() => {
+            clearTimeout(timer.current)
+            setLoading(false)
+          }}
+          actions={
+            <>
+              <DropdownMenu
+                trigger={
+                  <button type="button" style={{ gap: 6, fontSize: 13, padding: "6px 8px" }}>
+                    <Sparkles size={15} />
+                    {copy[mode]}
+                    <ChevronDown className="limo-menu-chevron" size={13} />
+                  </button>
+                }
+                items={(["Auto", "Rewrite", "Summarize"] as const).map((id) => ({ id, label: copy[id] }))}
+                onSelect={(id) => setMode(id as Mode)}
+              />
+              {sample && (
+                <>
+                  <Button autoFocus size="sm" variant="ghost" onClick={streamSampleReply}>
+                    {copy.stream}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={showScrollToBottom ? "secondary" : "ghost"}
+                    iconOnly
+                    aria-label={copy.showJump}
+                    aria-pressed={showScrollToBottom}
+                    onClick={() => setShowScrollToBottom((visible) => !visible)}
+                  >
+                    <ArrowDownToLine size={14} aria-hidden="true" />
+                  </Button>
+                </>
+              )}
+            </>
+          }
+        />
+      </div>
     </sampleUpdates.Provider>
   )
 }

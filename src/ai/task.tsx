@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { Check, ChevronDown, CircleAlert, Pause, Play, RotateCcw, Sparkles } from "lucide-react"
 import { clsx } from "clsx"
 import { useLimoLocale, type LimoLocale } from "../locale.js"
+import { ActivityFrame, type ActivityMotion } from "./activity.js"
 
 export type TaskStep = {
   id: string
@@ -20,6 +21,7 @@ export interface AITaskProps {
   onPause?: () => void
   onResume?: () => void
   onRetry?: () => void
+  activity?: ActivityMotion
   className?: string
 }
 
@@ -93,6 +95,7 @@ export function AITask({
   onPause,
   onResume,
   onRetry,
+  activity = false,
   className,
 }: AITaskProps) {
   const { locale } = useLimoLocale()
@@ -100,6 +103,7 @@ export function AITask({
   const completed = steps.filter((s) => s.status === "complete").length
   const failed = steps.some((s) => s.status === "error")
   const done = steps.length === completed
+  const running = !paused && steps.some((s) => s.status === "running")
   const replay = failed || done
   const control = replay ? onRetry : paused ? onResume : onPause
   const Action = replay ? RotateCcw : paused ? Play : Pause
@@ -111,28 +115,30 @@ export function AITask({
       ? messages.resume
       : messages.pause
   return (
-    <div className={clsx("limo-task", className)} data-paused={paused}>
-      <AdaptiveHeight>
-        <div className="limo-task-head">
-          {icon}
-          <strong>{title}</strong>
-          <span role="status">
-            {messages.progress(completed, steps.length)}
-            {!done && paused ? messages.paused : ""}
-          </span>
-          {control && (
-            <button type="button" aria-label={actionName} onClick={control}>
-              <Action size={14} />
-            </button>
-          )}
-        </div>
-        <ol>
-          {steps.map((s) => (
-            <TaskRow key={s.id} step={s} messages={messages} />
-          ))}
-        </ol>
-      </AdaptiveHeight>
-    </div>
+    <ActivityFrame activity={activity} active={running}>
+      <div className={clsx("limo-task", className)} data-paused={paused}>
+        <AdaptiveHeight>
+          <div className="limo-task-head">
+            {icon}
+            <strong>{title}</strong>
+            <span role="status">
+              {messages.progress(completed, steps.length)}
+              {!done && paused ? messages.paused : ""}
+            </span>
+            {control && (
+              <button type="button" aria-label={actionName} onClick={control}>
+                <Action size={14} />
+              </button>
+            )}
+          </div>
+          <ol>
+            {steps.map((s) => (
+              <TaskRow key={s.id} step={s} messages={messages} />
+            ))}
+          </ol>
+        </AdaptiveHeight>
+      </div>
+    </ActivityFrame>
   )
 }
 

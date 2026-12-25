@@ -30,7 +30,7 @@ test("border beam animates without changing the host geometry or intercepting co
   await toggle.click()
   await expect(rotating).toHaveCSS("opacity", "0.85")
   expect(await composer.boundingBox()).toEqual(geometry)
-  for (const variant of ["rotate", "line", "pulse"]) {
+  for (const variant of ["rotate", "line", "pulse", "pulse-inner", "pulse-outside"]) {
     const effect = page.locator(
       '.limo-border-beam[data-variant="' + variant + '"] .limo-border-beam-effect',
     )
@@ -109,7 +109,7 @@ test("border beam animates without changing the host geometry or intercepting co
     .evaluateAll((elements) =>
       elements.map((element) => getComputedStyle(element, "::before").animationName),
     )
-  expect(animations).toEqual(["none", "none", "none"])
+  expect(animations).toEqual(["none", "none", "none", "none", "none"])
   await toggle.click()
   await expect(page.getByText("Activity ended", { exact: true })).toBeVisible()
 })
@@ -123,14 +123,16 @@ test("keeps the beam aligned to a compact button inside a scaled container", asy
   await wrapper.evaluate((element) => {
     element.parentElement!.style.transform = "scale(1.75, 0.8)"
   })
-  await expect.poll(() =>
-    wrapper.evaluate((element) => {
-      const control = element.querySelector("button")!.getBoundingClientRect()
-      const beam = element.querySelector(".limo-border-beam-effect")!.getBoundingClientRect()
-      const sides = ["left", "right", "top", "bottom"] as const
-      return Math.max(...sides.map((side) => Math.abs(control[side] - beam[side])))
-    }),
-  ).toBeLessThan(1)
+  await expect
+    .poll(() =>
+      wrapper.evaluate((element) => {
+        const control = element.querySelector("button")!.getBoundingClientRect()
+        const beam = element.querySelector(".limo-border-beam-effect")!.getBoundingClientRect()
+        const sides = ["left", "right", "top", "bottom"] as const
+        return Math.max(...sides.map((side) => Math.abs(control[side] - beam[side])))
+      }),
+    )
+    .toBeLessThan(1)
 })
 
 test("voice aura separates input levels from voice states and pauses on an offscreen surface", async ({

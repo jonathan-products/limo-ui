@@ -66,7 +66,7 @@
     "BorderBeam",
     "Border Beam",
     "AI",
-    "Highlight a running composer, task or button with a decorative border effect.",
+    "Highlight a running composer, task or button with a decorative border effect or a breathing halo.",
     "active, variant, radius, duration, intensity, palette, onFadeOutEnd"
   ]
 ]

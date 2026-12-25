@@ -4,10 +4,12 @@ import { clsx } from "clsx"
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 import { effectRadius, useEffectBounds } from "../effects/radius.js"
 
+export type BorderBeamVariant = "rotate" | "line" | "pulse" | "pulse-inner" | "pulse-outside"
+
 export interface BorderBeamProps {
   children: ReactNode
   active?: boolean
-  variant?: "rotate" | "line" | "pulse"
+  variant?: BorderBeamVariant
   radius?: string | number
   /** Duration of a movement cycle in milliseconds. */
   duration?: number

@@ -7,6 +7,7 @@ import { clsx } from "clsx"
 import { Button } from "../controls/actions.js"
 import { useChatTail } from "./useChatTail.js"
 import { useLimoLocale, type LimoLocale } from "../locale.js"
+import { ActivityFrame, type ActivityMotion } from "./activity.js"
 
 const en = {
   placeholder: "Ask anything...",
@@ -63,6 +64,7 @@ export interface ChatComposerProps {
   allowAttachments?: boolean
   accept?: string
   actions?: ReactNode
+  activity?: ActivityMotion
   className?: string
 }
 
@@ -107,6 +109,7 @@ export function ChatComposer({
   allowAttachments,
   accept,
   actions,
+  activity = false,
   className,
 }: ChatComposerProps) {
   const { locale } = useLimoLocale()
@@ -130,78 +133,80 @@ export function ChatComposer({
     input.current?.focus()
   }
   return (
-    <div className={clsx("limo-composer", className)}>
-      <AdaptiveHeight contentClassName="limo-draft-content">
-        {pending.length > 0 && (
-          <Attachments
-            files={pending}
+    <ActivityFrame activity={activity} active={Boolean(loading)}>
+      <div className={clsx("limo-composer", className)}>
+        <AdaptiveHeight contentClassName="limo-draft-content">
+          {pending.length > 0 && (
+            <Attachments
+              files={pending}
+              disabled={disabled}
+              onRemove={(index) => {
+                setFiles((current) => current.filter((_, i) => index !== i))
+                if (index === pending.length - 1) input.current?.focus()
+              }}
+            />
+          )}
+          <textarea
+            rows={2}
+            ref={input}
+            aria-label={label ?? copy.message}
+            placeholder={placeholder ?? copy.placeholder}
             disabled={disabled}
-            onRemove={(index) => {
-              setFiles((current) => current.filter((_, i) => index !== i))
-              if (index === pending.length - 1) input.current?.focus()
+            value={text}
+            onChange={(e) => edit(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
+              e.preventDefault()
+              send()
             }}
           />
-        )}
-        <textarea
-          rows={2}
-          ref={input}
-          aria-label={label ?? copy.message}
-          placeholder={placeholder ?? copy.placeholder}
-          disabled={disabled}
-          value={text}
-          onChange={(e) => edit(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
-            e.preventDefault()
-            send()
-          }}
-        />
-        <div className="limo-composer-row">
-          {allowAttachments && (
-            <>
-              <input
-                hidden
-                type="file"
-                multiple
-                aria-label={copy.attachFiles}
-                accept={accept}
-                ref={picker}
-                disabled={disabled}
-                onChange={(e) => {
-                  setFiles([...files, ...Array.from(e.target.files ?? [])])
-                  e.target.value = ""
-                }}
-              />
-              <button
-                className="limo-composer-add"
-                type="button"
-                disabled={disabled}
-                aria-label={copy.addAttachment}
-                onClick={() => picker.current?.click()}
-              >
-                <Plus size={18} />
+          <div className="limo-composer-row">
+            {allowAttachments && (
+              <>
+                <input
+                  hidden
+                  type="file"
+                  multiple
+                  aria-label={copy.attachFiles}
+                  accept={accept}
+                  ref={picker}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    setFiles([...files, ...Array.from(e.target.files ?? [])])
+                    e.target.value = ""
+                  }}
+                />
+                <button
+                  className="limo-composer-add"
+                  type="button"
+                  disabled={disabled}
+                  aria-label={copy.addAttachment}
+                  onClick={() => picker.current?.click()}
+                >
+                  <Plus size={18} />
+                </button>
+              </>
+            )}
+            {actions}
+            {loading && onStop ? (
+              <button className="limo-send" type="button" onClick={onStop} aria-label={copy.stop}>
+                <Square size={12} fill="currentColor" />
               </button>
-            </>
-          )}
-          {actions}
-          {loading && onStop ? (
-            <button className="limo-send" type="button" onClick={onStop} aria-label={copy.stop}>
-              <Square size={12} fill="currentColor" />
-            </button>
-          ) : (
-            <button
-              className="limo-send"
-              type="button"
-              onClick={send}
-              aria-label={copy.send}
-              disabled={!canSend}
-            >
-              <ArrowUp size={19} strokeWidth={2.3} />
-            </button>
-          )}
-        </div>
-      </AdaptiveHeight>
-    </div>
+            ) : (
+              <button
+                className="limo-send"
+                type="button"
+                onClick={send}
+                aria-label={copy.send}
+                disabled={!canSend}
+              >
+                <ArrowUp size={19} strokeWidth={2.3} />
+              </button>
+            )}
+          </div>
+        </AdaptiveHeight>
+      </div>
+    </ActivityFrame>
   )
 }
 

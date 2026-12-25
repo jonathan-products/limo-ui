@@ -39,14 +39,14 @@
     "Background Task Queue",
     "AI",
     "Track task state, filter active work and request a retry or cancellation.",
-    "tasks, onRetry, onCancel, pendingId, label"
+    "tasks, onRetry, onCancel, pendingId, label, activity"
   ],
   [
     "AgentActivityIndicator",
     "Agent Activity Indicator",
     "AI",
     "Display agent status in a live region with readable status text.",
-    "status, label, accessibleLabel"
+    "status, label, accessibleLabel, indicator"
   ],
   [
     "AgentChangeLedger",

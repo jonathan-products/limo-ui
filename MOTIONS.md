@@ -99,6 +99,12 @@ Use purposeful arrival feedback when a value actually changes:
 - Running-state motion on existing AI components is opt-in. Calm defaults
   stay calm. `AIOrb` defaults `active` to `false`. Hosts wrap a surface
   with `BorderBeam` or `VoiceAura` only when the run should be visible.
+  `AITask`, `ChatComposer`, `AIChat`, `BackgroundTaskQueue` and
+  `ResearchProgress` accept `activity`, defaulting to `false`. `"beam"`
+  maps to a rotating `BorderBeam`, `"pulse"` and `"pulse-inner"` breathe
+  inward, and `"pulse-outside"` blooms outward. `AgentActivityIndicator`
+  keeps the spinner unless `indicator="orb"` swaps in a compact decorative
+  `ThinkingOrb` beside the same status text.
 - Pause the effect when the host confirms the relevant state. `ThinkingOrb`
   accepts `paused`; `AITask` stops its running indicator when its controlled
   `paused` prop is true. `BorderBeam` and `VoiceAura` expose `active` so the
@@ -106,7 +112,9 @@ Use purposeful arrival feedback when a value actually changes:
   work has paused or stopped; follow the state contract in [DESIGN.md](DESIGN.md).
 - Subside when the run completes or returns to idle. `BorderBeam` fades
   out and can report `onFadeOutEnd`. Do not leave a looping glow on a
-  finished or idle surface.
+  finished or idle surface. An opted-in `activity` halo follows the same
+  rule: `AITask` pauses with the task, the composer beam runs only while
+  loading, and only the running queue row or research step is marked.
 - Prefer lightweight CSS or inline SVG over a heavy runtime or WebGL
   dependency unless the effect genuinely needs it. `BorderBeam` and
   `VoiceAura` are CSS. `AIOrb` is inline SVG. `ThinkingOrb` uses canvas
@@ -114,7 +122,14 @@ Use purposeful arrival feedback when a value actually changes:
 - Decorative motion, glow and filter layers are `aria-hidden="true"` and
   `pointer-events: none`. Keep them behind crisp foreground text and
   icons. Never blur text. Never clip or cover a focus ring.
-  `BorderBeam` drops the moving edge behind the host on `:focus-within`.
+  `BorderBeam` `rotate` and `line` drop the moving edge behind the host
+  on `:focus-within`. `pulse-inner` is the exception for opaque cards: it
+  paints the contained inward halo above the host surface so the glow
+  stays visible, while remaining decorative and leaving nested control
+  focus rings and the outer host ring visible. `pulse-outside` blooms
+  outward behind the host. When that bloom sits inside `AdaptiveHeight`,
+  keep overflow visible during height interpolation so the halo is not
+  clipped. Intensity uses `--limo-beam-intensity`.
   `VoiceAura` paints its effect at `z-index: -1`.
 
 ## Reduced motion
@@ -124,7 +139,8 @@ under `prefers-reduced-motion: reduce`:
 
 - Snap to the final state. Zero stagger. Stop looping.
 - Keep a static, calm tinted halo or ring where the running state still
-  needs a visible cue. `BorderBeam` shows a static edge. `VoiceAura` keeps
+  needs a visible cue. `BorderBeam` shows a static edge, or a static
+  tinted halo for `pulse-inner` and `pulse-outside`. `VoiceAura` keeps
   a static level indication. `ThinkingOrb` draws one representative frame.
 - Preserve status text, exact values, keyboard operation and focus return.
 - Repeat the matching [docs/design-review.md](docs/design-review.md) row

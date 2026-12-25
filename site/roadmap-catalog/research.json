@@ -25,7 +25,7 @@
     "Research Progress",
     "AI",
     "Track completed, active and failed research steps with retry actions.",
-    "label, steps, onRetry, emptyMessage"
+    "label, steps, onRetry, emptyMessage, activity"
   ],
   [
     "KnowledgeBaseBrowser",
