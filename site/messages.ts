@@ -334,6 +334,8 @@ const zh = {
     "在选中文本附近展示上下文操作，并通过 Escape 关闭。",
   "Highlight a running composer, task or button with a decorative border effect.":
     "通过装饰性边框动效突出正在运行的输入区、任务或按钮。",
+  "Wrap a button, badge or compact card with a flowing metallic ring.":
+    "用流动的金属光泽圆环包裹按钮、徽章或紧凑卡片。",
   "Present body and supporting copy with semantic elements and theme-aware type.":
     "使用语义化元素和适配主题的字体样式呈现正文及辅助文字。",
   "Choose the document heading level and set its visual size independently.":

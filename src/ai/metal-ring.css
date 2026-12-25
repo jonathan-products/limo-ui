@@ -1,0 +1,270 @@
+.limo-metal-ring {
+  display: flow-root;
+  min-inline-size: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  --limo-metal-highlight: #ffffff;
+  --limo-metal-sheen: #d7e0ea;
+  --limo-metal-mid: #4b5568;
+  --limo-metal-shadow: #111827;
+  --limo-metal-ember: #9aa8b8;
+  --limo-metal-glow: rgb(51 65 85 / 0.58);
+}
+.limo-metal-ring[data-shape="circle"] {
+  display: inline-flex;
+  inline-size: fit-content;
+}
+.limo-metal-ring[data-finish="gold"] {
+  --limo-metal-highlight: #fffbeb;
+  --limo-metal-sheen: #f6d36a;
+  --limo-metal-mid: #a16207;
+  --limo-metal-shadow: #422006;
+  --limo-metal-ember: #eab308;
+  --limo-metal-glow: rgb(180 120 16 / 0.52);
+}
+.limo-metal-ring[data-finish="chromatic"] {
+  --limo-metal-highlight: #ffffff;
+  --limo-metal-sheen: #38bdf8;
+  --limo-metal-mid: #a21caf;
+  --limo-metal-shadow: #1e1b4b;
+  --limo-metal-ember: #f43f5e;
+  --limo-metal-glow: rgb(56 189 248 / 0.5);
+}
+[data-limo-theme="light"] .limo-metal-ring,
+.limo-metal-ring:where([data-limo-theme="light"]) {
+  --limo-metal-highlight: #ffffff;
+  --limo-metal-sheen: #d7e0ea;
+  --limo-metal-mid: #4b5568;
+  --limo-metal-shadow: #111827;
+  --limo-metal-ember: #9aa8b8;
+  --limo-metal-glow: rgb(51 65 85 / 0.58);
+}
+[data-limo-theme="light"] .limo-metal-ring[data-finish="gold"],
+.limo-metal-ring[data-finish="gold"]:where([data-limo-theme="light"]) {
+  --limo-metal-highlight: #fffbeb;
+  --limo-metal-sheen: #f6d36a;
+  --limo-metal-mid: #a16207;
+  --limo-metal-shadow: #422006;
+  --limo-metal-ember: #eab308;
+  --limo-metal-glow: rgb(180 120 16 / 0.52);
+}
+[data-limo-theme="light"] .limo-metal-ring[data-finish="chromatic"],
+.limo-metal-ring[data-finish="chromatic"]:where([data-limo-theme="light"]) {
+  --limo-metal-highlight: #ffffff;
+  --limo-metal-sheen: #38bdf8;
+  --limo-metal-mid: #a21caf;
+  --limo-metal-shadow: #1e1b4b;
+  --limo-metal-ember: #f43f5e;
+  --limo-metal-glow: rgb(56 189 248 / 0.5);
+}
+[data-limo-theme="dark"] .limo-metal-ring,
+.limo-metal-ring:where([data-limo-theme="dark"]) {
+  --limo-metal-highlight: #ffffff;
+  --limo-metal-sheen: #f8fafc;
+  --limo-metal-mid: #94a3b8;
+  --limo-metal-shadow: #020617;
+  --limo-metal-ember: #e2e8f0;
+  --limo-metal-glow: rgb(226 232 240 / 0.5);
+}
+[data-limo-theme="dark"] .limo-metal-ring[data-finish="gold"],
+.limo-metal-ring[data-finish="gold"]:where([data-limo-theme="dark"]) {
+  --limo-metal-highlight: #fff7d6;
+  --limo-metal-sheen: #fde68a;
+  --limo-metal-mid: #f0c14d;
+  --limo-metal-shadow: #3f2a06;
+  --limo-metal-ember: #facc15;
+  --limo-metal-glow: rgb(250 204 21 / 0.5);
+}
+[data-limo-theme="dark"] .limo-metal-ring[data-finish="chromatic"],
+.limo-metal-ring[data-finish="chromatic"]:where([data-limo-theme="dark"]) {
+  --limo-metal-highlight: #ffffff;
+  --limo-metal-sheen: #7dd3fc;
+  --limo-metal-mid: #e879f9;
+  --limo-metal-shadow: #1e1b4b;
+  --limo-metal-ember: #fb7185;
+  --limo-metal-glow: rgb(232 121 249 / 0.5);
+}
+.limo-metal-ring-glow,
+.limo-metal-ring-effect {
+  position: absolute;
+  inset: var(--limo-effect-inset, 0px);
+  pointer-events: none;
+  border-radius: var(--limo-effect-radius, var(--limo-effect-measured-radius, 0px));
+  box-sizing: border-box;
+  opacity: 0;
+  transition: opacity var(--limo-duration) var(--limo-ease);
+}
+.limo-metal-ring-glow {
+  z-index: -1;
+  margin: -10px;
+  background: radial-gradient(circle at 50% 38%, var(--limo-metal-glow), transparent 72%);
+  filter: blur(10px);
+}
+.limo-metal-ring-effect {
+  margin: -3px;
+  padding: calc(3.4px + var(--limo-metal-strength) * 1.8px);
+  overflow: hidden;
+  container-type: size;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.limo-metal-ring[data-active="true"] > .limo-metal-ring-effect {
+  opacity: var(--limo-metal-strength);
+}
+.limo-metal-ring[data-active="true"][data-glow="true"] > .limo-metal-ring-glow {
+  opacity: calc(var(--limo-metal-strength) * 0.95);
+}
+.limo-metal-ring:focus-within > .limo-metal-ring-effect,
+.limo-metal-ring:focus-within > .limo-metal-ring-glow {
+  z-index: -1;
+}
+.limo-metal-ring-effect::before,
+.limo-metal-ring-effect::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220cqmax;
+  height: 220cqmax;
+  pointer-events: none;
+}
+.limo-metal-ring-effect::before {
+  background: conic-gradient(
+    from 12deg,
+    var(--limo-metal-shadow) 0deg,
+    var(--limo-metal-mid) 16deg,
+    var(--limo-metal-sheen) 34deg,
+    var(--limo-metal-highlight) 46deg,
+    #ffffff 50deg,
+    var(--limo-metal-sheen) 56deg,
+    var(--limo-metal-mid) 74deg,
+    var(--limo-metal-shadow) 104deg,
+    var(--limo-metal-ember) 138deg,
+    var(--limo-metal-highlight) 154deg,
+    #ffffff 158deg,
+    var(--limo-metal-mid) 176deg,
+    var(--limo-metal-shadow) 214deg,
+    var(--limo-metal-sheen) 252deg,
+    var(--limo-metal-highlight) 276deg,
+    #ffffff 280deg,
+    var(--limo-metal-mid) 304deg,
+    var(--limo-metal-shadow) 360deg
+  );
+  animation: limo-metal-ring-flow var(--limo-metal-cycle) linear infinite;
+  animation-play-state: paused;
+}
+.limo-metal-ring-effect::after {
+  background: conic-gradient(
+    from 210deg,
+    transparent 0 64%,
+    #ffffff 70%,
+    color-mix(in srgb, var(--limo-metal-highlight) 70%, white) 73%,
+    transparent 78%
+  );
+  animation: limo-metal-ring-sheen calc(var(--limo-metal-cycle) * 0.68) linear infinite reverse;
+  animation-play-state: paused;
+}
+.limo-metal-ring[data-active="true"][data-paused="false"] > .limo-metal-ring-effect::before,
+.limo-metal-ring[data-active="true"][data-paused="false"] > .limo-metal-ring-effect::after {
+  animation-play-state: running;
+}
+.limo-metal-ring[data-paused="true"] > .limo-metal-ring-effect::before,
+.limo-metal-ring[data-paused="true"] > .limo-metal-ring-effect::after {
+  animation: none;
+  transform: translate(-50%, -50%) rotate(18deg);
+}
+.limo-metal-ring[data-paused="true"] > .limo-metal-ring-effect::before {
+  background: conic-gradient(
+    from 42deg,
+    var(--limo-metal-shadow) 0%,
+    var(--limo-metal-mid) 10%,
+    var(--limo-metal-sheen) 18%,
+    var(--limo-metal-highlight) 24%,
+    #ffffff 27%,
+    var(--limo-metal-sheen) 34%,
+    var(--limo-metal-mid) 44%,
+    var(--limo-metal-shadow) 52%,
+    var(--limo-metal-ember) 62%,
+    var(--limo-metal-sheen) 70%,
+    var(--limo-metal-highlight) 76%,
+    #ffffff 79%,
+    var(--limo-metal-mid) 88%,
+    var(--limo-metal-shadow) 100%
+  );
+}
+@keyframes limo-metal-ring-flow {
+  from {
+    transform: translate(-50%, -50%) rotate(0turn);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+@keyframes limo-metal-ring-sheen {
+  from {
+    transform: translate(-50%, -50%) rotate(0turn);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-metal-ring-glow,
+  .limo-metal-ring-effect {
+    transition: none;
+  }
+  .limo-metal-ring > .limo-metal-ring-effect::before,
+  .limo-metal-ring > .limo-metal-ring-effect::after {
+    animation: none;
+    transform: translate(-50%, -50%) rotate(18deg);
+  }
+  .limo-metal-ring > .limo-metal-ring-effect::before {
+    background: conic-gradient(
+      from 42deg,
+      var(--limo-metal-shadow) 0%,
+      var(--limo-metal-mid) 10%,
+      var(--limo-metal-sheen) 18%,
+      var(--limo-metal-highlight) 24%,
+      #ffffff 27%,
+      var(--limo-metal-sheen) 34%,
+      var(--limo-metal-mid) 44%,
+      var(--limo-metal-shadow) 52%,
+      var(--limo-metal-ember) 62%,
+      var(--limo-metal-sheen) 70%,
+      var(--limo-metal-highlight) 76%,
+      #ffffff 79%,
+      var(--limo-metal-mid) 88%,
+      var(--limo-metal-shadow) 100%
+    );
+  }
+}
+@media (forced-colors: active) {
+  .limo-metal-ring-glow {
+    display: none;
+  }
+  .limo-metal-ring-effect {
+    margin: 0;
+    padding: 0;
+    border: 2px solid CanvasText;
+    mask: none;
+  }
+  .limo-metal-ring-effect::before,
+  .limo-metal-ring-effect::after {
+    display: none;
+  }
+}
+@supports not (mask-composite: exclude) {
+  .limo-metal-ring > .limo-metal-ring-effect {
+    margin: 0;
+    padding: 0;
+    border: 2px solid var(--limo-metal-mid);
+    mask: none;
+  }
+  .limo-metal-ring > .limo-metal-ring-effect::before,
+  .limo-metal-ring > .limo-metal-ring-effect::after {
+    display: none;
+  }
+}

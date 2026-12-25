@@ -98,24 +98,32 @@ Use purposeful arrival feedback when a value actually changes:
 
 - Running-state motion on existing AI components is opt-in. Calm defaults
   stay calm. `AIOrb` defaults `active` to `false`. Hosts wrap a surface
-  with `BorderBeam` or `VoiceAura` only when the run should be visible.
+  with `BorderBeam`, `VoiceAura` or `MetalRing` only when the decoration
+  should be visible.
 - Pause the effect when the host confirms the relevant state. `ThinkingOrb`
   accepts `paused`; `AITask` stops its running indicator when its controlled
   `paused` prop is true. `BorderBeam` and `VoiceAura` expose `active` so the
-  host can halt the loop. These visual controls do not confirm that backend
-  work has paused or stopped; follow the state contract in [DESIGN.md](DESIGN.md).
+  host can halt the loop. `MetalRing` exposes `active`, `paused` and `speed`;
+  `paused` or `speed={0}` freezes a still metallic ring. These visual controls
+  do not confirm that backend work has paused or stopped; follow the state
+  contract in [DESIGN.md](DESIGN.md).
 - Subside when the run completes or returns to idle. `BorderBeam` fades
   out and can report `onFadeOutEnd`. Do not leave a looping glow on a
   finished or idle surface.
 - Prefer lightweight CSS or inline SVG over a heavy runtime or WebGL
-  dependency unless the effect genuinely needs it. `BorderBeam` and
-  `VoiceAura` are CSS. `AIOrb` is inline SVG. `ThinkingOrb` uses canvas
-  only for its own indicator.
+  dependency unless the effect genuinely needs it. `BorderBeam`,
+  `VoiceAura` and `MetalRing` are CSS. `AIOrb` is inline SVG. `ThinkingOrb`
+  uses canvas only for its own indicator.
+- `MetalRing` is a reusable CSS metallic-ring convention: a masked conic
+  sheen, a narrow specular highlight and an optional ambient glow wrap the
+  host without WebGL. Keep the ring thick enough to read, with highlight
+  and shadow stops that stay distinct in both light and dark themes. Shape
+  follows `pill`, `circle`, `rounded` or the measured host radius.
 - Decorative motion, glow and filter layers are `aria-hidden="true"` and
   `pointer-events: none`. Keep them behind crisp foreground text and
   icons. Never blur text. Never clip or cover a focus ring.
-  `BorderBeam` drops the moving edge behind the host on `:focus-within`.
-  `VoiceAura` paints its effect at `z-index: -1`.
+  `BorderBeam` and `MetalRing` drop the moving edge behind the host on
+  `:focus-within`. `VoiceAura` paints its effect at `z-index: -1`.
 
 ## Reduced motion
 
@@ -125,7 +133,8 @@ under `prefers-reduced-motion: reduce`:
 - Snap to the final state. Zero stagger. Stop looping.
 - Keep a static, calm tinted halo or ring where the running state still
   needs a visible cue. `BorderBeam` shows a static edge. `VoiceAura` keeps
-  a static level indication. `ThinkingOrb` draws one representative frame.
+  a static level indication. `MetalRing` keeps a still metallic ring.
+  `ThinkingOrb` draws one representative frame.
 - Preserve status text, exact values, keyboard operation and focus return.
 - Repeat the matching [docs/design-review.md](docs/design-review.md) row
   with reduced motion before handoff.

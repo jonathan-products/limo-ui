@@ -68,5 +68,12 @@
     "AI",
     "Highlight a running composer, task or button with a decorative border effect.",
     "active, variant, radius, duration, intensity, palette, onFadeOutEnd"
+  ],
+  [
+    "MetalRing",
+    "Metal Ring",
+    "AI",
+    "Wrap a button, badge or compact card with a flowing metallic ring.",
+    "finish, palette, shape, strength, intensity, speed, active, paused, glow, radius"
   ]
 ]

@@ -8,6 +8,10 @@
     {
       "id": "PermissionRequest",
       "evidence": "e2e/permission-request.spec.ts exercises English keyboard grant and both themes, plus Simplified Chinese impact expansion, destructive grant, retry focus and revocation."
+    },
+    {
+      "id": "MetalRing",
+      "evidence": "Bilingual MetalRing demo uses useLimoLocale with matching en and zh-CN keys. Catalog description is translated. Unit tests cover finishes, shapes, active/paused and keyboard focus pass-through. Browser checks cover silver, gold and chromatic finishes, circular send, pill CTA and compact badge, paused and reduced-motion still rings, keyboard focus on the wrapped control, and Simplified Chinese labels, pause and focus at /#/components/MetalRing."
     }
   ],
   "caseInternalLibraryMessagesPending": [

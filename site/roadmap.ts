@@ -237,6 +237,7 @@ export const roadmap: RoadmapGroup[] = [
     group: "Conversation",
     items: [
       "Border Beam",
+      "Metal Ring",
       "Conversation History",
       "Message Actions",
       "Message Branches",

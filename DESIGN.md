@@ -21,6 +21,9 @@ changing a surface. Check the actual component, its gallery example in
 - Load `@limo-ui/react/styles.css` once. Put `data-limo-theme="dark"` on
   `<html>` so portaled menus and dialogs inherit the dark roles. Override
   `--limo-*` after the library stylesheet.
+- Decorative metallic finishes such as `MetalRing` may use dedicated
+  highlight, sheen, mid and shadow stops, but those stops must keep a
+  readable ring and specular contrast in both light and dark themes.
 - Verify crisp contrast and surface separation in both light and dark themes.
   `--limo-bg` and `--limo-surface` must remain distinguishable. Muted text
   uses `--limo-muted`. Focus uses `--limo-ring`. During theme or selection
