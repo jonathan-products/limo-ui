@@ -71,6 +71,8 @@ prototype as a released API.
 - External actions require explicit scope for this run. A PR worker's permission
   never transfers to an Issue or retrospective run. Protect drafts, require
   current checks and reviews, and never push directly to main.
+- For cloud access, browser setup and uncertain GitHub writes, follow the
+  [cloud preflight and recovery guide](docs/maintenance.md#cloud-preflight-and-recovery).
 
 ## Pull request quality and visual verification
 
