@@ -642,6 +642,21 @@ it("marks explicitly source-backed fields missing when no usable range links the
   expect(within(sourcePane).queryByRole("status")).toBeNull()
 })
 
+it("keeps complete UTF-16 characters intact when a field range splits a surrogate pair", () => {
+  const rows: SourceMapField[] = [
+    { id: "partial-end", label: "Partial end", value: "Unverified", spans: [{ start: 0, end: 1 }] },
+    { id: "partial-start", label: "Partial start", value: "Unverified", spans: [{ start: 1, end: 9 }] },
+    { id: "receipt", label: "Receipt", value: "🧾", spans: [{ start: 0, end: 2 }] },
+    { id: "total", label: "Total", value: "120", spans: [{ start: 3, end: 6 }] },
+  ]
+  render(<SourceMap sourceText="🧾 120 USD" fields={rows} />)
+
+  expect(screen.getAllByText("Not in input")).toHaveLength(2)
+  const source = screen.getByRole("region", { name: "Source document" })
+  expect(within(source).getByRole("button", { name: "Source span for Receipt: 🧾" })).toHaveTextContent("🧾")
+  expect(within(source).getByRole("button", { name: "Source span for Total: 120" })).toHaveTextContent("120")
+})
+
 it("uses half-open UTF-16 ranges into the exact joined source and preserves an edit through locale changes", async () => {
   const user = userEvent.setup()
   const sourceText = [{ text: "🧾账单：" }, "¥120"]

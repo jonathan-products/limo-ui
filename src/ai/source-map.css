@@ -5,6 +5,7 @@
   gap: var(--limo-space-3);
   inline-size: 100%;
   min-inline-size: 0;
+  overflow-wrap: anywhere;
   color: var(--limo-fg);
   font: 400 0.875rem / 1.5 var(--limo-font);
 }

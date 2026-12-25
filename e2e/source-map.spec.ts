@@ -226,6 +226,41 @@ test("changes interface language during an edit without changing the literal sou
   await expect(crm.getByText("来源中未找到", { exact: true })).toHaveCount(0)
 })
 
+test("wraps long extraction metadata without scrolling the narrow fields pane sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" })
+  await page.goto("/?lang=en#/components/SourceMap")
+  await page.getByRole("radio", { name: "CRM email" }).click()
+
+  const map = page.getByRole("region", { name: "Lead enrichment" })
+  const fields = map.getByRole("group", { name: "Extracted fields" })
+  const action = fields.getByRole("button", { name: "Edit Account owner", exact: true })
+  const row = fields.locator(".limo-source-map-field").filter({
+    has: page.getByRole("button", { name: "Edit Account owner", exact: true }),
+  })
+  const lookup = row.getByText("Looked up in CRM", { exact: true })
+  const label = row.locator(".limo-source-map-field-label")
+  const longMetadata = "CustomerRelationshipManagement".repeat(6)
+
+  await map.evaluate((element) => {
+    const host = document.createElement("div")
+    host.style.inlineSize = "224px"
+    host.style.overflowWrap = "normal"
+    element.before(host)
+    host.append(element)
+  })
+  await label.evaluate((element, value) => { element.firstChild!.textContent = value }, longMetadata)
+  await lookup.evaluate((element, value) => { element.textContent = value }, longMetadata)
+
+  await expect(row.getByText(longMetadata, { exact: true })).toHaveCount(2)
+  expect(await map.evaluate((element) => element.clientWidth)).toBe(224)
+  await expect.poll(() => fields.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
+  expect(await map.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
+  await action.focus()
+  await expect(action).toBeFocused()
+  expect(await fields.evaluate((element) => element.scrollLeft)).toBe(0)
+})
+
 test("corrects a field without submitting a surrounding form and restores focus on revert", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/?lang=en#/components/SourceMap")

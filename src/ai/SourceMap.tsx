@@ -29,6 +29,7 @@ export type SourceMapProvenance = "source" | "not_in_input" | "lookup"
  * A half-open UTF-16 code-unit range `[start, end)` into the exact source
  * string. Source segments are joined without separators. Include any intended
  * separators in the segment text and convert byte or code-point offsets first.
+ * Neither endpoint may split a surrogate pair.
  */
 export interface SourceMapSpan {
   start: number
@@ -103,13 +104,19 @@ export function flattenSourceText(sourceText: SourceMapSourceText): string {
   return sourceText.map((segment) => (typeof segment === "string" ? segment : segment.text)).join("")
 }
 
-export function normalizeSpans(fields: readonly SourceMapField[], sourceLength: number): NormalizedSpan[] {
+function splitsSurrogatePair(source: string, offset: number) {
+  return (source.codePointAt(offset - 1) ?? 0) > 0xffff
+}
+
+export function normalizeSpans(fields: readonly SourceMapField[], source: number | string): NormalizedSpan[] {
+  const sourceLength = typeof source === "number" ? source : source.length
   const spans: NormalizedSpan[] = []
   for (const field of fields) {
     if (field.provenance ? field.provenance !== "source" : field.lookupSource) continue
     for (const span of field.spans ?? []) {
       const { start, end } = span
       if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end > sourceLength || end <= start) continue
+      if (typeof source === "string" && (splitsSurrogatePair(source, start) || splitsSurrogatePair(source, end))) continue
       spans.push({ start, end, fieldId: field.id })
     }
   }
@@ -262,7 +269,7 @@ export function SourceMap(props: SourceMapProps) {
   const [revealedCount, setRevealedCount] = useState(0)
 
   const visibleFields = streaming && !reducedMotion ? fields.slice(0, revealedCount) : fields
-  const spans = useMemo(() => normalizeSpans(visibleFields, source.length), [visibleFields, source.length])
+  const spans = useMemo(() => normalizeSpans(visibleFields, source), [visibleFields, source])
   const slices = useMemo(() => sliceSource(source, spans), [source, spans])
   const documentIdentity = documentKey === undefined ? `text:${source}` : `key:${documentKey}`
   const editedField = editingId ? fieldById.get(editingId) : undefined
