@@ -279,6 +279,10 @@
     color: CanvasText;
   }
 
+  .limo-source-map-text mark {
+    text-decoration: underline dotted CanvasText;
+  }
+
   .limo-source-map-text mark[data-selected] {
     outline: 2px solid Highlight;
     text-decoration: underline solid Highlight;

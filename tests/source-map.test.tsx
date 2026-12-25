@@ -502,6 +502,35 @@ it.each(["document", "value", "permission", "removed"])("restores edit focus saf
   expect(change === "removed" ? screen.getByRole("region", { name: "Source map" }) : fieldOption(/^Total/)).toHaveFocus()
 })
 
+it.each(["Save", "Cancel"])("returns focus when the host revokes editing while %s is focused", (action) => {
+  const rows = [{ id: "total", label: "Total", value: "100" }]
+  const { rerender } = render(<SourceMap sourceText="100" fields={rows} onCorrectField={vi.fn()} />)
+  fireEvent.click(fieldOption("Edit Total"))
+  act(() => fieldOption(action).focus())
+
+  rerender(<SourceMap sourceText="100" fields={rows} />)
+
+  expect(screen.queryByRole("button", { name: action })).toBeNull()
+  expect(fieldOption(/^Total/)).toHaveFocus()
+})
+
+it.each(["field", "field action", "source mark", "source pane"] as const)("returns focus when loading removes the focused %s", (target) => {
+  const props = { sourceText: source, fields, onVerify: vi.fn() }
+  const { rerender } = render(<SourceMap {...props} />)
+  const pane = screen.getByRole("region", { name: "Source document" })
+  const targets = {
+    field: fieldOption(/^Vendor/),
+    "field action": fieldOption("Verify Vendor"),
+    "source mark": within(pane).getAllByRole("button", { name: /Source span for Vendor/ })[0]!,
+    "source pane": pane,
+  }
+  act(() => targets[target].focus())
+
+  rerender(<SourceMap {...props} loading />)
+
+  expect(screen.getByRole("region", { name: "Source map" })).toHaveFocus()
+})
+
 it("does not reclaim edit focus after the user has left before the host removes the field", () => {
   const correct = vi.fn()
   const rows = [{ id: "total", label: "Total", value: "100", spans: [{ start: 0, end: 3 }] }]
@@ -994,6 +1023,47 @@ it("restarts progressive reveal when an existing map starts another extraction",
   expect(screen.queryByRole("button", { name: /^Account owner/ })).toBeNull()
   rerender(view)
   expect(fieldOption(/^Account owner/)).toBeVisible()
+})
+
+it("replays the reveal for a new document while streaming remains active", () => {
+  vi.useFakeTimers()
+  try {
+    const view = (key: string, value: string) => (
+      <SourceMap documentKey={key} sourceText={value} fields={[{ id: "vendor", label: "Vendor", value }]} streaming />
+    )
+    const { rerender } = render(view("A", "Alpha"))
+    act(() => vi.advanceTimersByTime(280))
+    expect(fieldOption(/^Vendor\s*Alpha/)).toBeVisible()
+
+    rerender(view("B", "Beta"))
+    expect(screen.queryByRole("button", { name: /^Vendor\s*Beta/ })).toBeNull()
+    act(() => vi.advanceTimersByTime(280))
+    expect(fieldOption(/^Vendor\s*Beta/)).toBeVisible()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it.each([undefined, "same-document"])("keeps already revealed fields as source text grows for key %s", (documentKey) => {
+  vi.useFakeTimers()
+  try {
+    const first = { id: "vendor", label: "Vendor", value: "Alpha" }
+    const second = { id: "invoice", label: "Invoice", value: "123" }
+    const view = (text: string, rows: SourceMapField[]) => (
+      <SourceMap documentKey={documentKey} sourceText={text} fields={rows} streaming />
+    )
+    const { rerender } = render(view("Alpha", [first]))
+    act(() => vi.advanceTimersByTime(280))
+    expect(fieldOption(/^Vendor/)).toBeVisible()
+
+    rerender(view("Alpha 123", [first, second]))
+    expect(fieldOption(/^Vendor/)).toBeVisible()
+    expect(screen.queryByRole("button", { name: /^Invoice/ })).toBeNull()
+    act(() => vi.advanceTimersByTime(280))
+    expect(fieldOption(/^Invoice/)).toBeVisible()
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 it("hydrates streamed fields without dropping the server markup under reduced motion", async () => {

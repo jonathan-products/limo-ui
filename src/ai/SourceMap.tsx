@@ -57,7 +57,7 @@ export interface SourceMapProps {
   sourceText: SourceMapSourceText
   /** Stable identity of the reviewed document. Change it when switching documents, even if text is identical.
    * Supply a stable key while source text streams; without one, text changes discard an active draft
-   * and are treated as a new document when locating the selected field. */
+   * and are treated as a new document when locating the selected field. An explicit key change restarts the progressive reveal. */
   documentKey?: string
   fields: readonly SourceMapField[]
   selectedFieldId?: string | null
@@ -266,12 +266,13 @@ export function SourceMap(props: SourceMapProps) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editIdentity, setEditIdentity] = useState<{ document: string; id: string; value: string; correctedValue?: string } | null>(null)
   const [draft, setDraft] = useState("")
-  const [revealedCount, setRevealedCount] = useState(0)
+  const documentIdentity = documentKey === undefined ? `text:${source}` : `key:${documentKey}`
+  const [reveal, setReveal] = useState(() => ({ documentKey, count: 0 }))
+  const revealedCount = reveal.documentKey === documentKey ? reveal.count : 0
 
   const visibleFields = streaming && !reducedMotion ? fields.slice(0, revealedCount) : fields
   const spans = useMemo(() => normalizeSpans(visibleFields, source), [visibleFields, source])
   const slices = useMemo(() => sliceSource(source, spans), [source, spans])
-  const documentIdentity = documentKey === undefined ? `text:${source}` : `key:${documentKey}`
   const editedField = editingId ? fieldById.get(editingId) : undefined
   const validEdit = Boolean(onCorrectField && editIdentity && editedField && editIdentity.id === editingId && editIdentity.document === documentIdentity && editIdentity.value === editedField.value && editIdentity.correctedValue === editedField.correctedValue)
   const sourceActivation = useRef<{ id: string; document: string } | null>(null)
@@ -330,28 +331,30 @@ export function SourceMap(props: SourceMapProps) {
   })
 
   function rememberRemovedFocus(node: HTMLElement | null, fieldId: string | null) {
-    if (node && node.ownerDocument.activeElement === node) pendingControlFocus.current = { fieldId }
+    if (node?.contains(node.ownerDocument.activeElement)) pendingControlFocus.current = { fieldId }
   }
 
   useEffect(() => {
-    if (!streaming) {
-      setRevealedCount(0)
-      return
-    }
-    if (reducedMotion) {
-      setRevealedCount(fields.length)
-      return
-    }
-    setRevealedCount((count) => Math.min(count, fields.length))
-  }, [fields.length, reducedMotion, streaming])
+    setReveal((current) => {
+      const previousCount = current.documentKey === documentKey ? current.count : 0
+      const count = !streaming ? 0 : reducedMotion ? fields.length : Math.min(previousCount, fields.length)
+      return current.documentKey === documentKey && current.count === count
+        ? current
+        : { documentKey, count }
+    })
+  }, [documentKey, fields.length, reducedMotion, streaming])
 
   const revealPending = revealedCount < fields.length
   useEffect(() => {
     if (!streaming || reducedMotion) return
     if (!revealPending) return
-    const timer = window.setTimeout(() => setRevealedCount((count) => count + 1), 280)
+    const timer = window.setTimeout(() => {
+      setReveal((current) => current.documentKey === documentKey
+        ? { ...current, count: current.count + 1 }
+        : current)
+    }, 280)
     return () => window.clearTimeout(timer)
-  }, [reducedMotion, revealedCount, revealPending, streaming])
+  }, [documentKey, reducedMotion, revealedCount, revealPending, streaming])
 
   useClientLayoutEffect(() => {
     const documentChanged = lastLocatedDocument.current !== documentIdentity
@@ -527,9 +530,15 @@ export function SourceMap(props: SourceMapProps) {
                   const editing = field.id === editingId && validEdit
                   const corrected = field.correctedValue != null && field.correctedValue !== field.value
                   const missing = provenance === "not_in_input"
+                  let rowNode: HTMLDivElement | null = null
+                  let editorNode: HTMLDivElement | null = null
                   return (
                     <div
                       key={field.id}
+                      ref={(node) => {
+                        if (!node) rememberRemovedFocus(rowNode, field.id)
+                        rowNode = node
+                      }}
                       className="limo-source-map-field"
                       data-selected={selected || undefined}
                       data-hovered={hovered || undefined}
@@ -604,12 +613,16 @@ export function SourceMap(props: SourceMapProps) {
                         </span>
                       </button>
                       {editing ? (
-                        <div className="limo-source-map-edit">
+                        <div
+                          key="editor"
+                          className="limo-source-map-edit"
+                          ref={(node) => {
+                            if (!node) rememberRemovedFocus(editorNode, field.id)
+                            editorNode = node
+                          }}
+                        >
                           <Input
-                            ref={(node) => {
-                              if (!node) rememberRemovedFocus(editInput.current, field.id)
-                              editInput.current = node
-                            }}
+                            ref={editInput}
                             aria-label={copy.correct(field.label)}
                             value={draft}
                             onChange={(event) => setDraft(event.currentTarget.value)}
@@ -637,7 +650,7 @@ export function SourceMap(props: SourceMapProps) {
                           </Button>
                         </div>
                       ) : (
-                        <div className="limo-source-map-actions">
+                        <div key="actions" className="limo-source-map-actions">
                           {onVerify && (
                             <Button
                               size="sm"
@@ -698,7 +711,10 @@ export function SourceMap(props: SourceMapProps) {
           <div className="limo-source-map-pane">
             <h3>{sourceLabel}</h3>
             <div
-              ref={sourcePane}
+              ref={(node) => {
+                if (!node) rememberRemovedFocus(sourcePane.current, null)
+                sourcePane.current = node
+              }}
               className="limo-source-map-source"
               tabIndex={0}
               role="region"

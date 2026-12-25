@@ -64,6 +64,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(selected.foreground).toEqual(selected.canvasText)
     expect(selected.background).toEqual(selected.canvas)
     const otherMark = map.getByRole("button", { name: /Source span for Invoice #/ })
+    await expect(otherMark).toHaveCSS("text-decoration-line", "underline")
     await otherMark.hover()
     await expect(otherMark).toHaveAttribute("data-hovered", "true")
     const hovered = await renderedContrast(otherMark)

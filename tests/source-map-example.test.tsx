@@ -58,6 +58,44 @@ it("keeps the received fields and stops receiving future fields when extraction 
   expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull()
 }, 20000)
 
+it.each([true, false])("handles focus at extraction completion when Cancel is focused: %s", (cancelFocused) => {
+  vi.useFakeTimers()
+  render(<SourceMapExample />)
+  const replay = screen.getByRole("button", { name: "Replay extraction" })
+  const showError = screen.getByRole("button", { name: "Show error" })
+  fireEvent.click(replay)
+  act(() => screen.getByRole("button", { name: "Cancel" }).focus())
+  if (!cancelFocused) act(() => showError.focus())
+
+  for (let index = 0; index < 5; index++) act(() => vi.advanceTimersByTime(280))
+
+  expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull()
+  expect(cancelFocused ? replay : showError).toHaveFocus()
+})
+
+it("restores focus when switching to reduced motion finishes extraction", () => {
+  vi.useFakeTimers()
+  const original = window.matchMedia
+  let reduced = false
+  const media = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+    ...original(query), matches: reduced && query === "(prefers-reduced-motion: reduce)",
+  }))
+  try {
+    render(<SourceMapExample />)
+    const replay = screen.getByRole("button", { name: "Replay extraction" })
+    fireEvent.click(replay)
+    act(() => screen.getByRole("button", { name: "Cancel" }).focus())
+
+    reduced = true
+    act(() => vi.advanceTimersByTime(280))
+
+    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull()
+    expect(replay).toHaveFocus()
+  } finally {
+    media.mockRestore()
+  }
+})
+
 it("preserves saved corrections and review decisions when retrying an error", async () => {
   render(<SourceMapExample />)
   const vendor = screen.getByRole("button", { name: /^Vendor/ }).parentElement!

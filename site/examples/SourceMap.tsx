@@ -194,28 +194,37 @@ export default function SourceMapExample() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
   const replayButton = useRef<HTMLButtonElement>(null)
+  const cancelButton = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
-    setFields(cloneFields(seed))
-    setSelectedFieldId(seed[0]?.id ?? null)
+  function changeScenario(next: Scenario) {
+    if (next === scenario) return
+    const nextFields = next === "invoice" ? invoiceFields : crmFields
+    setScenario(next)
+    setFields(cloneFields(nextFields))
+    setSelectedFieldId(nextFields[0]?.id ?? null)
     setStreaming(false)
     setReceivedCount(null)
     setLoading(false)
     setError(false)
-  }, [scenario, seed])
+  }
 
   useEffect(() => {
     if (!streaming) return
+    const finish = () => {
+      const cancel = cancelButton.current
+      if (cancel && cancel.ownerDocument.activeElement === cancel) replayButton.current?.focus()
+      setStreaming(false)
+    }
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     if (reduced) {
       setReceivedCount(null)
-      setStreaming(false)
+      finish()
       return
     }
     const next = Math.min((receivedCount ?? 0) + 1, fields.length)
     const timer = window.setTimeout(() => {
       setReceivedCount(next)
-      if (next >= fields.length) setStreaming(false)
+      if (next >= fields.length) finish()
     }, 280)
     return () => window.clearTimeout(timer)
   }, [fields.length, receivedCount, replayId, streaming])
@@ -234,7 +243,7 @@ export default function SourceMapExample() {
         <Segmented
           aria-label={copy.scenario}
           value={scenario}
-          onValueChange={(value) => setScenario(value as Scenario)}
+          onValueChange={(value) => changeScenario(value as Scenario)}
           options={[
             { value: "invoice", label: copy.invoice },
             { value: "crm", label: copy.crm },
@@ -284,6 +293,7 @@ export default function SourceMapExample() {
           <Button
             size="sm"
             variant="secondary"
+            ref={cancelButton}
             onClick={() => {
               setStreaming(false)
               replayButton.current?.focus()
