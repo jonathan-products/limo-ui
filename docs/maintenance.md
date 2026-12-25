@@ -134,14 +134,32 @@ Once the checks land, removing a gate is a change requiring explicit review.
    findings. Attach the evidence to the handoff. Never infer success from a
    scheduled run, an unrelated green check or a deployment alone.
 
+## Cloud preflight and recovery
+
+Before cloud work, inspect the selected environment's observed network policy,
+repository access, checkout, remote, current main SHA, worktree and existing
+branches and PRs. Use the intended client to check required destinations. When
+requesting an authorized policy change, retain existing required grants and
+verify the scope of each host grant, which may cover all methods and paths.
+Verify the change on the intended instance; a published configuration does not
+by itself prove that an existing task or a new checkout has the expected tools.
+
+For the locked Playwright version, inspect the installer's planned destinations
+with `./node_modules/.bin/playwright install --dry-run chromium`. Provision the
+matching browser and system dependencies only through permitted setup. When
+using a shared browser cache, use the same `PLAYWRIGHT_BROWSERS_PATH` during
+setup and testing; recheck it when Playwright or the lockfile changes.
+
 ## Ambiguous writes and network policy
 
 For a timeout or 503 on a push or PR creation, first read the exact branch, PR
 head and target. If the intended write is present, treat it as completed; do
 not repeat it. If it is absent and the error is clearly transient, retry at most
 2 times with increasing delays and perform the same read-back after each
-uncertain result. If state changed, is ambiguous, or differs from the intended
-object, stop for review. Never repeat a commit or create another PR to guess at
+uncertain result. Respect `Retry-After` when supplied; a proxy size-limit error
+requires fixing the cause rather than retries. If state changed, is ambiguous,
+or differs from the intended object, stop for review. Never repeat a commit or
+create another PR to guess at
 an unknown outcome. A 403 or explicit policy denial is not transient: stop,
 report the domain and operation, and request an authorized configuration
 change rather than working around the policy. Never print credentials.
