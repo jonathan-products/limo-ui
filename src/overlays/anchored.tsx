@@ -11,6 +11,7 @@ import {
   isValidElement,
   useContext,
   useId,
+  useRef,
   useState,
   type AriaAttributes,
   type ReactElement,
@@ -145,9 +146,33 @@ export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
   function DropdownMenu(props, ref) {
     const { trigger, items, onSelect, side, align = "start", className, style } = props
     const { change, instant } = usePopupMotion(props.onOpenChange)
+    // Base UI defers a pointer opening by one frame. Escape can reach the trigger first.
+    const dismissedPress = useRef(false)
     return (
-      <Menu.Root open={props.open} defaultOpen={props.defaultOpen} onOpenChange={change}>
-        <Menu.Trigger render={trigger} data-limo-instant={instant} />
+      <Menu.Root
+        open={props.open}
+        defaultOpen={props.defaultOpen}
+        onOpenChange={(open, details) => {
+          const { event } = details
+          // A keydown during a held press can also turn the subsequent release into a click request.
+          const release = event.type === "click" && "detail" in event && event.detail !== 0
+          if (open && (event.type === "mousedown" || release) && dismissedPress.current) {
+            details.cancel()
+            return
+          }
+          change(open, details)
+        }}
+      >
+        <Menu.Trigger
+          render={trigger}
+          data-limo-instant={instant}
+          onMouseDownCapture={(event) => {
+            if (event.button === 0) dismissedPress.current = false
+          }}
+          onKeyDownCapture={(event) => {
+            if (event.key === "Escape") dismissedPress.current = true
+          }}
+        />
         <Menu.Portal>
           <Menu.Positioner side={side} align={align} sideOffset={6} className="limo-positioner">
             <Menu.Popup

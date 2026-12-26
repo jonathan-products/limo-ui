@@ -1,5 +1,6 @@
 "use client"
 
+import { DirectionProvider } from "@base-ui/react/direction-provider"
 import { NavigationMenu as BaseNav } from "@base-ui/react/navigation-menu"
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group"
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar"
@@ -15,6 +16,7 @@ import {
 } from "react"
 import { Button, Toggle, type ButtonProps } from "../controls/actions.js"
 import { DropdownMenu, type DropdownMenuItem } from "../overlays/anchored.js"
+import { useCompositeDirection } from "../useCompositeDirection.js"
 import { usePopupMotion } from "../usePopupMotion.js"
 import { Link } from "./layout.js"
 import { useLimoLocale, type LimoLocale } from "../locale.js"
@@ -121,25 +123,29 @@ export function ToggleGroup({
   orientation = "horizontal",
   ...props
 }: ToggleGroupProps) {
+  const { ref, direction } = useCompositeDirection(props.dir)
   return (
-    <BaseToggleGroup
-      {...props}
-      className={clsx("limo-toggle-group", className)}
-      orientation={orientation}
-      data-orientation={orientation}
-      onValueChange={(value) => onValueChange?.(value)}
-    >
-      {options.map((option) => (
-        <Toggle
-          key={option.value}
-          value={option.value}
-          disabled={option.disabled}
-          aria-label={option.accessibleLabel}
-        >
-          {option.label}
-        </Toggle>
-      ))}
-    </BaseToggleGroup>
+    <DirectionProvider direction={direction}>
+      <BaseToggleGroup
+        {...props}
+        ref={ref}
+        className={clsx("limo-toggle-group", className)}
+        orientation={orientation}
+        data-orientation={orientation}
+        onValueChange={(value) => onValueChange?.(value)}
+      >
+        {options.map((option) => (
+          <Toggle
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+            aria-label={option.accessibleLabel}
+          >
+            {option.label}
+          </Toggle>
+        ))}
+      </BaseToggleGroup>
+    </DirectionProvider>
   )
 }
 
@@ -149,21 +155,60 @@ export interface ToolbarProps extends ComponentPropsWithoutRef<"div"> {
   loopFocus?: boolean
 }
 
-export function Toolbar({ className, orientation = "horizontal", ...props }: ToolbarProps) {
+// Base UI registers its button, link and input with an orientation and a roving tabindex.
+const toolbarCommand = ":is(a, button, input)[data-orientation][tabindex], .limo-toggle-group .limo-toggle"
+
+const handleToolbarKey: NonNullable<BaseToolbar.Root.Props["onKeyDown"]> = (event) => {
+  const root = event.currentTarget
+  const target = event.target as HTMLElement
+  // Leave native caret movement and controls in nested or portaled widgets alone.
+  if (
+    event.defaultPrevented ||
+    event.nativeEvent.isComposing ||
+    !target.matches(toolbarCommand) ||
+    target.closest('[role="toolbar"]') !== root
+  ) {
+    event.preventBaseUIHandler()
+    return
+  }
+  if (target.matches("input") || (event.key !== "Home" && event.key !== "End")) return
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const commands = Array.from(root.querySelectorAll<HTMLElement>(toolbarCommand)).filter(
+    (item) =>
+      item.closest('[role="toolbar"]') === root &&
+      !item.matches(':disabled, [aria-disabled="true"]') &&
+      !item.closest("[hidden], [inert]") &&
+      item.checkVisibility?.({ visibilityProperty: true }) !== false,
+  )
+  event.preventDefault()
+  event.stopPropagation()
+  const next = event.key === "Home" ? commands[0] : commands.at(-1)
+  next?.focus()
+}
+
+export function Toolbar({ className, orientation = "horizontal", onKeyDown, ...props }: ToolbarProps) {
+  const { ref, direction } = useCompositeDirection(props.dir)
   return (
-    <BaseToolbar.Root
-      {...props}
-      orientation={orientation}
-      data-orientation={orientation}
-      className={clsx("limo-toolbar", className)}
-    />
+    <DirectionProvider direction={direction}>
+      <BaseToolbar.Root
+        {...props}
+        ref={ref}
+        orientation={orientation}
+        data-orientation={orientation}
+        className={clsx("limo-toolbar", className)}
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          handleToolbarKey(event)
+        }}
+      />
+    </DirectionProvider>
   )
 }
 
-export function ToolbarButton(props: ButtonProps) {
+export function ToolbarButton(props: Omit<ButtonProps, "focusableWhileLoading">) {
   return (
     <BaseToolbar.Button
-      render={<Button {...props} />}
+      render={<Button {...props} data-limo-toolbar-button="" />}
       disabled={props.disabled || props.loading}
       focusableWhenDisabled={false}
     />

@@ -165,8 +165,8 @@ const zh = {
   "Toggle a single preference and show its current state.": "切换单项偏好并展示当前状态。",
   "Find grouped commands by label, category or keyword, then select with Enter.":
     "按标签、类别或关键词查找分组命令，再按 Enter 键选择。",
-  "Compose multiline messages. Enter sends and Shift + Enter inserts a new line.":
-    "编辑多行消息。Enter 发送，Shift + Enter 插入换行。",
+  "Paste files or edit long notes without replacing the draft. Enter sends and Shift + Enter inserts a new line.":
+    "粘贴文件或单独编辑长笔记，保留当前草稿。Enter 发送，Shift + Enter 插入换行。",
   "Switch between related panels using arrow keys.": "使用方向键在相关面板间切换。",
   "Select a single option from a keyboard-navigable popup.": "通过支持键盘导航的弹窗选择单个选项。",
   "Focus on one action in a modal surface with automatic focus return.":
@@ -194,6 +194,18 @@ const zh = {
     "通过可缩放的装饰插画提示助手正在活动。",
   "Change a pressed state while preserving an accessible button label.":
     "切换按下状态，同时保留可访问的按钮标签。",
+  "Search work by name or build editable conditions for owners, status and titles.":
+    "按名称搜索任务，或用负责人、状态和标题组合可编辑的条件。",
+  "Review anchored comments on an image, open overlapping threads, reply and resolve in place.":
+    "查看图片上的锚点批注，逐条打开重叠讨论、回复并解决。",
+  "Read a long conversation, load older messages and jump to a reply without losing your place.":
+    "阅读长对话，载入历史消息，跳转到指定回复并保持阅读位置。",
+  "Open nested screens, change a setting and return to the same control without losing edits.":
+    "逐层打开设置，修改选项，返回时保留编辑内容并回到原来的控件。",
+  "Choose one or more options using cards with descriptions and native form controls.":
+    "通过带说明的卡片单选或多选，使用原生表单控件提交所选值。",
+  "Keep actions in reach as the row narrows by moving extra commands into a menu.":
+    "当可用宽度变窄时，将放不下的操作收进菜单。",
   "Review extracted fields beside the source document, highlight linked spans, and verify or correct each value.":
     "对照来源文档核验提取字段，突出显示关联片段，并核验或修正各字段值。",
   "Show contextual controls next to a trigger.": "在触发元素附近展示上下文控件。",
@@ -488,13 +500,13 @@ const zh = {
     "在字段旁放置前缀或独立操作，同时保留字段自身的标签。",
   "Manage multiple checkbox choices and submit the selected values under one form name.":
     "管理多项复选选择，并统一在一个表单字段名下提交所选值。",
-  "Add and remove keyed form rows while keeping existing input values and returning focus to an appropriate control.":
-    "增加或删除带键值的表单行，保留输入值并将焦点返回适当控件。",
+  "Add, remove and reorder form rows while keeping values and focus with each record.":
+    "添加、删除或重排表单行，让输入值和焦点始终跟随对应的记录。",
   "Show validation messages together and let people jump directly to the field that needs attention.":
     "汇总校验信息，并支持直接跳到需要处理的字段。",
   "Browse structured rows with named headers.": "通过命名表头浏览结构化数据行。",
-  "Sort rows, resize columns and select with the pointer or keyboard.":
-    "对行进行排序、调整列宽，并使用指针或键盘选择内容。",
+  "Sort and filter each column independently. Show tasks to explore nested rows without losing selections.":
+    "按列独立排序、筛选。打开「显示任务」即可浏览子行，收起时保留所选项。",
   "Browse a long collection with fixed-height rows mounted around the viewport.":
     "浏览长列表，仅在视口周围挂载固定高度的行。",
   "Present labeled attributes with native description-list semantics.":

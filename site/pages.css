@@ -63,6 +63,56 @@
   margin-inline-start: auto;
   gap: 4px;
 }
+.preview-actions .preview-width-trigger {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--limo-muted);
+  padding-inline: var(--limo-space-2);
+  gap: var(--limo-space-1);
+}
+.preview-actions .preview-width-trigger[data-popup-open] {
+  background: var(--limo-subtle);
+  color: var(--limo-fg);
+}
+.preview-width-trigger span {
+  min-inline-size: 6ch;
+}
+.limo-popover.preview-width-popup {
+  gap: var(--limo-space-2);
+}
+.preview-width-popup .limo-overlay-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--limo-space-2);
+}
+.preview-width-popup .limo-overlay-title span {
+  font-variant-numeric: tabular-nums;
+  color: var(--limo-muted);
+  font-weight: 500;
+}
+.preview-width-popup input {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  height: var(--limo-control-sm);
+  border-radius: var(--limo-radius-sm);
+  outline-offset: 1px;
+  cursor: ew-resize;
+  accent-color: var(--limo-accent);
+}
+@media (max-width: 800px) {
+  .preview-width-trigger span {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .preview-actions .preview-width-trigger,
+  .preview-width-popup :is(input, button) {
+    min-inline-size: var(--limo-touch-target);
+    min-block-size: var(--limo-touch-target);
+  }
+}
 .detail section h2 {
   margin-top: 18px;
 }
@@ -74,6 +124,20 @@
   --demo-width: 382px;
 }
 
+.detail-stage > .preview[data-component="DataGrid"],
+.detail-stage > .preview[data-component="PowerSearch"] {
+  --demo-width: 34rem;
+}
+.detail-stage > .preview[data-component="CommentPin"] {
+  --demo-width: 36rem;
+}
+.detail-stage > .preview[data-component="ChatMessageList"] {
+  --demo-width: 30rem;
+  --limo-chat-height: calc(22rem + var(--limo-touch-target) + 2 * var(--limo-space-1));
+}
+.detail-stage > .preview[data-component="NavigationStack"] {
+  --demo-width: 26rem;
+}
 .detail-stage > .preview[data-component="DockablePanel"],
 .detail-stage > .preview[data-component="SourceMap"] {
   --demo-width: 44rem;
@@ -412,4 +476,7 @@ kbd {
   background: var(--limo-surface);
   box-shadow: var(--limo-shadow-sm);
   color: var(--limo-fg);
+}
+@container projects (width < 400px) {
+  .project-icon { display:none; }
 }

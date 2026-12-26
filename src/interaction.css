@@ -4,7 +4,6 @@
   transition:
     border-color var(--limo-fast) var(--limo-ease),
     box-shadow var(--limo-ring-motion),
-    background-color var(--limo-fast) var(--limo-ease),
     border-radius var(--limo-duration) var(--limo-ease),
     padding var(--limo-field-resize, 0s) var(--limo-ease),
     height var(--limo-field-resize, 0s) var(--limo-ease),

@@ -53,6 +53,36 @@ both actions and focus at 320 × 640 and 320 × 480. The
 actual color transitions and requires 4.5:1. Test interruption and reduced
 motion separately; delays or relaxed thresholds would not fix the transient.
 
+The same failure appeared on shared controls at `3f3edb4`. Interpolating
+opposite ink and fill values briefly erased text in a field and on a button.
+The [control regression](../e2e/control-states.spec.ts) samples actual
+foreground and background colors on actions, input and select. Restoring
+the two color transitions in a disposable build reproduces the failure.
+
+## Preserve identity through presentation changes
+
+Adding a hint to an already checked, aria-named switch or checkbox replaced
+the element and lost its value and focus. The [choice tests](../tests/choice-description.test.tsx)
+change the hint while the original node is focused and verify its identity,
+checked state and description. For [responsive commands](../e2e/overflow-list.spec.ts),
+folding and unfolding could land on a neighbor when focus was tracked by
+position. Follow the same action ID across both boundaries. Also try
+[Escape during pointer down](../tests/menu-immediate-escape.test.tsx).
+A scheduled menu could open on release after the user had dismissed it.
+
+## Check direction keys in a second engine
+
+In WebKit 26.5, a native range in RTL grew toward the left by pointer but
+ArrowLeft decreased its value. In the [width test](../e2e/preview-width.spec.ts),
+move from 224 to 225, shrink the host below 224, press Left again and restore
+the space. The preview and range must both return to 225. An ineffective key
+must never replace a saved preference with a temporary limit.
+
+The same engine stopped at a disabled final radio. On other arrow moves
+focus could change without a visible outline. The [choice card test](../e2e/selectable-card-group.spec.ts)
+checks focus, selection, visible outline, reversal and the next Tab stop
+separately. Compare to a bare native group when investigating differences.
+
 ## Keep release evidence tied to the same candidate
 
 For case releases such as [#105](https://github.com/jonathan-products/limo-ui/pull/105),
@@ -128,3 +158,81 @@ The production Pages run at main `b50d002e` succeeded on attempt 2 after one
 bounded rerun of failed jobs; retain attempt 1's failures in the record. This
 production result is distinct from candidate CI and does not establish either
 failure's unique cause; if the retry fails, return to diagnosis and repair.
+
+## Remove the item that owns focus
+
+In the [windowed transcript](../src/ai/ChatMessageList.tsx), jump into the
+middle of 200 messages and remove the visible anchor. A stale measurement
+once mounted the last page at the old offset, leaving a blank viewport and
+focus on the document. [Delete the anchor](../tests/chat-message-list.test.tsx)
+and check a surviving neighbor, actual visible content and focus. Try the
+same transition with windowing disabled and with a translated reply.
+For trees, [collapse a focused branch externally](../tests/grid-hierarchy.test.tsx).
+Repeat from an unrelated control to catch accidental focus theft.
+
+## Preserve the editor through a mode change
+
+Enter an unsaved value before enabling tree mode or reordering. Changing a
+wrapper once replaced the input and discarded its value. Assert node identity,
+value and focus in [the grid](../tests/grid-hierarchy.test.tsx) and
+[the contact list](../tests/repeating-order.test.tsx). Move a record to
+the boundary with a step button. When that button becomes disabled, Escape
+must still cancel the preview and restore the original handle.
+
+The opposite failure is also possible. A retained, inert settings page
+with a required input blocked submission even after returning to the
+parent. Test both native validity and the exact keys in
+[the outer form](../tests/navigation-stack.test.tsx). Reopen the page to
+verify that the active control participates again.
+
+## Test the longest value beside the smallest action
+
+A long filename pushed the composer beyond a 224 px container and hid
+Remove and Send. The first short sample passed. [Try a long filename
+beside a pasted note](../e2e/composer-clips.spec.ts) and measure the host
+and both action targets. Lower the accepted type set after a paste. Keep
+the rejected file removable and [block sending](../tests/composer-clips.test.tsx)
+until the host or user corrects it. Check a supplementary Unicode character
+at the paste threshold to keep the count and the behavior consistent.
+
+## Test direction in both production outputs
+
+The development preview moved in the correct direction. After CSS
+minification the same Chinese page used language matching for `:dir(rtl)`.
+The settings page travelled right even when its host declared RTL, and
+a checked switch moved its thumb outside the track. Preserve native direction
+matching in [the build](../vite.config.ts). [Measure the travel sign](../e2e/navigation-stack.spec.ts)
+in the built gallery and [reverse a nested direction](../e2e/offline-direction.spec.ts)
+in the offline file. Keep the language constant. Measure the thumb and the
+back arrow, including the return to LTR. Consumers who minify the package
+CSS should keep `:dir()` intact too.
+
+## Measure the label inside a fixed selection column
+
+At 320 px the Airtable case reserved 46 px for a checkbox. Two 4 px
+gutters and a 1 px border left 37 px for a 44 px label. The input fit,
+but the label crossed the cell edge. The custom touch checkbox also hid
+the native mixed state. [Tap beside the next cell in both directions](../site/cases/airtable/airtable.spec.ts).
+Measure the label against the cell, verify the adjacent record stays
+closed and check both the native mixed state and its visible mark.
+
+## Measure the space left to read after enlarging an action
+
+The larger Send target passed the composer checks. At 320 × 740 in the
+v0 case, two lines of suggested actions left the first reply 2 px below
+the top edge, inside a fade. [Open the conversation and measure the
+reply](../site/cases/v0/v0.spec.ts) along with every action. Keep the
+targets at least 44 px tall and drop decorative arrows before wrapping
+the short suggestions. Scroll up, switch views and return to check that
+manual reading still takes priority over following new content.
+
+## Measure row travel in the moving list
+
+Adding a contact changes the height of a centered preview. The list can
+move upward while its second row moves into the first slot. Comparing
+screen positions from different frames incorrectly reported overshoot.
+[Measure both slots together](../e2e/repeating-order.spec.ts) relative
+to the list. Check both endpoints and a strict intermediate position,
+then scroll with the animation paused. The list must move on screen while
+the row stays at the same relative position. Interrupt with Escape and
+verify the original order, value and focus before committing another move.

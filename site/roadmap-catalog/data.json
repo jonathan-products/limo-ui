@@ -10,8 +10,8 @@
     "DataGrid",
     "Data Grid",
     "Application",
-    "Sort rows, resize columns and select with the pointer or keyboard.",
-    "label, rows, columns, sort, selectedIds, selectable, resizable"
+    "Sort and filter each column independently. Show tasks to explore nested rows without losing selections.",
+    "label, rows, columns, sort, selectedIds, selectable, resizable, getChildren, expandedIds, onExpandedChange, filters, onFiltersChange"
   ],
   [
     "VirtualList",

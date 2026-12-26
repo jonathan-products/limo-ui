@@ -1,0 +1,90 @@
+.limo-draft-file,
+.limo-draft-name,
+.limo-files button.limo-draft-clip {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  gap: var(--limo-space-2);
+}
+.limo-draft-file {
+  max-inline-size: 100%;
+  border: 1px solid var(--limo-border);
+  background: var(--limo-bg);
+  border-radius: var(--limo-radius-md);
+  font-size: 13px;
+}
+.limo-draft-file svg {
+  flex: none;
+}
+.limo-draft-name {
+  padding-inline-start: var(--limo-space-2);
+}
+.limo-draft-name span,
+.limo-draft-clip strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.limo-files .limo-draft-file button {
+  border: 0;
+  background: transparent;
+  color: var(--limo-fg);
+  border-radius: var(--limo-radius-md);
+  min-block-size: 32px;
+}
+.limo-files .limo-draft-file [data-remove] {
+  flex: none;
+  color: var(--limo-muted);
+}
+.limo-files button.limo-draft-clip {
+  text-align: start;
+  padding: var(--limo-space-2);
+  flex: 1;
+}
+.limo-draft-clip svg {
+  color: var(--limo-accent);
+}
+.limo-draft-clip small {
+  font-size: 12px;
+  color: var(--limo-muted);
+}
+.limo-draft-file-error {
+  overflow-wrap: anywhere;
+  color: var(--limo-danger);
+  font-size: 13px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .limo-files .limo-draft-file button:enabled:hover {
+    background: var(--limo-hover);
+  }
+}
+@media (pointer: coarse) {
+  .limo-files .limo-draft-file button,
+  .limo-composer .limo-composer-row button:is(.limo-send, .limo-composer-add) {
+    min-inline-size: var(--limo-touch-target);
+    min-block-size: var(--limo-touch-target);
+  }
+}
+
+.limo-composer,
+.limo-draft-content,
+.limo-composer textarea,
+.limo-draft-clip > span,
+.limo-files {
+  min-inline-size: 0;
+}
+.limo-draft-file {
+  box-sizing: border-box;
+}
+.limo-files .limo-draft-file [data-remove] {
+  min-inline-size: 32px;
+}
+@media (pointer: coarse) {
+  .limo-files .limo-draft-file [data-remove] {
+    min-inline-size: var(--limo-touch-target);
+  }
+  .limo-composer .limo-composer-row .limo-button {
+    padding-inline: var(--limo-space-1);
+  }
+}

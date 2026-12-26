@@ -36,7 +36,7 @@
   box-shadow: var(--limo-shadow-sm);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .limo-segmented
     > .limo-check-label:hover:not(:has(.limo-radio:is([data-checked], [data-disabled], [data-readonly]))) {
     background: var(--limo-hover);
@@ -85,7 +85,7 @@
   transition: opacity var(--limo-fast) var(--limo-ease);
 }
 
-.limo-segmented .limo-radio[data-checked] ~ .limo-segmented-label .limo-segmented-check {
+.limo-segmented > .limo-check-label:has(.limo-radio[data-checked]) .limo-segmented-check {
   opacity: 1;
 }
 

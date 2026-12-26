@@ -2,12 +2,36 @@
   "legacyEnglishExampleIds": [],
   "fullyLocalizedExamples": [
     {
+      "id": "NavigationStack",
+      "evidence": "e2e/navigation-stack.spec.ts and tests/navigation-stack.test.tsx exercise bilingual controls, keyboard navigation and preserved state."
+    },
+    {
+      "id": "ChatMessageList",
+      "evidence": "e2e/chat-message-list.spec.ts and tests/chat-message-list.test.tsx exercise bilingual controls, keyboard navigation and preserved state."
+    },
+    {
+      "id": "CommentPin",
+      "evidence": "e2e/comment-pin.spec.ts and tests/comment-pin.test.tsx exercise bilingual controls, keyboard navigation and preserved state."
+    },
+    {
+      "id": "PowerSearch",
+      "evidence": "e2e/power-search.spec.ts and tests/power-search.test.tsx exercise bilingual controls, keyboard navigation and preserved state."
+    },
+    {
       "id": "ConfidenceGate",
       "evidence": "e2e/confidence-gate.spec.ts checks English and Simplified Chinese controls, live split summary, preserved threshold and selected marker, extraction triage, and retry at 364px."
     },
     {
       "id": "PermissionRequest",
       "evidence": "e2e/permission-request.spec.ts exercises English keyboard grant and both themes, plus Simplified Chinese impact expansion, destructive grant, retry focus and revocation."
+    },
+    {
+      "id": "SelectableCardGroup",
+      "evidence": "e2e/selectable-card-group.spec.ts and tests/selectable-card-group.test.tsx cover bilingual radio and checkbox cards, selection and native form behavior."
+    },
+    {
+      "id": "OverflowList",
+      "evidence": "e2e/overflow-list.spec.ts and tests/overflow-list.test.tsx cover English and Simplified Chinese actions, overflow menus, selection and focus."
     },
     {
       "id": "SourceMap",

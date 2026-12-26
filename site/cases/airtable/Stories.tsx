@@ -132,8 +132,11 @@ function gridColumns(props: Props, small: boolean, medium: boolean) {
               />
               {medium && (
                 <small>
-                  {small && r.owner + " · "}
-                  {t[r.channel]} · {dateLabel(r, locale)}
+                  <span>
+                    {small && r.owner + " · "}
+                    {t[r.channel]}
+                  </span>{" "}
+                  <time dateTime={r.date}>{dateLabel(r, locale)}</time>
                 </small>
               )}
             </div>

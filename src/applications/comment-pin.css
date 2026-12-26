@@ -1,0 +1,269 @@
+.limo-comment-pin {
+  --pin-inset: var(--limo-space-4);
+  container-type: inline-size;
+  min-inline-size: 0;
+  font: 400 14px/1.5 var(--limo-font);
+  color: var(--limo-fg);
+  background: var(--limo-surface);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-xl);
+  box-shadow: var(--limo-shadow-md);
+  overflow-wrap: anywhere;
+}
+.limo-pin-frame {
+  position: relative;
+  background: var(--limo-subtle);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.limo-pin-frame > :is(img, video, svg, picture),
+.limo-pin-frame > picture > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.limo-comment-pin button {
+  appearance: none;
+  box-sizing: border-box;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--limo-radius-full);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--limo-fast) var(--limo-ease);
+}
+.limo-comment-pin button:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+.limo-comment-pin button:disabled {
+  cursor: not-allowed;
+  color: var(--limo-muted);
+}
+.limo-pin-target {
+  position: absolute;
+  max-inline-size: 100%;
+  height: 44px;
+  --pin-corner: var(--limo-radius-full);
+}
+.limo-pin-faces {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--pin-corner);
+  background: var(--limo-surface);
+  padding: 4px;
+  box-shadow:
+    0 1px 5px #0003,
+    0 4px 12px #0002;
+  transition:
+    box-shadow var(--limo-fast) var(--limo-ease),
+    transform var(--limo-fast) var(--limo-ease);
+}
+.limo-pin-target:not([data-above]):not([data-right]) .limo-pin-faces {
+  border-top-left-radius: 3px;
+}
+.limo-pin-target:not([data-above])[data-right] .limo-pin-faces {
+  border-top-right-radius: 3px;
+}
+.limo-pin-target[data-above]:not([data-right]) .limo-pin-faces {
+  border-bottom-left-radius: 3px;
+}
+.limo-pin-target[data-above][data-right] .limo-pin-faces {
+  border-bottom-right-radius: 3px;
+}
+.limo-pin-faces .limo-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  box-shadow: 0 0 0 2px var(--limo-surface);
+}
+.limo-pin-faces .limo-avatar + .limo-avatar {
+  margin-inline-start: -10px;
+}
+.limo-pin-faces strong {
+  font: 600 13px var(--limo-font);
+  font-variant-numeric: tabular-nums;
+  margin-inline: 6px 3px;
+}
+.limo-pin-unread {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--limo-surface);
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-accent);
+}
+.limo-pin-target[aria-expanded="true"] .limo-pin-faces {
+  background: var(--limo-accent);
+  color: var(--limo-on-accent);
+  box-shadow:
+    0 0 0 2px var(--limo-surface),
+    0 4px 11px #0004;
+}
+.limo-pin-target[aria-expanded="true"] .limo-avatar {
+  box-shadow: 0 0 0 2px var(--limo-accent);
+}
+.limo-pin-target:focus-visible .limo-pin-faces {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--limo-white);
+}
+.limo-comment-pin .limo-pin-target:focus-visible {
+  outline: none;
+}
+.limo-pin-bar {
+  display: flex;
+  align-items: center;
+  padding: var(--limo-space-2) var(--limo-space-3);
+  border-block-end: 1px solid var(--limo-border);
+  flex-wrap: wrap;
+}
+.limo-pin-bar:has(+ [hidden]) {
+  border-color: transparent;
+}
+.limo-pin-bar [role="status"],
+.limo-pin-resolved {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-2);
+  margin-inline-end: auto;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.limo-pin-bar [role="status"] {
+  padding-inline-start: var(--limo-space-1);
+  min-block-size: 32px;
+}
+.limo-pin-bar button,
+.limo-pin-reply button {
+  width: 32px;
+  height: 32px;
+}
+.limo-pin-nav:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.limo-pin-detail {
+  padding: var(--limo-space-1) var(--pin-inset) var(--pin-inset);
+}
+.limo-pin-detail .limo-comment-thread > .limo-adaptive > .limo-natural > ol > li {
+  border: 0;
+}
+.limo-pin-detail .limo-comment .limo-text {
+  color: var(--limo-fg);
+  font-size: 13px;
+}
+.limo-pin-detail .limo-comment .limo-comment-body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.limo-pin-detail .limo-comment time {
+  color: var(--limo-muted);
+  margin-inline-start: var(--limo-space-2);
+}
+.limo-pin-resolved {
+  color: var(--limo-success);
+}
+.limo-pin-reply {
+  display: flex;
+  align-items: end;
+  gap: var(--limo-space-1);
+  background: var(--limo-subtle);
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-lg);
+  margin-block-start: var(--limo-space-1);
+  padding: var(--limo-space-1);
+}
+.limo-pin-reply:focus-within {
+  border-color: var(--limo-ring);
+  outline: 2px solid color-mix(in srgb, var(--limo-ring) 16%, transparent);
+}
+.limo-pin-reply textarea {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  resize: none;
+  color: inherit;
+  font: inherit;
+  min-width: 0;
+  margin: 0;
+  field-sizing: content;
+  max-height: 7lh;
+  padding: 6px var(--limo-space-2);
+  outline: none;
+}
+.limo-pin-reply textarea::placeholder {
+  color: var(--limo-muted);
+}
+.limo-pin-reply button:not(:disabled) {
+  background: var(--limo-primary);
+  color: var(--limo-on-primary);
+}
+@container (max-width: 270px) {
+  .limo-pin-detail {
+    --pin-inset: var(--limo-space-2);
+  }
+  .limo-pin-bar {
+    padding-inline: 4px;
+  }
+  .limo-pin-bar [role="status"] {
+    padding-inline-start: 0;
+  }
+  .limo-pin-bar:has(button) [role="status"] svg {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .limo-pin-bar button,
+  .limo-pin-reply button {
+    width: var(--limo-touch-target);
+    height: var(--limo-touch-target);
+  }
+  .limo-pin-reply textarea {
+    padding-block: 10px;
+    font-size: 16px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .limo-pin-bar button:hover {
+    background: var(--limo-hover);
+  }
+  .limo-pin-target:hover .limo-pin-faces {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-pin-target:hover .limo-pin-faces {
+    transform: none;
+  }
+  .limo-comment-pin button,
+  .limo-pin-faces {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .limo-pin-faces {
+    border: 2px solid ButtonText;
+  }
+  .limo-pin-unread {
+    background: Highlight;
+    border-color: Canvas;
+  }
+  .limo-pin-target[aria-expanded="true"] .limo-pin-faces {
+    border-color: Highlight;
+  }
+  .limo-pin-reply:focus-within,
+  .limo-pin-target:focus-visible .limo-pin-faces {
+    outline-color: Highlight;
+  }
+}

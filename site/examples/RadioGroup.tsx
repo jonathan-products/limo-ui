@@ -1,30 +1,41 @@
-import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
-import { RadioGroup } from "@limo-ui/react"
+import { Card, RadioGroup, useLimoLocale, type LimoLocale } from "@limo-ui/react"
 
 const en = {
-  Visibility: "Visibility",
-  Private: "Private",
-  "Team only": "Team only",
-  Public: "Public",
+  visibility: "Visibility",
+  private: "Private",
+  privateHint: "Only you can open this file.",
+  team: "Team only",
+  teamHint: "Anyone in this workspace can view it.",
+  public: "Public",
+  publicHint: "Anyone with the link can view it.",
 }
 const copy = {
   en,
   "zh-CN": {
-    Visibility: "可见范围",
-    Private: "私有",
-    "Team only": "仅团队",
-    Public: "公开",
+    visibility: "可见范围",
+    private: "私有",
+    privateHint: "只有你可以打开此文件。",
+    team: "仅团队",
+    teamHint: "工作区成员均可查看。",
+    public: "公开",
+    publicHint: "任何拥有链接的人均可查看。",
   },
-} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+} satisfies Record<LimoLocale, typeof en>
 
 export default function Example() {
   const { locale } = useLimoLocale()
-  const t = (key: keyof typeof en) => copy[locale][key]
+  const t = copy[locale]
   return (
-    <RadioGroup
-      aria-label={t("Visibility")}
-      defaultValue="Private"
-      options={(["Private", "Team only", "Public"] as const).map((value) => ({ label: t(value), value }))}
-    />
+    <Card>
+      <RadioGroup
+        aria-label={t.visibility}
+        defaultValue="private"
+        options={[
+          { value: "private", label: t.private, description: t.privateHint },
+          { value: "team", label: t.team, description: t.teamHint },
+          { value: "public", label: t.public, description: t.publicHint },
+        ]}
+      />
+    </Card>
   )
 }

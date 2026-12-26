@@ -1,19 +1,30 @@
-import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
-import { Checkbox } from "@limo-ui/react"
+import { Card, Checkbox, Stack, useLimoLocale, type LimoLocale } from "@limo-ui/react"
 
-const en = { "Include comments": "Include comments", "Include version history": "Include version history" }
+const en = {
+  comments: "Include comments",
+  commentsHint: "Keep replies next to each paragraph.",
+  history: "Include version history",
+  historyHint: "Export earlier drafts with the final copy.",
+}
 const copy = {
   en,
-  "zh-CN": { "Include comments": "包含评论", "Include version history": "包含版本历史" },
-} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+  "zh-CN": {
+    comments: "包含评论",
+    commentsHint: "在对应段落旁保留回复。",
+    history: "包含版本历史",
+    historyHint: "同时导出早期草稿。",
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 export default function Example() {
   const { locale } = useLimoLocale()
-  const t = (key: keyof typeof en) => copy[locale][key]
+  const t = copy[locale]
   return (
-    <div style={{ display: "grid", gap: 14 }}>
-      <Checkbox label={t("Include comments")} defaultChecked />
-      <Checkbox label={t("Include version history")} />
-    </div>
+    <Card>
+      <Stack gap={4}>
+        <Checkbox label={t.comments} description={t.commentsHint} defaultChecked />
+        <Checkbox label={t.history} description={t.historyHint} />
+      </Stack>
+    </Card>
   )
 }

@@ -1,7 +1,7 @@
 import { useLocale } from "./i18n"
 import { AdaptiveHeight } from "../src/AdaptiveHeight"
 import { motion } from "motion/react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   Bookmark,
   Braces,
@@ -21,6 +21,7 @@ import { PromptBlock } from "./PromptBlock"
 import { componentPrompt } from "./prompts"
 import { Editor, type ThemeSettings } from "./theme"
 import { Preview } from "./Preview"
+import { PreviewWidth } from "./PreviewWidth"
 import ScaledPreview from "./ScaledPreview"
 export { Preview } from "./Preview"
 
@@ -33,7 +34,7 @@ function Customize({ theme }: { theme: ThemeSettings }) {
       trigger={
         <button className="site-btn customize">
           <SlidersHorizontal size={16} />
-          Customize
+          {t("Customize")}
         </button>
       }
     >
@@ -240,6 +241,7 @@ const detailTabs = [
 export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme: ThemeSettings }) {
   const { t, text, locale } = useLocale()
   const [key, setKey] = useState(0)
+  const stage = useRef<HTMLDivElement>(null)
   const preview = tab !== "code" && tab !== "prompt"
   const active = preview ? "" : "/" + tab
   return (
@@ -265,6 +267,7 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
         </nav>
         {preview && (
           <div className="preview-actions">
+            <PreviewWidth key={key} stage={stage} />
             <button
               className="micro"
               title={t("Reset preview")}
@@ -318,7 +321,7 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
             <PromptBlock text={componentPrompt(item)} />
           </section>
         ) : (
-          <div className="stage detail-stage">
+          <div className="stage detail-stage" ref={stage}>
             <Preview key={key} item={item} />
           </div>
         )}

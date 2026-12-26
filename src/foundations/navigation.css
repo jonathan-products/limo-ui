@@ -34,11 +34,46 @@
 }
 
 .limo-toolbar {
+  box-sizing: border-box;
+  max-inline-size: 100%;
   padding: var(--limo-space-1);
   border: 1px solid var(--limo-border);
-  border-radius: var(--limo-radius-md);
+  border-radius: calc(var(--limo-radius-md) + var(--limo-space-1));
   color: var(--limo-fg);
   background: var(--limo-surface);
+  box-shadow: var(--limo-shadow-sm);
+}
+
+.limo-toolbar [data-limo-toolbar-button]:not([data-icon-only]) {
+  max-inline-size: 100%;
+  block-size: auto;
+  min-block-size: var(--limo-size);
+  padding-block: var(--limo-space-1);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.limo-toolbar [data-limo-toolbar-button][data-variant="ghost"][aria-pressed="true"] {
+  --limo-action-bg: var(--limo-selected);
+}
+
+@media (forced-colors: none) {
+  /* A solid button can already use the accent as its fill. */
+  [data-limo-toolbar-button]:is(
+      [data-variant="primary"],
+      [data-variant="accent"],
+      [data-variant="danger"]
+    )::after {
+    background: currentColor;
+  }
+}
+
+@media (pointer: coarse) {
+  .limo-toolbar [data-limo-toolbar-button] {
+    --limo-size: max(var(--limo-touch-target), var(--limo-control-lg));
+    min-inline-size: var(--limo-touch-target);
+  }
 }
 
 .limo-breadcrumbs,

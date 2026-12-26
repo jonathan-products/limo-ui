@@ -31,8 +31,8 @@
     "RepeatingFields",
     "Repeating Fields",
     "Inputs",
-    "Add and remove keyed form rows while keeping existing input values and returning focus to an appropriate control.",
-    "legend, items, createItem, onItemsChange, renderItem, minItems, maxItems"
+    "Add, remove and reorder form rows while keeping values and focus with each record.",
+    "legend, items, createItem, onItemsChange, renderItem, minItems, maxItems, reorderable, reorderLabel"
   ],
   [
     "ErrorSummary",

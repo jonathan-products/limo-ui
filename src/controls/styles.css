@@ -96,16 +96,25 @@
   box-shadow: var(--limo-shadow-sm);
   background-color: var(--limo-action-bg);
   color: var(--limo-action-fg);
-  font-weight: 500;
+  font-weight: 550;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
   user-select: none;
   cursor: pointer;
-  transition:
-    background-color var(--limo-fast),
-    color var(--limo-fast),
-    transform var(--limo-duration) var(--limo-spring);
+  touch-action: manipulation;
+  /* Switch ink and fill atomically. Only the interaction layer fades. */
+  transition: transform var(--limo-duration) var(--limo-spring);
+}
+:is(.limo-button, .limo-toggle)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--limo-fast) var(--limo-ease);
 }
 .limo-button[data-variant="secondary"] {
   --limo-action-bg: var(--limo-surface);
@@ -130,13 +139,29 @@
   padding: 0;
 }
 .limo-toggle[data-pressed] {
-  --limo-action-bg: var(--limo-hover);
+  --limo-action-bg: var(--limo-selected);
+}
+:is(.limo-toggle, [data-limo-toolbar-button][aria-pressed])::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 3px;
+  inline-size: min(14px, 42%);
+  block-size: 2px;
+  background: var(--limo-accent);
+  border-radius: var(--limo-radius-full);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--limo-fast) var(--limo-ease);
+}
+:is(.limo-toggle[data-pressed], [data-limo-toolbar-button][aria-pressed="true"])::after {
+  opacity: 1;
 }
 .limo-button[data-loading] {
   cursor: wait;
 }
 .limo-button-label {
   display: inline-flex;
+  align-items: center;
   gap: inherit;
   opacity: 0;
 }
@@ -144,16 +169,16 @@
   position: absolute;
 }
 @media (hover: hover) and (pointer: fine) {
-  :is(.limo-button, .limo-toggle):hover:not([data-disabled]) {
-    background-color: color-mix(in srgb, var(--limo-action-bg), var(--limo-action-fg) 10%);
-  }
-  .limo-button[data-variant="ghost"]:hover:not([data-disabled]),
-  .limo-toggle:hover:not([data-disabled], [data-pressed]) {
-    background-color: var(--limo-subtle);
+  :is(.limo-button, .limo-toggle):hover:not([data-disabled], [aria-disabled="true"])::before {
+    opacity: 0.055;
   }
 }
-:is(.limo-button, .limo-toggle):active:not([data-disabled]) {
-  transform: scale(0.975);
+:is(.limo-button, .limo-toggle):active:not([data-disabled], [aria-disabled="true"])::before {
+  opacity: 0.09;
+  transition-duration: 0s;
+}
+.limo-button:is([data-variant="accent"], [data-variant="danger"])::before {
+  background: var(--limo-fg);
 }
 
 /* Text fields and select */
@@ -183,6 +208,8 @@
 }
 .limo-field-error {
   color: var(--limo-danger);
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 .limo-input,
 .limo-textarea,
@@ -283,10 +310,30 @@
 }
 .limo-check-label {
   display: inline-flex;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
   align-items: center;
   gap: var(--limo-space-2);
   min-height: 24px;
   cursor: pointer;
+}
+.limo-check-label[data-label-position="start"] {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: var(--limo-space-4);
+}
+.limo-choice-copy {
+  display: grid;
+  min-inline-size: 0;
+  gap: calc(var(--limo-unit) / 2);
+  font-weight: 550;
+}
+.limo-choice-hint {
+  text-wrap: pretty;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--limo-muted);
 }
 .limo-check-label:has([data-disabled]) {
   color: var(--limo-muted);
@@ -300,7 +347,7 @@
   vertical-align: middle;
   flex-shrink: 0;
   background-color: var(--limo-surface);
-  border: 1px solid var(--limo-control-border);
+  border: 1px solid var(--limo-choice-border);
   box-shadow: var(--limo-shadow-sm);
   cursor: pointer;
   user-select: none;
@@ -314,7 +361,7 @@
   height: 21px;
   padding: 2px;
   border-radius: var(--limo-radius-full);
-  background-color: var(--limo-control-border);
+  background-color: var(--limo-choice-border);
 }
 .limo-switch-thumb {
   background-color: var(--limo-white);
@@ -341,6 +388,7 @@
   }
 }
 .limo-switch[data-checked] .limo-switch-thumb {
+  background-color: var(--limo-switch-thumb, var(--limo-on-accent));
   transform: translateX(15px);
 }
 .limo-switch:dir(rtl)[data-checked] .limo-switch-thumb {
@@ -460,7 +508,6 @@
   background-color: transparent;
   cursor: pointer;
   font-weight: 500;
-  transition: color var(--limo-fast);
 }
 .limo-tab {
   flex-shrink: 0;
@@ -676,6 +723,7 @@
     .limo-slider-thumb
   ) {
     --limo-control-border: var(--limo-muted);
+    --limo-choice-border: var(--limo-muted);
   }
   .limo-slider-track,
   .limo-progress-track {
@@ -683,19 +731,26 @@
   }
 }
 @media (pointer: coarse) {
+  .limo-check-label:where(:not(.limo-segmented > *)),
+  .limo-toggle {
+    min-height: var(--limo-touch-target);
+    min-width: var(--limo-touch-target);
+  }
   /* Avoid automatic zoom when focusing an editable control in mobile Safari. */
   .limo-input[data-size],
   .limo-textarea {
     font-size: max(1rem, 16px);
   }
   .limo-select-item {
-    min-height: 44px;
+    min-height: var(--limo-touch-target);
   }
 }
 @media (forced-colors: active) {
-  .limo-switch-thumb,
+  .limo-switch:is([data-checked], [data-unchecked]) .limo-switch-thumb,
   .limo-radio-dot,
-  .limo-slider-thumb {
+  .limo-slider-thumb,
+  :is(.limo-toggle[data-pressed], [data-limo-toolbar-button][aria-pressed="true"])::after {
+    forced-color-adjust: none;
     background: ButtonText;
   }
   .limo-progress-indicator,
@@ -703,8 +758,7 @@
     background: Highlight;
   }
   .limo-select-item[data-highlighted],
-  .limo-tab[data-active],
-  .limo-toggle[data-pressed] {
+  .limo-tab[data-active] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
@@ -726,8 +780,8 @@
   .limo-switch:dir(rtl)[data-checked] .limo-switch-thumb {
     transform-origin: 0 50%;
   }
-  :is(.limo-button, .limo-toggle):active:not([data-disabled]) {
-    transition-duration: calc(85ms * var(--limo-speed));
-    transform: scale(0.955);
+  :is(.limo-button, .limo-toggle):active:not([data-disabled], [aria-disabled="true"], :focus-visible) {
+    transition: transform var(--limo-press) var(--limo-ease);
+    transform: scale(0.98);
   }
 }
