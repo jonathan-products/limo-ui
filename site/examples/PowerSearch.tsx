@@ -24,7 +24,7 @@ import {
 const en = {
   queue: "Work queue",
   label: "Filter work",
-  prompt: "Find work",
+  prompt: "Find work · Esc keeps your draft",
   owner: "Owner",
   status: "Status",
   title: "Title",
@@ -45,7 +45,7 @@ const messages = {
   "zh-CN": {
     queue: "工作队列",
     label: "筛选工作项",
-    prompt: "查找工作项",
+    prompt: "查找工作项 · Esc 保留草稿",
     owner: "负责人",
     status: "状态",
     title: "标题",
