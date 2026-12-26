@@ -225,3 +225,14 @@ reply](../site/cases/v0/v0.spec.ts) along with every action. Keep the
 targets at least 44 px tall and drop decorative arrows before wrapping
 the short suggestions. Scroll up, switch views and return to check that
 manual reading still takes priority over following new content.
+
+## Measure row travel in the moving list
+
+Adding a contact changes the height of a centered preview. The list can
+move upward while its second row moves into the first slot. Comparing
+screen positions from different frames incorrectly reported overshoot.
+[Measure both slots together](../e2e/repeating-order.spec.ts) relative
+to the list. Check both endpoints and a strict intermediate position,
+then scroll with the animation paused. The list must move on screen while
+the row stays at the same relative position. Interrupt with Escape and
+verify the original order, value and focus before committing another move.

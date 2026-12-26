@@ -16,23 +16,39 @@ test("grip preview travels between rows, reverses on Escape, and commits the sam
   const { rows, grip, backup } = await contacts(page)
   await page.addStyleTag({ content: ".limo-reorder-list { --limo-duration: 1s }" })
   const stable = await rows.nth(1).getAttribute("data-limo-repeat-row")
-  const row = rows.nth(1)
-  const original = await row.evaluate((el) => el.getBoundingClientRect().top)
-  const destination = await rows.first().evaluate((el) => el.getBoundingClientRect().top)
+  // The centered form can move while the new contact is still expanding.
+  const [destination, original] = await rows.evaluateAll((items) => {
+    const top = items[0].parentElement!.getBoundingClientRect().top
+    return items.map((row) => row.getBoundingClientRect().top - top)
+  })
   await grip.press("Enter")
   await page.keyboard.press("ArrowUp")
   const first = rows.first()
   await expect(first).toHaveAttribute("data-limo-repeat-row", stable!)
   await expect(first.locator(".limo-repeat-grip")).toBeFocused()
-  const midway = await first.evaluate((el) => {
+  const travel = await first.evaluate((el) => {
     const movement = el.getAnimations().find((a) => a instanceof Animation && !(a instanceof CSSTransition))
     if (!movement) throw new Error("Missing row travel")
     movement.pause()
-    movement.currentTime = Number(movement.effect!.getTiming().duration) * 0.2
-    return el.getBoundingClientRect().top
+    const list = el.parentElement!
+    const sample = (progress: number) => {
+      movement.currentTime = Number(movement.effect!.getTiming().duration) * progress
+      return el.getBoundingClientRect().top - list.getBoundingClientRect().top
+    }
+    const start = sample(0)
+    const end = sample(1)
+    const midway = sample(0.2)
+    const before = list.getBoundingClientRect().top
+    el.scrollIntoView({ block: "center", behavior: "instant" })
+    const after = list.getBoundingClientRect().top
+    return { start, end, midway, before, after, scrolled: el.getBoundingClientRect().top - after }
   })
-  expect(midway).toBeGreaterThan(destination)
-  expect(midway).toBeLessThan(original)
+  expect(travel.start).toBeCloseTo(original, 1)
+  expect(travel.end).toBeCloseTo(destination, 1)
+  expect(travel.midway).toBeGreaterThan(destination)
+  expect(travel.midway).toBeLessThan(original)
+  expect(travel.after).not.toBe(travel.before)
+  expect(travel.scrolled).toBeCloseTo(travel.midway, 1)
   await page.keyboard.press("Escape")
   await expect(grip).toBeFocused()
   await expect(backup).toHaveValue("studio@example.test")
