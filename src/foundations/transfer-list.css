@@ -38,6 +38,7 @@
 }
 
 .limo-transfer-scroll {
+  position: relative;
   max-block-size: min(14rem, 45vh);
   overflow: auto;
   padding: var(--limo-space-1);
@@ -95,5 +96,67 @@
 @media (forced-colors: active) {
   .limo-transfer-option input:focus-visible {
     outline-color: Highlight;
+  }
+}
+
+.limo-transfer-priority {
+  display: grid;
+  gap: var(--limo-space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.limo-transfer-list .limo-transfer-priority > li {
+  display: grid;
+  font: inherit;
+  color: inherit;
+  max-inline-size: none;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  border-radius: var(--limo-radius-sm);
+  background: var(--limo-surface);
+}
+.limo-transfer-priority > li:has(input:checked) {
+  outline: 1px solid var(--limo-accent);
+  outline-offset: -1px;
+}
+.limo-transfer-priority button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--limo-radius-sm);
+  color: var(--limo-fg);
+  background: transparent;
+  padding: 0;
+  inline-size: var(--limo-control-sm);
+  block-size: var(--limo-control-sm);
+  cursor: pointer;
+  transition: background-color var(--limo-fast) var(--limo-ease);
+}
+.limo-transfer-priority button:is([aria-disabled], :disabled) {
+  opacity: 0.42;
+  cursor: default;
+}
+.limo-transfer-priority button:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .limo-transfer-priority button:hover:not(:disabled, [aria-disabled]) {
+    background: var(--limo-hover);
+  }
+}
+@media (pointer: coarse) {
+  .limo-transfer-priority button {
+    block-size: var(--limo-touch-target);
+    inline-size: var(--limo-touch-target);
+  }
+  .limo-transfer-option {
+    min-block-size: var(--limo-touch-target);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-transfer-priority button {
+    transition: none;
   }
 }

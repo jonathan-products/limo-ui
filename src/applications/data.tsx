@@ -4,7 +4,15 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { clsx } from "clsx"
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react"
+import {
+  useCallback,
+  useMemo,
+  type CSSProperties,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react"
 import { Button } from "../controls/actions.js"
 
 import {
@@ -16,6 +24,8 @@ import {
   type GridOptions,
 } from "./GridRows.js"
 
+import { GridSpace, useGridWindow, type GridWindowOptions } from "./GridWindow.js"
+export type { GridWindowOptions } from "./GridWindow.js"
 export * from "./data-views.js"
 
 type DataLabels = {
@@ -124,6 +134,10 @@ export interface DataGridProps<Row extends TableRow> extends TableProps<Row>, Gr
   defaultSelectedIds?: readonly string[]
   onSelectionChange?: (ids: string[]) => void
   selectable?: boolean
+  /** Render a bounded set of fixed-height rows with a sticky header. */
+  virtualized?: GridWindowOptions
+  /** Pin the first column and selection when a full neighboring column fits. */
+  freezeFirstColumn?: boolean
   resizable?: boolean
   onColumnResize?: (id: string, width: number) => void
 }
@@ -153,6 +167,7 @@ function clampWidth(width: number) {
 }
 
 interface GridHeaderProps<Row extends TableRow> {
+  frozen?: boolean
   column: TableColumn<Row>
   sort?: DataSort | null
   filter?: ReactNode
@@ -167,13 +182,14 @@ function GridHeader<Row extends TableRow>({
   onSort,
   width,
   onResize,
+  frozen,
   filter,
 }: GridHeaderProps<Row>) {
   const { locale } = useLimoLocale()
   const direction = sort?.column === column.id ? sort.direction : undefined
   const Icon = direction === "ascending" ? ArrowUp : direction === "descending" ? ArrowDown : ArrowUpDown
   return (
-    <th scope="col" role="columnheader" aria-sort={direction}>
+    <th scope="col" role="columnheader" aria-sort={direction} data-frozen={frozen ? "start" : undefined}>
       <div className={column.filterable ? "limo-grid-heading" : undefined}>
         {column.sortable ? (
           <Button size="sm" variant="ghost" onClick={() => onSort(column.id)}>
@@ -246,6 +262,8 @@ export function DataGrid<Row extends TableRow>({
     defaultSelectedIds.length > 0 ||
     onSelectionChange !== undefined,
   resizable,
+  virtualized,
+  freezeFirstColumn = false,
   onColumnResize,
   emptyMessage,
   className,
@@ -259,11 +277,18 @@ export function DataGrid<Row extends TableRow>({
   const [focus, setFocus] = useState<CellPosition>()
   const tableRef = useRef<HTMLTableElement>(null)
   const currentSort = sort === undefined ? localSort : sort
-  const tree = useGridRows(rows, columns, options, (items) => sortedRows(items, columns, currentSort))
+  const order = useCallback(
+    (items: readonly Row[]) => sortedRows(items, columns, currentSort),
+    [columns, currentSort],
+  )
+  const tree = useGridRows(rows, columns, options, order)
   const recovery = useGridRecovery(tableRef, tree.visible, selectable)
-  const ordered = tree.visible.map((entry) => entry.item)
-  const selected = new Set(selectedIds ?? localSelected)
-  const activeRow = ordered.find((row) => row.id === focus?.rowId) ?? ordered[0]
+  const ordered = useMemo(() => tree.visible.map((entry) => entry.item), [tree.visible])
+  const ids = useMemo(() => ordered.map((row) => row.id), [ordered])
+  const selected = useMemo(() => new Set(selectedIds ?? localSelected), [selectedIds, localSelected])
+  const viewport = useGridWindow(tableRef, ordered, virtualized, freezeFirstColumn, selectable, selected)
+  const rendered = virtualized ? tree.visible.slice(viewport.start, viewport.end) : tree.visible
+  const activeRow = rendered.find(({ item }) => item.id === focus?.rowId)?.item ?? ordered[viewport.first]
   const activeColumn = columns.find((column) => column.id === focus?.columnId) ?? columns[0]
 
   function changeSort(id: string) {
@@ -303,7 +328,25 @@ export function DataGrid<Row extends TableRow>({
       if (backward && entry.parent !== undefined) {
         event.preventDefault()
         const index = ordered.findIndex((row) => row.id === entry.parent)
-        tableRef.current?.tBodies[0]?.rows[index]?.cells[Number(selectable)]?.focus()
+        if (virtualized) viewport.jump(index, Number(selectable))
+        else tableRef.current?.tBodies[0]?.rows[index]?.cells[Number(selectable)]?.focus()
+        return
+      }
+    }
+    if (virtualized) {
+      if (event.key === "PageUp" || event.key === "PageDown") {
+        event.preventDefault()
+        const step = event.key === "PageUp" ? -viewport.pageSize : viewport.pageSize
+        viewport.jump(
+          Math.min(ordered.length - 1, Math.max(0, rowIndex + step)),
+          columnIndex + Number(selectable),
+        )
+        return
+      }
+      if ((event.ctrlKey || event.metaKey) && (event.key === "End" || event.key === "Home")) {
+        event.preventDefault()
+        const last = event.key === "End"
+        viewport.jump(last ? ordered.length - 1 : 0, (last ? columns.length - 1 : 0) + Number(selectable))
         return
       }
     }
@@ -317,6 +360,10 @@ export function DataGrid<Row extends TableRow>({
     )
     if (!destination) return
     event.preventDefault()
+    if (virtualized) {
+      viewport.jump(destination[0], destination[1] + Number(selectable))
+      return
+    }
     tableRef.current?.tBodies
       .item(0)
       ?.rows.item(destination[0])
@@ -324,15 +371,33 @@ export function DataGrid<Row extends TableRow>({
       ?.focus()
   }
 
+  const fixedColumns = resizable || virtualized
+  const span = columns.length + Number(selectable)
   const total = columns.reduce(
     (sum, column) => sum + clampWidth(widths[column.id] ?? column.width ?? 160),
     0,
   )
   const table = (
-    <div className={clsx("limo-data-scroll", className)}>
+    <div
+      className={clsx("limo-data-scroll", className)}
+      data-windowed={virtualized ? "" : undefined}
+      style={
+        virtualized || freezeFirstColumn
+          ? ({
+              height: virtualized ? viewport.height : undefined,
+              "--grid-row-h": viewport.rowHeight + "px",
+              "--grid-origin": viewport.origin + "px",
+            } as CSSProperties)
+          : undefined
+      }
+      onScroll={virtualized || freezeFirstColumn ? viewport.onScroll : undefined}
+    >
       <table
+        aria-rowcount={virtualized ? ordered.length + 1 : undefined}
+        onFocusCapture={virtualized || freezeFirstColumn ? viewport.onFocusCapture : undefined}
+        onBlurCapture={virtualized ? viewport.onBlurCapture : undefined}
         style={
-          resizable
+          fixedColumns
             ? { width: selectable ? "calc(" + total + "px + var(--limo-touch-target))" : total }
             : undefined
         }
@@ -343,7 +408,7 @@ export function DataGrid<Row extends TableRow>({
         aria-label={label}
         aria-multiselectable={selectable || undefined}
       >
-        {resizable && (
+        {fixedColumns && (
           <colgroup>
             {selectable && <col style={{ width: "var(--limo-touch-target)" }} />}
             {columns.map((column) => (
@@ -357,12 +422,19 @@ export function DataGrid<Row extends TableRow>({
         <thead>
           <tr role="row">
             {selectable && (
-              <th scope="col" role="columnheader" className="limo-grid-check" aria-label={copy.select}>
-                <GridChecks ids={ordered.map((row) => row.id)} selected={selected} select={select} />
+              <th
+                scope="col"
+                role="columnheader"
+                className="limo-grid-check"
+                data-frozen={viewport.pin ? "check" : undefined}
+                aria-label={copy.select}
+              >
+                <GridChecks ids={ids} selected={selected} select={select} />
               </th>
             )}
-            {columns.map((column) => (
+            {columns.map((column, columnIndex) => (
               <GridHeader
+                frozen={viewport.pin && columnIndex === 0}
                 key={column.id}
                 column={column}
                 filter={
@@ -389,54 +461,66 @@ export function DataGrid<Row extends TableRow>({
             ))}
           </tr>
         </thead>
-        <tbody {...recovery}>
-          {tree.visible.map(({ item: row, level, expanded }, rowIndex) => (
-            <tr
-              key={row.id}
-              role="row"
-              aria-level={options.getChildren ? level : undefined}
-              aria-expanded={expanded}
-              aria-selected={selectable ? selected.has(row.id) : undefined}
-            >
-              {selectable && (
-                <td role="gridcell" className="limo-grid-check">
-                  <label>
-                    <input
-                      type="checkbox"
-                      aria-label={copy.selectRow(columns[0]?.value(row) ?? row.id)}
-                      checked={selected.has(row.id)}
-                      onChange={() => toggle(row.id)}
-                    />
-                  </label>
-                </td>
-              )}
-              {columns.map((column, columnIndex) => (
-                <td
-                  key={column.id}
-                  role="gridcell"
-                  aria-label={
-                    options.getChildren && !columnIndex ? String(column.value(row) ?? row.id) : undefined
-                  }
-                  tabIndex={row.id === activeRow?.id && column.id === activeColumn?.id ? 0 : -1}
-                  onFocus={() => setFocus({ rowId: row.id, columnId: column.id })}
-                  onKeyDown={(event) => move(event, rowIndex, columnIndex)}
-                >
-                  {!columnIndex ? (
-                    <GridBranch
-                      level={options.getChildren ? level : 0}
-                      expanded={expanded}
-                      label={options.getChildren ? String(column.value(row) ?? row.id) : ""}
-                      toggle={tree.filtering ? undefined : () => tree.toggle(row.id)}
-                    >
-                      {cellContent(column, row)}
-                    </GridBranch>
-                  ) : (
-                    cellContent(column, row)
-                  )}
-                </td>
-              ))}
-            </tr>
-          ))}
+        <tbody {...(virtualized ? {} : recovery)}>
+          <GridSpace height={viewport.start * viewport.rowHeight} span={span} />
+          {rendered.map(({ item: row, level, expanded }, localIndex) => {
+            const rowIndex = localIndex + viewport.start
+            return (
+              <tr
+                key={row.id}
+                data-grid-index={virtualized ? rowIndex : undefined}
+                aria-rowindex={virtualized ? rowIndex + 2 : undefined}
+                role="row"
+                aria-level={options.getChildren ? level : undefined}
+                aria-expanded={expanded}
+                aria-selected={selectable ? selected.has(row.id) : undefined}
+              >
+                {selectable && (
+                  <td
+                    role="gridcell"
+                    className="limo-grid-check"
+                    data-frozen={viewport.pin ? "check" : undefined}
+                  >
+                    <label>
+                      <input
+                        type="checkbox"
+                        aria-label={copy.selectRow(columns[0]?.value(row) ?? row.id)}
+                        checked={selected.has(row.id)}
+                        onChange={() => toggle(row.id)}
+                      />
+                    </label>
+                  </td>
+                )}
+                {columns.map((column, columnIndex) => (
+                  <td
+                    key={column.id}
+                    role="gridcell"
+                    data-frozen={viewport.pin && !columnIndex ? "start" : undefined}
+                    aria-label={
+                      options.getChildren && !columnIndex ? String(column.value(row) ?? row.id) : undefined
+                    }
+                    tabIndex={row.id === activeRow?.id && column.id === activeColumn?.id ? 0 : -1}
+                    onFocus={() => setFocus({ rowId: row.id, columnId: column.id })}
+                    onKeyDown={(event) => move(event, rowIndex, columnIndex)}
+                  >
+                    {!columnIndex ? (
+                      <GridBranch
+                        level={options.getChildren ? level : 0}
+                        expanded={expanded}
+                        label={options.getChildren ? String(column.value(row) ?? row.id) : ""}
+                        toggle={tree.filtering ? undefined : () => tree.toggle(row.id)}
+                      >
+                        {cellContent(column, row)}
+                      </GridBranch>
+                    ) : (
+                      cellContent(column, row)
+                    )}
+                  </td>
+                ))}
+              </tr>
+            )
+          })}
+          <GridSpace height={(ordered.length - viewport.end) * viewport.rowHeight} span={span} />
           {!ordered.length && (
             <tr role="row">
               <td role="gridcell" colSpan={Math.max(1, columns.length + Number(selectable))}>

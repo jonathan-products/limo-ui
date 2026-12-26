@@ -3,6 +3,13 @@ import { useRef, useState } from "react"
 import { Columns3, X, BookOpen, Boxes, Orbit } from "lucide-react"
 
 const en = {
+  many: "5,000 rows",
+  runs: "Deployments",
+  run: "Run",
+  duration: "Duration",
+  region: "Region",
+  service: "Service",
+  changes: "Changes",
   resize: "Resize columns",
   clear: "Clear selection",
   label: "Projects",
@@ -24,6 +31,13 @@ const en = {
 const messages = {
   en,
   "zh-CN": {
+    many: "5,000 行",
+    runs: "部署记录",
+    run: "任务",
+    duration: "耗时",
+    region: "区域",
+    service: "服务",
+    changes: "变更数",
     resize: "调整列宽",
     clear: "清除选择",
     label: "项目",
@@ -72,11 +86,53 @@ const rows: readonly Project[] = [
   },
 ]
 
+const deployments = Array.from({ length: 5000 }, (_, i) => ({
+  id: "R-" + String(i + 1).padStart(4, "0"),
+  region: ["eu-west", "us-east", "ap-south"][i % 3],
+  service: ["Studio", "Relay", "Connect", "Atlas"][i % 4],
+  duration: 18 + ((13 * i) % 67),
+  changes: 1 + ((7 * i) % 31),
+}))
+const gridWindow = { height: 287, rowHeight: 48 }
+function DeploymentGrid({ t }: { t: typeof en }) {
+  return (
+    <DataGrid
+      label={t.runs}
+      rows={deployments}
+      selectable
+      freezeFirstColumn
+      virtualized={gridWindow}
+      columns={[
+        {
+          id: "run",
+          label: t.run,
+          width: 104,
+          sortable: true,
+          value: (row) => row.id,
+          render: (row) => <strong style={{ fontWeight: 550 }}>{row.id}</strong>,
+        },
+        { id: "service", label: t.service, width: 164, sortable: true, value: (row) => row.service },
+        { id: "region", label: t.region, width: 164, sortable: true, value: (row) => row.region },
+        {
+          id: "duration",
+          label: t.duration,
+          width: 164,
+          sortable: true,
+          value: (row) => row.duration,
+          render: (row) => row.duration + " s",
+        },
+        { id: "changes", label: t.changes, width: 164, sortable: true, value: (row) => row.changes },
+      ]}
+    />
+  )
+}
+
 export default function DataGridExample() {
   const { locale } = useLimoLocale()
   const t = messages[locale]
   const handle = useRef<HTMLButtonElement>(null)
   const [resize, setResize] = useState(false)
+  const [large, setLarge] = useState(false)
   const [tree, setTree] = useState(false)
   const [selection, setSelection] = useState<string[]>([])
   const columns: TableColumn<Project>[] = [
@@ -146,48 +202,66 @@ export default function DataGridExample() {
           alignItems: "center",
         }}
       >
-        <Switch label={t.tasks} checked={tree} onCheckedChange={setTree} />
-        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <output style={{ fontSize: 13, color: "var(--limo-muted)" }}>
-            {selection.length > 0 && t.selected(selection.length)}
-          </output>
-          {selection.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={t.clear}
-              title={t.clear}
-              onClick={() => {
-                handle.current?.focus()
-                setSelection([])
-              }}
-            >
-              <X size={14} />
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            ref={handle}
-            aria-label={t.resize}
-            title={t.resize}
-            aria-pressed={resize}
-            onClick={() => setResize((value) => !value)}
-          >
-            <Columns3 size={16} />
-          </Button>
-        </div>
+        <Button
+          variant={large ? "secondary" : "ghost"}
+          size="sm"
+          aria-pressed={large}
+          onClick={() => setLarge((on) => !on)}
+        >
+          {t.many}
+        </Button>
+        {large ? (
+          <span style={{ fontSize: 13, color: "var(--limo-muted)" }}>{t.runs}</span>
+        ) : (
+          <>
+            <Switch label={t.tasks} checked={tree} onCheckedChange={setTree} />
+            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <output style={{ fontSize: 13, color: "var(--limo-muted)" }}>
+                {selection.length > 0 && t.selected(selection.length)}
+              </output>
+              {selection.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={t.clear}
+                  title={t.clear}
+                  onClick={() => {
+                    handle.current?.focus()
+                    setSelection([])
+                  }}
+                >
+                  <X size={14} />
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                ref={handle}
+                aria-label={t.resize}
+                title={t.resize}
+                aria-pressed={resize}
+                onClick={() => setResize((value) => !value)}
+              >
+                <Columns3 size={16} />
+              </Button>
+            </div>
+          </>
+        )}
       </div>
-      <DataGrid
-        label={t.label}
-        rows={rows}
-        columns={columns}
-        selectable
-        resizable={resize}
-        selectedIds={selection}
-        onSelectionChange={setSelection}
-        getChildren={tree ? (row) => row.tasks : undefined}
-      />
+      {large ? (
+        <DeploymentGrid t={t} />
+      ) : (
+        <DataGrid
+          label={t.label}
+          rows={rows}
+          columns={columns}
+          selectable
+          resizable={resize}
+          selectedIds={selection}
+          onSelectionChange={setSelection}
+          getChildren={tree ? (row) => row.tasks : undefined}
+        />
+      )}
     </div>
   )
 }

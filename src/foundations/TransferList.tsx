@@ -1,14 +1,18 @@
 "use client"
 
+import { ChevronDown, ChevronUp } from "lucide-react"
+import { ReorderList } from "../ReorderList.js"
 import { clsx } from "clsx"
 import { useLimoLocale, type LimoLocale } from "../locale.js"
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Input } from "../controls/fields.js"
 import { Fieldset } from "./form.js"
 import { useFormReset } from "./form-reset.js"
 import type { SelectionOption } from "./selection.js"
+
+const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect
 
 export interface TransferListMessages {
   available: string
@@ -53,7 +57,9 @@ export interface TransferListProps {
   /** Included option values. Unknown values are ignored. */
   value?: readonly string[]
   defaultValue?: readonly string[]
-  /** Receives unique included values in options order. */
+  /** Order the included panel by value. Move enabled, visible neighbors with Alt+Arrow or the step buttons. */
+  reorderable?: boolean
+  /** Unique values in priority order when reorderable, otherwise options order. */
   onValueChange?: (value: string[]) => void
   messages?: Partial<TransferListMessages>
   disabled?: boolean
@@ -90,6 +96,7 @@ interface TransferColumnProps {
   disabled: boolean
   onCheck: (value: string, next: boolean) => void
   onMove: (values: string[]) => void
+  onRank?: (id: string, other: string) => void
   onReset: () => void
 }
 
@@ -104,11 +111,24 @@ function TransferColumn({
   disabled,
   onCheck,
   onMove,
+  onRank,
   onReset,
 }: TransferColumnProps) {
+  const { locale } = useLimoLocale()
   const [query, setQuery] = useState("")
   const search = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
+  useLayout(() => {
+    const host = list.current
+    if (!onRank || !host) return
+    const row = host.ownerDocument.activeElement?.closest("li")
+    if (!row || !host.contains(row)) return
+    // offsetTop follows the committed position, even during an interrupted translation.
+    const top = row.offsetTop
+    const bottom = top + row.offsetHeight
+    if (top < host.scrollTop) host.scrollTop = top
+    else if (bottom > host.scrollTop + host.clientHeight) host.scrollTop = bottom - host.clientHeight
+  }, [onRank, options])
   useFormReset(search, undefined, () => {
     setQuery("")
     onReset()
@@ -132,6 +152,68 @@ function TransferColumn({
     onMove(values)
   }
 
+  function checkbox(option: SelectionOption) {
+    return (
+      <label className="limo-transfer-option" key={option.value}>
+        <input
+          type="checkbox"
+          value={option.value}
+          checked={selected.has(option.value)}
+          disabled={disabled || option.disabled}
+          aria-keyshortcuts={onRank && !option.disabled ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
+          onChange={(event) => onCheck(option.value, event.currentTarget.checked)}
+        />
+        <span>{option.label}</span>
+      </label>
+    )
+  }
+
+  const ranked = onRank ? visible.filter((option) => !option.disabled) : []
+  const positions = new Map(ranked.map((option, i) => [option.value, i]))
+  function priorityRow(option: SelectionOption) {
+    const position = positions.get(option.value)
+    const other = (step: number) => (position === undefined ? undefined : ranked[position + step])
+    function nudge(step: number) {
+      const target = other(step)
+      if (!disabled && target) onRank?.(option.value, target.value)
+    }
+    function button(up: boolean) {
+      const step = up ? -1 : 1
+      const Icon = up ? ChevronUp : ChevronDown
+      const label =
+        locale === "zh-CN"
+          ? (up ? "上移" : "下移") + option.label
+          : "Move " + option.label + (up ? " up" : " down")
+      return (
+        <button
+          type="button"
+          aria-label={label}
+          title={label}
+          disabled={disabled || option.disabled}
+          aria-disabled={!other(step) || undefined}
+          onClick={() => nudge(step)}
+        >
+          <Icon aria-hidden size={16} />
+        </button>
+      )
+    }
+    return (
+      <li
+        key={option.value}
+        onKeyDown={(event) => {
+          if (!event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return
+          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return
+          event.preventDefault()
+          nudge(event.key === "ArrowUp" ? -1 : 1)
+        }}
+      >
+        {checkbox(option)}
+        {button(true)}
+        {button(false)}
+      </li>
+    )
+  }
+
   return (
     <Fieldset className="limo-transfer-panel" legend={title} disabled={disabled}>
       <div className="limo-transfer-panel-content">
@@ -151,19 +233,16 @@ function TransferColumn({
           <AdaptiveHeight contentClassName="limo-transfer-options">
             {visible.length === 0 ? (
               <p className="limo-transfer-empty">{options.length === 0 ? emptyMessage : noMatches}</p>
+            ) : onRank ? (
+              <ReorderList
+                role="list"
+                className="limo-transfer-priority"
+                items={visible.map(({ value }) => ({ id: value }))}
+              >
+                {visible.map((option) => priorityRow(option))}
+              </ReorderList>
             ) : (
-              visible.map((option) => (
-                <label className="limo-transfer-option" key={option.value}>
-                  <input
-                    type="checkbox"
-                    value={option.value}
-                    checked={selected.has(option.value)}
-                    disabled={disabled || option.disabled}
-                    onChange={(event) => onCheck(option.value, event.currentTarget.checked)}
-                  />
-                  <span>{option.label}</span>
-                </label>
-              ))
+              visible.map(checkbox)
             )}
           </AdaptiveHeight>
         </div>
@@ -181,6 +260,7 @@ export function TransferList({
   value,
   defaultValue = [],
   onValueChange,
+  reorderable = false,
   messages,
   disabled = false,
   className,
@@ -192,7 +272,25 @@ export function TransferList({
   const ordered = useMemo(() => uniqueOptions(options), [options])
   const membership = new Set(value ?? local)
   const available = ordered.filter(({ value }) => !membership.has(value))
-  const included = ordered.filter(({ value }) => membership.has(value))
+  const byId = useMemo(() => new Map(ordered.map((row) => [row.value, row])), [ordered])
+  const included = reorderable
+    ? [...membership].flatMap((id) => byId.get(id) ?? [])
+    : ordered.filter(({ value }) => membership.has(value))
+  const ids = included.map((row) => row.value)
+  const [proposal, setProposal] = useState<{ id: string; next: string[] }>()
+  const confirmed =
+    proposal &&
+    reorderable &&
+    ids.length === proposal.next.length &&
+    ids.every((id, i) => id === proposal.next[i])
+  function announcement() {
+    if (!proposal || !confirmed) return ""
+    const i = ids.indexOf(proposal.id)
+    const name = included[i].label
+    return locale === "zh-CN"
+      ? name + "，第 " + (i + 1) + " 位，共 " + ids.length + " 位。"
+      : name + ", position " + (i + 1) + " of " + ids.length + "."
+  }
 
   const availableChecks = currentChecks(checks.available, available)
   const includedChecks = currentChecks(checks.included, included)
@@ -209,13 +307,29 @@ export function TransferList({
     }))
   }
 
-  function move(direction: Direction, ids: string[]) {
-    const moved = new Set(ids)
-    const next = ordered
-      .filter(({ value }) => (moved.has(value) ? direction === "available" : membership.has(value)))
-      .map(({ value }) => value)
+  function request(next: string[], id?: string) {
+    setProposal(id === undefined ? undefined : { id, next })
     if (value === undefined) setLocal(next)
     onValueChange?.(next)
+  }
+  function rank(id: string, other: string) {
+    // Swap only the two visible slots. Hidden and locked options keep their absolute indices.
+    request(
+      ids.map((value) => (value === id ? other : value === other ? id : value)),
+      id,
+    )
+  }
+  function move(direction: Direction, values: string[]) {
+    const moved = new Set(values)
+    if (reorderable) {
+      request(direction === "available" ? [...ids, ...values] : ids.filter((id) => !moved.has(id)))
+      return
+    }
+    request(
+      ordered
+        .filter(({ value }) => (moved.has(value) ? direction === "available" : membership.has(value)))
+        .map(({ value }) => value),
+    )
   }
 
   return (
@@ -245,11 +359,13 @@ export function TransferList({
           disabled={disabled}
           onCheck={(id, next) => check("included", id, next)}
           onMove={(ids) => move("included", ids)}
+          onRank={reorderable ? rank : undefined}
           onReset={() => setChecks((current) => ({ ...current, included: [] }))}
         />
       </div>
       <div className="limo-visually-hidden" role="status">
         {words.available}: {available.length}. {words.included}: {included.length}.
+        {confirmed ? " " + announcement() : ""}
       </div>
     </div>
   )
