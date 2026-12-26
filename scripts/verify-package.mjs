@@ -39,7 +39,7 @@ const consumer = `
   import { readFileSync } from "node:fs"
   import { createElement as h, version } from "react"
   import { renderToString } from "react-dom/server"
-  import { PowerSearch, ChatMessageList, CommentPin, NavigationStack, DataGrid, ChatComposer, Button, OverflowList, SelectableCardGroup, AIChat, MultiStepForm, TeamAccess, WorkflowSurface, AdaptiveHeight, useRowSelection, LimoLocaleProvider } from "@limo-ui/react"
+  import { useTouchGesture, animateLimo, useLimoMotion, ReorderList, PowerSearch, ChatMessageList, CommentPin, NavigationStack, DataGrid, ChatComposer, Button, OverflowList, SelectableCardGroup, AIChat, MultiStepForm, TeamAccess, WorkflowSurface, AdaptiveHeight, useRowSelection, LimoLocaleProvider } from "@limo-ui/react"
 
   const css = readFileSync(new URL(import.meta.resolve("@limo-ui/react/styles.css")), "utf8")
   assert.ok(css.includes(".limo-composer") && css.includes(".limo-select-popup") && !css.includes("@import"))
@@ -72,6 +72,14 @@ const consumer = `
   assert.equal(actions.match(/<button /g)?.length, 2)
   assert.ok(actions.includes("Archive") && actions.includes("Share"))
   assert.equal(typeof useRowSelection, "function")
+  assert.equal(typeof animateLimo, "function")
+  for (const selector of ["data-limo-enter", "data-limo-motion", ".limo-reorder-list"]) assert.ok(css.includes(selector))
+  function Order() {
+    const layer = useLimoMotion(0, {preset:"step"})
+    useTouchGesture(layer, {start: () => false, move: () => false, end: () => {}})
+    return h("div", {ref:layer}, h(ReorderList, {items:[{id:"a"}]}, h("li", {key:"a"}, "First item")))
+  }
+  assert.ok(renderToString(h(Order)).includes("First item"))
   const html = renderToString(h("div", {},
     h(Button, {}, "Ready"),
     h(AdaptiveHeight, {}, h(WorkflowSurface, {

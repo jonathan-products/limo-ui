@@ -26,6 +26,8 @@
 @import "./foundations/cascader.css";
 @import "./foundations/mentions.css";
 @import "./interaction.css";
+@import "./motion/surfaces.css";
+@import "./motion/navigation.css";
 @import "./motion.css";
 @import "./foundations/layout.css";
 @import "./foundations/content.css";

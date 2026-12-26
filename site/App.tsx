@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 
+import { pageMotion, usePageTransition, type PageMotion } from "./navigationMotion"
 import { MotionConfig } from "motion/react"
 import { Search, Sun, Moon, Menu } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
@@ -121,7 +122,15 @@ function SiteApp() {
     group: text(item.group),
     keywords: [...item.keywords, item.label, ...item.keywords.map(text)],
   }))
-  const [hash, setHash] = useState(location.hash)
+  const [{ hash, enter }, setPage] = useState<{ hash: string; enter?: PageMotion }>(() => ({
+    hash: location.hash,
+    enter: ["/guides/", "/zh-cn/guides/"].some((path) =>
+      document.referrer.startsWith(location.origin + path),
+    )
+      ? "push"
+      : undefined,
+  }))
+  const transition = usePageTransition()
   const lastHash = useRef(hash)
   const [, route = "", id, tab] = hash.split("/")
   const filters = useRef({ query: "", group: "" })
@@ -138,15 +147,19 @@ function SiteApp() {
   useEffect(() => {
     function change() {
       // Back can cross language queries without firing hashchange. Handle each route once.
-      if (location.hash === lastHash.current) return
-      const previous = projects.find((entry) => "#/cases/" + entry.id === lastHash.current)
-      lastHash.current = location.hash
-      setReturnTo(["", "#/", "#/cases"].includes(location.hash) ? previous?.id : undefined)
-      if (!location.hash || location.hash === "#/") filters.current = { query: "", group: "" }
-      setHash(location.hash)
-      setMenu(false)
-      setSearch(false)
-      window.scrollTo(0, 0)
+      const next = location.hash
+      if (next === lastHash.current) return
+      lastHash.current = next
+      const [, nextRoute, nextId] = next.split("/")
+      const sameDetail = route === "components" && !!item && nextRoute === route && nextId === item.id
+      transition(pageMotion(hash, next), (enter) => {
+        setReturnTo(["", "#/", "#/cases"].includes(next) ? activeCase?.id : undefined)
+        if (!next || next === "#/") filters.current = { query: "", group: "" }
+        setPage({ hash: next, enter })
+        setMenu(false)
+        setSearch(false)
+        if (!sameDetail) window.scrollTo(0, 0)
+      })
     }
     function shortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -162,7 +175,7 @@ function SiteApp() {
       window.removeEventListener("hashchange", change)
       window.removeEventListener("keydown", shortcut)
     }
-  }, [activeCase])
+  }, [activeCase, hash, item, route, transition])
   useEffect(() => {
     document.title =
       (activeCase?.name ??
@@ -185,7 +198,7 @@ function SiteApp() {
     return (
       <MotionConfig reducedMotion="user">
         <style>{theme.css}</style>
-        <CaseRoute locale={locale} key={activeCase.id} project={activeCase} theme={theme} />
+        <CaseRoute locale={locale} key={activeCase.id} project={activeCase} theme={theme} enter={!!enter} />
       </MotionConfig>
     )
   }
@@ -211,7 +224,7 @@ function SiteApp() {
   return (
     <MotionConfig reducedMotion="user">
       <style>{theme.css}</style>
-      <div className={workspace ? "library-shell" : undefined}>
+      <div className={workspace ? "library-shell" : undefined} data-limo-enter={enter}>
         {workspace && (
           <LibraryIndex
             route={route}

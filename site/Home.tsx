@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { catalog, type Category } from "./catalog"
 import { useLocale } from "./i18n"
+import { usePanelTransition } from "./navigationMotion"
 import ScaledPreview from "./ScaledPreview"
 import { Illustration } from "./cases/Illustration"
 import { projects, featuredCopy, type CaseLocale } from "./cases/projects"
@@ -72,6 +73,7 @@ export default function Home() {
   const { locale, t, text } = useLocale()
   const [selected, setSelected] = useState<Category>("AI")
   const highlight = highlights.find((item) => item.category === selected)!
+  const showcase = usePanelTransition<HTMLDivElement>(selected, "lift")
   const featured = [
     ...catalog.filter((entry) => entry.id === highlight.id),
     ...catalog.filter((entry) => entry.category === selected && entry.id !== highlight.id),
@@ -109,7 +111,7 @@ export default function Home() {
             </button>
           ))}
         </div>
-        <div className="showcase-grid">
+        <div ref={showcase} className="showcase-grid site-panel">
           {featured.map((item) => (
             <article className="showcase-card" key={item.id}>
               <div className="stage showcase-stage">

@@ -9,6 +9,7 @@ export type CaseRouteProps =
   | DirectoryProps
   | {
       project: Project
+      enter?: boolean
       locale?: CaseLocale
       theme: { dark: boolean; toggle: () => void }
     }
@@ -32,6 +33,7 @@ export function CaseRoute(props: CaseRouteProps) {
       <CaseWorkspace
         key={props.project.id}
         entry={props.project}
+        enter={props.enter}
         theme={props.theme}
         locale={props.locale}
       />
@@ -39,7 +41,7 @@ export function CaseRoute(props: CaseRouteProps) {
   return (
     <Suspense
       fallback={
-        <main className="page">
+        <main className="page case-loading" aria-busy="true">
           <p role="status">{featuredCopy[props.locale ?? "en"].loading}</p>
         </main>
       }

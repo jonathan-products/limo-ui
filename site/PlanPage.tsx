@@ -1,3 +1,4 @@
+import { usePanelTransition } from "./navigationMotion"
 import { useLocale } from "./i18n"
 import { useState } from "react"
 import { catalogByTitle } from "./catalog"
@@ -7,6 +8,7 @@ export function Roadmap() {
   const { locale, t, text } = useLocale()
   const [query, setQuery] = useState("")
   const [phase, setPhase] = useState(-1)
+  const results = usePanelTransition<HTMLDivElement>(phase, "step")
   const groups = roadmap
     .filter((g) => phase === -1 || phase === g.phase)
     .map((g) => ({
@@ -51,7 +53,7 @@ export function Roadmap() {
         {groups.reduce((sum, g) => sum + g.items.length, 0)}
         {locale === "zh-CN" ? " 个清单条目" : " checklist items"}
       </p>
-      <div id="roadmap-phases">
+      <div ref={results} className="site-panel" id="roadmap-phases">
         {phases.map((name, i) => {
           const matches = groups.filter((g) => g.phase === i)
           return !matches.length ? null : (

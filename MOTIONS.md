@@ -95,6 +95,102 @@ happened? Where did it go? What can I do next?
   handles and workflow drags track the pointer. Do not ease the caret or a
   manual resize.
 
+## Choosing an interaction
+
+Import `@limo-ui/react/styles.css` once. Prefer a component that already
+owns the interaction. Use the same building blocks for a custom host.
+Give the smallest changing layer one owner. In particular, never put a
+second transform on a dragged handle or a repositioned popup.
+
+| Relationship | Public surface | What moves |
+| --- | --- | --- |
+| Drill in or return | `NavigationStack` or `data-limo-enter="push"` / `"pop"` | The destination comes from the logical end or start. Return travels less. |
+| Move through a vertical index | `data-limo-enter="next"` / `"previous"` | Follow the rows on desktop. Compact or coarse-pointer navigation follows the reading axis. |
+| Open a different section | `data-limo-enter="section"` | The content settles below stationary navigation. |
+| Move between steps | `Tabs`, `ProductTour`, `useLimoMotion` with `step` | Follow measured tab positions or the direction of a numeric step. |
+| Change results, reveal a group, open a workspace | `filter`, `lift`, `reveal` | Change ink in place, lift a group, or retract a decorative cover without moving controls. |
+| Hover, press and release | `Button`, `Toggle` or `data-limo-motion="press"` | Shade a separate layer for fine pointers, compress on press and release from the current scale. |
+| Open a menu, dialog or sheet | `DropdownMenu`, `Dialog`, `Drawer` or `data-limo-motion="anchor"`, `"dialog"`, `"drawer"` | Follow the resolved side, center or physical edge. |
+| Follow a finger | `SwipeActions`, `PullToRefresh`, `useTouchGesture` | Track direct input. Keep the native scroll axis available. Only ease after release. |
+| Expand or collapse | `AdaptiveHeight`, `Accordion` | Resize the outer shell to natural content. |
+| Select or reorder | `useRowSelection`, `ReorderList` | Move one marker or the displaced keyed rows. Keep the original controls. |
+| Confirm or reject | `confirm` / `invalid` | Pop the checkmark or nudge the error icon. Keep the actual message and field still. |
+| Load and update | `Skeleton`, `Progress`, `NumericTicker`, `ToastProvider` | Preserve reserved space and announce the latest value or status. |
+
+### React and imperative calls
+
+Use a stable ref and a key representing the **change**, independent of the
+draft text. A numeric key infers reverse travel. Set `reverse` explicitly
+for ordered strings. A `selector` can target a child of the ref, for
+example the natural layer inside an adaptive shell.
+
+```tsx
+import { useLimoMotion } from "@limo-ui/react"
+
+function Step({ index, text }: { index: number, text: string }) {
+  const ref = useLimoMotion<HTMLParagraphElement>(index, { preset: "step" })
+  return <p ref={ref}>{text}</p>
+}
+```
+
+For an event, call `animateLimo(icon, { preset: "confirm" })`. It returns
+a cancelable Web Animation when available. Use a stationary layer whose
+resting transform is none and opacity is one. The exception is `reveal`.
+Use it on an empty, aria-hidden `.limo-reveal` layer within a positioned,
+isolated surface. It rests at zero opacity and never receives pointer input.
+A new call on the same layer
+samples its visible frame. `disabled: true` cancels. Business state, focus,
+loading and input never depend on animation completion. The React wrapper
+also cancels on unmount. The package has no dependency on a site router.
+
+For touch, call `const cancel = useTouchGesture(ref, { start, move, end })`.
+Return false from `start(event)` over unrelated controls. In
+`move(dx, dy, active)`, claim the intended axis by returning true after
+the 8 CSS pixel threshold. Deltas are relative to the touch origin.
+`end(cancelled)` runs once for a claimed gesture. Handle cancellation
+without committing. Bind `cancel` to Escape and offer a button alternative.
+See [swipe and refresh](src/applications/guidance-gestures.tsx).
+
+For [ReorderList](src/ReorderList.tsx), supply a new `items` array with
+stable, unique string IDs and matching direct, keyed `li` children. The
+host commits the order. Only an actual permutation animates and `motion={false}`
+cancels the offsets. Use a drag handle with a keyboard alternative.
+
+### CSS hosts
+
+Set [data-limo-enter](src/motion/navigation.css) on a parent and insert a
+new direct `main` or `.limo-enter` child for a new destination. Omit the
+attribute for a cold load. Keep navigation controls outside the moving
+layer and bound horizontal overflow at the viewport. An `aria-busy="true"`
+placeholder stays still.
+
+[Surface recipes](src/motion/surfaces.css) use the same lifecycle as Base UI.
+Set `data-starting-style` at mount, remove it after first paint, then apply
+`data-ending-style` on dismissal. Make the old surface inert and return focus
+immediately. The host owns positioning, focus, dismissal and unmounting,
+including an immediate path when there is no transition. Apply transforms
+to an inner layer. For anchors supply the final `data-side` and
+`--transform-origin`. For drawers use the physical side and `data-swiping`
+with `--drawer-swipe-movement-x` or `--drawer-swipe-movement-y`. Use
+`data-limo-instant` to skip travel. Reserve `::before` on custom press targets.
+
+## Site navigation
+
+- Derive intent from the source and destination in [site navigation](site/navigationMotion.ts).
+  Only unrelated section changes briefly retain outgoing pixels. The site
+  [snapshot rules](site/navigation-motion.css) keep the new content clickable.
+  A late snapshot callback must never replace a newer route.
+- Follow the actual component index order. On a component page keep tabs,
+  heading and scroll position stable. Move the selected panel along the
+  reading axis and let adaptive height follow. On interruption, continue
+  from the visible frame. Update a collection once per selection.
+- Direct app loads, keyboard navigation, zero speed and reduced motion skip
+  site travel. Search text, language, theme, drafts and preview width never
+  restart it. Animate a case only when content resolves, independently of
+  the toolbar. Leave both axes intact during the entrance.
+- Static guides inline the same navigation CSS. Native links work without
+  JavaScript. The package never installs global document transitions.
+
 ## Data-arrival feedback
 
 Use purposeful arrival feedback when a value actually changes:
