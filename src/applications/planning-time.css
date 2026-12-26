@@ -1,0 +1,335 @@
+.limo-activity-timeline li[data-time-mode] {
+  display: grid;
+  gap: var(--limo-space-1);
+  overflow-wrap: anywhere;
+}
+.limo-activity-timeline li[data-time-mode] > :nth-child(2) {
+  font-variant-numeric: tabular-nums;
+}
+.limo-activity-clock {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+}
+.limo-activity-clock [role="timer"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--limo-space-1);
+  background: var(--limo-subtle);
+  color: var(--limo-fg);
+  border-radius: var(--limo-radius-sm);
+  font-weight: 550;
+  padding: 2px var(--limo-space-2);
+}
+.limo-activity-clock [data-running] {
+  background: var(--limo-selected);
+}
+.limo-activity-clock [data-running]::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: var(--limo-radius-full);
+  background: var(--limo-accent);
+}
+.limo-event-calendar.limo-schedule {
+  grid-template-columns: minmax(0, 1fr);
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.limo-schedule .limo-calendar {
+  margin-inline: auto;
+}
+.limo-schedule-bar,
+.limo-schedule-nav,
+.limo-schedule .limo-event-agenda li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+  justify-content: space-between;
+}
+.limo-schedule-bar > * {
+  max-inline-size: 100%;
+}
+.limo-schedule-nav {
+  margin-block-end: var(--limo-space-1);
+  justify-content: center;
+}
+.limo-schedule-nav strong {
+  text-align: center;
+  min-inline-size: min(10rem, 50%);
+}
+.limo-schedule-nav:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.limo-schedule-scroll {
+  --index-width: 4.25rem;
+  --row-height: max(3.125rem, calc(var(--limo-touch-target) + 6px));
+  overflow: auto;
+  scroll-padding-inline-start: calc(var(--index-width) + 6px);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-surface);
+  scrollbar-width: thin;
+}
+.limo-schedule-scroll > div {
+  min-inline-size: calc(var(--index-width) + var(--hours) * max(6rem, 2 * var(--limo-touch-target)));
+}
+.limo-schedule-hours {
+  display: grid;
+  grid-template-columns: repeat(var(--hours), 1fr);
+  padding-block: var(--limo-space-1);
+  font-size: 0.75rem;
+  color: var(--limo-muted);
+  background: var(--limo-subtle);
+}
+.limo-schedule-hours > span {
+  padding-inline-start: var(--limo-space-2);
+}
+.limo-schedule-scroll > div > .limo-schedule-hours {
+  grid-template-columns: var(--index-width) repeat(var(--hours), 1fr);
+}
+.limo-schedule-hours > .limo-schedule-corner {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  padding: 0;
+  text-align: center;
+  background: var(--limo-subtle);
+}
+.limo-schedule-row {
+  --tile: var(--limo-surface);
+  display: grid;
+  grid-template-columns: var(--index-width) minmax(0, 1fr);
+  background: var(--tile);
+  border-block-start: 1px solid var(--limo-border);
+}
+.limo-schedule-row[data-selected] {
+  --tile: var(--limo-selected);
+}
+.limo-schedule-row button {
+  display: grid;
+  box-sizing: border-box;
+  background: var(--tile);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  color: inherit;
+  border: 0;
+  transition:
+    background-color var(--limo-fast) var(--limo-ease),
+    color var(--limo-fast) var(--limo-ease);
+}
+.limo-schedule-row button:disabled > * {
+  opacity: 0.6;
+}
+.limo-schedule-row button:disabled {
+  cursor: not-allowed;
+}
+.limo-schedule-row > button {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  place-content: center;
+  justify-items: center;
+  padding: var(--limo-space-1);
+  color: var(--limo-muted);
+}
+.limo-schedule-row > button strong {
+  display: grid;
+  place-content: center;
+  block-size: 1.625rem;
+  min-inline-size: 1.625rem;
+  border-radius: var(--limo-radius-full);
+  font-size: 0.875rem;
+  color: var(--limo-fg);
+  transition:
+    background-color var(--limo-fast) var(--limo-ease),
+    color var(--limo-fast) var(--limo-ease);
+}
+.limo-schedule-row[data-selected] > button strong {
+  background: var(--limo-accent);
+  color: var(--limo-surface);
+}
+.limo-schedule-tracks {
+  container-type: inline-size;
+  position: relative;
+  min-block-size: calc(4px + var(--lanes) * var(--row-height));
+  background-image: linear-gradient(to right, var(--limo-border) 1px, transparent 1px);
+  background-size: calc(100% / var(--hours)) 100%;
+}
+.limo-schedule-tracks:dir(rtl) {
+  background-image: linear-gradient(to left, var(--limo-border) 1px, transparent 1px);
+}
+.limo-schedule-tracks .limo-shift {
+  --tint: var(--limo-accent);
+  --ink: color-mix(in srgb, var(--tint) 68%, var(--limo-fg));
+  position: absolute;
+  inset-inline-start: calc(var(--start) * 100%);
+  inset-block-start: calc(4px + var(--lane) * var(--row-height));
+  block-size: calc(var(--row-height) - 4px);
+  min-inline-size: var(--limo-touch-target);
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: start;
+  border: 2px solid transparent;
+  border-inline-start: 3px solid var(--tint);
+  padding-inline: var(--limo-space-2);
+  border-radius: var(--limo-radius-sm);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--tint) 12%, var(--limo-surface));
+}
+.limo-shift > :not(.limo-shift-extent) {
+  margin-inline-start: clamp(0px, var(--schedule-offset, 0px) - var(--start) * 100cqi, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.limo-shift[data-short] {
+  border: 0;
+  padding-inline: var(--limo-space-1);
+  padding-block: 0 var(--limo-space-1);
+  background: var(--limo-subtle);
+  box-shadow: inset 0 0 0 1px var(--limo-border);
+}
+.limo-shift[data-short][aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--limo-fg);
+}
+.limo-shift-extent {
+  position: absolute;
+  inset-block-end: 0;
+  block-size: var(--limo-space-2);
+  background: var(--tint);
+}
+.limo-shift strong {
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+.limo-shift[data-lane="1"] {
+  --tint: var(--limo-success);
+}
+.limo-shift[data-lane="2"] {
+  --tint: var(--limo-warning);
+}
+.limo-shift[aria-pressed="true"] {
+  border-color: var(--tint);
+}
+.limo-schedule-scroll:focus-visible,
+.limo-schedule-row button:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -3px;
+}
+.limo-schedule-row .limo-shift:focus-visible {
+  outline-color: var(--limo-fg);
+  outline-offset: -5px;
+}
+.limo-schedule .limo-event-agenda {
+  min-inline-size: 0;
+  background: var(--limo-surface);
+}
+.limo-schedule .limo-event-agenda ul {
+  gap: 0;
+}
+.limo-schedule .limo-event-agenda li {
+  overflow-wrap: anywhere;
+  gap: var(--limo-space-1);
+  padding: var(--limo-space-2);
+  border-inline-start: 3px solid transparent;
+  transition: background-color var(--limo-fast) var(--limo-ease);
+}
+.limo-schedule .limo-event-agenda li + li {
+  border-block-start: 1px solid var(--limo-border);
+}
+.limo-schedule .limo-event-agenda li[aria-current] {
+  background: var(--limo-selected);
+  border-inline-start-color: var(--limo-accent);
+}
+.limo-schedule .limo-event-agenda li > div {
+  display: grid;
+}
+.limo-schedule .limo-event-agenda li > div:last-child {
+  margin-inline-start: auto;
+  text-align: end;
+}
+@media (hover: hover) and (pointer: fine) {
+  .limo-schedule-row > button:enabled:hover {
+    background: var(--limo-subtle);
+  }
+  .limo-shift:enabled:hover {
+    background: color-mix(in srgb, var(--tint) 19%, var(--limo-surface));
+  }
+}
+@media (forced-colors: active) {
+  .limo-shift-extent {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  .limo-schedule-row button[aria-pressed="true"],
+  .limo-schedule .limo-event-agenda li[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .limo-schedule-row button:focus-visible {
+    outline: 3px dashed CanvasText;
+    outline-offset: -5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-schedule-row button,
+  .limo-schedule-row > button strong,
+  .limo-schedule .limo-event-agenda li {
+    transition: none;
+  }
+}
+.limo-schedule-bar .limo-segmented {
+  inline-size: min(100%, 17.75rem);
+  flex-wrap: nowrap;
+}
+.limo-schedule-bar .limo-segmented > .limo-check-label {
+  min-inline-size: 0;
+  padding-inline: var(--limo-space-1);
+}
+.limo-schedule-bar .limo-select {
+  inline-size: min(100%, 10.5rem);
+}
+.limo-schedule .limo-event-agenda li > div:first-child > :first-child,
+.limo-schedule .limo-event-agenda li bdi,
+.limo-activity-timeline li[data-time-mode] > :first-child {
+  color: var(--limo-fg);
+}
+.limo-activity-relative {
+  padding: 0;
+  min-block-size: 1.5rem;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  background: transparent;
+  border: none;
+  font: inherit;
+  color: inherit;
+}
+.limo-activity-relative:hover,
+.limo-activity-relative[aria-expanded="true"] {
+  color: var(--limo-accent);
+  text-decoration-style: solid;
+}
+.limo-activity-relative:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+.limo-activity-instant {
+  display: grid;
+  justify-items: start;
+  gap: var(--limo-space-2);
+  overflow-wrap: anywhere;
+}
+.limo-activity-instant bdi {
+  font-size: 0.8125rem;
+  color: var(--limo-muted);
+}
+@media (pointer: coarse) {
+  .limo-activity-relative {
+    min-block-size: var(--limo-touch-target);
+  }
+}
