@@ -124,6 +124,20 @@
   --demo-width: 382px;
 }
 
+.detail-stage > .preview[data-component="DataGrid"],
+.detail-stage > .preview[data-component="PowerSearch"] {
+  --demo-width: 34rem;
+}
+.detail-stage > .preview[data-component="CommentPin"] {
+  --demo-width: 36rem;
+}
+.detail-stage > .preview[data-component="ChatMessageList"] {
+  --demo-width: 30rem;
+  --limo-chat-height: calc(22rem + var(--limo-touch-target) + 2 * var(--limo-space-1));
+}
+.detail-stage > .preview[data-component="NavigationStack"] {
+  --demo-width: 26rem;
+}
 .detail-stage > .preview[data-component="DockablePanel"],
 .detail-stage > .preview[data-component="SourceMap"] {
   --demo-width: 44rem;
@@ -462,4 +476,7 @@ kbd {
   background: var(--limo-surface);
   box-shadow: var(--limo-shadow-sm);
   color: var(--limo-fg);
+}
+@container projects (width < 400px) {
+  .project-icon { display:none; }
 }

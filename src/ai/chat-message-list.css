@@ -1,0 +1,38 @@
+.limo-chat-log[data-windowed] {
+  overflow-anchor: none;
+}
+.limo-chat-log[data-windowed] > .limo-chat-messages {
+  gap: 0;
+}
+.limo-chat-log[data-windowed] > .limo-chat-messages > .limo-message {
+  flex: none;
+  animation: none;
+}
+.limo-chat-log[data-windowed] > .limo-chat-messages > .limo-message:not(:last-child) {
+  margin-block-end: var(--limo-space-3);
+}
+.limo-message[data-message-id]:focus {
+  outline: 2px solid var(--limo-accent);
+  outline-offset: -2px;
+  border-radius: var(--limo-radius-lg);
+  background-color: var(--limo-subtle);
+}
+@media (pointer: coarse) {
+  .limo-chat-log[data-windowed] ~ .limo-chat-jump {
+    min-block-size: var(--limo-touch-target);
+  }
+}
+
+/* A detached reader keeps the same top line. Reserve the lower edge for
+   the return control without covering text or pushing the composer away. */
+.limo-chat-viewport:has(> .limo-chat-log[data-windowed]) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  max-block-size: var(--limo-chat-height, 20rem);
+}
+.limo-chat-log[data-windowed] ~ .limo-chat-jump {
+  position: static;
+  justify-self: center;
+  margin-block: var(--limo-space-1);
+  box-shadow: none;
+}

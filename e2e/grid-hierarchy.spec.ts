@@ -1,0 +1,88 @@
+import { expect, test } from "@playwright/test"
+import AxeBuilder from "@axe-core/playwright"
+
+test("sorts and filters independently, preserving a hidden selection and returning focus", async ({
+  page,
+}) => {
+  await page.goto("/#/components/DataGrid")
+  await page.getByRole("switch", { name: "Show tasks" }).click()
+  const grid = page.getByRole("treegrid")
+  const parent = grid.getByRole("gridcell", { name: "Motion", exact: true })
+  await parent.press("ArrowRight")
+  await expect(grid.getByRole("row")).toHaveCount(6)
+  await parent.press("ArrowDown")
+  await page.keyboard.press("Space")
+  await page.keyboard.press("ArrowLeft")
+  await expect(parent).toBeFocused()
+  await parent.press("ArrowLeft")
+  await expect(grid.getByRole("row")).toHaveCount(4)
+  const sort = grid.getByRole("button", { name: "Open issues", exact: true })
+  await sort.press("Enter")
+  const filter = grid.getByRole("button", { name: "Filter Project", exact: true })
+  await filter.press("Enter")
+  const field = page.getByRole("dialog").getByRole("textbox")
+  await field.fill("Focus")
+  await field.dispatchEvent("keydown", { key: "Enter", isComposing: true })
+  await expect(field).toBeVisible()
+  await field.press("Enter")
+  await expect(filter).toBeFocused()
+  await expect(grid.getByRole("row")).toHaveCount(3)
+  await expect(grid.locator("th[aria-sort]")).toHaveAttribute("aria-sort", "ascending")
+  await grid.getByRole("checkbox", { name: "Select visible rows" }).click()
+  await expect(page.locator(".preview output")).toHaveText("3 selected")
+  await grid.getByRole("button", { name: "Clear filter Project · Focus" }).click()
+  await expect(filter).toBeFocused()
+  await expect(grid.getByRole("row")).toHaveCount(4)
+  await grid.getByRole("button", { name: "Expand Motion" }).click()
+  await expect(grid.getByRole("checkbox", { name: "Select Resize" })).toBeChecked()
+  await page.getByRole("button", { name: "Clear selection" }).click()
+  const resize = page.getByRole("button", { name: "Resize columns" })
+  await expect(resize).toBeFocused()
+  await resize.press("Enter")
+  await grid.getByRole("slider", { name: "Width for Project" }).press("End")
+  await expect(grid.getByRole("slider", { name: "Width for Project" })).toHaveValue("480")
+  // Measure the painted cell. A col has no layout box in WebKit.
+  await expect.poll(() => parent.evaluate((node) => node.getBoundingClientRect().width)).toBe(480)
+  await expect(sort).toBeEnabled()
+})
+
+test.describe("touch tree", () => {
+  test.use({ viewport: { width: 390, height: 800 }, hasTouch: true })
+  test("keeps both header actions accessible, supports RTL and clears an empty result", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/?lang=zh-CN#/components/DataGrid")
+    await page.getByRole("button", { name: "切换至深色主题" }).tap()
+    await page.getByRole("switch", { name: "显示任务" }).tap()
+    const grid = page.getByRole("treegrid")
+    const parent = grid.getByRole("gridcell", { name: "动效", exact: true })
+    await grid.evaluate((el) => el.setAttribute("dir", "rtl"))
+    await parent.press("ArrowLeft")
+    const child = grid.getByRole("gridcell", { name: "尺寸变化", exact: true })
+    await expect(child).toBeVisible()
+    await child.press("ArrowRight")
+    await expect(parent).toBeFocused()
+    const header = grid.locator(".limo-grid-heading")
+    for (const cell of await header.all()) {
+      const actions = await cell.getByRole("button").all()
+      expect(actions).toHaveLength(2)
+      const [a, b] = await Promise.all(actions.map((n) => n.boundingBox()))
+      expect(Math.abs(a!.y + a!.height / 2 - b!.y - b!.height / 2)).toBeLessThan(1)
+    }
+    expect(
+      await grid.evaluate((n) => n.parentElement!.scrollWidth - n.parentElement!.clientWidth),
+    ).toBeLessThanOrEqual(1)
+    await grid.getByRole("button", { name: "筛选项目名称" }).tap()
+    await page.getByRole("dialog").getByRole("textbox").fill("无匹配")
+    await page.getByRole("button", { name: "应用", exact: true }).tap()
+    await expect(grid.getByText("暂无数据")).toBeVisible()
+    await grid.getByRole("button", { name: /清除筛选.*无匹配/ }).tap()
+    await expect(child).toBeVisible()
+    const { violations } = await new AxeBuilder({ page })
+      .include(".limo-data-grid")
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze()
+    expect(violations.map((v) => v.id)).toEqual([])
+  })
+})

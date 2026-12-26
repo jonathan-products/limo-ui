@@ -1,52 +1,32 @@
 "use client"
 
+import { useComposerAttachments } from "./ComposerAttachments.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
-import { useRef, useState, type ReactNode } from "react"
-import { ArrowDown, ArrowUp, Paperclip, Plus, Square, X } from "lucide-react"
+import { useRef, useState, type ClipboardEvent, type ReactNode } from "react"
+import { ArrowUp, Plus, Square } from "lucide-react"
 import { clsx } from "clsx"
-import { Button } from "../controls/actions.js"
-import { useChatTail } from "./useChatTail.js"
+import { ChatMessageList, type ChatMessageListHandle } from "./ChatMessageList.js"
 import { useLimoLocale, type LimoLocale } from "../locale.js"
 
 const en = {
   placeholder: "Ask anything...",
   message: "Message",
-  removeFile: "Remove ",
   attachFiles: "Attach files",
   addAttachment: "Add attachment",
   stop: "Stop response",
   send: "Send message",
-  conversation: "Conversation",
-  jump: "Jump to latest",
-  unseen: "New output",
-  user: "user",
-  assistant: "assistant",
-  system: "system",
-  thinking: "Thinking…",
   retry: "Retry",
-  separator: ": ",
-  listSeparator: ", ",
 }
 const messagesByLocale = {
   en,
   "zh-CN": {
     placeholder: "问问我吧…",
     message: "消息",
-    removeFile: "移除 ",
     attachFiles: "附加文件",
     addAttachment: "添加附件",
     stop: "停止回复",
     send: "发送消息",
-    conversation: "对话",
-    jump: "跳至最新消息",
-    unseen: "有新内容",
-    user: "用户",
-    assistant: "助手",
-    system: "系统",
-    thinking: "正在思考…",
     retry: "重试",
-    separator: "：",
-    listSeparator: "，",
   },
 } satisfies Record<LimoLocale, Record<keyof typeof en, string>>
 
@@ -62,36 +42,12 @@ export interface ChatComposerProps {
   onStop?: () => void
   allowAttachments?: boolean
   accept?: string
+  /** With allowAttachments, collapse a paste of this many Unicode code points into an editable .txt file. */
+  pasteTextThreshold?: number
+  /** Call preventDefault() to take ownership of the paste. */
+  onPaste?: (event: ClipboardEvent<HTMLTextAreaElement>) => void
   actions?: ReactNode
   className?: string
-}
-
-interface AttachmentProps {
-  files: readonly File[]
-  disabled?: boolean
-  onRemove: (index: number) => void
-}
-
-function Attachments({ files, disabled, onRemove }: AttachmentProps) {
-  const { locale } = useLimoLocale()
-  const copy = messagesByLocale[locale]
-  return (
-    <div className="limo-files">
-      {files.map((file, i) => (
-        <button
-          type="button"
-          key={i}
-          disabled={disabled}
-          aria-label={copy.removeFile + file.name}
-          onClick={() => onRemove(i)}
-        >
-          <Paperclip size={13} />
-          <span>{file.name}</span>
-          <X size={12} />
-        </button>
-      ))}
-    </div>
-  )
 }
 
 export function ChatComposer({
@@ -106,18 +62,27 @@ export function ChatComposer({
   onStop,
   allowAttachments,
   accept,
+  pasteTextThreshold,
+  onPaste,
   actions,
   className,
 }: ChatComposerProps) {
   const { locale } = useLimoLocale()
   const copy = messagesByLocale[locale]
   const [draft, setDraft] = useState(defaultValue)
-  const [files, setFiles] = useState<readonly File[]>([])
   const picker = useRef<HTMLInputElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const text = value ?? draft
-  const pending = allowAttachments ? files : []
-  const canSend = !disabled && !loading && Boolean(text.trim() || pending.length)
+  const intake = useComposerAttachments({
+    input,
+    disabled,
+    allowAttachments,
+    accept,
+    pasteTextThreshold,
+    onPaste,
+  })
+  const pending = intake.files
+  const canSend = !disabled && !loading && !intake.blocked && Boolean(text.trim() || pending.length)
   function edit(next: string) {
     if (value === undefined) setDraft(next)
     onValueChange?.(next)
@@ -126,23 +91,21 @@ export function ChatComposer({
     if (!canSend) return
     onSend(text.trim(), pending)
     edit("")
-    setFiles([])
+    intake.clear()
     input.current?.focus()
   }
   return (
-    <div className={clsx("limo-composer", className)}>
+    <div
+      className={clsx("limo-composer", className)}
+      onDrop={intake.drop}
+      onDragOver={(event) => {
+        if (allowAttachments && event.dataTransfer.types.includes("Files")) event.preventDefault()
+      }}
+    >
       <AdaptiveHeight contentClassName="limo-draft-content">
-        {pending.length > 0 && (
-          <Attachments
-            files={pending}
-            disabled={disabled}
-            onRemove={(index) => {
-              setFiles((current) => current.filter((_, i) => index !== i))
-              if (index === pending.length - 1) input.current?.focus()
-            }}
-          />
-        )}
+        {intake.attachments}
         <textarea
+          onPaste={intake.paste}
           rows={2}
           ref={input}
           aria-label={label ?? copy.message}
@@ -168,7 +131,7 @@ export function ChatComposer({
                 ref={picker}
                 disabled={disabled}
                 onChange={(e) => {
-                  setFiles([...files, ...Array.from(e.target.files ?? [])])
+                  intake.add(e.target.files ?? [])
                   e.target.value = ""
                 }}
               />
@@ -183,6 +146,7 @@ export function ChatComposer({
               </button>
             </>
           )}
+          {intake.control}
           {actions}
           {loading && onStop ? (
             <button className="limo-send" type="button" onClick={onStop} aria-label={copy.stop}>
@@ -211,6 +175,9 @@ export interface ChatMessage {
   content: ReactNode
 }
 export interface AIChatProps extends ChatComposerProps {
+  /** Opt in to windowing for long conversations. */
+  virtualized?: boolean
+  messageListRef?: import("react").Ref<ChatMessageListHandle>
   messages: readonly ChatMessage[]
   emptyState?: ReactNode
   error?: ReactNode
@@ -222,6 +189,8 @@ export interface AIChatProps extends ChatComposerProps {
   newOutputLabel?: string
 }
 export function AIChat({
+  virtualized = false,
+  messageListRef,
   messages,
   emptyState,
   error,
@@ -235,76 +204,20 @@ export function AIChat({
 }: AIChatProps) {
   const { locale } = useLimoLocale()
   const copy = messagesByLocale[locale]
-  const jumpLabel = scrollToBottomLabel ?? copy.jump
-  const unseenLabel = newOutputLabel ?? copy.unseen
-  const loading = Boolean(composer.loading)
-  const visible = messages.length > 0 || loading
-  const { log, content, setControl, state, onScroll, jump, noteScrollIntent } = useChatTail(
-    messages,
-    loading,
-    visible,
-  )
   return (
     <div className={clsx("limo-chat", className)}>
       <AdaptiveHeight className="limo-history" contentClassName="limo-history-content">
-        {visible ? (
-          <div className="limo-chat-viewport">
-            <div
-              className="limo-chat-log"
-              role="log"
-              aria-label={conversationLabel ?? copy.conversation}
-              tabIndex={0}
-              ref={log}
-              onScroll={onScroll}
-              onWheel={noteScrollIntent}
-              onTouchMove={noteScrollIntent}
-              onPointerDown={(event) => {
-                if (event.target === event.currentTarget) noteScrollIntent()
-              }}
-              onKeyDown={(event) => {
-                if (
-                  event.target === event.currentTarget &&
-                  [" ", "ArrowDown", "ArrowUp", "Home", "End", "PageUp", "PageDown"].includes(event.key)
-                ) {
-                  noteScrollIntent()
-                }
-              }}
-            >
-              <div className="limo-chat-messages" ref={content}>
-                {messages.map((message) => (
-                  <div key={message.id} className="limo-message" data-role={message.role}>
-                    <span className="limo-visually-hidden" data-limo-role-label="">
-                      {copy[message.role]}
-                      {copy.separator}
-                    </span>
-                    {message.content}
-                  </div>
-                ))}
-              </div>
-              {loading && (
-                <span className="limo-thinking" role="status">
-                  {copy.thinking}
-                </span>
-              )}
-            </div>
-            {showScrollToBottom && state !== "pinned" && (
-              <Button
-                size="sm"
-                variant="secondary"
-                className="limo-chat-jump"
-                ref={setControl}
-                aria-label={state === "unseen" ? jumpLabel + copy.listSeparator + unseenLabel : jumpLabel}
-                onClick={jump}
-              >
-                <ArrowDown size={14} aria-hidden="true" />
-                <span>{jumpLabel}</span>
-                {state === "unseen" && <span className="limo-chat-new-output">{unseenLabel}</span>}
-              </Button>
-            )}
-          </div>
-        ) : (
-          emptyState
-        )}
+        <ChatMessageList
+          ref={messageListRef}
+          messages={messages}
+          virtualized={virtualized}
+          loading={composer.loading}
+          emptyState={emptyState}
+          conversationLabel={conversationLabel}
+          showScrollToBottom={showScrollToBottom}
+          scrollToBottomLabel={scrollToBottomLabel}
+          newOutputLabel={newOutputLabel}
+        />
         {error && (
           <div role="alert" className="limo-chat-error">
             {error}{" "}

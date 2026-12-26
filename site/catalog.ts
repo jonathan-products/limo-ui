@@ -30,7 +30,7 @@ export const originalCatalog = [
     "AI Chat",
     "AI",
     "Build a conversation with a custom empty state, attachments, cancellation and retry. This local demo supports simple text transformations.",
-    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, showScrollToBottom, scrollToBottomLabel, newOutputLabel",
+    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, showScrollToBottom, scrollToBottomLabel, newOutputLabel, virtualized, messageListRef",
   ),
   entry(
     "MultiStepForm",
@@ -113,8 +113,8 @@ export const originalCatalog = [
     "ChatComposer",
     "Chat Composer",
     "AI",
-    "Compose multiline messages. Enter sends and Shift + Enter inserts a new line.",
-    "onSend, value, onValueChange, allowAttachments, accept, actions",
+    "Paste files or edit long notes without replacing the draft. Enter sends and Shift + Enter inserts a new line.",
+    "onSend, value, onValueChange, allowAttachments, accept, pasteTextThreshold, onPaste, actions",
   ),
   entry(
     "Tabs",
@@ -459,6 +459,34 @@ export const originalCatalog = [
     "Application",
     "Keep actions in reach as the row narrows by moving extra commands into a menu.",
     "items, onSelect, aria-label, size, getMoreLabel",
+  ),
+  entry(
+    "PowerSearch",
+    "Power Search",
+    "Application",
+    "Search work by name or build editable conditions for owners, status and titles.",
+    "label, fields, value, defaultValue, onValueChange, placeholder, disabled, className",
+  ),
+  entry(
+    "CommentPin",
+    "Comment Pin",
+    "Application",
+    "Review anchored comments on an image, open overlapping threads, reply and resolve in place.",
+    "label, children, threads, activeId, onActiveChange, onReply, onResolvedChange, className",
+  ),
+  entry(
+    "ChatMessageList",
+    "Chat Message List",
+    "AI",
+    "Read a long conversation, load older messages and jump to a reply without losing your place.",
+    "messages, conversationLabel, virtualized, loading, emptyState, showScrollToBottom, scrollToBottomLabel, newOutputLabel, className",
+  ),
+  entry(
+    "NavigationStack",
+    "Navigation Stack",
+    "Application",
+    "Open nested screens, change a setting and return to the same control without losing edits.",
+    "screens, value, defaultValue, onValueChange, label, className",
   ),
 ]
 type CatalogDefinition = Parameters<typeof entry>

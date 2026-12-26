@@ -69,3 +69,8 @@
 @import "./ai/confidence-gate.css";
 @import "./controls/selectable-card-group.css";
 @import "./controls/overflow-list.css";
+@import "./applications/power-search.css";
+@import "./applications/comment-pin.css";
+@import "./ai/composer-attachments.css";
+@import "./ai/chat-message-list.css";
+@import "./foundations/navigation-stack.css";

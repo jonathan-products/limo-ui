@@ -133,13 +133,18 @@ text color pair. Use the Soft preset and original examples for all three.
 
 ## Astryx interaction review
 
-Compared Limo at `3f3edb4` with 25 public contracts from the
+The first pass compared Limo at `3f3edb4` with 25 public contracts from the
 [pinned Astryx specification tree](https://github.com/meta/astryx/tree/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components).
 The [principles](https://astryx.atmeta.com/docs/principles) and
 [token roles](https://astryx.atmeta.com/docs/tokens) informed the questions
 below. The reference column describes documented behavior. Timing, imagery
 and measurements in the examples are Limo's own. No upstream implementation,
 artwork or visual baseline is part of the package.
+
+The [full inventory by task](astryx-coverage.md) accounts for all 126
+directories and distinguishes related APIs from verified interactions.
+The first pass identified three open questions. The second pass below
+tests them on an inbox, a photograph, a long transcript and a project grid.
 
 Prioritize a task when the current example cannot demonstrate its outcome,
 a control loses the user's place, or the behavior benefits several hosts.
@@ -153,14 +158,32 @@ Start with actions, selection and reflow. They meet all three conditions.
 | Edit an image · [Toolbar][ax-toolbar], SegmentedControl, TabList | Movement inside a group depends on its role. A toolbar leaves activation to the user and protects editing keys. Edge alignment depends on surrounding padding. | Reuse direction handling across composites. Give Toolbar Home and End, preserve a caller veto and keep the photo unchanged until activation. Keep tabs and segments distinct from commands. [Keyboard tests](../e2e/toolbar-navigation.spec.ts) |
 | Recover a hidden command · [OverflowList][ax-overflow], DropdownMenu | The reference measures the visible subset and lets a caller present the remainder. A menu has separate press, release and dismissal behavior. | Add a focused single-row action API with a built-in counted menu. Measure the actual labels, gaps and trigger. Retain action IDs through a resize. Test Escape before the first frame and while held. [Menu tests](../e2e/overflow-list.spec.ts) |
 | Inspect a layout · Card, List, Banner, Resizable | Surface boundaries, padding and the resizing handle each have an owner. Persistent status belongs to a page or section. | Separate the canvas and raised surfaces even with shadows off. Expose the available width in the gallery with a native range. Keep the component mounted when resizing. Reuse existing panels and status components. [Width tests](../e2e/preview-width.spec.ts) |
-| Compose or inspect data · ChatComposer, Table, Chart | Draft ownership, stable row identity and shared plot scales affect real work. | Keep Chat Composer, Data Grid and existing charts. A future comparison needs draft recovery, keyboard navigation after virtualization and exact values for each series. This review makes no parity claim on those tasks. |
-| Build filters · [PowerSearch][ax-search], Tokenizer | A structured editor separates field, operator and value. Selecting one value can leave the remaining choices available. | Try composing Filter Builder and Filter Chips first. A useful test would edit a middle predicate at 224 px, remove a token, cancel and recover the exact draft and focus. |
-| Discuss a design · [CommentPin][ax-pin] | Clustered anchors retain participant identity and thread counts. | First reuse the Switchline case to test zoom, overlapping anchors and a keyboard path to each thread. A public primitive needs a second host with the same requirements. |
+| Compose or inspect data · ChatComposer, Table, Chart | The host owns the draft, stable row IDs and data scales. | See the editor and grid tasks below. Comparing series at a missing value remains open. |
+| Build filters · [PowerSearch][ax-search], Tokenizer | A structured editor separates field, operator and value. | A row-oriented filter builder cannot demonstrate editing one condition in an inline query. Reuse the existing `FilterRule` data type. |
+| Discuss a design · [CommentPin][ax-pin] | Closely spaced annotations keep participant identities and counts. | Reuse the thread model. Add a coordinate system, spatial groups and keyboard access to each member. |
 
-The last three rows are evaluation targets. They add no public APIs. The
-[per-component checklist](design-review.md) and [motion rules](../MOTIONS.md)
-own ongoing acceptance. Compare the same interaction on either side of the
-change, including a neighbor, instead of scoring component counts.
+### Second pass · finish and recover a task
+
+Start each comparison with real work already in progress. Change the data
+or layout during that work. Check the saved value, the active object, the
+next available action and the visible position. A catalog screenshot only
+shows that a route rendered. It cannot answer those four questions.
+
+| Public contract | Limo design decision | Reproducible check |
+| --- | --- | --- |
+| [PowerSearch][ax-search] | Keep suggestions inside the search control. Committed predicates continue filtering until a replacement is complete. Use one active option and keep keyboard focus in the combobox. | [Find Sofia, edit a rule and cancel from a different control. Recover from an empty queue.](../e2e/power-search.spec.ts) |
+| [CommentPin][ax-pin] | The host supplies physical fractions of the rendered image. Merge overlapping targets, keep draft keys separate and let the host reject a reply. | [Switch between two nearby authors, type two drafts, resolve one and reopen it. Resize across the grouping threshold.](../e2e/comment-pin.spec.ts) |
+| [ChatComposerInput][ax-input] | Native editing remains the default. With attachments enabled and a positive threshold, paste stores exact text as a separate editable file. An application can handle the paste first. Send uses the existing message and files callback. | [Cancel an edit and send the saved file. Keep remove and send in view with a long name at 224 px.](../e2e/composer-clips.spec.ts) |
+| [ChatMessageList][ax-list], [ChatVirtualizer][ax-window] | Standalone `ChatMessageList` measures rendered messages. `AIChat` opts in via `virtualized` and exposes `messageListRef`. Keep a stable message and offset across history loads. Provide full content for server rendering and when measurement is unavailable. | [Jump back to a brief, prepend a page, receive a reply, then return to the live edge.](../e2e/chat-message-list.spec.ts) [Delete the reading anchor.](../tests/chat-message-list.test.tsx) |
+| [Table][ax-table] and its tree plugin | Keep sort and filter as separate controls. Project matching paths from host rows. Selecting visible rows leaves hidden IDs alone. The first column supports expansion and returning to a parent. | [Sort siblings, filter for a child, clear and resize.](../e2e/grid-hierarchy.spec.ts) [Collapse a focused child from outside the grid.](../tests/grid-hierarchy.test.tsx) |
+| [ListInput][ax-order] | Use one keyed `RepeatingFields` list. Preview a reorder by grip, keys or step buttons. Commit through `onItemsChange`. | [Type a backup address, preview it at the top, cancel, then commit and check the actual input.](../e2e/repeating-order.spec.ts) |
+| [NavigationStack][ax-stack] | A path visits screens lazily. Retain mounted drafts while the screen definition exists. Inactive screens skip native validation and submission. Back and Escape return to the invoking control. | [Save quiet hours, reverse navigation mid-flight and check RTL.](../e2e/navigation-stack.spec.ts) [Validate the outer form.](../tests/navigation-stack.test.tsx) |
+
+The [review rows](design-review.md) and [motion rules](../MOTIONS.md)
+own ongoing acceptance. The [remaining tasks](astryx-coverage.md) include
+multi-day scheduling, link editing, grid windowing and touch navigation.
+These checks exercise Limo independently. Ranking either library requires
+a comparable task run on both products.
 
 ### Review images
 
@@ -185,3 +208,26 @@ and focus recovery.
 [ax-overflow]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/OverflowList/OverflowList.spec.md
 [ax-search]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/PowerSearch/PowerSearch.spec.md
 [ax-pin]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/CommentPin/CommentPin.spec.md
+[ax-input]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/Chat/ChatComposerInput.spec.md
+[ax-list]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/Chat/ChatMessageList.spec.md
+[ax-window]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/Chat/ChatVirtualizer.spec.md
+[ax-table]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/Table/Table.spec.md
+[ax-order]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/ListInput/ListInput.spec.md
+[ax-stack]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/NavigationStack/NavigationStack.spec.md
+
+### Second pass images
+
+The earlier column records the starting examples before the new tasks
+were available. The revised examples show the saved draft, child selection
+and an in-progress reorder. The other four examples first appear in this
+pass. The browser tests above check the transitions between these states.
+
+| Task | Earlier example | Desktop · English | Mobile · Simplified Chinese |
+| --- | --- | --- | --- |
+| Draft with a long paste | [Composer](images/task-review/before-ChatComposer-en-1440.png) | [Attached note](images/task-review/ChatComposer-en-1440.png) | [Same prompt](images/task-review/ChatComposer-zh-CN-390.png) |
+| Select a child and sort | [Grid](images/task-review/before-DataGrid-en-1440.png) | [Siblings in order](images/task-review/tree-en-1440.png) | [Selected task](images/task-review/tree-zh-CN-390.png) |
+| Move a backup contact first | [Contacts](images/task-review/before-RepeatingFields-en-1440.png) | [Preview](images/task-review/order-en-1440.png) | [Move controls](images/task-review/order-zh-CN-390.png) |
+| Add a condition | — | [Operator](images/task-review/search-active-en-1440.png) | [Work queue](images/task-review/search-active-zh-CN-390.png) |
+| Reply to a clustered pin | — | [Photo](images/task-review/CommentPin-en-1440.png) | [Reply](images/task-review/CommentPin-zh-CN-390.png) |
+| Receive a reply while reading | — | [Original brief](images/task-review/ChatMessageList-en-1440.png) | [Unread action](images/task-review/ChatMessageList-zh-CN-390.png) |
+| Return from quiet hours | — | [Parent draft](images/task-review/NavigationStack-en-1440.png) | [Saved range](images/task-review/NavigationStack-zh-CN-390.png) |

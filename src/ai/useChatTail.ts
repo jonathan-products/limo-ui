@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useLimoLocale } from "../locale.js"
 import type { ChatMessage } from "./chat.js"
 
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
@@ -38,6 +39,8 @@ function readOutput(content: HTMLDivElement | null) {
 }
 
 export function useChatTail(messages: readonly ChatMessage[], loading: boolean, visible: boolean) {
+  const { locale } = useLimoLocale()
+  const lastLocale = useRef(locale)
   const log = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const control = useRef<HTMLButtonElement>(null)
@@ -118,6 +121,16 @@ export function useChatTail(messages: readonly ChatMessage[], loading: boolean, 
 
   useClientLayoutEffect(() => {
     const { newUser, newOutput } = getTailUpdates(lastMessages.current, messages)
+    if (lastLocale.current !== locale) {
+      // A localized message body can change text and height without a new reply.
+      // A new id or additional tokens appended to the same output still count.
+      const priorText = lastOutput.current?.text
+      const next = readOutput(content.current)
+      if (!priorText || !next?.text?.startsWith(priorText) || next.text === priorText) {
+        lastOutput.current = next
+      }
+      lastLocale.current = locale
+    }
     lastMessages.current = messages
     if (!visible) {
       lastOutput.current = undefined
@@ -135,7 +148,7 @@ export function useChatTail(messages: readonly ChatMessage[], loading: boolean, 
       pin()
     }
     synchronize(newOutput)
-  }, [messages, loading, visible, changeMode, pin, synchronize, cancelRejoin])
+  }, [messages, loading, visible, changeMode, pin, synchronize, cancelRejoin, locale])
 
   const onScroll = useCallback(() => {
     const viewport = log.current
@@ -188,5 +201,5 @@ export function useChatTail(messages: readonly ChatMessage[], loading: boolean, 
     pin(reduce ? "instant" : "smooth")
   }
 
-  return { log, content, setControl, state, onScroll, jump, noteScrollIntent }
+  return { log, content, setControl, state, onScroll, jump, noteScrollIntent, pin, mode }
 }

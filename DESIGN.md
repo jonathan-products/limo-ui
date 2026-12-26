@@ -116,6 +116,26 @@ Match that completeness when a new surface can wait, fail or be cancelled.
 - Visitor-facing site copy follows [docs/i18n.md](docs/i18n.md) in English
   and Simplified Chinese.
 
+## Continuity across changes
+
+- Give a message, task, draft, thread or form record a stable ID. A displayed
+  index describes its position. Reordering or filtering must preserve the
+  original editor, caret and unsent value. Prove this by typing before the move.
+- Keep committed data separate from an edit. Escape restores the last saved
+  value from every control in the editor. A controlled host can decline a
+  change. Preserve its checked, mixed and selected states until it accepts.
+- Every temporarily hidden surface needs a submission rule. An inactive
+  navigation screen keeps its local draft while excluding its controls from
+  focus, validation and form data. A hidden selected row remains selected.
+  Label bulk actions with their scope and offer an explicit way to clear it.
+- For a content anchor, store physical coordinates relative to the displayed
+  artwork. RTL mirrors the controls. The subject of a comment stays put.
+  If targets overlap, group their hit areas and keep each thread reachable.
+- At 224 px test a long unbroken filename and translated action labels with
+  coarse input. Keep the removal and primary actions reachable, truncate only
+  the preview, and let the user inspect the complete text. A horizontal grid
+  scrolls inside its own boundary.
+
 ## Review
 
 Before handoff, open the Playground, exercise the changed states in a real

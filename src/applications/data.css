@@ -188,3 +188,174 @@
     transition: background-color var(--limo-fast) var(--limo-ease);
   }
 }
+
+.limo-grid-heading,
+.limo-grid-filter-actions,
+.limo-grid-branch {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-1);
+}
+.limo-grid-heading,
+.limo-grid-filter-actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.limo-grid-heading .limo-button {
+  white-space: nowrap;
+}
+.limo-grid-branch > div {
+  min-inline-size: 5ch;
+}
+.limo-grid-filter,
+.limo-grid-branch > :is(button, span) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--limo-muted);
+  border: none;
+  border-radius: var(--limo-radius-sm);
+  inline-size: var(--limo-control-sm);
+  block-size: var(--limo-control-sm);
+  padding: 0;
+}
+.limo-grid-filter,
+.limo-grid-branch > button {
+  cursor: pointer;
+  transition:
+    background-color var(--limo-fast) var(--limo-ease),
+    color var(--limo-fast) var(--limo-ease);
+}
+.limo-grid-query:focus-visible,
+.limo-grid-filter:focus-visible,
+.limo-grid-branch > button:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+.limo-grid-filter[aria-pressed="true"] {
+  color: var(--limo-on-primary);
+  background: var(--limo-primary);
+  outline: 1px solid currentColor;
+  outline-offset: -4px;
+}
+.limo-grid-branch > button svg {
+  transition: transform var(--limo-duration) var(--limo-ease);
+}
+.limo-grid-branch > button:dir(rtl) svg {
+  transform: rotate(180deg);
+}
+.limo-grid-branch > button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .limo-grid-filter[aria-pressed="false"]:hover,
+  .limo-grid-branch > button:hover {
+    color: var(--limo-fg);
+    background: var(--limo-hover);
+  }
+}
+@media (pointer: coarse) {
+  .limo-grid-filter,
+  .limo-grid-branch > :is(button, span) {
+    inline-size: var(--limo-touch-target);
+    block-size: var(--limo-touch-target);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-grid-branch > button svg,
+  .limo-grid-filter,
+  .limo-grid-branch > button {
+    transition: none;
+  }
+}
+.limo-data-grid .limo-grid-check {
+  inline-size: 1%;
+  padding: 0;
+  vertical-align: middle;
+}
+.limo-grid-check label {
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--limo-touch-target);
+  min-block-size: var(--limo-touch-target);
+  cursor: pointer;
+}
+.limo-grid-check input {
+  inline-size: 16px;
+  block-size: 16px;
+  cursor: inherit;
+}
+.limo-data-grid {
+  background: var(--limo-surface);
+}
+.limo-data-grid .limo-grid-heading {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+}
+.limo-grid-query {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-2);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-bg);
+  color: var(--limo-fg);
+  max-inline-size: 9rem;
+  min-block-size: var(--limo-control-sm);
+  font: inherit;
+  cursor: pointer;
+  grid-column: 1/-1;
+  justify-self: start;
+}
+.limo-grid-query span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.limo-grid-query svg {
+  flex: none;
+}
+.limo-grid-flat,
+.limo-grid-flat > div {
+  display: contents;
+}
+.limo-data-grid :is(th, td):not(.limo-grid-check) {
+  padding-inline: var(--limo-space-2);
+}
+.limo-data-grid th:has(.limo-grid-heading) {
+  vertical-align: top;
+}
+@media (pointer: coarse) {
+  .limo-grid-query {
+    min-block-size: var(--limo-touch-target);
+  }
+  .limo-grid-heading .limo-button {
+    padding-inline: var(--limo-space-1);
+  }
+}
+
+.limo-data-scroll:has(.limo-grid-heading) {
+  container: data-grid / inline-size;
+}
+@container data-grid (width < 400px) {
+  .limo-data-grid :is(th, td):not(.limo-grid-check) {
+    padding-inline: var(--limo-space-1);
+  }
+  .limo-data-grid .limo-grid-heading .limo-button {
+    white-space: normal;
+    max-inline-size: 6.4em;
+    min-block-size: var(--limo-touch-target);
+    height: auto;
+    line-height: 1.2;
+    text-align: start;
+  }
+  .limo-grid-heading .limo-button svg {
+    flex: none;
+  }
+  .limo-grid-branch,
+  .limo-data-grid .limo-grid-heading {
+    gap: 0;
+  }
+}

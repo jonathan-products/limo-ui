@@ -110,3 +110,104 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+.limo-fieldset[data-reorderable] {
+  background: var(--limo-surface);
+  border-radius: var(--limo-radius-lg);
+}
+
+.limo-repeating-fields[data-grips] > li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--limo-space-1);
+  padding-block: var(--limo-space-2);
+  border-radius: var(--limo-radius-md);
+  transition: background-color var(--limo-fast) var(--limo-ease);
+}
+
+.limo-repeating-fields[data-grips] > li > div {
+  min-inline-size: 0;
+}
+
+.limo-repeating-fields[data-grips] > li > .limo-button {
+  color: var(--limo-muted);
+  align-self: end;
+}
+
+.limo-repeating-fields[data-grips] > li[data-moving] {
+  background: var(--limo-selected);
+  outline: 1px solid var(--limo-ring);
+  outline-offset: -1px;
+  z-index: 1;
+}
+
+.limo-repeating-fields .limo-repeat-grip:not(:disabled) {
+  cursor: grab;
+  touch-action: pinch-zoom;
+}
+
+.limo-repeating-fields[data-grips] > li > .limo-repeat-grip[aria-pressed="true"] {
+  outline-offset: -2px;
+  color: var(--limo-accent);
+  cursor: grabbing;
+}
+
+.limo-repeat-steps {
+  display: flex;
+  gap: var(--limo-space-1);
+  margin-inline-start: auto;
+}
+
+.limo-repeat-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--limo-space-1);
+  text-align: start;
+}
+
+.limo-repeat-tools > span {
+  color: var(--limo-muted);
+  margin-inline-end: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+  .limo-repeat-steps > .limo-button,
+  .limo-repeating-fields[data-grips] > li > .limo-button {
+    min-inline-size: 40px;
+    min-block-size: 40px;
+  }
+}
+
+/* For a single labelled field, the tools can share its label line on small hosts. */
+.limo-repeating-fields[data-grips] {
+  container: limo-repeat / inline-size;
+}
+
+@container limo-repeat (max-width: 17rem) {
+  .limo-repeating-fields[data-grips] > li:has(> div > .limo-field:only-child) {
+    display: block;
+    position: relative;
+
+    & > .limo-button {
+      position: absolute;
+      inset-block-start: var(--limo-space-2);
+      inline-size: var(--limo-touch-target);
+      block-size: var(--limo-touch-target);
+    }
+    & > .limo-repeat-grip {
+      inset-inline-start: 0;
+    }
+    & > [data-limo-remove] {
+      inset-inline-end: 0;
+    }
+    & > div > .limo-field .limo-field-label {
+      display: flex;
+      align-items: center;
+      min-block-size: var(--limo-touch-target);
+      margin-inline: var(--limo-touch-target);
+      overflow-wrap: anywhere;
+    }
+  }
+}

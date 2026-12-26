@@ -158,3 +158,51 @@ The production Pages run at main `b50d002e` succeeded on attempt 2 after one
 bounded rerun of failed jobs; retain attempt 1's failures in the record. This
 production result is distinct from candidate CI and does not establish either
 failure's unique cause; if the retry fails, return to diagnosis and repair.
+
+## Remove the item that owns focus
+
+In the [windowed transcript](../src/ai/ChatMessageList.tsx), jump into the
+middle of 200 messages and remove the visible anchor. A stale measurement
+once mounted the last page at the old offset, leaving a blank viewport and
+focus on the document. [Delete the anchor](../tests/chat-message-list.test.tsx)
+and check a surviving neighbor, actual visible content and focus. Try the
+same transition with windowing disabled and with a translated reply.
+For trees, [collapse a focused branch externally](../tests/grid-hierarchy.test.tsx).
+Repeat from an unrelated control to catch accidental focus theft.
+
+## Preserve the editor through a mode change
+
+Enter an unsaved value before enabling tree mode or reordering. Changing a
+wrapper once replaced the input and discarded its value. Assert node identity,
+value and focus in [the grid](../tests/grid-hierarchy.test.tsx) and
+[the contact list](../tests/repeating-order.test.tsx). Move a record to
+the boundary with a step button. When that button becomes disabled, Escape
+must still cancel the preview and restore the original handle.
+
+The opposite failure is also possible. A retained, inert settings page
+with a required input blocked submission even after returning to the
+parent. Test both native validity and the exact keys in
+[the outer form](../tests/navigation-stack.test.tsx). Reopen the page to
+verify that the active control participates again.
+
+## Test the longest value beside the smallest action
+
+A long filename pushed the composer beyond a 224 px container and hid
+Remove and Send. The first short sample passed. [Try a long filename
+beside a pasted note](../e2e/composer-clips.spec.ts) and measure the host
+and both action targets. Lower the accepted type set after a paste. Keep
+the rejected file removable and [block sending](../tests/composer-clips.test.tsx)
+until the host or user corrects it. Check a supplementary Unicode character
+at the paste threshold to keep the count and the behavior consistent.
+
+## Test direction in both production outputs
+
+The development preview moved in the correct direction. After CSS
+minification the same Chinese page used language matching for `:dir(rtl)`.
+The settings page travelled right even when its host declared RTL, and
+a checked switch moved its thumb outside the track. Preserve native direction
+matching in [the build](../vite.config.ts). [Measure the travel sign](../e2e/navigation-stack.spec.ts)
+in the built gallery and [reverse a nested direction](../e2e/offline-direction.spec.ts)
+in the offline file. Keep the language constant. Measure the thumb and the
+back arrow, including the return to LTR. Consumers who minify the package
+CSS should keep `:dir()` intact too.

@@ -39,12 +39,26 @@ const consumer = `
   import { readFileSync } from "node:fs"
   import { createElement as h, version } from "react"
   import { renderToString } from "react-dom/server"
-  import { Button, OverflowList, SelectableCardGroup, AIChat, MultiStepForm, TeamAccess, WorkflowSurface, AdaptiveHeight, useRowSelection, LimoLocaleProvider } from "@limo-ui/react"
+  import { PowerSearch, ChatMessageList, CommentPin, NavigationStack, DataGrid, ChatComposer, Button, OverflowList, SelectableCardGroup, AIChat, MultiStepForm, TeamAccess, WorkflowSurface, AdaptiveHeight, useRowSelection, LimoLocaleProvider } from "@limo-ui/react"
 
   const css = readFileSync(new URL(import.meta.resolve("@limo-ui/react/styles.css")), "utf8")
   assert.ok(css.includes(".limo-composer") && css.includes(".limo-select-popup") && !css.includes("@import"))
   assert.ok(css.includes(".limo-workflow-surface"))
   assert.ok(css.includes(".limo-overflow-list") && css.includes(".limo-selectable-card"))
+  for (const selector of [".limo-navigation-stack", ".limo-power-search", ".limo-comment-pin", ".limo-chat-viewport", ".limo-grid-filter", ".limo-draft-file"]) {
+    assert.ok(css.includes(selector), "Missing " + selector)
+  }
+  const review = renderToString(h("div", {},
+    h(PowerSearch, { label: "Look up records", fields: [] }),
+    h(CommentPin, { label: "Review drawing", threads: [], activeId: null, onActiveChange: () => {} }, "Illustration"),
+    h(ChatMessageList, { messages: [{ id: "intro", role: "user", content: "Earlier question" }] }),
+    h(NavigationStack, { label: "Setup", screens: [{ id: "root", title: "Alerts", render: () => "Set reminder" }] }),
+    h(DataGrid, { label: "Open items", rows: [{id: "one"}], columns: [{ id: "task", label: "Task", value: row => row.id, filterable: true }], getChildren: () => [] }),
+    h(ChatComposer, { allowAttachments: true, pasteTextThreshold: 50, onSend: () => {} }),
+  ))
+  for (const text of ["Look up records", "Review drawing", "Earlier question", "Set reminder", "treegrid", "Filter Task", "Attach text"]) {
+    assert.ok(review.includes(text), "Server output missing " + text)
+  }
   const choices = renderToString(h(SelectableCardGroup, {
     label: "Alerts", name: "schedule", value: "daily", onValueChange: () => {},
     options: [{ value: "daily", label: "Daily digest" }],

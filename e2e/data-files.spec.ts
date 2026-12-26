@@ -4,7 +4,7 @@ test("sorts a data grid and keeps cell navigation and selection on the keyboard"
   await page.setViewportSize({ width: 320, height: 800 })
   await page.goto("/#/components/DataGrid")
   const grid = page.getByRole("grid", { name: "Projects" })
-  await grid.getByRole("button", { name: "Open issues" }).press("Enter")
+  await grid.getByRole("button", { name: "Open issues", exact: true }).press("Enter")
   const firstRow = grid.getByRole("row").nth(1)
   await expect(firstRow).toContainText("Foundations")
   const first = firstRow.getByRole("gridcell", { name: "Foundations", exact: true })

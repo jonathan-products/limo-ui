@@ -53,4 +53,7 @@ export * from "./foundations/AlphaSlider.js"
 export * from "./foundations/ContrastPreview.js"
 export * from "./media/VoiceAura.js"
 
+export * from "./applications/PowerSearch.js"
+export * from "./applications/CommentPin.js"
+export * from "./foundations/NavigationStack.js"
 export { LimoLocaleProvider, useLimoLocale, type LimoLocale } from "./locale.js"

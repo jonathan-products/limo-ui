@@ -144,6 +144,25 @@ under `prefers-reduced-motion: reduce`:
 - Repeat the matching [docs/design-review.md](docs/design-review.md) row
   with reduced motion before handoff.
 
+## Preserve the reader and the editor
+
+When older messages arrive, hold the first visible message at the same
+offset. Measure variable heights and compensate immediately, including
+after a resize. If the host removes the anchor, prefer a surviving neighbor.
+Restore focus only if the removed content held it. A locale change or
+window recycling must never announce a reply. At the live edge, continue
+following the newest output.
+
+On drill-down, use the inline axis and the active page's natural height.
+On return, restore the opener before motion finishes. Inactive pages leave
+the hit test, accessibility and form trees immediately. Switching reduced
+motion on during travel must settle the current page without replay.
+
+Move a reorder preview with the original keyed controls. Escape reverses
+from the current position. Dragging follows the pointer directly. Keyboard
+and tap alternatives provide the same final order without dragging. Keep
+the moved handle focused when a step button reaches its limit.
+
 ## Review
 
 Measure the start, an intermediate frame, the end and a mid-flight reverse.

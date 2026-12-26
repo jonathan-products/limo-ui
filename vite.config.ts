@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
+import { Features } from "lightningcss"
 import { fileURLToPath } from "node:url"
 
 const libraryRoot = fileURLToPath(new URL("./src/", import.meta.url)).replaceAll("\\", "/")
@@ -7,6 +8,9 @@ const libraryRoot = fileURLToPath(new URL("./src/", import.meta.url)).replaceAll
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   base: "./",
+  // Preserve native :dir(). A language fallback ignores nested DOM direction
+  // changes in the built site and the single-file playground.
+  css: { lightningcss: { exclude: Features.DirSelector } },
   // Choose polling before the macOS watcher initializes in isolated workspaces.
   server: {
     port: 5188,
