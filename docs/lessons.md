@@ -4,6 +4,17 @@ Read the cases relevant to the change. Each entry needs a trigger, an observable
 failure, a repeatable check and a source. A daily report may propose a change to
 this file. Review the diff before accepting it.
 
+## Measure reordering in the list and on the page
+
+In [the first transfer check](https://github.com/jonathan-products/limo-ui/blob/d23a8ae327f8683296dee45009cf3a98dcc59166/e2e/transfer-priority.spec.ts),
+filtering both columns changed the height of the centered preview. WebKit
+recorded a starting viewport position up to 23 px above the settled one.
+In ten traces the checkbox returned to the same offset in its list.
+Let both columns reach their natural height before measuring the baseline.
+Interrupt the row while it moves and check the [return position](../e2e/transfer-priority.spec.ts)
+against both origins. Opposing offsets on the row and list can cancel out
+on screen while leaving the item in the wrong slot.
+
 ## Switch input methods without repairing focus in the test
 
 On [46778a2](https://github.com/jonathan-products/limo-ui/commit/46778a277a61dff8abdb9144642a2d5e0af5a8af)

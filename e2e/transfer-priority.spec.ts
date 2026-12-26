@@ -20,12 +20,33 @@ test("moves visible recipients across hidden slots and reverses from a moving fr
     right.getByRole("checkbox").evaluateAll((nodes) => nodes.map((n) => (n as HTMLInputElement).value))
   const theo = right.getByRole("checkbox", { name: "Theo · Web" })
   await theo.check()
+  // Filtering resizes both columns and recenters the demo. Establish the viewport
+  // baseline before slowing down only the reorder and interrupting it mid-flight.
+  const panels = list.locator(".limo-transfer-options")
+  await expect(panels).toHaveCount(2)
+  await expect
+    .poll(() =>
+      panels.evaluateAll((nodes) =>
+        nodes.every((node) => {
+          const shell = node.parentElement!
+          return (
+            Math.abs(shell.clientHeight - node.clientHeight) <= 1 &&
+            !shell.getAnimations().some((a) => a instanceof CSSTransition && a.transitionProperty === "height")
+          )
+        }),
+      ),
+    )
+    .toBe(true)
+  const rowOffset = () =>
+    theo.evaluate((input) => input.getBoundingClientRect().top - input.closest("ol")!.getBoundingClientRect().top)
+  const slot = await rowOffset()
   await list.evaluate((el) => el.style.setProperty("--limo-duration", "2s"))
   const initial = (await theo.boundingBox())!.y
   await theo.press("Alt+ArrowUp")
   await expect(theo).toBeFocused()
   expect(await order()).toEqual(["Theo", "Mia", "Ava"])
   await expect.poll(async () => (await theo.boundingBox())!.y).toBeLessThan(initial - 1)
+  expect(await rowOffset()).toBeLessThan(slot - 1)
   expect(
     await right.locator("li").evaluateAll((rows) => rows.some((row) => row.getAnimations().length > 0)),
   ).toBe(true)
@@ -34,6 +55,7 @@ test("moves visible recipients across hidden slots and reverses from a moving fr
   await expect(theo).toBeChecked()
   await page.emulateMedia({ reducedMotion: "reduce" })
   await expect.poll(async () => (await theo.boundingBox())!.y).toBeCloseTo(initial, 0)
+  expect(await rowOffset()).toBeCloseTo(slot, 0)
   await right.getByRole("button", { name: "Move Theo · Web up" }).click()
   await right.getByRole("searchbox").clear()
   expect(await order()).toEqual(["Theo", "Sofia", "Mia", "Ravi", "Ava"])
