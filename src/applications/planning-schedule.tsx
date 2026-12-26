@@ -7,6 +7,7 @@ import { Button } from "../controls/actions.js"
 import { Heading, Link, Text } from "../foundations/layout.js"
 import { Calendar, type CalendarProps } from "../workflows/Calendar.js"
 import { useLimoLocale, type LimoLocale } from "../locale.js"
+import { ScheduleGrid } from "./ScheduleGrid.js"
 
 type ScheduleLabels = {
   noEvents: string
@@ -53,13 +54,24 @@ const zhLabels = {
 export interface CalendarEvent {
   id: string
   title: string
+  /** A civil date for all-day entries, an absolute start instant when endDate is given. */
   date: Date
+  /** Exclusive end instant. A timed event appears on each day it intersects. */
+  endDate?: Date
   href?: string
   details?: ReactNode
 }
 
 export interface EventCalendarProps extends CalendarProps {
   events: readonly CalendarEvent[]
+  /** Provide a view or a timed event to enable the switchable schedule. */
+  view?: "day" | "week" | "month"
+  defaultView?: "day" | "week" | "month"
+  onViewChange?: (view: "day" | "week" | "month") => void
+  /** IANA time zone for timed events. Selected calendar dates remain civil dates. */
+  timeZone?: string
+  timeZoneOptions?: readonly { value: string; label: string }[]
+  onTimeZoneChange?: (zone: string) => void
   emptyLabel?: string
   agendaLabel?: string
 }
@@ -68,7 +80,26 @@ function localDateKey(date: Date) {
   return date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate()
 }
 
-export function EventCalendar({
+export function EventCalendar(props: EventCalendarProps) {
+  // A transient empty response must not unmount the schedule and its focused date.
+  const [activated, setActivated] = useState(false)
+  const schedule =
+    activated ||
+    Boolean(
+      props.view ||
+      props.defaultView ||
+      props.timeZone ||
+      props.timeZoneOptions ||
+      props.events.some((event) => event.endDate),
+    )
+  if (schedule && !activated) setActivated(true)
+  if (schedule) {
+    return <ScheduleGrid {...props} timeZone={displayTimeZone(props.timeZone ?? "UTC")} />
+  }
+  return <MonthCalendar {...props} />
+}
+
+function MonthCalendar({
   events,
   emptyLabel,
   agendaLabel,

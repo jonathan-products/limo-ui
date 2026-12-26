@@ -17,15 +17,15 @@
     "EventCalendar",
     "Event Calendar",
     "Application",
-    "Choose a date and browse that day's events in a readable agenda.",
-    "events, value, defaultValue, onValueChange, agendaLabel"
+    "Compare overlapping events across time zones in day and week views, or browse the monthly agenda.",
+    "events, value, defaultValue, onValueChange, agendaLabel, view, defaultView, onViewChange, timeZone, timeZoneOptions, onTimeZoneChange"
   ],
   [
     "ActivityTimeline",
     "Activity Timeline",
     "Application",
-    "List dated changes with titles and optional details.",
-    "items, label, emptyLabel"
+    "Track a running task, inspect an exact timestamp or finish the run to freeze its elapsed time.",
+    "items, label, emptyLabel, className"
   ],
   [
     "CommentThread",

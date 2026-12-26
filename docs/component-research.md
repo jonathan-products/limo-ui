@@ -180,10 +180,9 @@ shows that a route rendered. It cannot answer those four questions.
 | [NavigationStack][ax-stack] | A path visits screens lazily. Retain mounted drafts while the screen definition exists. Inactive screens skip native validation and submission. Back and Escape return to the invoking control. | [Save quiet hours, reverse navigation mid-flight and check RTL.](../e2e/navigation-stack.spec.ts) [Validate the outer form.](../tests/navigation-stack.test.tsx) |
 
 The [review rows](design-review.md) and [motion rules](../MOTIONS.md)
-own ongoing acceptance. The [remaining tasks](astryx-coverage.md) include
-multi-day scheduling, link editing, grid windowing and touch navigation.
-These checks exercise Limo independently. Ranking either library requires
-a comparable task run on both products.
+own ongoing acceptance. The [third pass](astryx-coverage.md#paired-interaction-review) exercises
+the eight follow-up tasks and the search draft on both sites. It records the
+specific action, observable differences and a matching Limo regression.
 
 ### Review images
 

@@ -66,8 +66,8 @@
     "CombinedChart",
     "Combined Chart",
     "Display",
-    "Overlay a comparison line on a bar series.",
-    "label, data, formatValue, onSelect"
+    "Compare sales and targets. Inspect each month to distinguish missing observations from zero.",
+    "label, data, formatValue, onSelect, labels"
   ],
   [
     "ScatterChart",

@@ -136,6 +136,22 @@ Match that completeness when a new surface can wait, fail or be cancelled.
   the preview, and let the user inspect the complete text. A horizontal grid
   scrolls inside its own boundary.
 
+## Preserve meaning when the presentation changes
+
+- Distinguish closing suggestions, discarding a new draft and cancelling a
+  change to an applied value. Test Escape both in the field and from an
+  adjacent button. Preserve the selection through equivalent host updates.
+  Local editing shortcuts take precedence over site navigation.
+- Keep one slot per category. Render unknown observations as gaps, give
+  zero a numeric label and expose the same units in the readout and table.
+  The visible duration of an event and its minimum hit area are independent.
+- When a collection is filtered or windowed, identify records by stable ID.
+  Verify selection and a visible keyboard position after sorting, panning
+  and resizing. A hidden recipient keeps its place in a filtered reorder.
+- A sheet shares the command IDs, disabled state and commit policy of the
+  popover. Keep the last action in the visual viewport. A missing tour
+  target must leave a usable route forward or out.
+
 ## Review
 
 Before handoff, open the Playground, exercise the changed states in a real

@@ -10,7 +10,7 @@
     "ProductTour",
     "Product Tour",
     "Application",
-    "Guide users through a dismissible sequence with next, previous and completion actions.",
+    "Follow each step as its target moves. Go back, skip a missing target or finish the tour.",
     "steps, trigger, open, current, onStepChange, onComplete"
   ],
   [

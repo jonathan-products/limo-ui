@@ -1,4 +1,5 @@
-import { useLimoLocale, type LimoLocale, TransferList } from "@limo-ui/react"
+import { useState } from "react"
+import { Button, useLimoLocale, type LimoLocale, TransferList } from "@limo-ui/react"
 
 const artifacts = [
   { value: "logs", label: "Build logs" },
@@ -10,6 +11,11 @@ const artifacts = [
 ]
 
 const en = {
+  Recipients: "Recipients",
+  Web: "Web",
+  Data: "Data",
+  Design: "Design",
+  Priority: "Delivery order",
   "Build logs": "Build logs",
   "Preview reports": "Preview reports",
   "Accessibility findings": "Accessibility findings",
@@ -30,6 +36,11 @@ const en = {
 const copy = {
   en,
   "zh-CN": {
+    Recipients: "接收人",
+    Web: "前端",
+    Data: "数据",
+    Design: "设计",
+    Priority: "发送顺序",
     "Build logs": "构建日志",
     "Preview reports": "预览报告",
     "Accessibility findings": "无障碍发现",
@@ -53,22 +64,60 @@ export default function Example() {
   const { locale } = useLimoLocale()
   const messages = copy[locale]
   const t = (key: keyof typeof en) => messages[key]
+  const [ranked, setRanked] = useState(false)
+  const people = [
+    ["Mia", "Web"],
+    ["Sofia", "Data"],
+    ["Theo", "Web"],
+    ["Ravi", "Design"],
+    ["Ava", "Web"],
+    ["Kai", "Web"],
+    ["Nina", "Design"],
+    ["Sam", "Data"],
+    ["Alex", "Web"],
+  ] as const
   return (
-    <TransferList
-      label={t("Review artifacts")}
-      options={artifacts.map((option) => ({ ...option, label: t(option.label as keyof typeof en) }))}
-      messages={{
-        available: t("Available"),
-        included: t("Included"),
-        searchAvailable: t("Search available"),
-        searchIncluded: t("Search included"),
-        include: t("Include selected"),
-        remove: t("Remove selected"),
-        emptyAvailable: t("No available items"),
-        emptyIncluded: t("No included items"),
-        noMatches: t("No matches"),
-      }}
-      defaultValue={["releases"]}
-    />
+    <div style={{ display: "grid", gap: 12, minWidth: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <Button
+          variant={ranked ? "secondary" : "ghost"}
+          size="sm"
+          aria-pressed={ranked}
+          onClick={() => setRanked((on) => !on)}
+        >
+          {t("Recipients")}
+        </Button>
+        <span style={{ fontSize: 13, color: "var(--limo-muted)" }}>
+          {t(ranked ? "Priority" : "Review artifacts")}
+        </span>
+      </div>
+      {ranked ? (
+        <TransferList
+          label={t("Recipients")}
+          key="people"
+          reorderable
+          options={people.map(([name, team]) => ({ value: name, label: name + " · " + t(team) }))}
+          defaultValue={["Mia", "Sofia", "Theo", "Ravi", "Ava"]}
+        />
+      ) : (
+        <TransferList
+          key="artifacts"
+          label={t("Review artifacts")}
+          options={artifacts.map((option) => ({ ...option, label: t(option.label as keyof typeof en) }))}
+          messages={{
+            available: t("Available"),
+            included: t("Included"),
+            searchAvailable: t("Search available"),
+            searchIncluded: t("Search included"),
+            include: t("Include selected"),
+            remove: t("Remove selected"),
+            emptyAvailable: t("No available items"),
+            emptyIncluded: t("No included items"),
+            noMatches: t("No matches"),
+          }}
+          defaultValue={["releases"]}
+        />
+      )}
+    </div>
   )
 }

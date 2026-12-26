@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { Labels } from "react-day-picker"
 import { enUS, zhCN } from "react-day-picker/locale"
 import { EventCalendar, useLimoLocale, type LimoLocale } from "@limo-ui/react"
@@ -7,24 +8,31 @@ const en = {
   agenda: "Agenda",
 
   review: "Review the brief",
-  studio: "09:30 · Studio",
+  studio: "Studio 2",
   demo: "Design demo",
-  room: "13:00 · Review room",
+  room: "Review room",
   handoff: "Project handoff",
-  studio2: "11:30 · Studio",
+  sync: "Team sync",
+  interviews: "User interviews",
+  check: "Release check",
+  la: "Los Angeles",
+  shanghai: "Shanghai",
 }
 const messages = {
   en,
   "zh-CN": {
     empty: "没有事件",
     agenda: "日程",
-
     review: "审阅简报",
-    studio: "09:30 · 工作室",
+    studio: "二号工作室",
     demo: "设计演示",
-    room: "13:00 · 评审室",
+    room: "评审室",
     handoff: "项目交接",
-    studio2: "11:30 · 工作室",
+    sync: "团队例会",
+    interviews: "用户访谈",
+    check: "发布检查",
+    la: "洛杉矶",
+    shanghai: "上海",
   },
 } satisfies Record<LimoLocale, typeof en>
 
@@ -55,14 +63,38 @@ const zhLabels = {
 export default function Example() {
   const { locale } = useLimoLocale()
   const copy = messages[locale]
+  const [zone, setZone] = useState("Asia/Shanghai")
+  const shift = (
+    id: string,
+    title: string,
+    day: number,
+    hour: number,
+    minutes: number,
+    details?: string,
+  ) => {
+    const date = new Date(Date.UTC(2026, 11, day, hour - 8))
+    return { id, title, date, endDate: new Date(+date + minutes * 60_000), details }
+  }
   const events = [
-    { id: "review", title: copy.review, date: new Date(2026, 11, 16), details: copy.studio },
-    { id: "demo", title: copy.demo, date: new Date(2026, 11, 16), details: copy.room },
-    { id: "handoff", title: copy.handoff, date: new Date(2026, 11, 19), details: copy.studio2 },
+    shift("sync", copy.sync, 14, 9, 90),
+    shift("interviews", copy.interviews, 15, 11, 150),
+    shift("review", copy.review, 16, 9, 150, copy.studio),
+    shift("demo", copy.demo, 16, 10, 180, copy.room),
+    shift("handoff", copy.handoff, 16, 11, 120, copy.studio),
+    shift("check", copy.check, 18, 12, 120),
   ]
   return (
     <EventCalendar
-      defaultValue={events[0].date}
+      defaultView="week"
+      weekStartsOn={1}
+      defaultValue={new Date(2026, 11, 16)}
+      timeZone={zone}
+      timeZoneOptions={[
+        { value: "Asia/Shanghai", label: copy.shanghai },
+        { value: "America/Los_Angeles", label: copy.la },
+        { value: "UTC", label: "UTC" },
+      ]}
+      onTimeZoneChange={setZone}
       events={events}
       emptyLabel={copy.empty}
       agendaLabel={copy.agenda}

@@ -39,7 +39,7 @@ const consumer = `
   import { readFileSync } from "node:fs"
   import { createElement as h, version } from "react"
   import { renderToString } from "react-dom/server"
-  import { PowerSearch, ChatMessageList, CommentPin, NavigationStack, DataGrid, ChatComposer, Button, OverflowList, SelectableCardGroup, AIChat, MultiStepForm, TeamAccess, WorkflowSurface, AdaptiveHeight, useRowSelection, LimoLocaleProvider } from "@limo-ui/react"
+  import { EventCalendar, RichTextEditor, TransferList, ActivityTimeline, CombinedChart, PowerSearch, ChatMessageList, CommentPin, NavigationStack, DataGrid, ChatComposer, Button, OverflowList, SelectableCardGroup, AIChat, MultiStepForm, TeamAccess, WorkflowSurface, AdaptiveHeight, useRowSelection, LimoLocaleProvider } from "@limo-ui/react"
 
   const css = readFileSync(new URL(import.meta.resolve("@limo-ui/react/styles.css")), "utf8")
   assert.ok(css.includes(".limo-composer") && css.includes(".limo-select-popup") && !css.includes("@import"))
@@ -48,7 +48,15 @@ const consumer = `
   for (const selector of [".limo-navigation-stack", ".limo-power-search", ".limo-comment-pin", ".limo-chat-viewport", ".limo-grid-filter", ".limo-draft-file"]) {
     assert.ok(css.includes(selector), "Missing " + selector)
   }
+  for (const selector of [".limo-schedule-row", ".limo-link-tools", "[data-windowed]", ".limo-transfer-priority", ".limo-touch-sheet", ".limo-combined-key", ".limo-activity-instant", ".limo-tour-ring"]) {
+    assert.ok(css.includes(selector), "Missing " + selector)
+  }
   const review = renderToString(h("div", {},
+    h(EventCalendar, { events: [], defaultView: "day", timeZone: "UTC", agendaLabel: "Daily agenda" }),
+    h(RichTextEditor, { label: "Release notes" }),
+    h(TransferList, { label: "Recipients", options: [{ value: "qa", label: "Testing" }], defaultValue: ["qa"], reorderable: true }),
+    h(ActivityTimeline, { items: [{ id: "one", title: "Started", timeLabel: "At noon", dateTime: "2026-01-01T12:00:00Z", timeMode: "elapsed" }] }),
+    h(CombinedChart, { label: "Outcomes", data: [{ label: "June", value: null, comparison: 40 }] }),
     h(PowerSearch, { label: "Look up records", fields: [] }),
     h(CommentPin, { label: "Review drawing", threads: [], activeId: null, onActiveChange: () => {} }, "Illustration"),
     h(ChatMessageList, { messages: [{ id: "intro", role: "user", content: "Earlier question" }] }),
@@ -56,7 +64,7 @@ const consumer = `
     h(DataGrid, { label: "Open items", rows: [{id: "one"}], columns: [{ id: "task", label: "Task", value: row => row.id, filterable: true }], getChildren: () => [] }),
     h(ChatComposer, { allowAttachments: true, pasteTextThreshold: 50, onSend: () => {} }),
   ))
-  for (const text of ["Look up records", "Review drawing", "Earlier question", "Set reminder", "treegrid", "Filter Task", "Attach text"]) {
+  for (const text of ["Daily agenda", "Release notes", "Recipients", "Started", "June: No data, 40", "Look up records", "Review drawing", "Earlier question", "Set reminder", "treegrid", "Filter Task", "Attach text"]) {
     assert.ok(review.includes(text), "Server output missing " + text)
   }
   const choices = renderToString(h(SelectableCardGroup, {

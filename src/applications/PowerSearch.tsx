@@ -111,9 +111,12 @@ export const PowerSearch = forwardRef<HTMLInputElement, PowerSearchProps>(functi
       tokens.current?.querySelectorAll<HTMLButtonElement>("[data-edit]")[editing]?.focus()
   }
 
-  function commit(next: FilterRule[]) {
+  function commit(next: FilterRule[], keepDraft = false) {
     if (value === undefined) setLocal(next)
-    close()
+    if (keepDraft) {
+      setExpanded(false)
+      input.current?.focus()
+    } else close()
     onValueChange?.(next)
   }
 
@@ -143,6 +146,16 @@ export const PowerSearch = forwardRef<HTMLInputElement, PowerSearchProps>(functi
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return
     const { key } = event
+    // A new query belongs to the input. Only an applied token has an edit to roll back.
+    if (key === "Escape" && editing === undefined && (draft.query || field)) {
+      if (open || event.target !== input.current) {
+        input.current?.focus()
+        event.preventDefault()
+        event.stopPropagation()
+        setExpanded(false)
+      }
+      return
+    }
     if (key === "Escape" && (open || draft !== initial)) {
       event.preventDefault()
       event.stopPropagation()
@@ -262,7 +275,12 @@ export const PowerSearch = forwardRef<HTMLInputElement, PowerSearchProps>(functi
                     type="button"
                     aria-label={copy.remove + " " + text}
                     disabled={disabled}
-                    onClick={() => commit(rules.filter((_, index) => index !== i))}
+                    onClick={() =>
+                      commit(
+                        rules.filter((_, index) => index !== i),
+                        editing === undefined,
+                      )
+                    }
                   >
                     <X size={14} aria-hidden />
                   </button>

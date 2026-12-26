@@ -1,0 +1,63 @@
+.limo-backdrop.limo-tour-shade:has(.limo-tour-ring:not([hidden])) {
+  background: transparent;
+}
+.limo-tour-ring {
+  position: fixed;
+  box-sizing: border-box;
+  border-radius: var(--limo-radius-lg);
+  outline: 2px solid var(--limo-ring);
+  box-shadow: 0 0 0 100vmax var(--limo-scrim, rgb(0 0 0 / 38%));
+  pointer-events: none;
+}
+.limo-overlay.limo-tour-card {
+  position: fixed;
+  z-index: var(--limo-z-overlay, 1000);
+  width: min(23rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: var(--limo-space-4);
+  overflow: auto;
+}
+.limo-tour-card:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+.limo-tour-card .limo-surface-size {
+  gap: var(--limo-space-3);
+}
+.limo-tour-card .limo-guidance-actions {
+  justify-content: flex-end;
+}
+.limo-tour-card .limo-guidance-note {
+  margin-inline-end: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+}
+.limo-tour-card .limo-tour-content {
+  margin: 0;
+}
+.limo-tour-missing {
+  margin: 0;
+  padding: var(--limo-space-2) var(--limo-space-3);
+  background: var(--limo-subtle);
+  border-radius: var(--limo-radius-md);
+}
+@media (pointer: coarse) {
+  .limo-tour-card button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-tour-card {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .limo-tour-ring[data-moving] {
+    transition:
+      left var(--limo-duration) var(--limo-ease),
+      top var(--limo-duration) var(--limo-ease),
+      width var(--limo-duration) var(--limo-ease),
+      height var(--limo-duration) var(--limo-ease);
+  }
+}

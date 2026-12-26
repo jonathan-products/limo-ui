@@ -321,3 +321,45 @@
     stroke: CanvasText;
   }
 }
+
+.limo-edit-surface a {
+  color: var(--limo-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  cursor: pointer;
+}
+.limo-link-tools,
+.limo-link-tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--limo-space-2);
+}
+.limo-link-tools > div {
+  margin-inline-start: auto;
+}
+.limo-link-tools > input {
+  min-inline-size: 0;
+  flex: 1 1 12rem;
+}
+.limo-link-tools > [role="alert"] {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  color: var(--limo-danger);
+}
+.limo-editor-actions:has([aria-keyshortcuts]),
+.limo-link-tools {
+  gap: var(--limo-space-1);
+}
+.limo-editor-actions:has([aria-keyshortcuts]) button,
+.limo-link-tools button {
+  padding-inline: 0;
+  inline-size: 2rem;
+}
+@media (pointer: coarse) {
+  .limo-editor-actions:has([aria-keyshortcuts]) button,
+  .limo-link-tools button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

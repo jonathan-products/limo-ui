@@ -5,6 +5,19 @@ import { words } from "./words"
 const button = (name: string | RegExp) => screen.getByRole("button", { name })
 const click = (name: string | RegExp) => fireEvent.click(button(name))
 const tab = (name: string) => fireEvent.click(screen.getByRole("tab", { name }))
+it("does not reclaim focus from the next command after an issue status change", async () => {
+  render(<SentryCase />)
+  click("Ignore")
+  expect(button("Reopen")).toHaveFocus()
+  click("Reopen")
+  expect(button("Resolve")).toHaveFocus()
+  click("Resolve")
+  const simulate = button("Simulate error")
+  simulate.focus()
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+  expect(simulate).toHaveFocus()
+})
+
 it("ships equivalent nonempty dictionaries", () => {
   expect(Object.keys(words.en)).toEqual(Object.keys(words["zh-CN"]))
   for (const dict of Object.values(words)) expect(Object.values(dict).every(Boolean)).toBe(true)

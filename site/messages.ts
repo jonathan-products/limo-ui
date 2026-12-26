@@ -179,7 +179,8 @@ const zh = {
     "用照片表示人物，图片不可用时显示备用内容。",
   "Select independent items, including an indeterminate group state.": "独立选择项目，支持分组半选状态。",
   "Adjust a numeric value by dragging or using the keyboard.": "通过拖动或键盘调节数值。",
-  "Choose actions with icons, shortcuts and disabled states.": "选择带图标、快捷键和禁用状态的操作。",
+  "Choose an action from an anchored menu or tap an option in a bottom sheet.":
+    "用锚点菜单选择操作，触屏上可点按底部面板中的选项。",
   "Organize long content in expandable sections.": "将长内容组织为可展开的区块。",
   "Connect a label, hint and validation message to an input.": "将标签、提示与校验信息关联到输入框。",
   "Collect a line of text with native form semantics.": "通过原生表单语义收集单行文本。",
@@ -194,8 +195,8 @@ const zh = {
     "通过可缩放的装饰插画提示助手正在活动。",
   "Change a pressed state while preserving an accessible button label.":
     "切换按下状态，同时保留可访问的按钮标签。",
-  "Search work by name or build editable conditions for owners, status and titles.":
-    "按名称搜索任务，或用负责人、状态和标题组合可编辑的条件。",
+  "Build a filter by owner, status or title. Press Escape to keep a new search or cancel an edit.":
+    "按负责人、状态或标题筛选。按 Esc 可保留新草稿，编辑已有条件时则取消修改。",
   "Review anchored comments on an image, open overlapping threads, reply and resolve in place.":
     "查看图片上的锚点批注，逐条打开重叠讨论、回复并解决。",
   "Read a long conversation, load older messages and jump to a reply without losing your place.":
@@ -230,8 +231,8 @@ const zh = {
     "滚动、滑动或使用方向键选择居中的选项，自动跳过禁用选项。",
   "Trace proportional flows through a layered graph. Inspect nodes, connected paths and exact values.":
     "通过分层图追踪流量比例，查看节点、关联路径和精确数值。",
-  "Choose an inclusive date range, review the start and end dates, and apply the selection.":
-    "选择包含首尾的日期范围，查看开始和结束日期并应用选择。",
+  "Preview a date range, check unavailable days and apply or cancel in a popup or touch sheet.":
+    "预览日期范围并检查不可选日期，在浮层或触屏底部面板中应用或取消。",
   "Browse and select a nested outline with expandable branches.": "浏览并选择带可展开分支的嵌套目录。",
   "Search pending or reviewed requests, inspect their scope, and submit a decision through your app.":
     "搜索待处理或已审查的请求，查看范围并通过应用提交决策。",
@@ -256,8 +257,8 @@ const zh = {
     "在光标处推荐用户昵称，插入提及而不改变相邻文本。",
   "Track setup steps with completion totals and host-controlled task state.":
     "追踪设置步骤、完成总数及由宿主控制的任务状态。",
-  "Guide users through a dismissible sequence with next, previous and completion actions.":
-    "通过可关闭的引导流程，引导用户执行下一步、上一步及完成操作。",
+  "Follow each step as its target moves. Go back, skip a missing target or finish the tour.":
+    "让引导跟随目标位置移动。可返回上一步、跳过缺失的目标或完成引导。",
   "Confirm navigation away from an edited view and optionally warn on browser unload.":
     "离开已编辑的页面前要求确认，并可选在关闭浏览器页面时发出提醒。",
   "Show a connectivity notice and offer a retry action when the application is offline.":
@@ -279,7 +280,8 @@ const zh = {
   "Compare values as concentric arcs.": "使用同心圆弧比较数值。",
   "Inspect volumes across sequential stages.": "查看连续阶段的数量变化。",
   "See how successive changes add to a running total.": "查看连续变化如何叠加成累计值。",
-  "Overlay a comparison line on a bar series.": "在柱状数据系列上叠加对比折线。",
+  "Compare sales and targets. Inspect each month to distinguish missing observations from zero.":
+    "对比销售额与目标，逐月查看缺失数据与零值的区别。",
   "Plot paired measurements without implying connections between points.":
     "绘制成对测量值，不暗示点与点之间的连接。",
   "Show numeric intensity with each value readable in its cell.":
@@ -374,8 +376,8 @@ const zh = {
     "在稳定的画框中显示加载后的图片，并支持减弱动效。",
   "Turn a generation placeholder into an image with a pixel mosaic.":
     "使用像素马赛克效果将生成占位符转换成图像。",
-  "Edit text directly and format selected ranges as structured bold, italic, or underlined runs.":
-    "直接编辑文本，并将选区格式化为结构化的粗体、斜体或下划线文本。",
+  "Select text to style it or add a link. Open a link to change its address or remove it without losing emphasis.":
+    "选中文字以设置格式或添加链接。点按链接可修改地址或移除链接，原有强调格式会保留。",
   "Edit monospaced code with line numbers and controls to indent or unindent a selection.":
     "编辑带行号的等宽代码，并对选区进行缩进或取消缩进。",
   "Arrange nodes by dragging or with arrow keys and connect selected nodes.":
@@ -453,8 +455,8 @@ const zh = {
     "在一个原生控件中编辑本地日期与时间，提交可选范围约束的本地时间值。",
   "Adjust hue along a spectrum in whole degrees and combine it with a color area.":
     "按整数度数在色谱上调节色相，并与颜色区域控件组合使用。",
-  "Filter available and included options independently, check matching rows, then move them between groups.":
-    "独立筛选可用及已包含选项，勾选匹配行后在两组间移动。",
+  "Filter both lists, move checked items or change recipient order while keeping hidden entries in place.":
+    "分别筛选两栏，转移勾选项，或调整收件人顺序并保留隐藏项的位置。",
   "Enter elapsed time as whole minutes, with a live hours-and-minutes equivalent and native form validation.":
     "以整数分钟输入时长，实时显示等值的小时与分钟，并支持原生表单校验。",
   "Adjust an exact opacity percentage on a color ramp and preview the overlay.":
@@ -465,9 +467,10 @@ const zh = {
     "通过拖动或每张卡片的目标控件在不同列间移动卡片。",
   "Reorder items with drag and drop or with keyboard-accessible move buttons.":
     "通过拖放或支持键盘访问的移动按钮重新排序项目。",
-  "Choose a date and browse that day's events in a readable agenda.":
-    "选择日期，并在清晰的日程列表中浏览当日事件。",
-  "List dated changes with titles and optional details.": "按日期列出变化、标题及可选详情。",
+  "Compare overlapping events across time zones in day and week views, or browse the monthly agenda.":
+    "切换时区，在日视图和周视图对照重叠事件，或按月浏览日程。",
+  "Track a running task, inspect an exact timestamp or finish the run to freeze its elapsed time.":
+    "跟踪运行中的任务、查看精确时间戳，或结束运行并保留最终用时。",
   "Display a discussion and compose comments or replies using host-provided storage.":
     "展示讨论，使用宿主提供的存储功能撰写评论或回复。",
   "Assign a person or leave an item unassigned.": "分配负责人，或将项目保留为未分配状态。",
@@ -505,8 +508,8 @@ const zh = {
   "Show validation messages together and let people jump directly to the field that needs attention.":
     "汇总校验信息，并支持直接跳到需要处理的字段。",
   "Browse structured rows with named headers.": "通过命名表头浏览结构化数据行。",
-  "Sort and filter each column independently. Show tasks to explore nested rows without losing selections.":
-    "按列独立排序、筛选。打开「显示任务」即可浏览子行，收起时保留所选项。",
+  "Sort and filter columns, expand tasks or try 5,000 rows with a frozen identifier and keyboard paging.":
+    "按列排序、筛选或展开任务。切换到 5,000 行数据，试用固定标识列和键盘翻页。",
   "Browse a long collection with fixed-height rows mounted around the viewport.":
     "浏览长列表，仅在视口周围挂载固定高度的行。",
   "Present labeled attributes with native description-list semantics.":

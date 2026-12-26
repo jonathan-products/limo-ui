@@ -12,6 +12,30 @@ async function open(page: Page, locale = "en") {
   await expect(page.locator(".fl-case")).toBeVisible()
 }
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true })
+
+test("the next Enter still simulates an error when focus moves in the resolve frame", async ({ page }) => {
+  await open(page)
+  const simulate = button(page, "Simulate error")
+  // Reproduce fast keyboard navigation before the next paint, independent of host latency.
+  const focusAfterPaint = await simulate.evaluate(
+    async (next, resolve) => {
+      (resolve as HTMLButtonElement).click()
+      await Promise.resolve()
+      next.focus()
+      if (document.activeElement !== next) throw new Error("Could not focus Simulate error")
+      await new Promise<void>((done) => requestAnimationFrame(() => done()))
+      return document.activeElement?.textContent
+    },
+    await button(page, "Resolve").elementHandle(),
+  )
+  await expect(page.locator(".fl-head .fl-status")).toHaveText("Resolved")
+  expect(focusAfterPaint).toBe("Simulate error")
+  await expect(simulate).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(page.locator(".fl-head .fl-status")).toHaveText("Regressed")
+  await expect(simulate).toBeFocused()
+})
+
 async function fits(page: Page) {
   await expect
     .poll(() =>

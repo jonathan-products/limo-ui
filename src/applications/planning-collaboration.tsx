@@ -9,6 +9,7 @@ import { Select } from "../controls/choices.js"
 import { Textarea } from "../controls/fields.js"
 import { Avatar, Badge } from "../controls/status.js"
 import { Link, Text } from "../foundations/layout.js"
+import { ActivityTime, useActivityClock } from "./ActivityTime.js"
 
 type CollaborationLabels = {
   activity: string
@@ -61,6 +62,10 @@ export interface ActivityItem {
   details?: ReactNode
   dateTime: string
   timeLabel: string
+  /** Opt in using an ISO instant with an explicit UTC offset. timeLabel remains the static fallback. */
+  timeMode?: "relative" | "elapsed"
+  /** Freeze the clock at this ISO instant instead of continuing to advance. */
+  completedAt?: string
 }
 
 export interface ActivityTimelineProps {
@@ -72,6 +77,7 @@ export interface ActivityTimelineProps {
 
 export function ActivityTimeline({ items, label, emptyLabel, className }: ActivityTimelineProps) {
   const { locale } = useLimoLocale()
+  const now = useActivityClock(items)
   const copy = collaborationLabels[locale]
   if (!items.length)
     return (
@@ -82,12 +88,12 @@ export function ActivityTimeline({ items, label, emptyLabel, className }: Activi
   return (
     <ol aria-label={label ?? copy.activity} className={clsx("limo-activity-timeline", className)}>
       {items.map((item) => (
-        <li key={item.id}>
+        <li key={item.id} data-time-mode={item.timeMode}>
           <Text weight="semibold" size="sm">
             {item.title}
           </Text>
           <Text as="span" tone="muted" size="xs">
-            <time dateTime={item.dateTime}>{item.timeLabel}</time>
+            <ActivityTime item={item} now={now} />
           </Text>
           {item.details != null && (
             <Text tone="muted" size="sm">

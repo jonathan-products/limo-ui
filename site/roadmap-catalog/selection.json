@@ -122,8 +122,8 @@
     "TransferList",
     "Transfer List",
     "Inputs",
-    "Filter available and included options independently, check matching rows, then move them between groups.",
-    "label, options, value, defaultValue, onValueChange, messages, disabled, className"
+    "Filter both lists, move checked items or change recipient order while keeping hidden entries in place.",
+    "label, options, value, defaultValue, onValueChange, messages, disabled, className, reorderable"
   ],
   [
     "DurationField",

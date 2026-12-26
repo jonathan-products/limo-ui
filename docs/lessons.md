@@ -4,6 +4,53 @@ Read the cases relevant to the change. Each entry needs a trigger, an observable
 failure, a repeatable check and a source. A daily report may propose a change to
 this file. Review the diff before accepting it.
 
+## Measure reordering in the list and on the page
+
+In [the first transfer check](https://github.com/jonathan-products/limo-ui/blob/d23a8ae327f8683296dee45009cf3a98dcc59166/e2e/transfer-priority.spec.ts),
+filtering both columns changed the height of the centered preview. WebKit
+recorded a starting viewport position up to 23 px above the settled one.
+In ten traces the checkbox returned to the same offset in its list.
+Let both columns reach their natural height before measuring the baseline.
+Interrupt the row while it moves and check the [return position](../e2e/transfer-priority.spec.ts)
+against both origins. Opposing offsets on the row and list can cancel out
+on screen while leaving the item in the wrong slot.
+
+## Switch input methods without repairing focus in the test
+
+On [46778a2](https://github.com/jonathan-products/limo-ui/commit/46778a277a61dff8abdb9144642a2d5e0af5a8af)
+macOS WebKit could read April after tapping its SVG child, then read April
+again on Shift+Tab. A tap could also check a virtual row while leaving
+focus on the table. Test the [chart](../e2e/draft-link-gap.spec.ts) by
+asserting focus immediately after the tap and sending Shift+Tab through
+the page keyboard. A locator press can silently focus its target first.
+For the [grid](../e2e/grid-window.spec.ts), pan the checked row across
+the viewport and verify the visible successor and retained selection.
+When navigating to a button, use the platform's keyboard convention and
+assert its name and focus before proceeding.
+
+## A focus handoff ends with its state change
+
+In [the Sentry journey](https://github.com/jonathan-products/limo-ui/actions/runs/51977659930/job/160706696950),
+resolving BOX-162 and immediately simulating another error left the issue
+open. The previous action scheduled focus on Reopen in the next animation
+frame, after Simulate error already had it. Enter reopened the issue.
+Commit the status button and its focus together. In the [case regression](../site/cases/sentry/sentry.spec.ts),
+move focus to the next command before paint and check it again after the
+frame. Send Enter via the keyboard and check the resulting status.
+The [Home journey](../e2e/case-team-journeys.spec.ts) also checks the
+translated actions, activity history and return focus.
+
+## Check which state owns Escape
+
+In the [earlier search](https://github.com/jonathan-products/limo-ui/blob/ba4d9bba7e356ed5e917783985c957a145ea52c9/src/applications/PowerSearch.tsx)
+dismissing suggestions called the same reset as cancelling a token edit.
+Typing `stat` and pressing Escape lost the query. An input-only fix still
+lost it after Tab to Cancel. Repeat both paths, reopen the list and explicitly
+discard. Check the caret, applied results and focus after each step.
+The [browser regression](../e2e/draft-link-gap.spec.ts) also exercises the
+editor shortcut against the real site search listener. A component-only
+test missed the global search taking focus from the URL field.
+
 ## Count the examples users can actually open
 
 On 2026-12-18 [#22](https://github.com/jonathan-products/limo-ui/pull/22)

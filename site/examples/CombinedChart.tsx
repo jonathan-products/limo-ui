@@ -1,11 +1,24 @@
-import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
-import { CombinedChart } from "@limo-ui/react"
+import { CombinedChart, useLimoLocale, type LimoLocale } from "@limo-ui/react"
 
-const en = { label: "Sales and targets", months: ["January", "February", "March"] }
+const en = {
+  label: "Sales and targets",
+  months: ["January", "February", "March", "April", "May", "June"],
+  value: "Sales",
+  comparison: "Target",
+  missing: "No data",
+}
 const messages = {
   en,
-  "zh-CN": { label: "销售额与目标", months: ["一月", "二月", "三月"] },
+  "zh-CN": {
+    label: "销售额与目标",
+    months: ["一月", "二月", "三月", "四月", "五月", "六月"],
+    value: "销售额",
+    comparison: "目标",
+    missing: "缺失",
+  },
 } satisfies Record<LimoLocale, typeof en>
+const sales = [22, 30, 46, null, 41, 52]
+const targets = [28, 30, null, 36, 46, 48]
 
 export default function Example() {
   const { locale } = useLimoLocale()
@@ -13,11 +26,15 @@ export default function Example() {
   return (
     <CombinedChart
       label={copy.label}
-      data={[
-        { id: "months0", label: copy.months[0], value: 22, comparison: 28 },
-        { id: "months1", label: copy.months[1], value: 30, comparison: 30 },
-        { id: "months2", label: copy.months[2], value: 46, comparison: 32 },
-      ]}
+      labels={copy}
+      formatValue={(value) => "$" + value + ",000"}
+      data={copy.months.map((label, i) => ({
+        id: "months" + i,
+        label,
+        tick: label.slice(0, 3),
+        value: sales[i],
+        comparison: targets[i],
+      }))}
     />
   )
 }

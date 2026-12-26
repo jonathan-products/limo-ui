@@ -5,6 +5,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useMemo,
   useState,
   type ReactNode,
   type RefObject,
@@ -90,23 +91,28 @@ export function useGridRows<Row extends TableRow>(
   const [local, setLocal] = useState<Filters>(options.defaultFilters ?? {})
   const [open, setOpen] = useState(options.defaultExpandedIds ?? [])
   const filters = options.filters ?? local
-  const expanded = new Set(options.expandedIds ?? open)
-  const terms = columns.flatMap(({ filterable, id, value }) => {
-    const term =
-      filterable &&
-      Object.prototype.hasOwnProperty.call(filters, id) &&
-      filters[id]?.trim().toLocaleLowerCase()
-    return term
-      ? [
-          (row: Row) =>
-            String(value(row) ?? "")
-              .toLocaleLowerCase()
-              .includes(term),
-        ]
-      : []
-  })
-  const matches = terms.length ? (row: Row) => terms.every((test) => test(row)) : undefined
-  const visible = project(rows, options, expanded, order, matches)
+  const expanded = useMemo(() => new Set(options.expandedIds ?? open), [options.expandedIds, open])
+  const { visible, filtering } = useMemo(() => {
+    const terms = columns.flatMap(({ filterable, id, value }) => {
+      const term =
+        filterable &&
+        Object.prototype.hasOwnProperty.call(filters, id) &&
+        filters[id]?.trim().toLocaleLowerCase()
+      return term
+        ? [
+            (row: Row) =>
+              String(value(row) ?? "")
+                .toLocaleLowerCase()
+                .includes(term),
+          ]
+        : []
+    })
+    const matches = terms.length ? (row: Row) => terms.every((test) => test(row)) : undefined
+    return {
+      visible: project(rows, { getChildren: options.getChildren }, expanded, order, matches),
+      filtering: Boolean(matches),
+    }
+  }, [rows, columns, filters, options.getChildren, expanded, order])
   function apply(id: string, text: string) {
     const rest = Object.fromEntries(Object.entries(filters).filter(([key]) => key !== id))
     const next = text ? { ...rest, [id]: text } : rest
@@ -118,7 +124,7 @@ export function useGridRows<Row extends TableRow>(
     if (options.expandedIds === undefined) setOpen(next)
     options.onExpandedChange?.(next)
   }
-  return { visible, filters, apply, toggle, filtering: Boolean(matches) }
+  return { visible, filters, apply, toggle, filtering }
 }
 
 export function GridFilter({
@@ -254,8 +260,8 @@ export function GridChecks({
   select: (ids: string[]) => void
 }) {
   const { locale } = useLimoLocale()
-  const shown = new Set(ids)
-  const count = ids.filter((id) => selected.has(id)).length
+  const shown = useMemo(() => new Set(ids), [ids])
+  const count = useMemo(() => ids.filter((id) => selected.has(id)).length, [ids, selected])
   const all = count > 0 && count === ids.length
   return (
     <label>

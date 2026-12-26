@@ -14,7 +14,8 @@ import {
 import { CalendarDays, ChevronDown } from "lucide-react"
 import { clsx } from "clsx"
 import { Button } from "../controls/actions.js"
-import { Popover } from "../overlays/anchored.js"
+import { TouchSheet, useSheetPresentation } from "../overlays/TouchSheet.js"
+import { Popover, type OverlayPresentation } from "../overlays/anchored.js"
 import { calendarClassNames } from "./calendar-shared.js"
 
 export interface DateRangePickerValue {
@@ -45,6 +46,8 @@ export interface DateRangePickerProps extends Pick<
   /** Unavailable days cannot be endpoints or fall inside an applied range. */
   disabledDates?: PropsBase["disabled"]
   messages?: Partial<DateRangePickerMessages>
+  /** Responsive uses a bottom sheet on coarse pointers. The default is a popover. */
+  presentation?: OverlayPresentation
   className?: string
 }
 
@@ -125,6 +128,7 @@ export function DateRangePicker({
   labels,
   messages,
   className,
+  presentation,
   ...calendarProps
 }: DateRangePickerProps) {
   const words = { ...defaultMessages, ...messages }
@@ -179,15 +183,27 @@ export function DateRangePicker({
     onValueChange?.({ from: new Date(applied.from), to: new Date(applied.to) })
   }
 
+  const sheet = useSheetPresentation(presentation)
+  const Surface = sheet ? TouchSheet : Popover
+  const actions = (
+    <div className="limo-date-range-actions" dir={calendarProps.dir}>
+      <Button variant="secondary" onClick={() => changeOpen(false)}>
+        {words.cancel}
+      </Button>
+      <Button disabled={!complete || unavailable} onClick={apply}>
+        {words.apply}
+      </Button>
+    </div>
+  )
   return (
-    <Popover
+    <Surface
       ref={popup}
       title={words.label}
       open={open}
       onOpenChange={changeOpen}
       initialFocus={initialFocus}
       className="limo-date-range-popover"
-      align="start"
+      {...(sheet ? { footer: actions } : { align: "start" as const })}
       trigger={
         <Button
           variant="secondary"
@@ -232,15 +248,8 @@ export function DateRangePicker({
             ...labels,
           }}
         />
-        <div className="limo-date-range-actions">
-          <Button variant="secondary" onClick={() => changeOpen(false)}>
-            {words.cancel}
-          </Button>
-          <Button disabled={!complete || unavailable} onClick={apply}>
-            {words.apply}
-          </Button>
-        </div>
+        {!sheet && actions}
       </div>
-    </Popover>
+    </Surface>
   )
 }

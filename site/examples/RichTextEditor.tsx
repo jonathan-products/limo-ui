@@ -25,7 +25,7 @@ export default function Example() {
       label={t("Project notes")}
       value={
         edited ?? [
-          { text: t("Review notes"), marks: ["bold"] },
+          { text: t("Review notes"), marks: ["bold"], href: "https://example.com/reviews" },
           { text: t("\nSelect a phrase to apply formatting.") },
         ]
       }

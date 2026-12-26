@@ -1,4 +1,4 @@
-import { useReducer, useRef, useState } from "react"
+import { useLayoutEffect, useReducer, useRef, useState } from "react"
 import { Button, EmptyState, SearchField, Segmented, Select } from "@limo-ui/react"
 import {
   Activity,
@@ -166,6 +166,13 @@ export function SentryCase({ locale }: { locale?: Locale }) {
   const [list, setList] = useState(false)
   const [notice, notify] = useState<Action["type"] | "">("")
   const mainAction = useRef<HTMLButtonElement>(null)
+  const focusStatusAction = useRef(false)
+  useLayoutEffect(() => {
+    // Finish the handoff with this commit. A later frame could steal the next Enter.
+    if (!focusStatusAction.current) return
+    focusStatusAction.current = false
+    mainAction.current?.focus()
+  }, [state])
   const details = useRef<HTMLElement>(null),
     search = useRef<HTMLInputElement>(null)
   const groups = filterGroups(
@@ -217,7 +224,7 @@ export function SentryCase({ locale }: { locale?: Locale }) {
       (a.type === "simulate" && current?.status === "resolved")
     ) {
       setFilter("all")
-      if (a.type !== "simulate") requestAnimationFrame(() => mainAction.current?.focus())
+      if (a.type !== "simulate") focusStatusAction.current = true
     }
     if (a.type === "assign" && query.trim()) {
       const records = { ...state.records, [a.id]: { ...state.records[a.id], team: a.team } }
