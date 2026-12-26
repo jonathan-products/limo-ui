@@ -188,6 +188,10 @@ p code {
   height: 30px;
   padding-inline: 10px;
 }
+.copy-icon {
+  display: inline-flex;
+  flex: none;
+}
 .custom-actions {
   justify-content: space-between;
   margin-top: 26px;

@@ -90,23 +90,24 @@
   pointer-events: none;
 }
 
+.limo-pull-region:not([data-pulling]) > .limo-pull-indicator,
+.limo-pull-region[data-ready] > .limo-pull-indicator > span:first-of-type,
+.limo-pull-region:not([data-ready]) > .limo-pull-indicator > span:last-of-type {
+  display: none;
+}
+
 .limo-pull-indicator progress {
   inline-size: 3rem;
   accent-color: var(--limo-accent);
 }
 
 .limo-swipe {
-  --limo-swipe-direction: -1;
   position: relative;
   isolation: isolate;
   display: grid;
   overflow: hidden;
   border: 1px solid var(--limo-border);
   border-radius: var(--limo-radius-md);
-}
-
-.limo-swipe:dir(rtl) {
-  --limo-swipe-direction: 1;
 }
 
 .limo-swipe-row,
@@ -122,17 +123,22 @@
 .limo-swipe-row {
   z-index: 1;
   background: var(--limo-surface);
-  transform: translateX(calc(var(--limo-swipe-direction) * var(--limo-swipe-distance, 0px)));
-  transition: transform var(--limo-fast) var(--limo-ease);
+  margin-inline-end: 0;
 }
 
-.limo-swipe[data-open]:not([data-dragging]) .limo-swipe-row {
-  transform: none;
+.limo-swipe[data-open] > .limo-swipe-row {
   margin-inline-end: var(--limo-swipe-width, 0px);
 }
 
-.limo-swipe[data-dragging] .limo-swipe-row {
-  transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  .limo-pull-region:not([data-pulling]) > .limo-pull-content {
+    transition: transform var(--limo-duration) var(--limo-ease);
+  }
+  /* Keep the leading edge and text visible. Drag and release share one
+     logical inset so interrupting a release never adds two offsets. */
+  .limo-swipe:not([data-dragging]) > .limo-swipe-row {
+    transition: margin-inline-end var(--limo-fast) var(--limo-ease);
+  }
 }
 
 .limo-swipe-content {

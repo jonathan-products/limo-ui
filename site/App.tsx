@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 
-import { usePageTransition } from "./navigationMotion"
+import { pageMotion, usePageTransition, type PageMotion } from "./navigationMotion"
 import { MotionConfig } from "motion/react"
 import { Search, Sun, Moon, Menu } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
@@ -122,11 +122,13 @@ function SiteApp() {
     group: text(item.group),
     keywords: [...item.keywords, item.label, ...item.keywords.map(text)],
   }))
-  const [{ hash, enter }, setPage] = useState(() => ({
+  const [{ hash, enter }, setPage] = useState<{ hash: string; enter?: PageMotion }>(() => ({
     hash: location.hash,
     enter: ["/guides/", "/zh-cn/guides/"].some((path) =>
       document.referrer.startsWith(location.origin + path),
-    ),
+    )
+      ? "push"
+      : undefined,
   }))
   const transition = usePageTransition()
   const lastHash = useRef(hash)
@@ -150,7 +152,7 @@ function SiteApp() {
       lastHash.current = next
       const [, nextRoute, nextId] = next.split("/")
       const sameDetail = route === "components" && !!item && nextRoute === route && nextId === item.id
-      transition(sameDetail, (enter) => {
+      transition(pageMotion(hash, next), (enter) => {
         setReturnTo(["", "#/", "#/cases"].includes(next) ? activeCase?.id : undefined)
         if (!next || next === "#/") filters.current = { query: "", group: "" }
         setPage({ hash: next, enter })
@@ -173,7 +175,7 @@ function SiteApp() {
       window.removeEventListener("hashchange", change)
       window.removeEventListener("keydown", shortcut)
     }
-  }, [activeCase, item, route, transition])
+  }, [activeCase, hash, item, route, transition])
   useEffect(() => {
     document.title =
       (activeCase?.name ??
@@ -196,7 +198,7 @@ function SiteApp() {
     return (
       <MotionConfig reducedMotion="user">
         <style>{theme.css}</style>
-        <CaseRoute locale={locale} key={activeCase.id} project={activeCase} theme={theme} enter={enter} />
+        <CaseRoute locale={locale} key={activeCase.id} project={activeCase} theme={theme} enter={!!enter} />
       </MotionConfig>
     )
   }
@@ -222,7 +224,7 @@ function SiteApp() {
   return (
     <MotionConfig reducedMotion="user">
       <style>{theme.css}</style>
-      <div className={workspace ? "library-shell" : undefined} data-page-enter={enter || undefined}>
+      <div className={workspace ? "library-shell" : undefined} data-limo-enter={enter}>
         {workspace && (
           <LibraryIndex
             route={route}

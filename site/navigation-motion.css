@@ -26,17 +26,14 @@
   }
 }
 
-/* Resolve the live theme tokens for the local Web Animations effects. */
-.site-panel,
-.detail-panel > .limo-natural,
-.case-results > .limo-natural,
-.case-workspace > main {
-  animation-duration: var(--limo-fast);
-  animation-timing-function: var(--limo-ease);
+/* Inline travel must not turn a narrow screen into a horizontal scroller. */
+#root > [data-limo-enter] {
+  overflow-x: clip;
 }
-.detail-panel > .limo-natural,
+
 .case-workspace > main {
-  animation-duration: var(--limo-duration);
+  isolation: isolate;
+  position: relative;
 }
 
 /* Switch the ink and opposite surface in the same frame. */

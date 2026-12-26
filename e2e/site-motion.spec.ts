@@ -37,6 +37,7 @@ function sample(page: Page) {
     const target = effect.target!
     const style = getComputedStyle(target, effect.pseudoElement)
     return {
+      scale: new DOMMatrixReadOnly(style.transform).a,
       panel: animation.id === "limo-panel",
       duration: effect.getTiming().duration,
       opacity: Number(style.opacity),
@@ -189,7 +190,10 @@ test("a lazy workspace animates once on arrival without moving its live toolbar"
   await capture(page)
   await page.locator("#launch-linear").click()
   await expect(page.locator(".case-workspace main .relay-case")).toBeVisible()
-  await expect.poll(async () => (await sample(page))?.y).toBeGreaterThan(0)
+  await expect.poll(async () => (await sample(page))?.scale).toBeLessThan(1)
+  expect((await sample(page))?.scale).toBeGreaterThan(0)
+  await expect(page.locator(".case-workspace main")).toHaveCSS("transform", "none")
+  await expect(page.locator(".case-workspace .limo-reveal")).toHaveCSS("pointer-events", "none")
   expect(await page.locator(".case-toolbar").evaluate((el) => el.getAnimations().length)).toBe(0)
   await page.locator(".case-toolbar a").click()
   await expect(page.locator("#launch-linear")).toBeFocused()

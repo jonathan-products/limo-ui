@@ -164,7 +164,11 @@ export default function Directory({ filters, returnTo, onSections, locale = "en"
     const { ready } = results({ query, group }, locale)
     return ready.some((g) => g.items.some((i) => i.id === returnTo)) ? { query, group } : empty
   })
-  const collection = usePanelTransition<HTMLElement>(filter.group, ":scope > .case-results > .limo-natural")
+  const collection = usePanelTransition<HTMLElement>(
+    filter.group,
+    "filter",
+    ":scope > .case-results > .limo-natural",
+  )
   const field = useRef<HTMLInputElement>(null)
   const { ready, upcoming, sections, liveCount, planCount } = useMemo(
     () => results(filter, locale),

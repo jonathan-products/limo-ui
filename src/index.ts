@@ -1,5 +1,13 @@
 "use client"
 
+export {
+  animateLimo,
+  useLimoMotion,
+  type LimoMotionOptions,
+  type LimoMotionPreset,
+} from "./motion/useLimoMotion.js"
+export { useTouchGesture, type TouchGesture } from "./motion/useTouchGesture.js"
+export { ReorderList, type ReorderListProps } from "./ReorderList.js"
 export { AdaptiveHeight, type AdaptiveHeightProps } from "./AdaptiveHeight.js"
 export { useRowSelection } from "./useRowSelection.js"
 export * from "./ai/index.js"

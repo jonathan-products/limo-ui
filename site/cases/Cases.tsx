@@ -193,7 +193,12 @@ function WorkspaceContent({
     }
   }, [implementation])
 
-  const main = usePanelTransition<HTMLElement>(enter && view ? "ready" : "loading")
+  const show = enter && !!view
+  const main = usePanelTransition<HTMLElement>(
+    show ? "ready" : "loading",
+    "reveal",
+    ":scope > .limo-reveal",
+  )
   return (
     <main ref={main} aria-label={name}>
       {view ? (
@@ -210,6 +215,7 @@ function WorkspaceContent({
           </Button>
         </div>
       )}
+      {show && <span className="limo-reveal" aria-hidden="true" />}
     </main>
   )
 }

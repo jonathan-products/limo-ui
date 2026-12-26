@@ -23,12 +23,14 @@ Try Soft with Bouncy under **Customize → Motion feel** to separate the respons
 ## Site transitions
 
 Use the [browser checks](../e2e/site-motion.spec.ts) and [navigation tests](../tests/site-motion.test.tsx)
-with the following flows. Repeat with reduced motion and zero speed. Each
+and [context checks](../e2e/context-motion.spec.ts) with the following flows. Repeat with reduced motion and zero speed. Each
 destination must be immediately usable with no site travel in those modes.
 
 | Trigger | Check |
 | --- | --- |
-| Open a page from the library and choose another during the fade | The sidebar remains clickable and stationary. Only the latest page is present. Back returns to the preceding route. |
+| Open a detail and return at 390 px | Opposite logical directions in LTR and RTL, one main, no viewport blend or extra scroll width. |
+| Select two neighboring components in the desktop index | Follow vertical order, reverse on Back and keep the sidebar fixed. |
+| Open an unrelated section and choose another during the blend | The sidebar remains clickable and stationary. Only the latest page is present. Back returns to the preceding route. |
 | Switch Preview, Prompt and Code Example on any component | Keep the tab row at the same scroll offset. Reverse mid-flight, including in RTL. Only the selected panel is interactive and its height settles once. |
 | Change featured category, gallery filter or layout, case group, Playground comparison or roadmap phase | The changed collection settles as one unit. Typing, resizing, editing a demo and changing language do not replay the transition. |
 | Open a case and return while it loads or settles | Keep the toolbar available through loading and failure. On return the launch link regains focus. Direct loads have no entrance. |
@@ -140,7 +142,7 @@ Use the [motion rules](../MOTIONS.md) and the Chinese contract in [AGENTS.md](..
 | `ContextMeter`            | Explore each segment, including remaining capacity.               | Emphasize the segment and legend. Show the label, exact value and percent of the limit in the summary slot. Keep hit targets and proportions fixed. |
 | `ConfidenceGate`          | Drag the threshold, use Home / End, and tab to a decision marker. | Match the bands to the actual decision counts, even when the rejection cutoff exceeds the auto-run threshold. Count only human-reviewed errors and load as review. Show marker details on focus, announce the split in the active locale, and retain the threshold and selected decision when the language changes. Stack close scores in distinct lanes when their markers would touch. Commit a numeric edit once when its snapped threshold changes, after composition is complete. Reduced motion updates the handle and bands immediately. |
 | `SankeyChart`             | Focus a node, hover a ribbon and leave it.                        | Fade unrelated paths, show the precise flow value and restore the focused lineage. Opening the values list moves following content.                 |
-| `Tabs`                    | Switch twice between panels with different heights.               | The indicator follows the label. Only the active panel contributes to the measured height. Hidden mounted controls keep their state.                |
+| `Tabs`                    | Switch twice between panels with different heights.               | Follow the physical tab direction in LTR and RTL. Only the active panel contributes height. Hidden controls keep their state.                |
 | `Accordion`               | Reverse expansion and update content while open.                  | Synchronize the arrow, opacity and measured panel height. Keep the trigger reachable.                                                               |
 | `MultiStepForm`           | Move forward, reverse or trigger validation.                      | Keep fields mounted. Move the footer with the active step and focus the invalid field. Mirror directional travel in RTL.                            |
 | `Stepper`                 | Complete a step or revisit an earlier one.                        | Keep marker centers fixed. Fill and retract the connector from inline start. Mirror the fill in RTL and update immediately in reduced motion.         |
@@ -294,13 +296,13 @@ Use the [motion rules](../MOTIONS.md) and the Chinese contract in [AGENTS.md](..
 | `PermissionMatrix`        | Toggle a grant and inspect a locked row.                          | Keep columns aligned and show each permission state independently of hover.                                                                         |
 | `ShareDialog`             | Invite someone, change their role and copy the link.              | Fit the dialog to feedback. Anchor the role list and preserve input focus.                                                                          |
 | `OnboardingChecklist`     | Complete or reopen a task.                                        | Update the count and mark together. Keep remaining tasks reachable throughout.                                                                      |
-| `ProductTour`             | Move ahead and back between steps of unequal length.              | Keep controls in sequence. Fit the surface to each explanation and restore focus on dismissal.                                                      |
+| `ProductTour`             | Move ahead and back between steps of unequal length.              | Move the explanation in step order. Keep actions anchored, fit the surface and restore focus on dismissal.                                                      |
 | `UnsavedChangesPrompt`    | Attempt to leave, then stay.                                      | Make the safe option accessible immediately and return to the edit without replaying it.                                                            |
 | `OfflineBanner`           | Lose connectivity and retry.                                      | Show the state and retry promptly. The enclosing region handles appearance and removal.                                                             |
 | `SessionTimeoutWarning`   | Approach the deadline or extend a session.                        | Measure time independently of visual motion and keep the action reachable.                                                                          |
 | `UndoableAction`          | Undo before expiry or let the window close.                       | Preserve the real deadline and announce the result once, including with reduced motion.                                                             |
-| `PullToRefresh`           | Pull at the top, cancel and retry by button.                      | Follow the finger directly. Keep scrolling independent and prevent duplicate refreshes.                                                             |
-| `SwipeActions`            | Reveal, reverse and close row actions.                            | Track the gesture in place and keep the button alternative usable without motion.                                                                   |
+| `PullToRefresh`           | Pull at the top, cancel and retry by button.                      | Follow the finger. Native scrolling, a second touch and Escape cancel the pull. Verify one refresh per release.                                                             |
+| `SwipeActions`            | Reveal, reverse and close row actions.                            | Release at the visible offset in LTR and RTL. Catch a settling row and cancel with Escape. Restore focus and preserve the button alternative.                                                                   |
 | `KanbanBoard`             | Move a card between columns using drag or a destination control.  | Track direct input and retain card identity. Let the board region adapt to the new arrangement.                                                     |
 | `SortableList` | Reorder by dragging and by keyboard, then reverse a move mid-transition. | Keep the new order and keyboard focus immediate. Slide displaced rows from their visible positions and clear the drop highlight. |
 | `EventCalendar`           | Move from a busy day to one with no events.                       | Keep the calendar stable while the agenda fits the selected date.                                                                                   |

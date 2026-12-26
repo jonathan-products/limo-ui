@@ -80,7 +80,10 @@ it("retargets ordered views, leaving edits alone and cancelling on unmount", () 
   function Panel({ view, text }: { view: number | string; text: string }) {
     const panel = usePanelTransition<HTMLDivElement>(view)
     return (
-      <div ref={panel} style={{ animationDuration: "0.22s", animationTimingFunction: "linear" }}>
+      <div
+        ref={panel}
+        style={{ "--limo-duration": "0.22s", "--limo-ease": "linear" } as React.CSSProperties}
+      >
         {text}
       </div>
     )
@@ -88,7 +91,12 @@ it("retargets ordered views, leaving edits alone and cancelling on unmount", () 
   const { rerender, unmount } = render(<Panel view={0} text="draft" />)
   const element = screen.getByText("draft")
   const cancel = vi.fn()
-  const animate = vi.fn(() => ({ playState: "running", effect: { target: element }, cancel }))
+  const animate = vi.fn(() => ({
+    playState: "running",
+    effect: { target: element },
+    addEventListener: vi.fn(),
+    cancel,
+  }))
   Object.defineProperty(element, "animate", { value: animate })
   rerender(<Panel view={0} text="edited" />)
   expect(animate).not.toHaveBeenCalled()
@@ -114,4 +122,18 @@ it("retargets ordered views, leaving edits alone and cancelling on unmount", () 
   expect(screen.getByText("edited")).toBe(element)
   unmount()
   expect(cancel).toHaveBeenCalledTimes(2)
+})
+
+it("distinguishes depth, sibling selection, section changes and workspaces", async () => {
+  const { pageMotion } = await import("../site/navigationMotion")
+  expect(pageMotion("#/", "#/cases")).toBe("push")
+  expect(pageMotion("#/components", "#/components/Tabs")).toBe("push")
+  expect(pageMotion("#/components/Tabs", "#/components")).toBe("pop")
+  expect(pageMotion("#/components/Button", "#/components/Tabs")).toBe("next")
+  expect(pageMotion("#/components/Tabs", "#/components/Button")).toBe("previous")
+  expect(pageMotion("#/components/Tabs", "#/components/Tabs/code")).toBeUndefined()
+  expect(pageMotion("#/cases", "#/cases/calendly")).toBe("workspace")
+  expect(pageMotion("#/cases/calendly", "#/cases")).toBe("pop")
+  expect(pageMotion("#/tokens", "#/")).toBe("pop")
+  expect(pageMotion("#/tokens", "#/docs/installation")).toBe("section")
 })

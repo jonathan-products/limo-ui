@@ -307,7 +307,7 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
   const [sample, setSample] = useState(demos[1])
   const [sync, setSync] = useState(true)
   const [width, setWidth] = useState(320)
-  const previews = usePanelTransition<HTMLDivElement>(compare ? sample.id : "all")
+  const previews = usePanelTransition<HTMLDivElement>(compare ? sample.id : "all", "lift")
   const selected = presets.find(
     (p) =>
       p.rounding === theme.values.rounding &&

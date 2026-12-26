@@ -155,6 +155,7 @@ export function Gallery({ theme, g }: { theme: ThemeSettings; g: GalleryState })
   const { t, text } = useLocale()
   const collection = usePanelTransition<HTMLElement>(
     [g.category, g.list, g.onlySaved, !g.items.length].join("/"),
+    "filter",
     ":scope > .site-panel:not(:empty)",
   )
   return (
@@ -251,6 +252,7 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
   const active = preview ? "" : "/" + tab
   const panel = usePanelTransition<HTMLElement>(
     detailTabs.findIndex(({ route }) => route === active),
+    "step",
     ":scope > .detail-panel > .limo-natural",
   )
   return (

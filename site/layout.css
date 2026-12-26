@@ -807,3 +807,32 @@
     min-height: 44px;
   }
 }
+
+/* A clipped route must still leave every header command reachable on narrow displays. */
+@media (max-width: 290px) {
+  .topbar .page,
+  .library-shell .topbar .page {
+    width: auto;
+    padding-inline: 6px;
+    gap: 0;
+  }
+  .topbar .site-language {
+    width: 34px;
+    height: var(--limo-touch-target);
+    justify-content: center;
+  }
+  .topbar .site-language > svg {
+    display: block;
+  }
+  .topbar .site-language select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  .topbar .site-language:focus-within {
+    outline: 2px solid var(--limo-ring);
+    border-radius: var(--limo-radius-sm);
+  }
+}

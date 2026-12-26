@@ -1,0 +1,57 @@
+/* Set the relationship on a stable parent. Only a newly inserted direct
+   main or .limo-enter participates. Navigation chrome stays stationary. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-limo-enter] > :is(main, .limo-enter):where(:not([aria-busy="true"])) {
+    --limo-inline-sign: 1;
+    --limo-depth: var(--limo-space-4, 16px);
+    --limo-return: var(--limo-space-3, 12px);
+    --limo-travel: translateY(var(--limo-space-2, 8px));
+    transition:
+      transform var(--limo-duration, 220ms) var(--limo-ease, cubic-bezier(0.2, 0.78, 0.22, 1)),
+      opacity var(--limo-fast, 130ms) var(--limo-ease, cubic-bezier(0.2, 0.78, 0.22, 1));
+  }
+  [data-limo-enter] > :is(main, .limo-enter):dir(rtl) {
+    --limo-inline-sign: -1;
+  }
+  [data-limo-enter="push"] > :is(main, .limo-enter) {
+    --limo-travel: translateX(calc(var(--limo-depth) * var(--limo-inline-sign)));
+  }
+  [data-limo-enter="pop"] > :is(main, .limo-enter) {
+    --limo-travel: translateX(calc(-1 * var(--limo-return) * var(--limo-inline-sign)));
+  }
+  [data-limo-enter="previous"] > :is(main, .limo-enter) {
+    --limo-travel: translateY(calc(-1 * var(--limo-space-2, 8px)));
+  }
+  @media (pointer: coarse), (max-width: 760px) {
+    [data-limo-enter] > :is(main, .limo-enter):where(:not([aria-busy="true"])) {
+      --limo-depth: min(8vw, 32px);
+      --limo-return: min(5vw, 20px);
+    }
+    [data-limo-enter="next"] > :is(main, .limo-enter) {
+      --limo-travel: translateX(calc(var(--limo-depth) * var(--limo-inline-sign)));
+    }
+    [data-limo-enter="previous"] > :is(main, .limo-enter) {
+      --limo-travel: translateX(calc(-1 * var(--limo-depth) * var(--limo-inline-sign)));
+    }
+  }
+  @starting-style {
+    [data-limo-enter] > :is(main, .limo-enter):where(:not([aria-busy="true"])) {
+      opacity: 0.76;
+      transform: var(--limo-travel);
+    }
+  }
+}
+
+/* Mount inside a positioned, isolated host. All controls stay interactive. */
+.limo-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--limo-bg);
+  pointer-events: none;
+  transform-origin: right center;
+  opacity: 0;
+}
+.limo-reveal:dir(rtl) {
+  transform-origin: left center;
+}

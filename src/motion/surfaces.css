@@ -1,0 +1,159 @@
+/* The host owns the hit target. Change ink and fill atomically and shade a separate layer. */
+:where([data-limo-motion="press"]) {
+  position: relative;
+}
+:is(.limo-button, .limo-toggle, [data-limo-motion="press"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--limo-fast) var(--limo-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.limo-button, .limo-toggle, [data-limo-motion="press"]):hover:not(
+      :disabled,
+      [data-disabled],
+      [aria-disabled="true"]
+    )::before {
+    opacity: 0.055;
+  }
+}
+:is(.limo-button, .limo-toggle, [data-limo-motion="press"]):active:not(
+    :disabled,
+    [data-disabled],
+    [aria-disabled="true"]
+  )::before {
+  opacity: 0.09;
+  transition-duration: 0s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.limo-button, .limo-toggle, [data-limo-motion="press"]) {
+    transition: transform var(--limo-duration) var(--limo-spring);
+  }
+  :is(.limo-button, .limo-toggle, [data-limo-motion="press"]):active:not(
+      :disabled,
+      [data-disabled],
+      [aria-disabled="true"],
+      [data-limo-instant],
+      :focus-visible
+    ) {
+    transition: transform var(--limo-press) var(--limo-ease);
+    /* The speed dial changes timing only. At zero, keep the resting footprint. */
+    transform: scale(0.98);
+    transform: scale(calc(1 - 0.02 * sign(var(--limo-speed))));
+  }
+}
+
+/* Use the origin and side resolved after collision handling. */
+.limo-positioner .limo-menu,
+.limo-select-popup,
+[data-limo-motion="anchor"] {
+  --limo-popup-x: 0px;
+  --limo-popup-y: 0px;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--limo-fast) var(--limo-ease),
+    transform var(--limo-duration) var(--limo-spring);
+}
+:is(.limo-menu, .limo-select-popup, [data-limo-motion="anchor"])[data-side="bottom"] {
+  --limo-popup-y: -5px;
+}
+:is(.limo-menu, .limo-select-popup, [data-limo-motion="anchor"])[data-side="top"] {
+  --limo-popup-y: 5px;
+}
+:is(.limo-menu, .limo-select-popup, [data-limo-motion="anchor"])[data-side="right"] {
+  --limo-popup-x: -5px;
+}
+:is(.limo-menu, .limo-select-popup, [data-limo-motion="anchor"])[data-side="left"] {
+  --limo-popup-x: 5px;
+}
+:is(.limo-menu, .limo-select-popup, [data-limo-motion="anchor"])[data-starting-style]:where(
+    :not([data-limo-instant])
+  ) {
+  opacity: 0;
+  transform: translate(var(--limo-popup-x), var(--limo-popup-y)) scale(0.95);
+}
+:is(.limo-menu, .limo-select-popup, [data-limo-motion="anchor"])[data-ending-style] {
+  opacity: 0;
+  transform: translate(var(--limo-popup-x), var(--limo-popup-y)) scale(0.98);
+}
+
+/* Preserve the centered portal's positioning transform. Custom dialogs own their layout. */
+:where([data-limo-motion="dialog"]) {
+  --limo-dialog-position: translate(0, 0);
+}
+:is(.limo-dialog, [data-limo-motion="dialog"]):where(:not(.limo-command)) {
+  transition:
+    opacity var(--limo-duration) var(--limo-ease),
+    transform var(--limo-duration) var(--limo-spring);
+}
+:is(.limo-dialog, [data-limo-motion="dialog"]):where(:not(.limo-command, [data-limo-instant])):is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  opacity: 0;
+  transform: var(--limo-dialog-position) translateY(6px) scale(0.985);
+}
+
+/* Dismiss through the physical edge. Direct manipulation tracks the finger without easing. */
+:is(.limo-drawer, [data-limo-motion="drawer"]) {
+  --limo-drawer-out: translateY(100%);
+  transform: translate(var(--drawer-swipe-movement-x, 0), var(--drawer-swipe-movement-y, 0));
+  transition: transform var(--limo-duration) var(--limo-ease);
+}
+:is(.limo-drawer, [data-limo-motion="drawer"])[data-side="left"] {
+  --limo-drawer-out: translateX(-100%);
+}
+:is(.limo-drawer, [data-limo-motion="drawer"])[data-side="right"] {
+  --limo-drawer-out: translateX(100%);
+}
+:is(.limo-drawer, [data-limo-motion="drawer"])[data-side="top"] {
+  --limo-drawer-out: translateY(-100%);
+}
+:is(.limo-drawer, [data-limo-motion="drawer"]):where(:not([data-limo-instant])):is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: var(--limo-drawer-out);
+}
+
+/* Dismissals settle faster and stop accepting hits immediately. */
+:is(
+    .limo-overlay,
+    .limo-select-popup,
+    [data-limo-motion="anchor"],
+    [data-limo-motion="dialog"],
+    [data-limo-motion="drawer"]
+  ):where(:not(.limo-command))[data-ending-style] {
+  transition-timing-function: var(--limo-ease);
+  transition-duration: var(--limo-fast);
+  pointer-events: none;
+}
+:is(.limo-drawer, [data-limo-motion="drawer"])[data-swiping],
+:is(.limo-menu, .limo-select-popup, .limo-dialog, .limo-drawer, [data-limo-motion])[data-limo-instant] {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.limo-menu, .limo-select-popup, .limo-dialog, .limo-drawer, [data-limo-motion]) {
+    transition: none !important;
+  }
+  :is(
+    .limo-menu,
+    .limo-select-popup,
+    [data-limo-motion="anchor"],
+    [data-limo-motion="dialog"]
+  )[data-starting-style] {
+    opacity: 1;
+    transform: none;
+  }
+  .limo-dialog:where(:not(.limo-command))[data-starting-style] {
+    opacity: 1;
+    transform: var(--limo-dialog-position);
+  }
+  :is(.limo-drawer, [data-limo-motion="drawer"])[data-starting-style] {
+    transform: none;
+  }
+}

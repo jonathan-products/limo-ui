@@ -41,7 +41,7 @@ export function CaseRoute(props: CaseRouteProps) {
   return (
     <Suspense
       fallback={
-        <main className="page case-loading">
+        <main className="page case-loading" aria-busy="true">
           <p role="status">{featuredCopy[props.locale ?? "en"].loading}</p>
         </main>
       }

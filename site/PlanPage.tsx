@@ -8,7 +8,7 @@ export function Roadmap() {
   const { locale, t, text } = useLocale()
   const [query, setQuery] = useState("")
   const [phase, setPhase] = useState(-1)
-  const results = usePanelTransition<HTMLDivElement>(String(phase))
+  const results = usePanelTransition<HTMLDivElement>(phase, "step")
   const groups = roadmap
     .filter((g) => phase === -1 || phase === g.phase)
     .map((g) => ({

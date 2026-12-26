@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
+import { useLimoMotion, type LimoMotionPreset } from "@limo-ui/react"
+import { componentIndex } from "./catalog"
 import { flushSync } from "react-dom"
 
 const reduced = "(prefers-reduced-motion: reduce)"
@@ -10,6 +12,26 @@ function motionEnabled() {
     !window.matchMedia(reduced).matches &&
     getComputedStyle(root).getPropertyValue("--limo-speed").trim() !== "0"
   )
+}
+
+const index = componentIndex.flatMap(({ entries }) => entries.map((item) => item.id))
+
+export type PageMotion = "push" | "pop" | "next" | "previous" | "section" | "workspace"
+
+export function pageMotion(current: string, destination: string): PageMotion | undefined {
+  const [, route, id] = current.split("/")
+  const [, next, target] = destination.split("/")
+  if (next === "cases" && target) return "workspace"
+  if (route === "cases" && id) return "pop"
+  if (next === "components" && target) {
+    if (route !== "components" || !id) return "push"
+    if (id === target) return
+    return index.indexOf(target) > index.indexOf(id) ? "next" : "previous"
+  }
+  if (route === "components" && id && next === "components") return "pop"
+  if (!next) return "pop"
+  if (!route) return "push"
+  return "section"
 }
 
 // Only the browser retains the outgoing pixels. React owns one live destination.
@@ -36,10 +58,10 @@ export function usePageTransition() {
   }, [interrupt])
 
   return useCallback(
-    (local: boolean, commit: (enter: boolean) => void) => {
+    (intent: PageMotion | undefined, commit: (enter?: PageMotion) => void) => {
       interrupt()
-      if (local || !motionEnabled()) return commit(false)
-      if (!document.startViewTransition) return commit(true)
+      if (!intent || !motionEnabled()) return commit()
+      if (intent !== "section" || !document.startViewTransition) return commit(intent)
       let transition: ViewTransition
       try {
         transition = document.startViewTransition(() => {
@@ -47,11 +69,11 @@ export function usePageTransition() {
           if (pending.current !== transition) return
           // Exclude the destination from capture so it remains hit-testable during the fade.
           document.documentElement.setAttribute("data-live-page", "")
-          flushSync(() => commit(true))
+          flushSync(() => commit(intent))
         })
       } catch {
         // The host can refuse a snapshot. The CSS entrance still works on its own.
-        return commit(true)
+        return commit(intent)
       }
       pending.current = transition
       const release = () => {
@@ -65,54 +87,16 @@ export function usePageTransition() {
   )
 }
 
-// A numeric index describes ordered tabs. Other panels replace a collection in place.
-function arrival(from: string | number, view: string | number, direction: string) {
-  if (typeof view !== "number" || typeof from !== "number") return "translateY(var(--limo-space-1))"
-  const forward = direction === "rtl" ? view < from : view > from
-  return forward ? "translateX(var(--limo-space-2))" : "translateX(calc(-1 * var(--limo-space-2)))"
-}
-
-// Keep the panel mounted and reuse its visible frame on interruption. Only a
-// different view starts travel, never a draft, locale change or manual resize.
-export function usePanelTransition<T extends HTMLElement>(view: string | number, selector?: string) {
-  const host = useRef<T>(null)
-  const previous = useRef(view)
-  const running = useRef<Animation | null>(null)
-
-  useLayoutEffect(() => {
-    const from = previous.current
-    previous.current = view
-    if (from === view) return
-    const target = selector ? host.current?.querySelector<HTMLElement>(selector) : host.current
-    const prior = running.current
-    if (!target?.animate || !motionEnabled()) return prior?.cancel()
-    const style = getComputedStyle(target)
-    const interrupted =
-      prior &&
-      prior.playState !== "finished" &&
-      prior.playState !== "idle" &&
-      (prior.effect as KeyframeEffect).target === target
-    const start = interrupted
-      ? { opacity: style.opacity, transform: style.transform }
-      : { opacity: "0.45", transform: arrival(from, view, style.direction) }
-    prior?.cancel()
-    const duration = Number.parseFloat(style.animationDuration) * 1000
-    if (!Number.isFinite(duration) || duration <= 0) return
-    running.current = target.animate([start, { opacity: "1", transform: "none" }], {
-      id: "limo-panel",
-      duration,
-      easing: style.animationTimingFunction,
-    })
-  }, [view, selector])
-
-  useEffect(() => {
-    const preference = window.matchMedia(reduced)
-    const stop = () => running.current?.cancel()
-    preference.addEventListener("change", stop)
-    return () => {
-      preference.removeEventListener("change", stop)
-      stop()
-    }
-  }, [])
-  return host
+// Site keyboard navigation is immediate. Package consumers decide their own input policy.
+export function usePanelTransition<T extends HTMLElement>(
+  view: string | number,
+  preset: LimoMotionPreset = "step",
+  selector?: string,
+) {
+  return useLimoMotion<T>(view, {
+    preset,
+    selector,
+    disabled:
+      typeof document !== "undefined" && document.documentElement.hasAttribute("data-site-keyboard"),
+  })
 }

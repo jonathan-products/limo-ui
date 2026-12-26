@@ -12,12 +12,13 @@ import {
   PanelsTopLeft,
 } from "lucide-react"
 import { useLocale } from "./i18n"
-import { catalog, categories } from "./catalog"
+import { catalog, componentIndex } from "./catalog"
 
 const sections: Record<string, readonly [string, string][]> = {
   docs: [
     ["manual-installation", "Manual installation"],
     ["customize-theme", "Customize the theme"],
+    ["interaction-motion", "Motion and Reduced Motion"],
     ["connect-application", "Connect your application"],
     ["credits", "Credits"],
   ],
@@ -162,43 +163,38 @@ export default function LibraryIndex({
           >
             {t("All components")}
           </a>
-          {categories
-            .filter((category) => category !== "All")
-            .map((category) => {
-              const entries = catalog
-                .filter((entry) => entry.category === category)
-                .sort((a, b) => a.title.localeCompare(b.title))
-              const expanded = !closed.includes(category)
-              return (
-                <div className="index-group" key={category}>
-                  <button
-                    aria-expanded={expanded}
-                    onClick={() =>
-                      setClosed((previous) =>
-                        expanded ? [...previous, category] : previous.filter((name) => name !== category),
-                      )
-                    }
-                  >
-                    {text(category)} <span>{entries.length}</span>
-                    <ChevronDown size={15} />
-                  </button>
-                  {expanded && (
-                    <div className="index-links">
-                      {entries.map((entry) => (
-                        <a
-                          key={entry.id}
-                          href={entry.url}
-                          onClick={() => setMobileOpen(false)}
-                          aria-current={current === entry.id ? "page" : undefined}
-                        >
-                          {entry.title}
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
+          {componentIndex.map(({ category, entries }) => {
+            const expanded = !closed.includes(category)
+            return (
+              <div className="index-group" key={category}>
+                <button
+                  aria-expanded={expanded}
+                  onClick={() =>
+                    setClosed((previous) =>
+                      expanded ? [...previous, category] : previous.filter((name) => name !== category),
+                    )
+                  }
+                >
+                  {text(category)} <span>{entries.length}</span>
+                  <ChevronDown size={15} />
+                </button>
+                {expanded && (
+                  <div className="index-links">
+                    {entries.map((entry) => (
+                      <a
+                        key={entry.id}
+                        href={entry.url}
+                        onClick={() => setMobileOpen(false)}
+                        aria-current={current === entry.id ? "page" : undefined}
+                      >
+                        {entry.title}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </nav>
       )}
       {!collapsed && route !== "components" && (
