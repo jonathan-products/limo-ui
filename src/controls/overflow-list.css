@@ -1,0 +1,61 @@
+.limo-overflow-list {
+  min-inline-size: 0;
+}
+.limo-overflow-track {
+  position: relative;
+  --limo-overflow-gap: var(--limo-space-2);
+}
+.limo-overflow-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-overflow-gap);
+}
+.limo-overflow-row > .limo-button {
+  max-inline-size: 100%;
+  min-block-size: var(--limo-size);
+  block-size: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.limo-overflow-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.limo-overflow-icon > svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.limo-overflow-count {
+  font-variant-numeric: tabular-nums;
+}
+.limo-overflow-count[data-popup-open] {
+  border-color: var(--limo-ring);
+  background: var(--limo-subtle);
+}
+.limo-overflow-probes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  visibility: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+.limo-overflow-gap {
+  flex: none;
+  inline-size: var(--limo-overflow-gap);
+}
+.limo-overflow-menu .limo-action-item {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .limo-overflow-track .limo-button,
+  .limo-overflow-menu .limo-action-item {
+    box-sizing: border-box;
+    min-block-size: var(--limo-touch-target);
+    min-inline-size: var(--limo-touch-target);
+  }
+}

@@ -130,3 +130,58 @@ text color pair. Use the Soft preset and original examples for all three.
    text. Calculate against full precision and preserve the text result in
    forced colors. Use Color Field for editing in the example.
    [WCAG 2.2 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+
+## Astryx interaction review
+
+Compared Limo at `3f3edb4` with 25 public contracts from the
+[pinned Astryx specification tree](https://github.com/meta/astryx/tree/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components).
+The [principles](https://astryx.atmeta.com/docs/principles) and
+[token roles](https://astryx.atmeta.com/docs/tokens) informed the questions
+below. The reference column describes documented behavior. Timing, imagery
+and measurements in the examples are Limo's own. No upstream implementation,
+artwork or visual baseline is part of the package.
+
+Prioritize a task when the current example cannot demonstrate its outcome,
+a control loses the user's place, or the behavior benefits several hosts.
+Start with actions, selection and reflow. They meet all three conditions.
+
+| User task and references | What the contract makes observable | Limo decision and proof |
+| --- | --- | --- |
+| Submit once · [Button][ax-button], ToggleButton | A busy action keeps its label's space and remains reachable. A toggle exposes a pressed value. | Offer `focusableWhileLoading` explicitly so existing disabled behavior remains compatible. Keep the same named action and suppress repeat input. A mark stays under Bold as focus moves to Italic. [Save and toggle tests](../e2e/control-states.spec.ts) |
+| Understand a choice · Field, FieldStatus, TextInput, Switch, CheckboxInput, RadioList | Naming, validation, checked value and pending feedback are separate responsibilities. Form participation survives decoration. | Keep the host in charge of async work. Make the hint part of the hit area, preserve external description IDs and keep the input mounted. Check after a hint is added to an already checked control. [Hint tests](../tests/choice-description.test.tsx) |
+| Choose a delivery plan · SelectableCard, [SelectableCardGroup][ax-cards] | A whole card selects a native radio or checkbox. A group gives the choices their shared name. | Add one controlled group API. Single selection moves one outline. Independent choices each have a check. Verify submitted values, disabled options, a rapid reversal and a locale change. [Card tests](../e2e/selectable-card-group.spec.ts) |
+| Edit an image · [Toolbar][ax-toolbar], SegmentedControl, TabList | Movement inside a group depends on its role. A toolbar leaves activation to the user and protects editing keys. Edge alignment depends on surrounding padding. | Reuse direction handling across composites. Give Toolbar Home and End, preserve a caller veto and keep the photo unchanged until activation. Keep tabs and segments distinct from commands. [Keyboard tests](../e2e/toolbar-navigation.spec.ts) |
+| Recover a hidden command · [OverflowList][ax-overflow], DropdownMenu | The reference measures the visible subset and lets a caller present the remainder. A menu has separate press, release and dismissal behavior. | Add a focused single-row action API with a built-in counted menu. Measure the actual labels, gaps and trigger. Retain action IDs through a resize. Test Escape before the first frame and while held. [Menu tests](../e2e/overflow-list.spec.ts) |
+| Inspect a layout · Card, List, Banner, Resizable | Surface boundaries, padding and the resizing handle each have an owner. Persistent status belongs to a page or section. | Separate the canvas and raised surfaces even with shadows off. Expose the available width in the gallery with a native range. Keep the component mounted when resizing. Reuse existing panels and status components. [Width tests](../e2e/preview-width.spec.ts) |
+| Compose or inspect data · ChatComposer, Table, Chart | Draft ownership, stable row identity and shared plot scales affect real work. | Keep Chat Composer, Data Grid and existing charts. A future comparison needs draft recovery, keyboard navigation after virtualization and exact values for each series. This review makes no parity claim on those tasks. |
+| Build filters · [PowerSearch][ax-search], Tokenizer | A structured editor separates field, operator and value. Selecting one value can leave the remaining choices available. | Try composing Filter Builder and Filter Chips first. A useful test would edit a middle predicate at 224 px, remove a token, cancel and recover the exact draft and focus. |
+| Discuss a design · [CommentPin][ax-pin] | Clustered anchors retain participant identity and thread counts. | First reuse the Switchline case to test zoom, overlapping anchors and a keyboard path to each thread. A public primitive needs a second host with the same requirements. |
+
+The last three rows are evaluation targets. They add no public APIs. The
+[per-component checklist](design-review.md) and [motion rules](../MOTIONS.md)
+own ongoing acceptance. Compare the same interaction on either side of the
+change, including a neighbor, instead of scoring component counts.
+
+### Review images
+
+These Chromium captures pair the same actions on `3f3edb4` and the revised
+examples with reduced motion. Add one item, compare labeled preferences,
+apply Bold and Tab to Italic, then apply Warm to the lake photo.
+
+| Viewport | English | Simplified Chinese |
+| --- | --- | --- |
+| 1440 px, light | [Desktop controls](images/control-review/desktop-en.png) | [Desktop controls](images/control-review/desktop-zh-CN.png) |
+| 390 px, dark, simulated touch | [Mobile controls](images/control-review/mobile-en.png) | [Mobile controls](images/control-review/mobile-zh-CN.png) |
+
+In the new examples, [set a 224 px width](images/control-review/resize.png),
+[find Archive in the menu](images/control-review/overflow.png) or
+[choose instant delivery and both channels](images/control-review/cards.png).
+The images record settled states. The linked tests above cover interruption
+and focus recovery.
+
+[ax-button]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/Button/Button.spec.md
+[ax-cards]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/SelectableCardGroup/SelectableCardGroup.spec.md
+[ax-toolbar]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/Toolbar/Toolbar.spec.md
+[ax-overflow]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/OverflowList/OverflowList.spec.md
+[ax-search]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/PowerSearch/PowerSearch.spec.md
+[ax-pin]: https://github.com/meta/astryx/blob/8aef579911e7cc19529ecc8e814404a83f03d765/docs/specs/components/CommentPin/CommentPin.spec.md

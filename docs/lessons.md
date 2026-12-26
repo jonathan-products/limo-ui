@@ -53,6 +53,23 @@ both actions and focus at 320 × 640 and 320 × 480. The
 actual color transitions and requires 4.5:1. Test interruption and reduced
 motion separately; delays or relaxed thresholds would not fix the transient.
 
+The same failure appeared on shared controls at `3f3edb4`. Interpolating
+opposite ink and fill values briefly erased text in a field and on a button.
+The [control regression](../e2e/control-states.spec.ts) samples actual
+foreground and background colors on actions, input and select. Restoring
+the two color transitions in a disposable build reproduces the failure.
+
+## Preserve identity through presentation changes
+
+Adding a hint to an already checked, aria-named switch or checkbox replaced
+the element and lost its value and focus. The [choice tests](../tests/choice-description.test.tsx)
+change the hint while the original node is focused and verify its identity,
+checked state and description. For [responsive commands](../e2e/overflow-list.spec.ts),
+folding and unfolding could land on a neighbor when focus was tracked by
+position. Follow the same action ID across both boundaries. Also try
+[Escape during pointer down](../tests/menu-immediate-escape.test.tsx).
+A scheduled menu could open on release after the user had dismissed it.
+
 ## Keep release evidence tied to the same candidate
 
 For case releases such as [#105](https://github.com/jonathan-products/limo-ui/pull/105),

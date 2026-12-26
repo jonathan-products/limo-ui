@@ -194,6 +194,10 @@ const zh = {
     "通过可缩放的装饰插画提示助手正在活动。",
   "Change a pressed state while preserving an accessible button label.":
     "切换按下状态，同时保留可访问的按钮标签。",
+  "Choose one or more options using cards with descriptions and native form controls.":
+    "通过带说明的卡片单选或多选，使用原生表单控件提交所选值。",
+  "Keep actions in reach as the row narrows by moving extra commands into a menu.":
+    "当可用宽度变窄时，将放不下的操作收进菜单。",
   "Review extracted fields beside the source document, highlight linked spans, and verify or correct each value.":
     "对照来源文档核验提取字段，突出显示关联片段，并核验或修正各字段值。",
   "Show contextual controls next to a trigger.": "在触发元素附近展示上下文控件。",

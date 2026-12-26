@@ -1,0 +1,137 @@
+.limo-selectable-cards {
+  min-inline-size: 0;
+  font: 400 14px/1.4 var(--limo-font);
+  color: var(--limo-fg);
+  overflow-wrap: anywhere;
+}
+
+.limo-selectable-cards-title {
+  font-weight: 600;
+  margin-block-end: var(--limo-space-2);
+}
+
+.limo-selectable-cards-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--limo-space-2);
+  position: relative;
+  isolation: isolate;
+  color: var(--limo-muted);
+}
+
+.limo-selectable-cards[role="group"] .limo-selectable-cards-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.limo-selectable-card {
+  display: flex;
+  align-items: center;
+  gap: var(--limo-space-3);
+  box-sizing: border-box;
+  min-block-size: max(var(--limo-touch-target), var(--limo-control-lg));
+  padding: var(--limo-space-3);
+  background: var(--limo-surface);
+  border: 1px solid var(--limo-control-border);
+  border-radius: var(--limo-radius-md);
+  color: var(--limo-fg);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.limo-selectable-card-copy {
+  display: grid;
+  min-inline-size: 0;
+  flex: 1;
+  gap: calc(var(--limo-unit) / 2);
+  font-weight: 550;
+}
+
+.limo-selectable-card-copy > :nth-child(2) {
+  color: var(--limo-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.limo-selectable-card > svg {
+  flex: none;
+  color: var(--limo-muted);
+}
+
+.limo-selectable-card > input {
+  flex: none;
+  box-sizing: border-box;
+  margin: 0;
+  inline-size: 17px;
+  block-size: 17px;
+  accent-color: var(--limo-accent);
+  cursor: inherit;
+}
+
+.limo-selectable-card[data-selected] {
+  background-color: var(--limo-selected);
+  border-color: var(--limo-accent);
+}
+
+.limo-selectable-card[data-selected] > svg {
+  color: var(--limo-accent);
+}
+
+.limo-selectable-card:has(input:disabled) {
+  border-style: dashed;
+  color: var(--limo-muted);
+  cursor: not-allowed;
+}
+
+.limo-selectable-card:has(input:focus-visible) {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+
+.limo-selectable-card:has(input:focus-visible) > input {
+  outline: none;
+}
+
+@media (forced-colors: none) {
+  /* Travel belongs to the outline alone. The native control updates immediately. */
+  .limo-selectable-cards-list[data-limo-row-selection]::before {
+    z-index: 1;
+    border-color: var(--limo-accent);
+    background: transparent;
+  }
+
+  .limo-selectable-cards-list[data-limo-row-selection] .limo-selectable-card[data-selected] {
+    border-color: var(--limo-control-border);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .limo-selectable-card:not([data-selected]):has(input:enabled):hover {
+    background-color: var(--limo-subtle);
+    border-color: var(--limo-muted);
+  }
+}
+
+.limo-selectable-card:has(input:enabled):active {
+  background-color: var(--limo-hover);
+}
+
+@media (forced-colors: active) {
+  .limo-selectable-card > svg,
+  .limo-selectable-card[data-selected] > svg,
+  .limo-selectable-card-copy > :nth-child(2) {
+    color: inherit;
+  }
+
+  .limo-selectable-card[data-selected] {
+    border-color: Highlight;
+  }
+
+  .limo-selectable-card:has(input:focus-visible) {
+    outline-color: Highlight;
+  }
+
+  .limo-selectable-card:has(input:disabled) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

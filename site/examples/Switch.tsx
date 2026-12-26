@@ -1,19 +1,31 @@
-import { useLimoLocale, type LimoLocale } from "@limo-ui/react"
-import { Switch } from "@limo-ui/react"
+import { Card, Separator, Stack, Switch, useLimoLocale, type LimoLocale } from "@limo-ui/react"
 
-const en = { "Push notifications": "Push notifications", "Weekly summary": "Weekly summary" }
+const en = {
+  push: "Push notifications",
+  pushHint: "Receive an alert when someone mentions you.",
+  digest: "Weekly summary",
+  digestHint: "Get one email every Monday.",
+}
 const copy = {
   en,
-  "zh-CN": { "Push notifications": "推送通知", "Weekly summary": "每周摘要" },
-} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+  "zh-CN": {
+    push: "推送通知",
+    pushHint: "有人提到你时立即提醒。",
+    digest: "每周摘要",
+    digestHint: "每周一通过邮件汇总。",
+  },
+} satisfies Record<LimoLocale, typeof en>
 
 export default function Example() {
   const { locale } = useLimoLocale()
-  const t = (key: keyof typeof en) => copy[locale][key]
+  const t = copy[locale]
   return (
-    <div style={{ display: "grid", gap: 14 }}>
-      <Switch label={t("Push notifications")} defaultChecked />
-      <Switch label={t("Weekly summary")} />
-    </div>
+    <Card>
+      <Stack gap={4}>
+        <Switch label={t.push} labelPosition="start" description={t.pushHint} defaultChecked />
+        <Separator />
+        <Switch label={t.digest} labelPosition="start" description={t.digestHint} />
+      </Stack>
+    </Card>
   )
 }

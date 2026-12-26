@@ -22,6 +22,13 @@ Try Soft with Bouncy under **Customize → Motion feel** to separate the respons
 
 ## What to try
 
+On a component detail page, open **Resize preview** and press Home to test
+224 px (or the available space on a smaller screen). Press End to expand,
+Escape to return focus, then **Reset width** to restore the example's own
+width. Keep in-progress edits, locale, theme and selected actions throughout.
+Repeat with a wide example such as Source Map. **Reset preview** separately
+restarts the example. See the [browser checks](../e2e/preview-width.spec.ts).
+
 | Demo            | Interaction                                                                                                          | Check                                                                                                          |
 | --------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Preferences     | Choose Compare, then Play motion twice. Reverse before the first animation settles.                                  | Compare thumb stretch, rebound and panel height. Does the final state match the switch?                        |
@@ -138,14 +145,16 @@ Use the [motion rules](../MOTIONS.md) and the Chinese contract in [AGENTS.md](..
 | `Drawer`                  | Drag, release and change edges while editing a draft.             | Follow the gesture. Keep drafts and focus when switching edges. Sides stay full height. Bottom sheets adapt to content and safe areas.              |
 | `Popover`                 | Open near a viewport edge and update the content.                 | Use the resolved anchor as origin and keep the resized surface within available space.                                                              |
 | `Tooltip` | Hover adjacent controls inside `TooltipProvider`, then focus and dismiss with the keyboard. | Wait on the first hover and switch immediately within the warm group. Keep the description and focus available. |
-| `DropdownMenu`            | Open by pointer, keyboard and Escape.                             | Match actual placement, make keyboard options immediate and restore focus on exit.                                                                  |
+| `DropdownMenu` | Press Escape before the first frame, then reopen by pointer or keyboard. | Discard the pending open. Follow the resolved placement, restore focus on exit and keep the neighbor independent. Keyboard and reduced motion settle immediately. |
 | `Select`                  | Change options or selected value in a short viewport.             | Fit the scrollable list, keep its checkmark distinct from hover and rotate only the trigger icon.                                                   |
 | `Toast`                   | Add a second message, change its text and dismiss it.             | Retarget stack offsets and content height while preserving horizontal swipe control.                                                                |
-| `Button`                  | Press, release and enter loading.                                 | Give brief press feedback. Reserve the label width while busy, with no repeat action.                                                               |
-| `Toggle`                  | Press repeatedly and disable.                                     | Retarget the pressed surface. Keep the icon and accessible state consistent.                                                                        |
-| `Switch`                  | Reverse the thumb before it settles.                              | Follow the latest checked value, mirroring travel in RTL. Keep the track still.                                                                     |
-| `Checkbox`                | Move between unchecked, mixed and checked.                        | Keep the box fixed and distinguish each glyph, including in high contrast.                                                                          |
-| `RadioGroup`              | Navigate options by keyboard.                                     | Show the selected dot immediately at the destination. Keep focus distinct from selection.                                                           |
+| `OverflowList` | Focus the final file action, shrink to 224 px, then expand. Repeat inside the menu. | Reserve the entire count trigger. Return to the same action if available. Escape returns to the trigger, with no layout travel in reduced motion. |
+| `SelectableCardGroup` | Change delivery by arrow, reverse mid-flight and toggle Email. | One outline follows the radio. Independent checks update immediately. Leave the disabled card inert and keep the same choice across languages. Reduced motion snaps. |
+| `Button` | Add an item, submit Save list, press Space again, then change language. | The same named button holds its width. With `focusableWhileLoading`, keep focus and block duplicate submission. Tab may leave and completion must never pull focus back. |
+| `Toggle` | Apply Bold, tab to Italic and return. | The pressed mark remains on Bold while the outline follows focus. Text formatting updates at once. Keep both cues under forced colors and reduced motion. |
+| `Switch` | Tap the hint, change locale and reverse while the thumb is moving. | Keep the same control, accessible name and checked value. The thumb follows the latest value in either direction. The track stays fixed and reduced motion snaps. |
+| `Checkbox` | Activate the description or press Space, then change the hint. | Toggle once. Preserve any caller description and the checked input. Distinguish the mixed and checked marks in forced colors. |
+| `RadioGroup` | Press an arrow or tap a description. | Announce the label separately from the hint. Show one dot, preserve the group name and keep the 44 px touch rows independent. |
 | `HoldToConfirm`           | Hold, release early and retry.                                    | The fill reflects actual hold time. Cancellation resets quickly. Reduced motion preserves timing and the release label.                             |
 | `Input`                   | Focus and blur a valid or invalid field.                          | Use the ring to show focus. Keep text geometry fixed and retain the error color.                                                                    |
 | `Textarea`                | Type, select and resize manually.                                 | Keep the native caret and drag handle responsive. Use the same focus ring as Input.                                                                 |
@@ -160,7 +169,7 @@ Use the [motion rules](../MOTIONS.md) and the Chinese contract in [AGENTS.md](..
 | `Alert`                   | Change a message or tone.                                         | Announce updates immediately. Resize the message area without replaying a decorative entrance.                                                      |
 | `Avatar`                  | Load an image or render the fallback.                             | Preserve the same footprint without travelling or flashing.                                                                                         |
 | `Badge`                   | Update a status.                                                  | Use legible text and tone without moving nearby controls for emphasis.                                                                              |
-| `Card`                    | Replace or resize child content.                                  | Keep the surface passive. The changing child region or surrounding adaptive container owns the transition.                                          |
+| `Card` | Set elevation to zero and resize the content. | Keep distinct fill and border in both themes. The card stays passive while the changing child or enclosing adaptive container owns the transition. |
 | `Separator`               | Change orientation or adjacent content.                           | Keep boundaries stable and free of decorative motion.                                                                                               |
 | `Text`                    | Change the copy or wrap a long word.                              | Keep glyphs and line height stable. Let the enclosing region handle reflow.                                                                         |
 | `Heading`                 | Change level, type size or title.                                 | Keep the heading readable immediately and preserve document order.                                                                                  |
@@ -215,8 +224,8 @@ Use the [motion rules](../MOTIONS.md) and the Chinese contract in [AGENTS.md](..
 | `RangeSlider`             | Drag both ends or use the arrow keys.                             | Track each thumb directly. Keep endpoints and accessible values synchronized.                                                                       |
 | `ButtonGroup`             | Press different actions.                                          | Keep the group still. Confine feedback to the active button.                                                                                        |
 | `SplitButton`             | Run the main action and open its alternatives.                    | Keep the main target stable. Open the menu from the adjacent trigger.                                                                               |
-| `ToggleGroup`             | Move by arrow keys and change selection.                          | Keep focus distinct from pressed state and preserve simultaneous selections.                                                                        |
-| `Toolbar`                 | Navigate with arrow keys.                                         | Move focus immediately among enabled controls with no decorative travel of the toolbar.                                                             |
+| `ToggleGroup` | Change direction, then move with arrows and select. | Follow the rendered axis. Each pressed command keeps its own mark when focus moves. Show changes immediately under reduced motion. |
+| `Toolbar` | Apply Warm, move focus with RTL arrows and Home or End, then flip the image. | Keep one Tab stop. Respect caller cancellation and native editing. Only activation changes the result. Preserve both decisions after a locale change. |
 | `Breadcrumbs`             | Open a parent location.                                           | Keep the active destination legible and mark link focus without moving the path.                                                                    |
 | `NavigationMenu`          | Switch link groups rapidly.                                       | Keep the active trigger aligned with the visible flyout. Retire inactive actions promptly.                                                          |
 | `SkipLink`                | Tab to the skip link and activate it.                             | Show it immediately and move focus to the destination without waiting for motion.                                                                   |

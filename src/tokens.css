@@ -46,16 +46,20 @@
   --limo-control-lg: calc(26px + var(--limo-space-4));
   --limo-shadow-sm: 0 1px 2px rgb(0 0 0 / calc(0.055 * var(--limo-elevation)));
   --limo-shadow-md:
-    0 1px 3px rgb(0 0 0 / calc(0.05 * var(--limo-elevation))),
-    0 5px 14px -5px rgb(0 0 0 / calc(0.1 * var(--limo-elevation)));
+    0 2px 4px -2px rgb(0 0 0 / calc(0.08 * var(--limo-elevation))),
+    0 8px 24px -10px rgb(0 0 0 / calc(0.14 * var(--limo-elevation)));
   --limo-shadow-lg:
     0 2px 6px rgb(0 0 0 / calc(0.05 * var(--limo-elevation))),
     0 16px 48px -12px rgb(0 0 0 / calc(0.18 * var(--limo-elevation)));
   --limo-ring: var(--limo-accent);
+  --limo-selected: color-mix(in srgb, var(--limo-accent) 7%, var(--limo-surface));
+  --limo-choice-border: color-mix(in srgb, var(--limo-fg) 52%, var(--limo-surface));
+  --limo-touch-target: 44px;
+  --limo-press: calc(85ms * var(--limo-speed));
 }
 :root,
 [data-limo-theme="light"] {
-  --limo-bg: var(--limo-white);
+  --limo-bg: var(--limo-gray-25);
   --limo-surface: var(--limo-white);
   --limo-subtle: var(--limo-gray-50);
   --limo-hover: var(--limo-gray-100);

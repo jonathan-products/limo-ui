@@ -83,7 +83,7 @@
     .limo-chat,
     .limo-stepper
   ) {
-  transition-property: padding, box-shadow, border-radius, gap, background-color, height, transform;
+  transition-property: padding, box-shadow, border-radius, gap, height, transform;
   transition-duration: var(--limo-duration);
   transition-timing-function: var(--limo-ease);
 }
@@ -297,7 +297,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .frame .limo-step-actions .limo-button:active:not(:disabled) {
-    transition-duration: calc(85ms * var(--limo-speed));
+    transition-duration: var(--limo-press);
   }
   .frame .limo-step-actions .limo-button {
     transition-timing-function: var(--limo-spring);

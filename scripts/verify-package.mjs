@@ -39,11 +39,24 @@ const consumer = `
   import { readFileSync } from "node:fs"
   import { createElement as h, version } from "react"
   import { renderToString } from "react-dom/server"
-  import { Button, AIChat, MultiStepForm, TeamAccess, WorkflowSurface, AdaptiveHeight, useRowSelection, LimoLocaleProvider } from "@limo-ui/react"
+  import { Button, OverflowList, SelectableCardGroup, AIChat, MultiStepForm, TeamAccess, WorkflowSurface, AdaptiveHeight, useRowSelection, LimoLocaleProvider } from "@limo-ui/react"
 
   const css = readFileSync(new URL(import.meta.resolve("@limo-ui/react/styles.css")), "utf8")
   assert.ok(css.includes(".limo-composer") && css.includes(".limo-select-popup") && !css.includes("@import"))
   assert.ok(css.includes(".limo-workflow-surface"))
+  assert.ok(css.includes(".limo-overflow-list") && css.includes(".limo-selectable-card"))
+  const choices = renderToString(h(SelectableCardGroup, {
+    label: "Alerts", name: "schedule", value: "daily", onValueChange: () => {},
+    options: [{ value: "daily", label: "Daily digest" }],
+  }))
+  assert.match(choices, /type="radio"/)
+  assert.ok(choices.includes("Daily digest") && choices.includes("checked"))
+  const actions = renderToString(h(OverflowList, {
+    "aria-label": "File actions", onSelect: () => {},
+    items: [{ id: "archive", label: "Archive" }, { id: "share", label: "Share" }],
+  }))
+  assert.equal(actions.match(/<button /g)?.length, 2)
+  assert.ok(actions.includes("Archive") && actions.includes("Share"))
   assert.equal(typeof useRowSelection, "function")
   const html = renderToString(h("div", {},
     h(Button, {}, "Ready"),

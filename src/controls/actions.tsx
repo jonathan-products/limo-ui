@@ -13,6 +13,8 @@ export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
   size?: ControlSize
   /** Keep the button's label and width while preventing additional clicks. */
   loading?: boolean
+  /** Keep a pending action in the tab order. Explicit disabled still takes precedence. */
+  focusableWhileLoading?: boolean
   /** Use a square hit target. Include an aria-label if the icon has no text. */
   iconOnly?: boolean
 }
@@ -22,6 +24,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     variant = "primary",
     size = "md",
     loading = false,
+    focusableWhileLoading = false,
     iconOnly,
     className,
     disabled,
@@ -41,6 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-variant={variant}
       data-icon-only={iconOnly || undefined}
       disabled={disabled || loading}
+      focusableWhenDisabled={focusableWhileLoading && loading && !disabled}
       aria-busy={loading || props["aria-busy"]}
       data-loading={loading || undefined}
     >

@@ -93,14 +93,14 @@ export const originalCatalog = [
     "Button",
     "Inputs",
     "Trigger actions with consistent loading, disabled and pressed states.",
-    "variant, size, loading, iconOnly, disabled, onClick",
+    "variant, size, loading, focusableWhileLoading, iconOnly, disabled, onClick",
   ),
   entry(
     "Switch",
     "Switch",
     "Inputs",
     "Toggle a single preference and show its current state.",
-    "label, checked, defaultChecked, onCheckedChange",
+    "label, description, labelPosition, checked, defaultChecked, onCheckedChange",
   ),
   entry(
     "CommandPalette",
@@ -163,7 +163,7 @@ export const originalCatalog = [
     "Checkbox",
     "Inputs",
     "Select independent items, including an indeterminate group state.",
-    "label, checked, indeterminate, onCheckedChange",
+    "label, description, checked, indeterminate, onCheckedChange",
   ),
   entry(
     "Slider",
@@ -445,6 +445,20 @@ export const originalCatalog = [
     "AI",
     "Review extracted fields beside the source document, highlight linked spans, and verify or correct each value.",
     "sourceText, fields, documentKey, selectedFieldId, defaultSelectedFieldId, onSelectedFieldChange, onSelectField, onVerify, onFlag, onCorrectField, onRevertField, streaming, onCancel, loading, error, onRetry",
+  ),
+  entry(
+    "SelectableCardGroup",
+    "Selectable Card Group",
+    "Inputs",
+    "Choose one or more options using cards with descriptions and native form controls.",
+    "label, name, options, value, onValueChange, multiple, disabled, className",
+  ),
+  entry(
+    "OverflowList",
+    "Overflow List",
+    "Application",
+    "Keep actions in reach as the row narrows by moving extra commands into a menu.",
+    "items, onSelect, aria-label, size, getMoreLabel",
   ),
 ]
 type CatalogDefinition = Parameters<typeof entry>

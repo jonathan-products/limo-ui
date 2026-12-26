@@ -88,6 +88,21 @@ Match that completeness when a new surface can wait, fail or be cancelled.
   `--limo-ring`. Do not clip the outline with `overflow: hidden` on the
   focused control. Decorative layers must not cover the ring.
 - Distinguish focus from selection. Do not convey state by color alone.
+- Use `--limo-selected` for the quiet fill. Pair it with a persistent mark,
+  dot or check inside the control. Keep the focus outline outside it. At
+  zero elevation the canvas, raised surface and choice boundary must still
+  read independently. Use `--limo-choice-border` on empty choice indicators.
+- On coarse pointers give each labeled choice and toolbar command its own
+  `--limo-touch-target` (44 px). Make the hint clickable with its control.
+  Keep the label as its name and append hint IDs to existing descriptions.
+  Updating optional copy must preserve the input node, focus and form value.
+- Use a named group of native radio buttons for mutually exclusive cards
+  and checkboxes for independent ones. Keep the entire card a single target.
+  Put secondary commands outside its label. A disabled choice remains visible.
+- When an action row folds, reserve space for the measured count and gaps.
+  Track the focused command by stable ID through the menu and back. Before
+  measurement or without observation, let real commands wrap. Keep measuring
+  copies out of navigation and the accessibility tree.
 - Forced colors, RTL, long English, CJK and enlarged text are part of the
   same review. See the acceptance checklist in
   [docs/design-review.md](docs/design-review.md).

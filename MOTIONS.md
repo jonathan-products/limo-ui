@@ -61,6 +61,20 @@ happened? Where did it go? What can I do next?
   height once. First paint, SSR, restore-from-hidden and environments
   without `ResizeObserver` must remain readable and usable.
 - Enable hover travel only for a fine pointer that supports hover.
+- In Soft, a pointer press on an enabled action uses `--limo-press`
+  (85 ms) to approach 0.98 scale. Release or cancellation retargets from the
+  current scale. A keyboard press retains the resting geometry. Check the
+  next command's bounds before, during and after the gesture.
+- Switch opposite foreground and opaque surface colors together in one
+  frame. Animate a separate hover or press layer's opacity. Sample contrast
+  in both directions at 0, 25, 50, 75 and 100 percent of actual CSS timing.
+- Escape cancels a pending pointer open even before popup mount. Releasing
+  that press must leave the menu closed. A fresh press can open it again.
+  Test both a held pointer and a completed click before the first paint.
+- Let direct preview resizing follow the range input immediately. Reuse the
+  mounted example. Recompute fit without a second width animation or a
+  replay of the example's entrance. Only the selection marker travels when
+  a user moves between single-choice cards.
 - Under `prefers-reduced-motion: reduce`, `src/tokens.css` sets
   `--limo-speed: 0`. Arrive at the final layout immediately. Drop travel,
   rotation, bounce and looping. Keep state, exact values, text and a
