@@ -24,10 +24,12 @@ Scroll **Featured cases** to launch any of the 26 examples. Use Tab or focus the
 
 The four groups cover **Creation & productivity** (ChatGPT, v0, Calendly, Figma, Gamma, ElevenLabs, Granola and Raycast), **Data & collaboration** (Linear, PostHog, Airtable, Notion and Slack), **AI workflows** (Stack AI, Perplexity, Langfuse, n8n, Dify and OpenRouter) and **Agents & engineering** (Codex, Multica, Orca, OpenCode, Cursor, Supabase and Sentry). These are original, product-inspired examples with local simulations. Research uses a fixed set of records. Dashboard edits change validated settings. Code review updates an in-memory file tree and simulates checks.
 
+Try [Linear](https://limoui.com/#/cases/linear), [Stack AI](https://limoui.com/#/cases/stack-ai), or [ChatGPT](https://limoui.com/#/cases/chatgpt) in the live playground. The table gives the matching local routes.
+
 | Example and guide | Named export | Local route | Try this |
 | --- | --- | --- | --- |
 | [Linear · Relay](../site/cases/linear/README.md) | `LinearCase` | [#/cases/linear](http://127.0.0.1:5188/#/cases/linear) | Filter and sort issues, run a command on a row, then select, assign and undo a batch. |
-| [Stack AI · Feedback digest](../site/cases/stack-ai/README.md) | `StackAICase` | [#/cases/stack-ai](http://127.0.0.1:5188/#/cases/stack-ai) | Wire a node, test a single step, retry a timeout, then stop and restart a full run. |
+| [Stack AI · Feedback digest](../site/cases/stack-ai/README.md) | `StackAICase` | [#/cases/stack-ai](http://127.0.0.1:5188/#/cases/stack-ai) | Wire a node. In the Inspector, enable **Fail next attempt**, choose **Test step**, then **Retry**. Choose **Run workflow** for a full run, then stop and restart it. |
 | [ChatGPT · Folio](../site/cases/chatgpt/README.md) | `ChatGPTCase` | [#/cases/chatgpt](http://127.0.0.1:5188/#/cases/chatgpt) | Import local swatches, inspect the tool notes and compare the preview with CSS or JSON. |
 | [Perplexity · Quarry](../site/cases/perplexity/README.md) | `PerplexityCase` | [#/cases/perplexity](http://127.0.0.1:5188/#/cases/perplexity) | Compare monthly costs per seat and for the whole team. Inspect a table citation, switch threads and return to the original claim. |
 | [v0 · Northstar](../site/cases/v0/README.md) | `V0Case` | [#/cases/v0](http://127.0.0.1:5188/#/cases/v0) | Request violet bars, compare versions, restore an earlier one and edit design.json. Download a CSV for the displayed period. |
