@@ -21,6 +21,7 @@ import { PromptBlock } from "./PromptBlock"
 import { componentPrompt } from "./prompts"
 import { Editor, type ThemeSettings } from "./theme"
 import { Preview } from "./Preview"
+import { usePanelTransition } from "./navigationMotion"
 import { PreviewWidth } from "./PreviewWidth"
 import ScaledPreview from "./ScaledPreview"
 export { Preview } from "./Preview"
@@ -152,8 +153,12 @@ function ExampleCard({ item, g }: { item: Entry; g: GalleryState }) {
 }
 export function Gallery({ theme, g }: { theme: ThemeSettings; g: GalleryState }) {
   const { t, text } = useLocale()
+  const collection = usePanelTransition<HTMLElement>(
+    [g.category, g.list, g.onlySaved, !g.items.length].join("/"),
+    ":scope > .site-panel:not(:empty)",
+  )
   return (
-    <main className="page gallery">
+    <main ref={collection} className="page gallery">
       <div className="intro">
         <div>
           <p className="library-eyebrow">{t("Library")}</p>
@@ -208,13 +213,13 @@ export function Gallery({ theme, g }: { theme: ThemeSettings; g: GalleryState })
           </div>
         </div>
       </div>
-      <div className={g.list ? "list" : "grid"}>
+      <div className={g.list ? "list site-panel" : "grid site-panel"}>
         {g.items.map((item) => (
           <ExampleCard item={item} g={g} key={item.id} />
         ))}
       </div>
       {!g.items.length && (
-        <div className="empty">
+        <div className="empty site-panel">
           <Bookmark />
           <h2>{t("No bookmarks here yet")}</h2>
           <p>{t("Use the bookmark beside a component to save it here.")}</p>
@@ -244,8 +249,12 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
   const stage = useRef<HTMLDivElement>(null)
   const preview = tab !== "code" && tab !== "prompt"
   const active = preview ? "" : "/" + tab
+  const panel = usePanelTransition<HTMLElement>(
+    detailTabs.findIndex(({ route }) => route === active),
+    ":scope > .detail-panel > .limo-natural",
+  )
   return (
-    <main className="page inner-page detail">
+    <main ref={panel} className="page inner-page detail">
       <a href="#/components" className="back">
         <ArrowLeft size={15} /> {t("Components")}
       </a>
@@ -280,7 +289,7 @@ export function Detail({ item, tab, theme }: { item: Entry; tab?: string; theme:
           </div>
         )}
       </div>
-      <AdaptiveHeight>
+      <AdaptiveHeight className="detail-panel">
         {tab === "code" ? (
           <section>
             <h2>{t("Code Example")}</h2>

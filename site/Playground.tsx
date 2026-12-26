@@ -19,6 +19,7 @@ import { catalog } from "./catalog"
 import { AdaptiveHeight } from "../src/AdaptiveHeight"
 import { Preview } from "./Gallery"
 import { Editor, curves, type Feel, type ThemeSettings } from "./theme"
+import { usePanelTransition } from "./navigationMotion"
 import Wave from "./Wave"
 
 export const presets = [
@@ -306,6 +307,7 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
   const [sample, setSample] = useState(demos[1])
   const [sync, setSync] = useState(true)
   const [width, setWidth] = useState(320)
+  const previews = usePanelTransition<HTMLDivElement>(compare ? sample.id : "all")
   const selected = presets.find(
     (p) =>
       p.rounding === theme.values.rounding &&
@@ -410,7 +412,7 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
       {compare ? (
         <>
           <Sync.Provider value={sync}>
-            <div className="grid comparison" id="playground-previews">
+            <div ref={previews} className="grid comparison site-panel" id="playground-previews">
               {presets.map((p) => (
                 <Frame key={p.name} demo={sample} preset={p} compare theme={theme} />
               ))}
@@ -426,7 +428,7 @@ export default function Playground({ theme }: { theme: ThemeSettings }) {
           </div>
         </>
       ) : (
-        <div className="grid" id="playground-previews">
+        <div ref={previews} className="grid site-panel" id="playground-previews">
           {demos.map((d) => (
             <Frame key={d.id} demo={d} preset={selected ?? presets[0]} compare={false} theme={theme} />
           ))}

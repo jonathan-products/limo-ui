@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react"
 import { ArrowRight, ArrowDown, ChevronDown, SearchX } from "lucide-react"
 import { AdaptiveHeight, Button, SearchField } from "@limo-ui/react"
+import { usePanelTransition } from "../navigationMotion"
 import { catalog } from "../catalog"
 import { ComponentLinks } from "./ComponentLinks"
 import { Illustration } from "./Illustration"
@@ -163,6 +164,7 @@ export default function Directory({ filters, returnTo, onSections, locale = "en"
     const { ready } = results({ query, group }, locale)
     return ready.some((g) => g.items.some((i) => i.id === returnTo)) ? { query, group } : empty
   })
+  const collection = usePanelTransition<HTMLElement>(filter.group, ":scope > .case-results > .limo-natural")
   const field = useRef<HTMLInputElement>(null)
   const { ready, upcoming, sections, liveCount, planCount } = useMemo(
     () => results(filter, locale),
@@ -178,6 +180,7 @@ export default function Directory({ filters, returnTo, onSections, locale = "en"
   }, [returnTo, reference])
   return (
     <main
+      ref={collection}
       className="page cases"
       onClickCapture={(event) => {
         if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return

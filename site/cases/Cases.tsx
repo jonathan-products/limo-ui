@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { ArrowLeft, ChevronDown, ChevronsUpDown, Code2, Moon, Sun, WrapText } from "lucide-react"
 import { Button, Drawer } from "@limo-ui/react"
 import { LanguageControl, useLocale } from "../i18n"
+import { usePanelTransition } from "../navigationMotion"
 import { CodeText, CopyButton } from "../CodeBlock"
 import type { available, Implementation, Project } from "./registry"
 import { ComponentLinks } from "./ComponentLinks"
@@ -162,10 +163,12 @@ function CaseSource({ files, components }: Implementation) {
 }
 
 function WorkspaceContent({
+  enter,
   name,
   implementation,
   locale,
 }: {
+  enter: boolean
   name: string
   implementation: Implementation | null | undefined
   locale: CaseLocale
@@ -190,30 +193,35 @@ function WorkspaceContent({
     }
   }, [implementation])
 
-  if (view === undefined && implementation !== null)
-    return (
-      <div className="case-message" role="status">
-        {locale === "zh-CN" ? `正在加载 ${name}…` : `Loading ${name}…`}
-      </div>
-    )
-  if (!view)
-    return (
-      <div className="case-message">
-        <span role="alert">{locale === "zh-CN" ? `无法加载 ${name}。` : `Could not load ${name}.`}</span>
-        <Button variant="secondary" onClick={() => location.reload()}>
-          {t("Reload page")}
-        </Button>
-      </div>
-    )
-  return <view.View locale={locale} />
+  const main = usePanelTransition<HTMLElement>(enter && view ? "ready" : "loading")
+  return (
+    <main ref={main} aria-label={name}>
+      {view ? (
+        <view.View locale={locale} />
+      ) : view === undefined && implementation !== null ? (
+        <div className="case-message" role="status">
+          {locale === "zh-CN" ? `正在加载 ${name}…` : `Loading ${name}…`}
+        </div>
+      ) : (
+        <div className="case-message">
+          <span role="alert">{locale === "zh-CN" ? `无法加载 ${name}。` : `Could not load ${name}.`}</span>
+          <Button variant="secondary" onClick={() => location.reload()}>
+            {t("Reload page")}
+          </Button>
+        </div>
+      )}
+    </main>
+  )
 }
 
 export function CaseWorkspace({
+  enter = false,
   locale = "en",
   entry,
   theme,
 }: {
   locale?: CaseLocale
+  enter?: boolean
   entry: Project | CaseEntry
   theme: { dark: boolean; toggle: () => void }
 }) {
@@ -260,9 +268,7 @@ export function CaseWorkspace({
           </button>
         )}
       </header>
-      <main aria-label={entry.name}>
-        <WorkspaceContent locale={locale} name={entry.name} implementation={implementation} />
-      </main>
+      <WorkspaceContent enter={enter} locale={locale} name={entry.name} implementation={implementation} />
     </div>
   )
 }

@@ -1,0 +1,17 @@
+/* Shared by the app and the standalone guide HTML. Keep navigation and
+   focus independent of the entrance, including without JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  body > main,
+  [data-page-enter] > main.page:not(.case-loading) {
+    transition:
+      transform var(--limo-duration, 220ms) var(--limo-ease, cubic-bezier(0.2, 0.78, 0.22, 1)),
+      opacity var(--limo-fast, 130ms) var(--limo-ease, cubic-bezier(0.2, 0.78, 0.22, 1));
+  }
+  @starting-style {
+    body > main,
+    [data-page-enter] > main.page:not(.case-loading) {
+      opacity: 0.6;
+      transform: translateY(var(--limo-space-2, 8px));
+    }
+  }
+}

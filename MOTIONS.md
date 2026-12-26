@@ -95,6 +95,26 @@ happened? Where did it go? What can I do next?
   handles and workflow drags track the pointer. Do not ease the caret or a
   manual resize.
 
+## Site navigation
+
+- On a page change, fade the old viewport over the new page with
+  `--limo-press`. Keep the destination live for pointer input. Only the new
+  main content settles over `--limo-duration`. The header and index stay
+  anchored. A late snapshot callback must never replace a newer route.
+- On a component page, keep the tabs, heading and scroll anchor in place.
+  Move just the selected panel along the reading axis and let the existing
+  adaptive height follow it. On interruption, continue from the visible
+  frame. Change whole collections once per selection, never once per card.
+- A direct app load, keyboard navigation, zero speed or reduced motion skips
+  site travel. Search text, language, theme, drafts and preview width must
+  never restart it. Keep loading and error messages available immediately.
+  When a case opens from the site, animate its resolved content once,
+  independently of the workspace toolbar.
+- Keep the site rules in [navigation motion](site/navigation-motion.css)
+  and [document motion](site/document-motion.css). The latter also ships
+  inline in the static guides. No site transition should affect a host
+  importing the component package.
+
 ## Data-arrival feedback
 
 Use purposeful arrival feedback when a value actually changes:

@@ -54,6 +54,14 @@
   color: var(--limo-muted);
   margin-bottom: 26px;
 }
+.page-tabs {
+  min-block-size: 36px;
+}
+@media (pointer: coarse) {
+  .page-tabs {
+    min-block-size: var(--limo-touch-target);
+  }
+}
 .detail-controls {
   margin-block: 30px 14px;
   gap: 8px;

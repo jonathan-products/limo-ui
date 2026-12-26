@@ -20,6 +20,20 @@ Try Soft with Bouncy under **Customize → Motion feel** to separate the respons
 - Repeat with the keyboard and with reduced motion. Menu options should appear immediately. Escape should return focus to the trigger.
 - In Installation, open the agent picker at 224×350 and scroll to WorkBuddy. Keep the picker anchored and the item clickable above its backdrop. Select WorkBuddy with a pointer or keyboard. Wait for the clipboard write to finish before handing off, provide a manual open link after success, and show copy guidance on failure. The same controls and focus behavior apply with reduced motion.
 
+## Site transitions
+
+Use the [browser checks](../e2e/site-motion.spec.ts) and [navigation tests](../tests/site-motion.test.tsx)
+with the following flows. Repeat with reduced motion and zero speed. Each
+destination must be immediately usable with no site travel in those modes.
+
+| Trigger | Check |
+| --- | --- |
+| Open a page from the library and choose another during the fade | The sidebar remains clickable and stationary. Only the latest page is present. Back returns to the preceding route. |
+| Switch Preview, Prompt and Code Example on any component | Keep the tab row at the same scroll offset. Reverse mid-flight, including in RTL. Only the selected panel is interactive and its height settles once. |
+| Change featured category, gallery filter or layout, case group, Playground comparison or roadmap phase | The changed collection settles as one unit. Typing, resizing, editing a demo and changing language do not replay the transition. |
+| Open a case and return while it loads or settles | Keep the toolbar available through loading and failure. On return the launch link regains focus. Direct loads have no entrance. |
+| Follow a guide link in either language | Keep the header still while the main content arrives. Preserve ordinary links, including with reduced motion and without JavaScript. |
+
 ## What to try
 
 On a component detail page, open **Resize preview** and press Home to test
