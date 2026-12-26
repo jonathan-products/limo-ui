@@ -1,0 +1,87 @@
+.limo-drawer.limo-touch-sheet[data-side="bottom"] {
+  --limo-sheet-padding: max(var(--limo-space-4), env(safe-area-inset-bottom));
+  --limo-sheet-available: calc(
+    var(--limo-sheet-height, 100dvh) - max(var(--limo-space-3), env(safe-area-inset-top))
+  );
+  bottom: var(--limo-sheet-bottom, 0px);
+  margin-inline: auto;
+  width: min(100%, 26rem);
+  max-height: var(--limo-sheet-available);
+  padding: var(--limo-space-3) var(--limo-space-4) var(--limo-sheet-padding);
+  gap: var(--limo-space-2);
+}
+.limo-touch-sheet > .limo-surface-size > .limo-surface-layout {
+  max-height: calc(var(--limo-sheet-available) - var(--limo-sheet-padding) - var(--limo-space-3) - 2px);
+}
+.limo-touch-sheet .limo-surface-header {
+  align-items: center;
+  flex: none;
+}
+.limo-touch-sheet .limo-overlay-close {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+.limo-touch-sheet .limo-surface-layout > :has(> .limo-touch-body) {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.limo-touch-sheet .limo-overlay-footer {
+  flex: none;
+  border-block-start: 1px solid var(--limo-border);
+  padding-block-start: var(--limo-space-3);
+}
+.limo-sheet-actions {
+  display: grid;
+  gap: var(--limo-space-1);
+}
+.limo-sheet-actions .limo-action-item {
+  min-height: 48px;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  border: 0;
+  transition: background-color var(--limo-fast);
+}
+.limo-action-item .limo-order-check {
+  margin-inline-start: auto;
+  color: var(--limo-accent);
+}
+.limo-sheet-actions .limo-action-item[aria-pressed="true"] {
+  background: var(--limo-subtle);
+  font-weight: 550;
+}
+.limo-sheet-actions .limo-action-item:enabled:active {
+  background: var(--limo-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .limo-sheet-actions .limo-action-item:enabled:hover {
+    background: var(--limo-hover);
+  }
+}
+.limo-sheet-actions .limo-action-item:focus-visible,
+.limo-touch-sheet .limo-calendar button:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: -2px;
+}
+.limo-touch-sheet .limo-date-range-actions {
+  width: 100%;
+}
+.limo-touch-sheet .limo-date-range-actions button {
+  flex: 1;
+  min-height: 44px;
+}
+.limo-touch-sheet .limo-calendar button {
+  inline-size: 44px;
+  block-size: 44px;
+}
+.limo-touch-sheet .limo-calendar-month_caption {
+  min-block-size: 44px;
+  padding-inline-end: 6rem;
+}
+
+.limo-touch-sheet .limo-date-range-calendar {
+  box-shadow: none;
+  border: none;
+}

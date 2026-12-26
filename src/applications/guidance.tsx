@@ -1,11 +1,20 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react"
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactElement,
+  type RefObject,
+  type ReactNode,
+} from "react"
 import { useLimoLocale, type LimoLocale } from "../locale.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Checkbox } from "../controls/choices.js"
 import { Alert, Progress } from "../controls/status.js"
+import { TourSurface } from "./guidance-tour.js"
 import { Dialog } from "../overlays/surfaces.js"
 
 const en = {
@@ -119,6 +128,8 @@ export function OnboardingChecklist({ items, label, onCheckedChange }: Onboardin
 }
 
 export interface ProductTourStep {
+  /** Highlight this live element. A missing target leaves the tour navigable. */
+  target?: RefObject<HTMLElement | null>
   id: string
   title: string
   description?: ReactNode
@@ -147,6 +158,7 @@ export function ProductTour({
   const { t, locale } = useGuidanceCopy()
   const [localOpen, setLocalOpen] = useState(false)
   const [localStep, setLocalStep] = useState(0)
+  const forward = useRef<HTMLButtonElement>(null)
   const index = Math.max(0, Math.min(current ?? localStep, steps.length - 1))
   const active = steps[index]
   if (!active) return null
@@ -163,8 +175,10 @@ export function ProductTour({
   }
 
   const end = index === steps.length - 1
+  const Surface = steps.some((step) => step.target) ? TourSurface : Dialog
   return (
-    <Dialog
+    <Surface
+      target={active.target}
       title={active.title}
       description={active.description}
       trigger={trigger ?? <Button variant="secondary">{t("Start tour")}</Button>}
@@ -177,10 +191,20 @@ export function ProductTour({
               ? `第 ${index + 1} 步 / 共 ${steps.length} 步`
               : `Step ${index + 1} of ${steps.length}`}
           </span>
-          <Button size="sm" variant="secondary" disabled={index === 0} onClick={() => navigate(index - 1)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={index === 0}
+            onClick={() => {
+              // Previous becomes disabled on step one. Keep keyboard focus inside the tour.
+              if (index === 1) forward.current?.focus({ preventScroll: true })
+              navigate(index - 1)
+            }}
+          >
             {t("Previous")}
           </Button>
           <Button
+            ref={forward}
             size="sm"
             onClick={() => {
               if (end) {
@@ -201,7 +225,7 @@ export function ProductTour({
           {active.content}
         </div>
       )}
-    </Dialog>
+    </Surface>
   )
 }
 

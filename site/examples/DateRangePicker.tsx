@@ -58,6 +58,7 @@ export default function Example() {
   const { locale } = useLimoLocale()
   return (
     <DateRangePicker
+      presentation="responsive"
       defaultValue={{ from: march(11), to: march(14) }}
       today={march(9)}
       disabledDates={{ dayOfWeek: [0] }}

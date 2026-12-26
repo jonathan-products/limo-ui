@@ -1,5 +1,7 @@
 "use client"
 
+import { Check } from "lucide-react"
+import { ActionSheet, useSheetPresentation } from "./TouchSheet.js"
 import { Menu } from "@base-ui/react/menu"
 import { Popover as Floating } from "@base-ui/react/popover"
 import { Tooltip as Hint } from "@base-ui/react/tooltip"
@@ -137,7 +139,14 @@ export interface DropdownMenuItem extends ActionItem {
   danger?: boolean
 }
 
+export type OverlayPresentation = "popover" | "sheet" | "responsive"
+
 export interface DropdownMenuProps extends AnchoredProps {
+  /** Defaults to the anchored menu. Responsive uses a bottom sheet on coarse pointers. */
+  presentation?: OverlayPresentation
+  sheetTitle?: ReactNode
+  /** Mark the current action, e.g. the active sort order. */
+  selectedId?: string
   items: readonly DropdownMenuItem[]
   onSelect?: (id: string) => void
 }
@@ -148,6 +157,8 @@ export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
     const { change, instant } = usePopupMotion(props.onOpenChange)
     // Base UI defers a pointer opening by one frame. Escape can reach the trigger first.
     const dismissedPress = useRef(false)
+    const sheet = useSheetPresentation(props.presentation)
+    if (sheet) return <ActionSheet {...props} ref={ref} />
     return (
       <Menu.Root
         open={props.open}
@@ -187,6 +198,7 @@ export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
                     key={item.id}
                     className="limo-action-item"
                     label={item.label}
+                    aria-current={item.id === props.selectedId || undefined}
                     disabled={item.disabled}
                     data-danger={item.danger || undefined}
                     onClick={() => {
@@ -195,6 +207,7 @@ export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
                     }}
                   >
                     <ActionLabel item={item} />
+                    {item.id === props.selectedId && <Check className="limo-order-check" aria-hidden />}
                   </Menu.Item>
                 ))}
               </AdaptiveHeight>
