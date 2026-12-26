@@ -2,10 +2,9 @@
 
 Use this file for motion language, spatial continuity, data-arrival feedback
 and ambient AI effects. Visual craft lives in [DESIGN.md](DESIGN.md). The
-original Chinese motion contract remains in [AGENTS.md](AGENTS.md) under
-**Limo UI 组件动效规范**. This document restates that contract in English and
-adds the sequenced, glow and reduced-motion rules used for later work. If the
-two ever diverge, keep both guarantees: do not drop a rule from `AGENTS.md`.
+[component motion requirements](AGENTS.md#component-motion-requirements)
+apply throughout. This guide adds rules for sequencing, glow and reduced
+motion. If the two guides diverge, preserve the guarantees in both.
 
 Per-component motion rows live in [docs/design-review.md](docs/design-review.md).
 Shared height and marker behavior lives in [`src/motion.css`](src/motion.css)
