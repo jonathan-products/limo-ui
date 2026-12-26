@@ -13,6 +13,7 @@ Reference material includes the official [issue details and interface](https://d
 
 ## Behavior
 
+- Ignore, Resolve and Reopen hand focus to the new status action immediately. Move to Simulate error in the same frame and press Enter. A resolved issue regresses and focus stays on Simulate error.
 - Six distinct groups use the exception type, first file and first function. Samples are deterministic and sorted newest first. A local clock starts on June 18, 2026 at 20:00 UTC. Triage and simulation advance it by one second. Counts include events in the selected window ending at that clock, excluding the lower boundary. Users are distinct visitor IDs. A chart selection narrows event paging, keeping the totals for the wider selection visible.
 - The release signal always compares the last seven days across versions. The Releases tab compares the chosen time range across versions. Both use raw occurrence counts. They do not measure rates or establish a deployment cause.
 - English and Simplified Chinese share the same state. Diagnostic strings, timestamps, versions, file paths and machine IDs remain intact. The code excerpts are inert text. No real source maps, recurring background jobs or production data.

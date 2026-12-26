@@ -17,6 +17,18 @@ the viewport and verify the visible successor and retained selection.
 When navigating to a button, use the platform's keyboard convention and
 assert its name and focus before proceeding.
 
+## A focus handoff ends with its state change
+
+In [the Sentry journey](https://github.com/jonathan-products/limo-ui/actions/runs/51977659930/job/160706696950),
+resolving BOX-162 and immediately simulating another error left the issue
+open. The previous action scheduled focus on Reopen in the next animation
+frame, after Simulate error already had it. Enter reopened the issue.
+Commit the status button and its focus together. In the [case regression](../site/cases/sentry/sentry.spec.ts),
+move focus to the next command before paint and check it again after the
+frame. Send Enter via the keyboard and check the resulting status.
+The [Home journey](../e2e/case-team-journeys.spec.ts) also checks the
+translated actions, activity history and return focus.
+
 ## Check which state owns Escape
 
 In the [earlier search](https://github.com/jonathan-products/limo-ui/blob/ba4d9bba7e356ed5e917783985c957a145ea52c9/src/applications/PowerSearch.tsx)
