@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright"
 
 test("Escape dismisses a new search without losing the draft, caret or committed results", async ({
   page,
+  browserName,
 }) => {
   await page.goto("/#/components/PowerSearch")
   const input = page.getByRole("combobox", { name: "Filter work" })
@@ -17,7 +18,9 @@ test("Escape dismisses a new search without losing the draft, caret or committed
   await input.press("Escape")
   await input.press("ArrowDown")
   await expect(matches).toBeVisible()
-  await input.press("Tab")
+  // macOS WebKit uses Option+Tab to include buttons in sequential navigation.
+  await input.press(browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab")
+  await expect(page.getByRole("button", { name: "Cancel filter" })).toBeFocused()
   await page.keyboard.press("Escape")
   await expect(input).toBeFocused()
   await expect(input).toHaveValue("stat")
@@ -76,15 +79,22 @@ test.describe("touch readouts", () => {
     const tip = chart.getByRole("tooltip")
     const april = marks.nth(3)
     await april.tap()
+    await expect(april).toBeFocused()
     await expect(tip).toHaveText("四月：缺失 · 目标：$36,000")
     await expect(april.locator(".limo-chart-gap")).toHaveCount(1)
     await expect(chart.locator(".limo-combined-bar")).toHaveCount(5)
     const plot = chart.locator("svg[data-mode]").first()
     const box = await plot.boundingBox()
-    await april.press("Shift+Tab")
+    await page.keyboard.press("Shift+Tab")
+    await expect(marks.nth(2)).toBeFocused()
     await expect(tip).toHaveText("三月：$46,000 · 目标：缺失")
+    // Leave the tap location before entering it with a mouse on a hybrid device.
+    await page.mouse.move(1, 1)
     await april.hover()
     await expect(tip).toHaveText("四月：缺失 · 目标：$36,000")
+    await expect(marks.nth(2)).toBeFocused()
+    await page.mouse.move(1, 1)
+    await expect(tip).toHaveText("三月：$46,000 · 目标：缺失")
     expect(await plot.boundingBox()).toEqual(box)
     await page.keyboard.press("Escape")
     await expect(tip).toHaveCount(0)

@@ -189,6 +189,12 @@ function markProps<T extends CombinedChartDatum>(
     "aria-describedby": inspection.active?.index === index ? inspection.id : undefined,
     onFocus: () => inspection.focusRow(row),
     onBlur: inspection.blur,
+    onMouseDown: (event) => {
+      if (event.button !== 0) return
+      // Keep reverse Tab anchored to the group, even when WebKit hits a child shape.
+      event.preventDefault()
+      event.currentTarget.focus({ preventScroll: true })
+    },
     onClick: (event) => {
       event.currentTarget.focus({ preventScroll: true })
       inspection.focusRow(row)

@@ -1,7 +1,22 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, it, vi } from "vitest"
 import { CombinedChart } from "../src/applications/report-charts"
+
+it("anchors focus on the interval when a descendant is pressed without committing a selection", () => {
+  const select = vi.fn()
+  const data = [{ label: "May", value: 10, comparison: 14 }]
+  render(<CombinedChart label="Orders" data={data} onSelect={select} />)
+  const may = screen.getByLabelText("May: 10, 14")
+  const hit = may.querySelector('rect[fill="transparent"]')!
+  fireEvent.mouseDown(hit, { button: 2 })
+  expect(may).not.toHaveFocus()
+  fireEvent.mouseDown(hit, { button: 0 })
+  expect(may).toHaveFocus()
+  expect(select).not.toHaveBeenCalled()
+  fireEvent.click(hit)
+  expect(select).toHaveBeenCalledExactlyOnceWith(data[0], 0)
+})
 
 it("reserves every interval, breaks the line and exposes missing values separately from zero", async () => {
   const user = userEvent.setup()

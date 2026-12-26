@@ -4,6 +4,19 @@ Read the cases relevant to the change. Each entry needs a trigger, an observable
 failure, a repeatable check and a source. A daily report may propose a change to
 this file. Review the diff before accepting it.
 
+## Switch input methods without repairing focus in the test
+
+On [46778a2](https://github.com/jonathan-products/limo-ui/commit/46778a277a61dff8abdb9144642a2d5e0af5a8af)
+macOS WebKit could read April after tapping its SVG child, then read April
+again on Shift+Tab. A tap could also check a virtual row while leaving
+focus on the table. Test the [chart](../e2e/draft-link-gap.spec.ts) by
+asserting focus immediately after the tap and sending Shift+Tab through
+the page keyboard. A locator press can silently focus its target first.
+For the [grid](../e2e/grid-window.spec.ts), pan the checked row across
+the viewport and verify the visible successor and retained selection.
+When navigating to a button, use the platform's keyboard convention and
+assert its name and focus before proceeding.
+
 ## Check which state owns Escape
 
 In the [earlier search](https://github.com/jonathan-products/limo-ui/blob/ba4d9bba7e356ed5e917783985c957a145ea52c9/src/applications/PowerSearch.tsx)

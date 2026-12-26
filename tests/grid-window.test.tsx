@@ -17,6 +17,16 @@ const props = {
   virtualized: { height: 240, rowHeight: 48, overscan: 1 },
 }
 const cell = (name: string) => screen.getByRole("gridcell", { name })
+it("anchors a tap to the windowed row even when the browser toggles without focusing", () => {
+  const change = vi.fn()
+  render(<DataGrid {...props} onSelectionChange={change} />)
+  const check = screen.getByRole("checkbox", { name: "Select Run 2" })
+  act(() => screen.getByRole("grid").focus())
+  fireEvent.click(check)
+  expect(check).toHaveFocus()
+  expect(change).toHaveBeenCalledExactlyOnceWith(["Run 2"])
+})
+
 it("mounts a bounded set with absolute positions and jumps to either end without losing focus", async () => {
   const user = userEvent.setup()
   const change = vi.fn()

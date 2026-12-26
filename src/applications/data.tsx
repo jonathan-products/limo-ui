@@ -486,7 +486,11 @@ export function DataGrid<Row extends TableRow>({
                         type="checkbox"
                         aria-label={copy.selectRow(columns[0]?.value(row) ?? row.id)}
                         checked={selected.has(row.id)}
-                        onChange={() => toggle(row.id)}
+                        onChange={(event) => {
+                          // A tap can toggle without focusing. Anchor the next pan to this row.
+                          if (virtualized) event.currentTarget.focus({ preventScroll: true })
+                          toggle(row.id)
+                        }}
                       />
                     </label>
                   </td>

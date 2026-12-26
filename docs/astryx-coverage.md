@@ -132,3 +132,15 @@ every mobile browser.
 | [`ActivityTimeline`](../site/examples/ActivityTimeline.tsx) | [Before](images/interaction-review/before-ActivityTimeline-en-1280.png) · [After](images/interaction-review/ActivityTimeline-en-1280.png) | [Before](images/interaction-review/before-ActivityTimeline-zh-CN-390.png) · [After](images/interaction-review/ActivityTimeline-zh-CN-390.png) |
 | [`ProductTour`](../site/examples/ProductTour.tsx) | [Before](images/interaction-review/before-ProductTour-en-1280.png) · [After](images/interaction-review/ProductTour-en-1280.png) | [Before](images/interaction-review/before-ProductTour-zh-CN-390.png) · [After](images/interaction-review/ProductTour-zh-CN-390.png) |
 | [`PowerSearch`](../site/examples/PowerSearch.tsx) | [Before](images/interaction-review/before-PowerSearch-en-1280.png) · [After](images/interaction-review/PowerSearch-en-1280.png) | [Before](images/interaction-review/before-PowerSearch-zh-CN-390.png) · [After](images/interaction-review/PowerSearch-zh-CN-390.png) |
+
+### Changing input methods in WebKit
+
+After a tap on [April](images/interaction-review/wk-april.png), one Shift+Tab
+moves focus and the readout to [March](images/interaction-review/wk-march.png).
+Hovering April temporarily changes the readout. Leaving the plot restores March.
+In the virtual grid, [select R-0002](images/interaction-review/wk-select.png)
+and pan to the end. Preserve the [pinned checkbox](images/interaction-review/wk-pan.png)
+while it fits. In a [220 px container](images/interaction-review/wk-compact.png)
+release the pin and move focus to the visible cell in the same selected row.
+From Cancel filter, Escape returns to the [draft](images/interaction-review/wk-draft.png).
+These are macOS WebKit captures with touch emulation and a 390 px viewport.
