@@ -70,6 +70,19 @@ position. Follow the same action ID across both boundaries. Also try
 [Escape during pointer down](../tests/menu-immediate-escape.test.tsx).
 A scheduled menu could open on release after the user had dismissed it.
 
+## Check direction keys in a second engine
+
+In WebKit 26.5, a native range in RTL grew toward the left by pointer but
+ArrowLeft decreased its value. In the [width test](../e2e/preview-width.spec.ts),
+move from 224 to 225, shrink the host below 224, press Left again and restore
+the space. The preview and range must both return to 225. An ineffective key
+must never replace a saved preference with a temporary limit.
+
+The same engine stopped at a disabled final radio. On other arrow moves
+focus could change without a visible outline. The [choice card test](../e2e/selectable-card-group.spec.ts)
+checks focus, selection, visible outline, reversal and the next Tab stop
+separately. Compare to a bare native group when investigating differences.
+
 ## Keep release evidence tied to the same candidate
 
 For case releases such as [#105](https://github.com/jonathan-products/limo-ui/pull/105),

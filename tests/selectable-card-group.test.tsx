@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { SelectableCardGroup, LimoLocaleProvider } from "@limo-ui/react"
@@ -13,6 +13,47 @@ const options = [
 const group = { label: "Schedule", name: "schedule", options }
 
 describe("SelectableCardGroup", () => {
+  it("wraps around unavailable radios once, leaving a controlled veto and modified keys intact", () => {
+    const change = vi.fn()
+    const { rerender } = render(<SelectableCardGroup {...group} value="daily" onValueChange={change} />)
+    const [instant, daily, weekly] = screen.getAllByRole("radio")
+    expect([instant.tabIndex, daily.tabIndex, weekly.tabIndex]).toEqual([-1, 0, -1])
+    daily.focus()
+    fireEvent.keyDown(daily, { key: "ArrowDown" })
+    expect(instant).toHaveFocus()
+    expect(change).toHaveBeenCalledExactlyOnceWith("instant")
+    expect(daily).toBeChecked()
+    rerender(<SelectableCardGroup {...group} value="instant" onValueChange={change} />)
+    fireEvent.keyDown(instant, { key: "ArrowUp", altKey: true })
+    expect(instant).toHaveFocus()
+    fireEvent.keyDown(instant, { key: "ArrowUp" })
+    expect(daily).toHaveFocus()
+    expect(change).toHaveBeenCalledTimes(2)
+    expect(change).toHaveBeenLastCalledWith("daily")
+    rerender(<SelectableCardGroup {...group} value="weekly" onValueChange={change} />)
+    expect(instant.tabIndex).toBe(0)
+  })
+
+  it("follows the rendered RTL direction and keeps one enabled radio quiet", () => {
+    const change = vi.fn()
+    const choices = [...options, { value: "monthly", label: "Monthly" }]
+    const { rerender } = render(
+      <SelectableCardGroup {...group} options={choices} value="daily" onValueChange={change} />,
+    )
+    const [instant, daily, , monthly] = screen.getAllByRole("radio")
+    daily.closest<HTMLElement>(".limo-selectable-cards-list")!.style.direction = "rtl"
+    fireEvent.keyDown(daily, { key: "ArrowLeft" })
+    expect(monthly).toHaveFocus()
+    fireEvent.keyDown(daily, { key: "ArrowRight" })
+    expect(instant).toHaveFocus()
+    expect(change.mock.calls).toEqual([["monthly"], ["instant"]])
+    rerender(
+      <SelectableCardGroup {...group} options={[options[0]]} value="instant" onValueChange={change} />,
+    )
+    fireEvent.keyDown(instant, { key: "ArrowDown" })
+    expect(change).toHaveBeenCalledTimes(2)
+  })
+
   it("names options separately from details, supports a host veto and never clears a selected radio", async () => {
     const user = userEvent.setup()
     const change = vi.fn()

@@ -27,7 +27,9 @@ On a component detail page, open **Resize preview** and press Home to test
 Escape to return focus, then **Reset width** to restore the example's own
 width. Keep in-progress edits, locale, theme and selected actions throughout.
 Repeat with a wide example such as Source Map. **Reset preview** separately
-restarts the example. See the [browser checks](../e2e/preview-width.spec.ts).
+restarts the example. In RTL, Left widens and Right narrows. Pressing an
+arrow at a temporary size limit must preserve the chosen width once space
+returns. See the [browser checks](../e2e/preview-width.spec.ts).
 
 | Demo            | Interaction                                                                                                          | Check                                                                                                          |
 | --------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -149,7 +151,7 @@ Use the [motion rules](../MOTIONS.md) and the Chinese contract in [AGENTS.md](..
 | `Select`                  | Change options or selected value in a short viewport.             | Fit the scrollable list, keep its checkmark distinct from hover and rotate only the trigger icon.                                                   |
 | `Toast`                   | Add a second message, change its text and dismiss it.             | Retarget stack offsets and content height while preserving horizontal swipe control.                                                                |
 | `OverflowList` | Focus the final file action, shrink to 224 px, then expand. Repeat inside the menu. | Reserve the entire count trigger. Return to the same action if available. Escape returns to the trigger, with no layout travel in reduced motion. |
-| `SelectableCardGroup` | Change delivery by arrow, reverse mid-flight and toggle Email. | One outline follows the radio. Independent checks update immediately. Leave the disabled card inert and keep the same choice across languages. Reduced motion snaps. |
+| `SelectableCardGroup` | Move past a disabled last choice, reverse mid-flight and Tab to the channels. | Wrap to the next enabled radio with visible focus and one moving selection outline. Each channel is a separate Tab stop. Keep choices across languages. Reduced motion snaps. |
 | `Button` | Add an item, submit Save list, press Space again, then change language. | The same named button holds its width. With `focusableWhileLoading`, keep focus and block duplicate submission. Tab may leave and completion must never pull focus back. |
 | `Toggle` | Apply Bold, tab to Italic and return. | The pressed mark remains on Bold while the outline follows focus. Text formatting updates at once. Keep both cues under forced colors and reduced motion. |
 | `Switch` | Tap the hint, change locale and reverse while the thumb is moving. | Keep the same control, accessible name and checked value. The thumb follows the latest value in either direction. The track stays fixed and reduced motion snaps. |

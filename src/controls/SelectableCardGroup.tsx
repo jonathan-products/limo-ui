@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx"
 import type { LucideIcon } from "lucide-react"
-import { useId, useMemo, useRef } from "react"
+import { useId, useMemo, useRef, type KeyboardEvent } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useLimoLocale } from "../locale.js"
 import { useRowSelection } from "../useRowSelection.js"
@@ -34,10 +34,11 @@ interface CardProps {
   multiple?: boolean
   disabled?: boolean
   checked: boolean
+  tabIndex: number
   onChange: () => void
 }
 
-function Card({ option, name, multiple, disabled, checked, onChange }: CardProps) {
+function Card({ option, name, multiple, disabled, checked, tabIndex, onChange }: CardProps) {
   const id = useId()
   const Icon = option.icon
   return (
@@ -51,6 +52,7 @@ function Card({ option, name, multiple, disabled, checked, onChange }: CardProps
         type={multiple ? "checkbox" : "radio"}
         name={name}
         value={option.value}
+        tabIndex={tabIndex}
         checked={checked}
         onChange={onChange}
         disabled={disabled || option.disabled}
@@ -73,6 +75,23 @@ function uniqueOptions(options: readonly SelectableCardOption[]) {
   return [...byValue.values()]
 }
 
+// Native radio navigation can stop at a disabled last item and lose the keyboard ring.
+function navigateRadios(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.defaultPrevented || event.nativeEvent.isComposing) return
+  if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
+  const { key, currentTarget } = event
+  if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key)) return
+  const radios = Array.from(currentTarget.querySelectorAll<HTMLInputElement>('input[type="radio"]:enabled'))
+  const index = radios.findIndex((radio) => radio === event.target)
+  if (index === -1) return
+  const right = getComputedStyle(currentTarget).direction === "rtl" ? "ArrowLeft" : "ArrowRight"
+  const step = key === right || key === "ArrowDown" ? 1 : -1
+  event.preventDefault()
+  const next = radios[(index + step + radios.length) % radios.length]
+  next.focus()
+  if (!next.checked) next.click()
+}
+
 /** A controlled choice. Named radios share one tab stop, checkboxes remain independent. */
 export function SelectableCardGroup(props: SelectableCardGroupProps) {
   const { locale } = useLimoLocale()
@@ -80,6 +99,9 @@ export function SelectableCardGroup(props: SelectableCardGroupProps) {
   const list = useRef<HTMLDivElement>(null)
   const options = useMemo(() => uniqueOptions(props.options), [props.options])
   const selected = new Set(props.multiple ? props.value : [props.value])
+  const entry =
+    options.find((item) => !item.disabled && selected.has(item.value)) ??
+    options.find((item) => !item.disabled)
   const radio = "label[data-selected]:has(input[type=radio])"
   useRowSelection(list, radio, props.multiple ? null : props.value, options)
 
@@ -103,7 +125,11 @@ export function SelectableCardGroup(props: SelectableCardGroupProps) {
         <div id={id} className="limo-selectable-cards-title">
           {props.label}
         </div>
-        <div className="limo-selectable-cards-list" ref={list}>
+        <div
+          className="limo-selectable-cards-list"
+          ref={list}
+          onKeyDown={props.multiple ? undefined : navigateRadios}
+        >
           {options.map((option) => (
             <Card
               key={option.value}
@@ -112,6 +138,7 @@ export function SelectableCardGroup(props: SelectableCardGroupProps) {
               multiple={props.multiple}
               disabled={props.disabled}
               checked={selected.has(option.value)}
+              tabIndex={props.multiple || entry === option ? 0 : -1}
               onChange={() => request(option.value)}
             />
           ))}

@@ -83,6 +83,17 @@ export function PreviewWidth({ stage }: { stage: RefObject<HTMLDivElement | null
         min={Math.min(224, limit)}
         max={limit}
         value={Math.min(width, limit)}
+        onKeyDown={(event) => {
+          // Some native ranges reverse the track in RTL but keep LTR arrow increments.
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+          const input = event.currentTarget
+          if (getComputedStyle(input).direction !== "rtl") return
+          event.preventDefault()
+          const delta = event.key === "ArrowLeft" ? 1 : -1
+          const next = Math.max(Number(input.min), Math.min(limit, input.valueAsNumber + delta))
+          if (next !== input.valueAsNumber) resize(next)
+        }}
         onChange={(event) => resize(event.currentTarget.valueAsNumber)}
       />
       <Button variant="secondary" size="sm" onClick={() => resize()}>

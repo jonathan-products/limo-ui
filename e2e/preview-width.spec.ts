@@ -69,6 +69,11 @@ test.describe("compact preview", () => {
     await expect(localized).toHaveValue("224")
     await localized.press("ArrowLeft")
     await expect(preview).toHaveCSS("width", "225px")
+    await localized.press("ArrowRight")
+    await localized.press("ArrowRight")
+    await expect(preview).toHaveCSS("width", "224px")
+    await localized.press("ArrowUp")
+    await expect(preview).toHaveCSS("width", "225px")
     const available = await page.locator(".detail-stage").evaluate((el) => {
       el.style.paddingInline = "40px"
       return el.clientWidth - 80
@@ -77,8 +82,10 @@ test.describe("compact preview", () => {
     await expect(localized).toHaveAttribute("max", String(available))
     await expect(localized).toHaveAttribute("min", String(available))
     await expect(preview).toHaveCSS("width", available + "px")
+    await localized.press("ArrowLeft")
     await page.locator(".detail-stage").evaluate((el) => el.style.removeProperty("padding-inline"))
     await expect(preview).toHaveCSS("width", "225px")
+    await expect(localized).toHaveValue("225")
     await localized.press("Escape")
     await expect(zh).toBeFocused()
     expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320)
