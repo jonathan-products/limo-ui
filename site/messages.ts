@@ -194,6 +194,8 @@ const zh = {
     "通过可缩放的装饰插画提示助手正在活动。",
   "Change a pressed state while preserving an accessible button label.":
     "切换按下状态，同时保留可访问的按钮标签。",
+  "Review extracted fields beside the source document, highlight linked spans, and verify or correct each value.":
+    "对照来源文档核验提取字段，突出显示关联片段，并核验或修正各字段值。",
   "Show contextual controls next to a trigger.": "在触发元素附近展示上下文控件。",
   "Offer a visible set of mutually exclusive choices.": "展示一组互斥选项。",
   "Group related information and actions in a surface.": "在一个内容区块中组织相关信息和操作。",
