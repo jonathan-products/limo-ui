@@ -10,7 +10,6 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
-  type ReactNode,
 } from "react"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
@@ -19,66 +18,25 @@ import { Input } from "../controls/fields.js"
 import { Alert, Badge, Skeleton, Spinner, type Tone } from "../controls/status.js"
 import { useLimoLocale } from "../locale.js"
 import { sourceMapMessages } from "./source-map-messages.js"
+import type {
+  SourceMapField,
+  SourceMapProps,
+  SourceMapProvenance,
+  SourceMapReviewStatus,
+  SourceMapSourceText,
+} from "./source-map-types.js"
+
+export type {
+  SourceMapField,
+  SourceMapProps,
+  SourceMapProvenance,
+  SourceMapReviewStatus,
+  SourceMapSourceSegment,
+  SourceMapSourceText,
+  SourceMapSpan,
+} from "./source-map-types.js"
 
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
-
-export type SourceMapReviewStatus = "unreviewed" | "verified" | "flagged"
-export type SourceMapProvenance = "source" | "not_in_input" | "lookup"
-
-/**
- * A half-open UTF-16 code-unit range `[start, end)` into the exact source
- * string. Source segments are joined without separators. Include any intended
- * separators in the segment text and convert byte or code-point offsets first.
- * Neither endpoint may split a surrogate pair.
- */
-export interface SourceMapSpan {
-  start: number
-  end: number
-}
-
-export interface SourceMapField {
-  id: string
-  label: string
-  value: string
-  type?: string
-  spans?: readonly SourceMapSpan[]
-  provenance?: SourceMapProvenance
-  lookupSource?: string
-  correctedValue?: string
-  /** 0–1 fraction, or a 0–100 percentage. */
-  confidence?: number
-  reviewStatus?: SourceMapReviewStatus
-}
-
-export type SourceMapSourceSegment = string | { id?: string; text: string }
-export type SourceMapSourceText = string | readonly SourceMapSourceSegment[]
-
-export interface SourceMapProps {
-  sourceText: SourceMapSourceText
-  /** Stable identity of the reviewed document. Change it when switching documents, even if text is identical.
-   * Supply a stable key while source text streams; without one, text changes discard an active draft
-   * and are treated as a new document when locating the selected field. An explicit key change restarts the progressive reveal. */
-  documentKey?: string
-  fields: readonly SourceMapField[]
-  selectedFieldId?: string | null
-  defaultSelectedFieldId?: string | null
-  onSelectedFieldChange?: (id: string | null) => void
-  onSelectField?: (id: string) => void
-  onVerify?: (id: string) => void
-  onFlag?: (id: string) => void
-  onCorrectField?: (id: string, nextValue: string) => void
-  onRevertField?: (id: string) => void
-  streaming?: boolean
-  onCancel?: () => void
-  loading?: boolean
-  error?: ReactNode
-  onRetry?: () => void
-  emptyMessage?: ReactNode
-  title?: ReactNode
-  sourceLabel?: ReactNode
-  fieldsLabel?: ReactNode
-  className?: string
-}
 
 interface NormalizedSpan {
   start: number
@@ -326,12 +284,22 @@ export function SourceMap(props: SourceMapProps) {
     pendingControlFocus.current = null
     const container = root.current
     if (!pending || !container || container.ownerDocument.activeElement !== container.ownerDocument.body) return
+    // Opening the editor already moves focus to its input.
+    if (pending.fieldId === editingId && validEdit && editInput.current) return
     const destination = (pending.fieldId && fieldButtons.current.get(pending.fieldId)) || container
     destination.focus({ preventScroll: true })
   })
 
   function rememberRemovedFocus(node: HTMLElement | null, fieldId: string | null) {
     if (node?.contains(node.ownerDocument.activeElement)) pendingControlFocus.current = { fieldId }
+  }
+
+  function preserveFieldFocus<T extends HTMLElement>(fieldId: string) {
+    let previous: T | null = null
+    return (node: T | null) => {
+      if (!node) rememberRemovedFocus(previous, fieldId)
+      previous = node
+    }
   }
 
   useEffect(() => {
@@ -530,15 +498,10 @@ export function SourceMap(props: SourceMapProps) {
                   const editing = field.id === editingId && validEdit
                   const corrected = field.correctedValue != null && field.correctedValue !== field.value
                   const missing = provenance === "not_in_input"
-                  let rowNode: HTMLDivElement | null = null
-                  let editorNode: HTMLDivElement | null = null
                   return (
                     <div
                       key={field.id}
-                      ref={(node) => {
-                        if (!node) rememberRemovedFocus(rowNode, field.id)
-                        rowNode = node
-                      }}
+                      ref={preserveFieldFocus<HTMLDivElement>(field.id)}
                       className="limo-source-map-field"
                       data-selected={selected || undefined}
                       data-hovered={hovered || undefined}
@@ -616,10 +579,7 @@ export function SourceMap(props: SourceMapProps) {
                         <div
                           key="editor"
                           className="limo-source-map-edit"
-                          ref={(node) => {
-                            if (!node) rememberRemovedFocus(editorNode, field.id)
-                            editorNode = node
-                          }}
+                          ref={preserveFieldFocus<HTMLDivElement>(field.id)}
                         >
                           <Input
                             ref={editInput}
@@ -655,6 +615,7 @@ export function SourceMap(props: SourceMapProps) {
                             <Button
                               size="sm"
                               variant={review === "verified" ? "secondary" : "ghost"}
+                              ref={preserveFieldFocus<HTMLButtonElement>(field.id)}
                               aria-label={copy.verifyField(field.label)}
                               aria-pressed={review === "verified"}
                               onClick={() => onVerify(field.id)}
@@ -666,6 +627,7 @@ export function SourceMap(props: SourceMapProps) {
                             <Button
                               size="sm"
                               variant={review === "flagged" ? "secondary" : "ghost"}
+                              ref={preserveFieldFocus<HTMLButtonElement>(field.id)}
                               aria-label={copy.flagField(field.label)}
                               aria-pressed={review === "flagged"}
                               onClick={() => onFlag(field.id)}
@@ -674,7 +636,13 @@ export function SourceMap(props: SourceMapProps) {
                             </Button>
                           )}
                           {onCorrectField && (
-                            <Button size="sm" variant="ghost" aria-label={copy.editField(field.label)} onClick={() => startEdit(field)}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              ref={preserveFieldFocus<HTMLButtonElement>(field.id)}
+                              aria-label={copy.editField(field.label)}
+                              onClick={() => startEdit(field)}
+                            >
                               {copy.edit}
                             </Button>
                           )}
@@ -682,6 +650,7 @@ export function SourceMap(props: SourceMapProps) {
                             <Button
                               size="sm"
                               variant="ghost"
+                              ref={preserveFieldFocus<HTMLButtonElement>(field.id)}
                               aria-label={copy.revertField(field.label)}
                               onClick={(event) => {
                                 const button = event.currentTarget

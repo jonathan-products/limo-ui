@@ -444,7 +444,7 @@ export const originalCatalog = [
     "Source Map",
     "AI",
     "Review extracted fields beside the source document, highlight linked spans, and verify or correct each value.",
-    "sourceText, fields, selectedFieldId, defaultSelectedFieldId, onSelectedFieldChange, onSelectField, onVerify, onFlag, onCorrectField, onRevertField, streaming, onCancel, loading, error, onRetry",
+    "sourceText, fields, documentKey, selectedFieldId, defaultSelectedFieldId, onSelectedFieldChange, onSelectField, onVerify, onFlag, onCorrectField, onRevertField, streaming, onCancel, loading, error, onRetry",
   ),
 ]
 type CatalogDefinition = Parameters<typeof entry>
