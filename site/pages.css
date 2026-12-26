@@ -480,3 +480,10 @@ kbd {
 @container projects (width < 400px) {
   .project-icon { display:none; }
 }
+.detail-stage > .preview[data-component="EventCalendar"] {
+  --demo-width: 52rem;
+}
+
+.detail-stage > .preview[data-component="TransferList"] {
+  --demo-width: 40rem;
+}

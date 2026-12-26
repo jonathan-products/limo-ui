@@ -3,7 +3,7 @@
     "RichTextEditor",
     "Rich Text Editor",
     "Application",
-    "Edit text directly and format selected ranges as structured bold, italic, or underlined runs.",
+    "Select text to style it or add a link. Open a link to change its address or remove it without losing emphasis.",
     "label, value, defaultValue, onValueChange, readOnly"
   ],
   [

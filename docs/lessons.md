@@ -4,6 +4,17 @@ Read the cases relevant to the change. Each entry needs a trigger, an observable
 failure, a repeatable check and a source. A daily report may propose a change to
 this file. Review the diff before accepting it.
 
+## Check which state owns Escape
+
+In the [earlier search](https://github.com/jonathan-products/limo-ui/blob/ba4d9bba7e356ed5e917783985c957a145ea52c9/src/applications/PowerSearch.tsx)
+dismissing suggestions called the same reset as cancelling a token edit.
+Typing `stat` and pressing Escape lost the query. An input-only fix still
+lost it after Tab to Cancel. Repeat both paths, reopen the list and explicitly
+discard. Check the caret, applied results and focus after each step.
+The [browser regression](../e2e/draft-link-gap.spec.ts) also exercises the
+editor shortcut against the real site search listener. A component-only
+test missed the global search taking focus from the URL field.
+
 ## Count the examples users can actually open
 
 On 2026-12-18 [#22](https://github.com/jonathan-products/limo-ui/pull/22)

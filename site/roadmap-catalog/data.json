@@ -10,8 +10,8 @@
     "DataGrid",
     "Data Grid",
     "Application",
-    "Sort and filter each column independently. Show tasks to explore nested rows without losing selections.",
-    "label, rows, columns, sort, selectedIds, selectable, resizable, getChildren, expandedIds, onExpandedChange, filters, onFiltersChange"
+    "Sort and filter columns, expand tasks or try 5,000 rows with a frozen identifier and keyboard paging.",
+    "label, rows, columns, sort, selectedIds, selectable, resizable, getChildren, expandedIds, onExpandedChange, filters, onFiltersChange, virtualized, freezeFirstColumn"
   ],
   [
     "VirtualList",

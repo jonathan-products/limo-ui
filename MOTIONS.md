@@ -163,6 +163,18 @@ from the current position. Dragging follows the pointer directly. Keyboard
 and tap alternatives provide the same final order without dragging. Keep
 the moved handle focused when a step button reaches its limit.
 
+## Moving windows and anchors
+
+Pan a schedule and a virtual table directly with the input. Do not animate
+recycled rows from the positions of their former occupants. Release sticky
+columns before they obscure focus. On a tour, track the live target during
+scroll and resize. Clear the old highlight when a target disappears.
+
+Treat elapsed time as data. Recompute from the source instant on resume,
+freeze the completed duration and keep ticks silent. Reduced motion removes
+spatial interpolation while preserving the result of time passing.
+Inspect a chart across a missing interval without drawing a line through it.
+
 ## Review
 
 Measure the start, an intermediate frame, the end and a mid-flight reverse.

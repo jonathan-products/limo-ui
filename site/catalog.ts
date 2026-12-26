@@ -176,8 +176,8 @@ export const originalCatalog = [
     "DropdownMenu",
     "Dropdown Menu",
     "Overlays",
-    "Choose actions with icons, shortcuts and disabled states.",
-    "trigger, items, onSelect, align, side",
+    "Choose an action from an anchored menu or tap an option in a bottom sheet.",
+    "trigger, items, onSelect, align, side, presentation, sheetTitle, selectedId",
   ),
   entry(
     "Accordion",
@@ -352,8 +352,8 @@ export const originalCatalog = [
     "DateRangePicker",
     "Date Range Picker",
     "Inputs",
-    "Choose an inclusive date range, review the start and end dates, and apply the selection.",
-    "value, defaultValue, onValueChange, disabledDates, defaultMonth, startMonth, endMonth, locale, messages",
+    "Preview a date range, check unavailable days and apply or cancel in a popup or touch sheet.",
+    "value, defaultValue, onValueChange, disabledDates, defaultMonth, startMonth, endMonth, locale, messages, presentation",
   ),
   entry(
     "TreeView",
@@ -464,7 +464,7 @@ export const originalCatalog = [
     "PowerSearch",
     "Power Search",
     "Application",
-    "Search work by name or build editable conditions for owners, status and titles.",
+    "Build a filter by owner, status or title. Press Escape to keep a new search or cancel an edit.",
     "label, fields, value, defaultValue, onValueChange, placeholder, disabled, className",
   ),
   entry(
