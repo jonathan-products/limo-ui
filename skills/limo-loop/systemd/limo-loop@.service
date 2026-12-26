@@ -1,0 +1,12 @@
+[Unit]
+Description=Limo UI daily worker for %i
+ConditionPathExists=%h/.local/share/limo-ui-scheduler/loop-state/active
+Requires=codex-desktop-ipv4.service
+After=codex-desktop-ipv4.service
+
+[Service]
+Type=oneshot
+RestrictAddressFamilies=~AF_INET6
+ExecStart=/usr/bin/python3 -EsB %h/.local/share/limo-ui-scheduler/loop-v1/scripts/loop.py run %i
+TimeoutStartSec=3h
+UMask=0077

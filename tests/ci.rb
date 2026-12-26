@@ -68,6 +68,10 @@ jobs = ci.fetch("jobs")
 inventory([jobs.fetch("project")], "vitest")
 shards = %w[cases_1 cases_2 cases_3].map { |id| jobs.fetch(id) }
 raise "Missing port guard tests" unless jobs.fetch("project").fetch("steps").any? { |step| step["run"] == "node --test tests/ci-ports.test.mjs" }
+loop_tests = jobs.fetch("project").fetch("steps").find { |step| step["working-directory"] == "skills/limo-loop" }
+raise "Missing offline loop verification" unless loop_tests &&
+  loop_tests["run"] == "PYTHONPATH=scripts python3 -B -m unittest discover -s tests" &&
+  !loop_tests.key?("if") && !loop_tests["continue-on-error"]
 shards.each do |job|
   steps = job.fetch("steps")
   preflight = steps.index { |step| step["run"] == "node scripts/check-ci-ports.mjs" }

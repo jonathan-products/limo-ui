@@ -5,7 +5,7 @@ checks. Visual and motion contracts live in [DESIGN.md](../DESIGN.md) and
 [MOTIONS.md](../MOTIONS.md). The [maintenance skill](../skills/limo-maintenance/SKILL.md) describes
 the workers and recovery protocol. The existing PR worker is the only writer
 for authorized integration. GitHub Actions verifies the candidate without
-an agent credential. The local Codex schedule is separate from CI.
+an agent credential. The [dev0 scheduler](../skills/limo-loop/SKILL.md) runs independently of CI.
 
 ## Operator commands
 
@@ -22,6 +22,7 @@ The helper does not require npm dependencies. Use `--silent` for JSON output.
 | `npm run --silent maintenance -- daily 2026-12-17` | Replay a completed day |
 | `npm run --silent maintenance -- promote < incidents.json` | Rule names with independent incidents on at least three different dates |
 | `npm run test:maintenance` | Offline routing, date, API and CLI tests with coverage thresholds |
+| `(cd skills/limo-loop && PYTHONPATH=scripts python3 -B -m unittest discover -s tests)` | Offline scheduler, recovery and receipt tests on Unix with Python 3.9+ and Shanghai time zone data |
 
 The helper uses paginated GET requests to one repository. It does not execute
 or print user prose. A nonzero exit means the report is incomplete. Check
@@ -32,19 +33,29 @@ commit times do not establish when a change reached main. Review merged PRs
 and the Issue timeline when reconstructing incidents. CI runs are grouped by
 creation time, including pending and cancelled runs.
 
-## Local schedules
+## Daily schedule on dev0
 
 | Lane | Asia/Shanghai | Private output in the worker's task directory |
 | --- | --- | --- |
-| PR | Hourly at minute 00 | Existing review memory and evidence, respecting Draft and dependency gates |
-| Issues | Hourly at minute 20 | `issues/<number>/<main-sha>/` with reply draft, verification and patch when applicable |
-| Retrospective | Daily at 00:45 | `daily/YYYY-MM-DD.md`, `incidents.json` and review proposals |
+| Retrospective | 00:45 | `daily/YYYY-MM-DD.md`, `incidents.json` and review proposals |
+| Issues | 08:00 | Per-Issue evidence, drafts, verified patches and outstanding work |
+| PRs | 09:20 | Review memory and evidence, respecting Draft and dependency gates |
 
-These are local Codex jobs. Cloning the project does not create them. To
-recover after downtime, use the last successful cursor, reconcile pending
-items, and backfill missing days. Do not start a second writer for the same
-lane. Keep private records outside the repository. The Issue and daily jobs
-have no remote write permissions in their instructions.
+One local timer checks for due work. Each lane can claim one turn per Shanghai
+day. Grouping related signals, comparing solutions, delivering authorized work
+and revisiting decisions all happen in these turns. The [lane contract](../skills/limo-loop/scripts/contract.md)
+defines the private receipt. The Issue lane can use the completed retrospective.
+The PR lane can also use completed Issue findings. If a peer is still running,
+scan independently and reconcile conflicts. The next retrospective checks all
+three outcomes. No handoff grants write access or waives a check.
+
+Cloning the project creates no jobs. Keep private state outside Git and use
+the [scheduler checks](../skills/limo-loop/SKILL.md#read-only-checks) to
+reconcile a missing result. Recover unfinished work from the last successful
+cursor and backfill completed days. Never replay a claimed turn or start a
+second writer. The repository skill defaults to local Issue patches and a
+read-only retrospective. Any additional delivery authority must come from the
+operator's explicit, trusted task scope.
 
 Each incident in the private JSON array has shape
 `{"rule":"gallery-count","day":"2026-12-18","sha":"<40 lowercase hex characters>"}`.

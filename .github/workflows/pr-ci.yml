@@ -43,6 +43,9 @@ jobs:
       - run: ruby tests/ci.rb
       - run: node --test tests/ci-ports.test.mjs
       - run: npm run test:maintenance
+      - name: Verify scheduler and handoffs offline
+        working-directory: skills/limo-loop
+        run: PYTHONPATH=scripts python3 -B -m unittest discover -s tests
       - run: npm run coverage -- --maxWorkers=2
       - name: Enforce coverage for the twenty-three case-local Vitest suites
         run: |
