@@ -1,0 +1,9 @@
+[Unit]
+Description=Limo UI local dispatcher
+ConditionPathExists=%h/.local/share/limo-ui-scheduler/loop-state/active
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -EsB %h/.local/share/limo-ui-scheduler/loop-v1/scripts/loop.py tick
+TimeoutStartSec=30s
+UMask=0077

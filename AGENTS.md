@@ -28,6 +28,7 @@ one place. Link to them from here.
 | [docs/maintenance.md](docs/maintenance.md) | Verification matrix, CI shards and operator commands |
 | [docs/README.md](docs/README.md) | Local Playground, package use and product cases |
 | [skills/limo-maintenance/SKILL.md](skills/limo-maintenance/SKILL.md) | PR, Issue and daily maintenance lanes |
+| [skills/limo-loop/SKILL.md](skills/limo-loop/SKILL.md) | Daily scheduling, cross-lane feedback, verification and rollback |
 
 ## Find the contract first
 
