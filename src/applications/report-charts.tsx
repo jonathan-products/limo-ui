@@ -15,6 +15,7 @@ import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { useLimoLocale, type LimoLocale } from "../locale.js"
 
 const en = {
+  missing: "No data",
   comparison: "Comparison",
   x: "X",
   noData: "No data available",
@@ -30,6 +31,7 @@ const en = {
 const messages = {
   en,
   "zh-CN": {
+    missing: "缺失",
     comparison: "对比值",
     x: "X",
     noData: "暂无数据",
@@ -60,11 +62,19 @@ export interface ChartDatum {
   x?: number
   comparison?: number
 }
-export interface ChartProps<T extends ChartDatum = ChartDatum> {
+/** A null observation retains the interval and breaks the corresponding series. */
+export interface CombinedChartDatum extends Omit<ChartDatum, "value" | "comparison"> {
+  value: number | null
+  comparison?: number | null
+  /** Optional compact category label for the horizontal axis. */
+  tick?: string
+}
+export interface ChartProps<T extends CombinedChartDatum = ChartDatum> {
   label: string
   data: readonly T[]
   labels?: {
     empty?: string
+    missing?: string
     view?: string
     item?: string
     value?: string
@@ -85,13 +95,19 @@ const DIAMETER = HEIGHT - 2 * PAD
 const PLOT_WIDTH = WIDTH - 2 * PAD
 const ORIGIN = HEIGHT - PAD
 
+function observationFormat(locale: LimoLocale, provided?: ChartProps["formatValue"], missing?: string) {
+  const format = provided ?? defaultFormat(locale)
+  return (n: number | null | undefined) =>
+    typeof n === "number" && Number.isFinite(n) ? format(n) : (missing ?? messages[locale].missing)
+}
+
 function chartRows<T extends ChartDatum>(data: readonly T[], positive = false) {
   return data.flatMap((datum, index) =>
     Number.isFinite(datum.value) && (!positive || datum.value > 0) ? [{ datum, index }] : [],
   )
 }
 
-type Row = { datum: ChartDatum; index: number }
+type Row = { datum: CombinedChartDatum; index: number }
 const rowKey = ({ datum, index }: Row) =>
   datum.id === undefined ? index + ":" + datum.label : "id:" + datum.id
 const renderKey = ({ datum, index }: Row) => (datum.id === undefined ? index : "id:" + datum.id)
@@ -148,17 +164,16 @@ function useInspection(rows: readonly Row[]) {
 
 type Inspection = ReturnType<typeof useInspection>
 type ChartMarkProps = SVGProps<SVGGElement>
-function markProps<T extends ChartDatum>(
+function markProps<T extends CombinedChartDatum>(
   row: { datum: T; index: number },
-  format: (value: number) => string,
+  format: (value: number | null | undefined) => string,
   select: ChartProps<T>["onSelect"],
   inspection: Inspection,
   combined = false,
 ): ChartMarkProps {
   const { datum, index } = row
   const copy = messages[inspection.locale]
-  const comparison =
-    combined && Number.isFinite(datum.comparison) ? copy.comma + format(datum.comparison!) : ""
+  const comparison = combined ? copy.comma + format(datum.comparison) : ""
   const label = datum.label + copy.colon + format(datum.value) + comparison
   function onKeyDown(event: KeyboardEvent<SVGGElement>) {
     if (event.key !== "Enter" && event.key !== " ") return
@@ -184,7 +199,7 @@ function markProps<T extends ChartDatum>(
   }
 }
 
-function ChartFigure<T extends ChartDatum>({
+function ChartFigure<T extends CombinedChartDatum>({
   label,
   labels,
   rows,
@@ -199,7 +214,7 @@ function ChartFigure<T extends ChartDatum>({
   label: string
   labels?: ChartProps["labels"]
   rows: readonly { datum: T; index: number }[]
-  format: (value: number) => string
+  format: (value: number | null | undefined) => string
   className?: string
   children: ReactElement
   combined?: boolean
@@ -220,8 +235,7 @@ function ChartFigure<T extends ChartDatum>({
             {copy.colon}
             {format(datum.value)}
             {combined &&
-              Number.isFinite(datum.comparison) &&
-              " · " + (labels?.comparison ?? copy.comparison) + copy.colon + format(datum.comparison!)}
+              " · " + (labels?.comparison ?? copy.comparison) + copy.colon + format(datum.comparison)}
             {scatter && Number.isFinite(datum.x) && " · " + copy.x + copy.colon + format(datum.x!)}
             {share && " · " + percentFormats[locale].format(share(active))}
           </span>
@@ -232,6 +246,12 @@ function ChartFigure<T extends ChartDatum>({
           <p>{labels?.empty ?? copy.noData}</p>
         ) : (
           <>
+            {combined && (
+              <div className="limo-combined-key">
+                <span>{labels?.value ?? copy.value}</span>
+                <span>{labels?.comparison ?? copy.comparison}</span>
+              </div>
+            )}
             {children}
             <details>
               <summary>{labels?.view ?? copy.view}</summary>
@@ -250,9 +270,7 @@ function ChartFigure<T extends ChartDatum>({
                       <th scope="row">{datum.label}</th>
                       {scatter && <td>{Number.isFinite(datum.x) ? format(datum.x!) : "—"}</td>}
                       <td>{format(datum.value)}</td>
-                      {combined && (
-                        <td>{Number.isFinite(datum.comparison) ? format(datum.comparison!) : "—"}</td>
-                      )}
+                      {combined && <td>{format(datum.comparison)}</td>}
                     </tr>
                   ))}
                 </tbody>
@@ -265,7 +283,7 @@ function ChartFigure<T extends ChartDatum>({
   )
 }
 
-function Cartesian({
+function Cartesian<T extends CombinedChartDatum>({
   label,
   labels,
   data,
@@ -273,23 +291,25 @@ function Cartesian({
   className,
   formatValue: providedFormat,
   onSelect,
-}: ChartProps & { mode: PlotMode }) {
-  const rows = chartRows(data)
+}: ChartProps<T> & { mode: PlotMode }) {
+  const rows = data.flatMap((datum, index) =>
+    mode === "combined" || Number.isFinite(datum.value) ? [{ datum, index }] : [],
+  )
   const inspection = useInspection(rows)
   const copy = messages[inspection.locale]
-  const formatValue = providedFormat ?? defaultFormat(inspection.locale)
+  const formatValue = observationFormat(inspection.locale, providedFormat, labels?.missing)
   const magnitude = rows.reduce(
     (max, { datum }) =>
       Math.max(
         max,
-        Math.abs(datum.value),
+        Number.isFinite(datum.value) ? Math.abs(datum.value!) : 0,
         mode === "combined" && Number.isFinite(datum.comparison) ? Math.abs(datum.comparison!) : 0,
       ),
     1,
   )
   let running = 0
   const coordinates = rows.map((row, i) => {
-    const value = row.datum.value / magnitude
+    const value = Number.isFinite(row.datum.value) ? row.datum.value! / magnitude : 0
     const start = mode === "waterfall" ? running : 0
     const end = start + value
     running = end
@@ -327,6 +347,7 @@ function Cartesian({
   const trace = points.map(({ cx, end }) => `${cx},${y(end)}`).join(" ")
   const isLine = mode === "line" || mode === "area" || mode === "spark"
   const barWidth = Math.min(step * 0.65, 36)
+  const ticks = mode === "combined" && points.length <= 8 && points.every(({ row }) => row.datum.tick)
   const comparisonPath = points.reduce(
     ({ path, connected }, point) =>
       Number.isFinite(point.comparison)
@@ -349,7 +370,7 @@ function Cartesian({
       scatter={mode === "scatter"}
     >
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        viewBox={`0 0 ${WIDTH} ${HEIGHT + (ticks ? 14 : 0)}`}
         role="group"
         aria-label={labels?.plot?.(label) ?? copy.plot(label)}
         data-mode={mode}
@@ -370,6 +391,24 @@ function Cartesian({
           />
         )}
         {isLine && <polyline points={trace} className="limo-chart-line" aria-hidden="true" />}
+        {mode === "combined" &&
+          points.map(
+            ({ row, cx, start, end }) =>
+              Number.isFinite(row.datum.value) && (
+                <rect
+                  key={renderKey(row)}
+                  aria-hidden="true"
+                  className="limo-combined-bar"
+                  x={cx - barWidth / 2}
+                  y={Math.min(y(end), y(start))}
+                  width={barWidth}
+                  height={Math.max(1, Math.abs(y(end) - y(start)))}
+                  rx={3}
+                  data-negative={end < start || undefined}
+                  data-active={inspection.active?.index === row.index || undefined}
+                />
+              ),
+          )}
         {mode === "combined" && (
           <path d={comparisonPath} className="limo-chart-line limo-chart-comparison" aria-hidden="true" />
         )}
@@ -380,7 +419,7 @@ function Cartesian({
           >
             {isLine || mode === "scatter" ? (
               <circle cx={cx} cy={y(end)} r={5} className="limo-chart-dot" />
-            ) : (
+            ) : mode !== "combined" ? (
               <rect
                 x={cx - barWidth / 2}
                 y={Math.min(y(end), y(start))}
@@ -389,6 +428,30 @@ function Cartesian({
                 rx={3}
                 className="limo-chart-bar"
                 data-negative={end < start || undefined}
+              />
+            ) : (
+              !Number.isFinite(row.datum.value) && (
+                <path className="limo-chart-gap" d={`M${cx - 5} ${baseline}h10`} />
+              )
+            )}
+            {ticks && (
+              <text
+                x={cx}
+                y={HEIGHT + 5}
+                className="limo-chart-tick"
+                textAnchor="middle"
+                aria-hidden="true"
+              >
+                {row.datum.tick}
+              </text>
+            )}
+            {mode === "combined" && (
+              <rect
+                x={cx - step / 2}
+                y={PAD}
+                width={step}
+                height={DIAMETER + (ticks ? 24 : 0)}
+                fill="transparent"
               />
             )}
             {mode === "combined" && Number.isFinite(comparison) && (
@@ -418,7 +481,7 @@ export function BarChart(props: ChartProps) {
 export function AreaChart(props: ChartProps) {
   return <Cartesian {...props} mode="area" />
 }
-export function CombinedChart(props: ChartProps) {
+export function CombinedChart<T extends CombinedChartDatum>(props: ChartProps<T>) {
   return <Cartesian {...props} mode="combined" />
 }
 export function ScatterChart(props: ChartProps) {
@@ -440,7 +503,7 @@ function Proportions({
   const rows = chartRows(data, true)
   const inspection = useInspection(rows)
   const copy = messages[inspection.locale]
-  const formatValue = providedFormat ?? defaultFormat(inspection.locale)
+  const formatValue = observationFormat(inspection.locale, providedFormat, labels?.missing)
   const max = rows.reduce((result, { datum }) => Math.max(result, datum.value), 0)
   const values = rows.map(({ datum }) => datum.value / max)
   const total = values.reduce((sum, value) => sum + value, 0)
@@ -454,7 +517,7 @@ function Proportions({
     <ChartFigure
       labels={labels}
       inspection={inspection}
-      share={mode === "donut" ? ({ datum }) => datum.value / max / total : undefined}
+      share={mode === "donut" ? ({ datum }) => datum.value! / max / total : undefined}
       label={label}
       rows={rows}
       format={formatValue}
@@ -549,7 +612,7 @@ export function RegionMap({
   const rows = chartRows(regions)
   const inspection = useInspection(rows)
   const copy = messages[inspection.locale]
-  const formatValue = providedFormat ?? defaultFormat(inspection.locale)
+  const formatValue = observationFormat(inspection.locale, providedFormat, labels?.missing)
   return (
     <ChartFigure
       labels={labels}

@@ -162,3 +162,81 @@
     transition: background-color var(--limo-fast) var(--limo-ease);
   }
 }
+
+.limo-combined-key,
+.limo-combined-key > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--limo-space-2);
+}
+.limo-combined-key {
+  font-size: 0.8125rem;
+  column-gap: var(--limo-space-4);
+  margin-block-start: var(--limo-space-1);
+  overflow-wrap: anywhere;
+}
+.limo-combined-key > span::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.1875rem;
+  background: var(--limo-accent);
+}
+.limo-combined-key > span + span::before {
+  border: 2px solid var(--limo-success);
+  background: transparent;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+.limo-chart-tick {
+  font: 500 10px var(--limo-font);
+  fill: var(--limo-muted);
+}
+.limo-chart-gap {
+  stroke: var(--limo-muted);
+  stroke-width: 2;
+  stroke-dasharray: 2 2;
+}
+.limo-report-chart:has(.limo-combined-key) figcaption {
+  display: grid;
+}
+.limo-report-chart:has(.limo-combined-key) figcaption > span {
+  position: static;
+  grid-area: 1 / 1;
+}
+.limo-chart-mark[data-active] .limo-chart-tick {
+  fill: var(--limo-fg);
+  font-weight: 700;
+}
+.limo-report-chart svg[data-mode="combined"]:has([data-active]) .limo-chart-mark:not([data-active]) {
+  opacity: 1;
+}
+.limo-report-chart svg[data-mode="combined"] .limo-chart-comparison {
+  pointer-events: none;
+  stroke-width: 2;
+}
+.limo-chart-dot.limo-chart-comparison {
+  fill: var(--limo-surface);
+}
+@media (forced-colors: active) {
+  .limo-chart-gap,
+  .limo-chart-comparison {
+    stroke: CanvasText;
+  }
+  .limo-combined-key > span::before {
+    border: 2px solid CanvasText;
+  }
+}
+
+.limo-combined-bar {
+  fill: var(--limo-accent);
+  pointer-events: none;
+}
+.limo-combined-bar[data-negative] {
+  fill: var(--limo-danger);
+}
+.limo-combined-bar[data-active] {
+  stroke: var(--limo-fg);
+  stroke-width: 1.5;
+}
