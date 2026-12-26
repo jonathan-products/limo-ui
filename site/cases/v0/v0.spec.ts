@@ -123,6 +123,12 @@ test.describe("phone", () => {
           el.querySelector(".vb-reply p")!.getBoundingClientRect().top - el.getBoundingClientRect().top,
       )
     await expect.soft.poll(topGap, { timeout: 1500 }).toBeGreaterThanOrEqual(12)
+    const suggestions = page.locator(".vb-chips button")
+    await expect(suggestions).toHaveCount(3)
+    const boxes = await suggestions.evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect()))
+    expect(new Set(boxes.map((b) => b.top)).size).toBe(1)
+    expect(Math.min(...boxes.map((b) => Math.min(b.width, b.height)))).toBeGreaterThanOrEqual(44)
+    expect((await page.locator(".vb-compose .limo-send").boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await log.evaluate((el) => el.scrollTo(0, 0))
     await expect.poll(() => log.evaluate((el) => el.scrollTop)).toBe(0)
     await tab(page, "Preview").tap()

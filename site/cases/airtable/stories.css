@@ -90,7 +90,7 @@
 .at-table .limo-data-grid :is(td, th):first-child {
   width: 58px;
   text-align: center;
-  padding: 0 4px;
+  padding: 0;
 }
 .at-table .limo-data-grid th:nth-child(2) {
   width: 37%;
@@ -127,7 +127,9 @@
   padding: 6px 0;
 }
 .at-story small {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75em;
   color: var(--at-label);
   margin-top: 2px;
 }
@@ -492,13 +494,16 @@
     border: 1px solid var(--at-label);
     border-radius: 4px;
   }
-  .at-table .limo-data-grid input[type="checkbox"]:checked:before {
+  .at-table .limo-data-grid input[type="checkbox"]:is(:checked, :indeterminate):before {
     content: "✓";
     text-align: center;
     background: var(--at-brand);
     border-color: var(--at-brand);
     color: var(--at-base);
     font: 650 13px/16px var(--limo-font);
+  }
+  .at-table .limo-data-grid input[type="checkbox"]:indeterminate:before {
+    content: "−";
   }
   .at-stage.at-cell {
     gap: 4px;

@@ -184,6 +184,51 @@ test("contrast and semantics for both layouts", async ({ page }) => {
 })
 test.describe("touch", () => {
   test.use({ hasTouch: true, contextOptions: { reducedMotion: "reduce" } })
+  test("a short publication date wraps as a unit next to the writer and channel", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 })
+    for (const locale of ["zh-CN", "en"]) {
+      await language(page, locale)
+      const meta = page.locator(".at-story small")
+      await expect(meta).toHaveCount(16)
+      const split = await meta.evaluateAll((items) =>
+        items
+          .filter((item) => {
+            const text = item.lastChild!
+            const range = document.createRange()
+            range.selectNodeContents(text)
+            return !text.textContent?.includes("2027") || range.getClientRects().length !== 1
+          })
+          .map((item) => item.textContent),
+      )
+      expect(split).toEqual([])
+    }
+  })
+  test("selection stays in its own column beside the story in either direction", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 })
+    const row = rows(page).first()
+    const check = row.getByRole("checkbox")
+    const cell = row.locator("td").first()
+    const target = cell.locator("label")
+    const header = page.locator(".at-table thead").getByRole("checkbox")
+    for (const dir of ["ltr", "rtl"]) {
+      await page.locator(".at-case").evaluate((root, value) => root.setAttribute("dir", value), dir)
+      const box = (await cell.boundingBox())!
+      const label = (await target.boundingBox())!
+      expect(label.width).toBeGreaterThanOrEqual(44)
+      expect(label.height).toBeGreaterThanOrEqual(44)
+      expect(label.x).toBeGreaterThanOrEqual(box.x)
+      expect(label.x + label.width).toBeLessThanOrEqual(box.x + box.width)
+      await target.tap({ position: { x: dir === "ltr" ? label.width - 2 : 2, y: label.height / 2 } })
+      await expect(check).toBeChecked()
+      await expect(header).toBeChecked({ indeterminate: true })
+      const indicator = () => header.evaluate((el) => getComputedStyle(el, "::before").content)
+      expect(await indicator()).toContain("−")
+      await expect(dialog(page)).toHaveCount(0)
+      await check.tap()
+      await expect(check).not.toBeChecked()
+      expect(await indicator()).not.toContain("−")
+    }
+  })
   test("story actions stay reachable while the form scrolls on short phones", async ({ page }) => {
     for (const [height, locale] of [
       [640, "en"],

@@ -545,7 +545,17 @@
     display: flex;
   }
   .vb-chips button {
-    min-height: 34px;
+    min-height: var(--limo-touch-target);
+    justify-content: center;
+  }
+}
+@container builder (max-width:390px) {
+  .vb-chips button {
+    flex: 1 0 auto;
+    padding-inline: var(--limo-space-2);
+  }
+  .vb-chips svg {
+    display: none;
   }
 }
 .vb-history,

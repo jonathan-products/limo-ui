@@ -206,3 +206,22 @@ in the built gallery and [reverse a nested direction](../e2e/offline-direction.s
 in the offline file. Keep the language constant. Measure the thumb and the
 back arrow, including the return to LTR. Consumers who minify the package
 CSS should keep `:dir()` intact too.
+
+## Measure the label inside a fixed selection column
+
+At 320 px the Airtable case reserved 46 px for a checkbox. Two 4 px
+gutters and a 1 px border left 37 px for a 44 px label. The input fit,
+but the label crossed the cell edge. The custom touch checkbox also hid
+the native mixed state. [Tap beside the next cell in both directions](../site/cases/airtable/airtable.spec.ts).
+Measure the label against the cell, verify the adjacent record stays
+closed and check both the native mixed state and its visible mark.
+
+## Measure the space left to read after enlarging an action
+
+The larger Send target passed the composer checks. At 320 × 740 in the
+v0 case, two lines of suggested actions left the first reply 2 px below
+the top edge, inside a fade. [Open the conversation and measure the
+reply](../site/cases/v0/v0.spec.ts) along with every action. Keep the
+targets at least 44 px tall and drop decorative arrows before wrapping
+the short suggestions. Scroll up, switch views and return to check that
+manual reading still takes priority over following new content.
