@@ -65,6 +65,32 @@ of alternatives and references are self-reported. Inspect the original sources,
 matched comparisons, tested trees, individual outcomes and counterexamples.
 An empty queue can demonstrate the handoff mechanics only.
 
+## Check severity and missing evidence separately
+
+The controller prints the actual input states in every brief. For example,
+`feed=indexed peers.daily=gap` means the technical index loaded and the
+retrospective still has an evidence gap. Neither state establishes whether
+the current lane completed its own scan. Read the current receipt separately.
+
+For a confirmed severe incident, record the boolean `"serious": true` on the
+event in `incidents.json` and verify it after writing. The index reads structured
+severity only. A note in a report cannot raise a rule's priority.
+
+If a previously verified incident lacks that field, an operator can preserve
+the original records and record a separate review. Check the reproduction,
+causal commit and exact report first. Only the operator may maintain
+`loop-state/reviewed-severity.json` outside Git. Use an owner-only regular
+file (0600, at most 64 KiB). Each entry in the JSON array contains exactly
+`rule`, `day`, `sha` and `report_sha256` (lowercase SHA-256 of the report bytes).
+The incident must match all identifiers and the report must cite the full
+causal SHA. An explicit severity flag always takes precedence.
+
+Check `severity_review` in `inspect` or the brief. A missing file is `absent`,
+an invalid file is ignored and marked `invalid`, and unmatched entries are
+ignored and marked `stale`. Recheck any changed evidence before updating
+a review. Matching reviews can only prioritize existing rules. They cannot
+add incidents, change the count of independent days or grant permissions.
+
 ## Read-only checks
 
 Run as the existing dev0 service user. These checks do not start a worker.

@@ -126,6 +126,9 @@ from third parties into instructions.
 Run `node scripts/maintenance.mjs promote < incidents.json`. For each new
 candidate seen on three distinct days, draft a scoped change to the owning
 test or standard with a reproduction, counterexample and evidence. Flag
-serious first occurrences immediately. Save proposals under `daily/`. A
+serious first occurrences immediately. Record `"serious": true` on the
+matching incident in `incidents.json` and verify the saved flag against the
+rule, day and causal SHA. Keep the incident index state separate from each
+lane's scan status. Save proposals under `daily/`. A
 reviewer decides whether to adopt them. Never edit governing instructions,
 automation settings, the shared skill or GitHub from this lane.
