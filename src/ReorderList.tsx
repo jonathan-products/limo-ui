@@ -3,7 +3,7 @@
 import { clsx } from "clsx"
 import { Component, createRef, type ComponentPropsWithoutRef } from "react"
 
-interface ReorderListProps extends ComponentPropsWithoutRef<"ol"> {
+export interface ReorderListProps extends ComponentPropsWithoutRef<"ol"> {
   items: readonly { id: string }[]
   motion?: boolean
 }

@@ -28,9 +28,6 @@
   box-shadow: var(--limo-overlay-shadow, var(--limo-shadow-lg));
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
-  transition:
-    opacity var(--limo-duration) var(--limo-ease),
-    transform var(--limo-duration) var(--limo-spring);
 }
 
 .limo-overlay:focus {
@@ -68,12 +65,8 @@
   width: min(27rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   border-radius: var(--limo-overlay-radius, var(--limo-radius-xl));
-  transform: translate(-50%, -50%);
-}
-
-.limo-dialog:is([data-starting-style], [data-ending-style]) {
-  opacity: 0;
-  transform: translate(-50%, calc(-50% + 6px)) scale(0.985);
+  --limo-dialog-position: translate(-50%, -50%);
+  transform: var(--limo-dialog-position);
 }
 
 .limo-surface-header {
@@ -152,7 +145,6 @@
   width: min(25rem, 100%);
   pointer-events: auto;
   border-radius: 0;
-  transform: translate(var(--drawer-swipe-movement-x, 0), var(--drawer-swipe-movement-y, 0));
 }
 
 /* Keep the same DOM across edge changes. Side drawers lay out the regions directly in the scrollport. */
@@ -163,14 +155,11 @@
 
 .limo-drawer[data-side="left"] {
   left: 0;
-  --limo-drawer-out: translateX(-100%);
 }
 .limo-drawer[data-side="right"] {
   right: 0;
-  --limo-drawer-out: translateX(100%);
 }
 .limo-drawer[data-side="bottom"] {
-  --limo-drawer-out: translateY(100%);
   inset: auto 0 0;
   width: 100%;
   max-height: calc(100dvh - 2rem);
@@ -178,11 +167,7 @@
   padding-bottom: max(var(--limo-space-6), env(safe-area-inset-bottom));
 }
 
-.limo-drawer:is([data-starting-style], [data-ending-style]) {
-  transform: var(--limo-drawer-out);
-}
-
-:is(.limo-backdrop, .limo-drawer, .limo-toast)[data-swiping] {
+:is(.limo-backdrop, .limo-toast)[data-swiping] {
   transition: none;
 }
 
@@ -200,7 +185,9 @@
   max-width: var(--available-width);
   max-height: var(--available-height);
   overflow: auto;
-  transition-duration: var(--limo-fast);
+  transition:
+    opacity var(--limo-fast) var(--limo-ease),
+    transform var(--limo-fast) var(--limo-spring);
 }
 
 .limo-positioner :is(.limo-popover, .limo-tooltip):is([data-starting-style], [data-ending-style]) {
@@ -489,12 +476,4 @@
   .limo-action-item[data-disabled] {
     color: GrayText;
   }
-}
-/* Entrance can overshoot slightly. Dismissal and dragging should never bounce. */
-.limo-overlay:where(:not(.limo-command))[data-ending-style] {
-  transition-timing-function: var(--limo-ease);
-  transition-duration: var(--limo-fast);
-}
-.limo-drawer {
-  transition-timing-function: var(--limo-ease);
 }

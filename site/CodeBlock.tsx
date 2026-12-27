@@ -1,3 +1,4 @@
+import { useLimoMotion } from "@limo-ui/react"
 import { useLocale } from "./i18n"
 import { Check, Copy } from "lucide-react"
 import { useEffect, useState } from "react"
@@ -14,6 +15,10 @@ export function CopyButton({
   const { t, text: localize } = useLocale()
   const localizedLabel = label ? localize(label) : t("Copy code")
   const [status, setStatus] = useState("")
+  const feedback = useLimoMotion<HTMLSpanElement>(status, {
+    preset: status === "Copied" ? "confirm" : "invalid",
+    disabled: !status,
+  })
   useEffect(() => {
     if (!status) return
     const timer = setTimeout(() => setStatus(""), 2200)
@@ -34,7 +39,9 @@ export function CopyButton({
         }
       }}
     >
-      {status === "Copied" ? <Check size={15} /> : <Copy size={15} />}
+      <span ref={feedback} className="copy-icon" aria-hidden>
+        {status === "Copied" ? <Check size={15} /> : <Copy size={15} />}
+      </span>
       {showText && <span className="copy-value">{text}</span>}
       <span
         className={showText && status !== "Select and copy manually" ? "limo-visually-hidden" : undefined}

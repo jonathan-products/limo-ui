@@ -103,18 +103,6 @@
   user-select: none;
   cursor: pointer;
   touch-action: manipulation;
-  /* Switch ink and fill atomically. Only the interaction layer fades. */
-  transition: transform var(--limo-duration) var(--limo-spring);
-}
-:is(.limo-button, .limo-toggle)::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: currentColor;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--limo-fast) var(--limo-ease);
 }
 .limo-button[data-variant="secondary"] {
   --limo-action-bg: var(--limo-surface);
@@ -167,15 +155,6 @@
 }
 .limo-button > .limo-spinner {
   position: absolute;
-}
-@media (hover: hover) and (pointer: fine) {
-  :is(.limo-button, .limo-toggle):hover:not([data-disabled], [aria-disabled="true"])::before {
-    opacity: 0.055;
-  }
-}
-:is(.limo-button, .limo-toggle):active:not([data-disabled], [aria-disabled="true"])::before {
-  opacity: 0.09;
-  transition-duration: 0s;
 }
 .limo-button:is([data-variant="accent"], [data-variant="danger"])::before {
   background: var(--limo-fg);
@@ -526,12 +505,27 @@
 .limo-tab-panel[data-ending-style] {
   display: none;
 }
-.limo-tab-panel:not([hidden], [data-ending-style]) {
-  transition: opacity var(--limo-fast) var(--limo-ease);
-}
-@starting-style {
+/* Base UI reports the physical direction after measuring the two tabs, including RTL. */
+@media (prefers-reduced-motion: no-preference) {
   .limo-tab-panel:not([hidden], [data-ending-style]) {
-    opacity: 0.55;
+    transition:
+      transform var(--limo-duration) var(--limo-ease),
+      opacity var(--limo-fast) var(--limo-ease);
+  }
+  .limo-tab-panel[data-activation-direction="right"] {
+    --limo-tab-from: translateX(var(--limo-space-2));
+  }
+  .limo-tab-panel[data-activation-direction="left"] {
+    --limo-tab-from: translateX(calc(-1 * var(--limo-space-2)));
+  }
+  @starting-style {
+    .limo-tab-panel:is([data-activation-direction="right"], [data-activation-direction="left"]):not(
+        [hidden],
+        [data-ending-style]
+      ) {
+      transform: var(--limo-tab-from);
+      opacity: 0.7;
+    }
   }
 }
 .limo-accordion-item + .limo-accordion-item {
@@ -704,9 +698,6 @@
   .limo-spinner {
     animation: none;
   }
-  :is(.limo-button, .limo-toggle):active:not([data-disabled]) {
-    transform: none;
-  }
   .limo-slider-thumb:active {
     scale: 1;
   }
@@ -779,9 +770,5 @@
   }
   .limo-switch:dir(rtl)[data-checked] .limo-switch-thumb {
     transform-origin: 0 50%;
-  }
-  :is(.limo-button, .limo-toggle):active:not([data-disabled], [aria-disabled="true"], :focus-visible) {
-    transition: transform var(--limo-press) var(--limo-ease);
-    transform: scale(0.98);
   }
 }

@@ -500,5 +500,10 @@ export const catalog = [
     .flat()
     .map((definition) => entry(...definition)),
 ]
+// Navigation and motion must agree about the order, including across category boundaries.
+export const componentIndex = categories.filter(category => category !== "All").map(category => ({
+  category,
+  entries: catalog.filter(item => item.category === category).sort((a,b) => a.title.localeCompare(b.title)),
+}))
 export const catalogByTitle = new Map(catalog.map((item) => [item.title, item]))
 export type Entry = (typeof catalog)[number]

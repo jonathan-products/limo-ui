@@ -44,6 +44,56 @@ export default function Docs() {
           </>
         )}
       </p>
+      <h2 id="interaction-motion" tabIndex={-1}>
+        {t("Motion and Reduced Motion")}
+      </h2>
+      <p>
+        {locale === "zh-CN" ? (
+          <>
+            在<a href="#/components/ProductTour">分步引导</a>里前进或返回，只有说明文字跟随方向移动。
+            将步骤序号传给 <code>useLimoMotion</code>，把 ref 放在内容层上。输入、焦点和按钮都留在原位。
+            系统开启减弱动效或主题速度为零时，内容直接更新。
+          </>
+        ) : (
+          <>
+            Try moving forward and back in <a href="#/components/ProductTour">Product Tour</a>. Pass the
+            step number to <code>useLimoMotion</code> and place the ref on the explanation. Inputs, focus
+            and controls stay put. Reduced motion or zero theme speed makes the update immediate.
+          </>
+        )}
+      </p>
+      <CodeBlock
+        label="Step.tsx"
+        text={`"use client"
+
+import { useLimoMotion } from "@limo-ui/react"
+
+export function Step({ index, text }: { index: number, text: string }) {
+  const ref = useLimoMotion<HTMLParagraphElement>(index, { preset: "step" })
+  return <p ref={ref}>{text}</p>
+}`}
+      />
+      <p>
+        {locale === "zh-CN" ? (
+          <>
+            试试<a href="#/components/NavigationStack">逐层导航</a>、
+            <a href="#/components/Drawer">边缘抽屉</a>、<a href="#/components/Popover">锚点弹层</a>和
+            <a href="#/components/SortableList">列表排序</a>。 在触屏上，还可以
+            <a href="#/components/SwipeActions">侧滑显示操作</a>或
+            <a href="#/components/PullToRefresh">下拉刷新</a>。两者都用 <code>useTouchGesture</code>{" "}
+            识别手势。
+          </>
+        ) : (
+          <>
+            Try <a href="#/components/NavigationStack">drill-down navigation</a>, an{" "}
+            <a href="#/components/Drawer">edge drawer</a>, an{" "}
+            <a href="#/components/Popover">anchored popover</a> or a{" "}
+            <a href="#/components/SortableList">sortable list</a>. On touch screens,{" "}
+            <a href="#/components/SwipeActions">swipe for actions</a> or{" "}
+            <a href="#/components/PullToRefresh">pull to refresh</a>. Both use <code>useTouchGesture</code>.
+          </>
+        )}
+      </p>
       <h2 id="connect-application">{t("Connect your application")}</h2>
       <p>
         {locale === "zh-CN" ? (

@@ -6,6 +6,7 @@ import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { Button } from "../controls/actions.js"
 import { Checkbox } from "../controls/choices.js"
 import { Alert, Progress } from "../controls/status.js"
+import { useLimoMotion } from "../motion/useLimoMotion.js"
 import { Dialog } from "../overlays/surfaces.js"
 
 const en = {
@@ -135,6 +136,15 @@ export interface ProductTourProps {
   onComplete?: () => void
 }
 
+function TourDescription({ index, children }: { index: number; children: ReactNode }) {
+  const layer = useLimoMotion<HTMLSpanElement>(index, { preset: "step" })
+  return (
+    <span ref={layer} style={{ display: "block" }}>
+      {children}
+    </span>
+  )
+}
+
 export function ProductTour({
   steps,
   trigger,
@@ -166,7 +176,11 @@ export function ProductTour({
   return (
     <Dialog
       title={active.title}
-      description={active.description}
+      description={
+        active.description != null ? (
+          <TourDescription index={index}>{active.description}</TourDescription>
+        ) : undefined
+      }
       trigger={trigger ?? <Button variant="secondary">{t("Start tour")}</Button>}
       open={open ?? localOpen}
       onOpenChange={changeOpen}

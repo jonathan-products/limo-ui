@@ -124,7 +124,7 @@ button {
   border-radius: 999px;
   font-weight: 490;
   transition:
-    transform 250ms var(--spring),
+    transform var(--limo-duration) var(--limo-spring),
     color 0.17s,
     background 0.17s,
     box-shadow 0.17s;
@@ -180,10 +180,13 @@ button {
   color: var(--limo-fg);
   background: var(--limo-subtle);
 }
-.site-btn:active,
-.micro:active {
-  transform: scale(0.94);
-  transition-duration: 90ms;
+@media (prefers-reduced-motion: no-preference) {
+  :is(.site-btn, .micro):active:not(:disabled, [aria-disabled="true"], :focus-visible) {
+    transform: scale(0.98);
+    transform: scale(calc(1 - 0.02 * sign(var(--limo-speed))));
+    transition-duration: var(--limo-press);
+    transition-timing-function: var(--limo-ease);
+  }
 }
 .search {
   background: var(--limo-subtle);

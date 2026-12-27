@@ -94,7 +94,7 @@
   padding-inline: 2px;
   font-size: 12px;
 }
-.case-tools .copy[data-copy-error] svg {
+.case-tools .copy[data-copy-error] .copy-icon {
   display: none;
 }
 .case-tools .copy:active {

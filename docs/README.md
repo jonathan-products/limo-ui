@@ -10,6 +10,12 @@ Use Node.js 24 with npm. From the project root run `npm ci` and `npm run dev`. S
 
 Use `npm run build` to produce the ESM package in `dist`, the static site in `site-dist` and a self-contained `site-dist/Limo-UI.html` that can be opened without a server. No credentials are needed.
 
+## Interaction motion
+
+See the [motion recipes and React examples](../MOTIONS.md#choosing-an-interaction).
+Try the step example in Installation under **Motion and Reduced Motion**.
+Use the Tokens controls to compare response curves and zero speed.
+
 ## Website
 
 Every push to `main` runs the [Pages workflow](../.github/workflows/pages.yml). It waits for [verification](../.github/workflows/pr-ci.yml), builds the site with `npm run build:site` and deploys only `site-dist/` to [limoui.com](https://limoui.com/). GitHub Pages manages the custom domain and TLS certificate. Cloudflare hosts DNS with proxying disabled.
