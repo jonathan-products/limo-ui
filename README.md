@@ -18,7 +18,7 @@ Built with TypeScript, Base UI, and plain CSS.
 [![TypeScript](https://img.shields.io/badge/TypeScript-typed-3178c6?logo=typescript&logoColor=white)](src/index.ts)
 [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 
-**[Playground](https://limoui.com/)** &nbsp;·&nbsp; **[Components](https://limoui.com/#/components)** &nbsp;·&nbsp; **[Cases](docs/README.md#product-cases)** &nbsp;·&nbsp; **[Design tokens](https://limoui.com/#/tokens)** &nbsp;·&nbsp; **[Docs](https://limoui.com/#/docs)** &nbsp;·&nbsp; **[Roadmap](docs/roadmap.md)**
+**[Playground](https://limoui.com/)** &nbsp;·&nbsp; **[Components](https://limoui.com/#/components)** &nbsp;·&nbsp; **[Cases](https://limoui.com/#/cases)** &nbsp;·&nbsp; **[Design tokens](https://limoui.com/#/tokens)** &nbsp;·&nbsp; **[Docs](https://limoui.com/#/docs)** &nbsp;·&nbsp; **[Roadmap](docs/roadmap.md)**
 
 <br>
 
@@ -30,6 +30,14 @@ Built with TypeScript, Base UI, and plain CSS.
 </div>
 
 <br>
+
+## Try it in 30 seconds
+
+Open [AI Chat](https://limoui.com/?lang=en#/components/AIChat) and select **Load sample conversation**. Scroll up, then select **Stream sample reply**. You can keep reading while the reply arrives. Select **Jump to latest** to see the new output.
+
+Open [AI Task](https://limoui.com/?lang=en#/components/AITask). Select **Pause task**, then **Resume task** to start the timed demo.
+
+In the [Stack AI case](https://limoui.com/?lang=en#/cases/stack-ai), open **Inspector** if it is collapsed. Enable **Fail next attempt**, select **Test step**, then **Retry** the failed step. Inspect the run trace, then select **Run workflow**. The demo runs without an API key.
 
 ## Is Limo UI for you?
 
