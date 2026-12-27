@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from learning import iso, read_rules, select, receipt
+from learning import iso, read_index, select, receipt
 from product import LANES, relay
 from runner import SH, check, launch, preflight, reconcile
 
@@ -121,14 +121,18 @@ def daily_root(base):
     return records[0]
 
 
+def risk_index(base, day):
+    return read_index(daily_root(base), day, base / "loop-state/reviewed-severity.json")
+
+
 def brief(base, lane, day):
     state = base / "loop-state"
     previous = {key: history(state, key, day) for key in TIMES if lane == "daily" or key == lane}
     peers = {key: snapshot(state, key, day) for key in LANES[lane]}
     common = {"previous": previous, **relay(lane, previous if lane == "daily" else peers)}
     try:
-        rules = read_rules(daily_root(base), day)
-        return {**common, "feed": "indexed", "rules": select(rules, day),
+        rules, review = risk_index(base, day)
+        return {**common, "feed": "indexed", "severity_review": review, "rules": select(rules, day),
                 "total": len(rules), "proposals": sum(r["days"] >= 3 for r in rules)}
     except (OSError, ValueError, RecursionError):
         return {**common, "feed": "gap", "rules": []}
@@ -144,8 +148,10 @@ def prompt(base, lane, data):
             "Use confirm for a supported decision with a verified tree, revisit for reassessment "
             "or unknown for insufficient evidence. Count only historical options and sources you verified. "
             "Check interceptions, misses and neighboring controls. Add only confirmed technical incidents "
-            "to incidents.json. Include the rule and causal SHA in the daily report. Flag serious first "
-            "occurrences with serious=true. Run the existing promote check on the full history. Draft "
+            "to incidents.json. Include the rule and causal SHA in the daily report. For severe incidents "
+            'write the JSON boolean "serious": true on the incident itself, even on the first day. '
+            "Read back the saved event and verify the flag by rule, day and SHA before reporting. "
+            "Run the existing promote check on the full history. Draft "
             "proposals for three distinct days and leave adoption to review."
         ),
         "issues": (
@@ -166,8 +172,12 @@ def prompt(base, lane, data):
                  "The first three require a tested tree. To adopt or adapt a new component or major "
                  "interaction, verify at least two options and one external reference. Defer unfinished "
                  "verification. Consult the report for each relevant rule's latest date and run fresh checks.")
+    labels = [f"feed={data.get('feed', 'unknown')}"]
+    peers = [f"peers.{key}={value}" for key, value in data.get("peers", {}).items()]
+    facts = " ".join(labels + peers)
     details = json.dumps(data, separators=(",", ":"))
-    return f"\n\n{text}\nLane {lane}. {role}\nPrivate daily reports directory {path}\n{details}\n"
+    return (f"\n\n{text}\nLane {lane}. {role}\nVerified input states: {facts}\n"
+            f"Private daily reports directory {path}\n{details}\n")
 
 
 def reserve(base, slot, lane, day, data):
@@ -243,8 +253,10 @@ def main(args):
         for lane in TIMES:
             check(BASE, lane)
         day = now.date().isoformat()
-        rules = read_rules(daily_root(BASE), day)
+        rules, review = risk_index(BASE, day)
         print(json.dumps({"rules": len(rules), "causes": sum(r["causes"] for r in rules),
+                          "severity_review": review,
+                          "urgent": [r["rule"] for r in rules if r["level"] == "urgent"],
                           "proposals": [r["rule"] for r in rules if r["days"] >= 3]}))
         return
     raise SystemExit("choose inspect, status or tick")

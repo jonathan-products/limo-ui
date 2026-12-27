@@ -1,5 +1,8 @@
 """Only constrained evidence crosses from one run to the next, never report prose."""
+import hashlib
 import json
+import os
+import stat
 import re
 from datetime import date
 from itertools import groupby
@@ -51,18 +54,69 @@ def summarize(events, today):
                                         -date.fromisoformat(r["latest"]).toordinal(), r["rule"]))
 
 
-def read_rules(root, today):
-    events = json.loads((root / "incidents.json").read_text())
-    rules = summarize(events, today)
-    for day in sorted({e["day"] for e in events}):
+def review_key(item, digest):
+    return item["rule"], item["day"], item["sha"], digest
+
+
+def read_reviews(path, today):
+    """Only a reviewed local record can fill a missing flag in an immutable ledger."""
+    if path is None:
+        return frozenset(), "absent"
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                raise ValueError("expected private reviews")
+            raw = stream.read(65537)
+        if len(raw) > 65536:
+            raise ValueError("oversized reviews")
+        items = json.loads(raw, object_pairs_hook=unique_fields)
+        if not isinstance(items, list):
+            raise ValueError("expected a list of reviews")
+        for row in items:
+            checked(row, today)
+            if set(row) != {"rule", "day", "sha", "report_sha256"} or not re.fullmatch(
+                    r"[a-f0-9]{64}", row["report_sha256"]):
+                raise ValueError("invalid review")
+        return frozenset(review_key(r, r["report_sha256"]) for r in items), "verified"
+    except FileNotFoundError:
+        return frozenset(), "absent"
+    except (OSError, ValueError, TypeError, RecursionError):
+        return frozenset(), "invalid"
+
+
+def read_index(root, today, review_path=None):
+    events = json.loads((root / "incidents.json").read_text(), object_pairs_hook=unique_fields)
+    iso(today)
+    if not isinstance(events, list):
+        raise ValueError("expected incident list")
+    days = sorted({checked(e, today)["day"] for e in events})
+    reviews, status = read_reviews(review_path, today)
+    indexed = []
+    for day in days:
         path = root / "daily" / (day + ".md")
         if not path.is_file() or path.is_symlink():
             raise ValueError("missing incident report")
-        # A prefix locates evidence. It cannot certify the cause or authorize a write.
-        refs = re.findall(r"(?<![a-f0-9])[a-f0-9]{7,40}(?![a-f0-9])", path.read_text())
-        if any(not any(e["sha"].startswith(ref) for ref in refs) for e in events if e["day"] == day):
+        raw = path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        # A prefix locates evidence. Report prose cannot change severity or permissions.
+        refs = re.findall(r"(?<![a-f0-9])[a-f0-9]{7,40}(?![a-f0-9])", raw.decode())
+        records = [e for e in events if e["day"] == day]
+        if any(not any(e["sha"].startswith(ref) for ref in refs) for e in records):
             raise ValueError("missing incident reference")
-    return rules
+        verified = {review_key(e, digest) for e in records if e["sha"] in refs}
+        explicit = {review_key(e, digest) for e in records if "serious" in e}
+        matches = (reviews & verified) - explicit
+        indexed.extend({**e, "serious": True}
+                       if review_key(e, digest) in matches
+                       else e for e in records)
+        reviews = reviews - verified
+    return summarize(indexed, today), "stale" if reviews else status
+
+
+def read_rules(root, today):
+    return read_index(root, today)[0]
 
 
 def select(rules, day):
