@@ -87,6 +87,11 @@
 }
 .tide-case[data-scene="edit"] > .tide-brand {
   top: 3%;
+  transition: opacity var(--limo-duration);
+}
+.tide-case[data-scene="edit"]:has([data-drag="true"]) > .tide-brand {
+  opacity: 0;
+  animation: none;
 }
 .tide-credit {
   position: absolute;
@@ -341,11 +346,24 @@
   inset: 0;
   padding: 5.55cqw;
   color: white;
-  background: linear-gradient(#02051b45, transparent 39%, transparent 78%, #01051c99);
+  isolation: isolate;
   animation: tide-in 0.48s both;
+}
+/* In landscape the type stays in a portrait column, but the wash spans the sea. */
+.tide-letters::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#02051b45, transparent 39%, transparent 78%, #01051c99);
+}
+.tide-case[data-scene="present"] .tide-letters::before {
+  inset-inline: calc(50% - 50vw);
 }
 .tide-editor[data-material="ink"] .tide-letters {
   color: #11131b;
+}
+.tide-editor[data-material="ink"] .tide-letters::before {
   background: linear-gradient(#fff9, transparent 45%, transparent 75%, #01051c99);
 }
 .tide-issue,
@@ -592,7 +610,6 @@
   94%,
   100% {
     width: max(235px, var(--tide-print));
-    height: max(313.33px, calc(var(--tide-print) * 4 / 3));
     transform: translateY(-69px);
   }
 }

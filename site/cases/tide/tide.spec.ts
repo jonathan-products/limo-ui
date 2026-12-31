@@ -40,6 +40,15 @@ test("follows the selected swatch, develops, drags, cancels and replays", async 
   await expect(slider).toHaveValue(current)
   await expect(slider).toBeFocused()
   await root.getByRole("button", { name: "Play finale" }).click()
+  const title = root.locator(".tide-letters")
+  await expect
+    .poll(() => title.evaluate((node) => node.parentElement!.clientWidth >= window.innerWidth - 1))
+    .toBe(true)
+  const uncovered = await title.evaluate((node) => {
+    const gradientWidth = parseFloat(getComputedStyle(node, "::before").width) || node.clientWidth
+    return node.parentElement!.clientWidth - gradientWidth
+  })
+  expect(uncovered).toBeLessThanOrEqual(1)
   await root.getByRole("button", { name: "Start over" }).click()
   await expect(root.getByRole("textbox")).toBeFocused()
 })
