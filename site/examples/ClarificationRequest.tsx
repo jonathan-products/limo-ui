@@ -4,6 +4,7 @@ import {
   Button,
   ClarificationRequest,
   Stack,
+  Tabs,
   type ClarificationBatchAnswers,
   type ClarificationQuestion,
 } from "@limo-ui/react"
@@ -32,6 +33,11 @@ const questions = [
 ] satisfies readonly ClarificationQuestion[]
 
 const en = {
+  examples: "Clarification examples",
+  batch: "Batch",
+  images: "Images",
+  cover: "Whose portrait goes on the cover?",
+  submitted: "Cover portrait",
   store: "Which session store should we use?",
   environments: "Which environments should receive the rollout?",
   dev: "Development",
@@ -45,6 +51,11 @@ const en = {
 const messages = {
   en,
   "zh-CN": {
+    examples: "澄清请求示例",
+    batch: "批量提问",
+    images: "图片选项",
+    cover: "封面使用谁的肖像？",
+    submitted: "封面人物",
     store: "应使用哪种会话存储？",
     environments: "应在哪些环境中发布？",
     dev: "开发环境",
@@ -57,7 +68,46 @@ const messages = {
   },
 } satisfies Record<LimoLocale, typeof en>
 
+const portraits = [
+  { id: "sofia", label: "Sofia", image: "./photos/1494790108377-be9c29b29330.jpg" },
+  { id: "james", label: "James", image: "./photos/1500648767791-00dcc994a43e.jpg" },
+  { id: "olivia", label: "Olivia", image: "./photos/1534528741775-53994a69daeb.jpg" },
+]
+
 export default function Example() {
+  const copy = messages[useLimoLocale().locale]
+  const [cover, setCover] = useState<string>()
+  return (
+    <Tabs
+      style={{ width: "100%" }}
+      aria-label={copy.examples}
+      keepMounted
+      items={[
+        { value: "batch", label: copy.batch, content: <Batch /> },
+        {
+          value: "images",
+          label: copy.images,
+          content: (
+            <ClarificationRequest
+              question={en.cover}
+              displayQuestion={copy.cover}
+              options={portraits}
+              defaultOptionId="sofia"
+              onAnswer={({ optionId }) => setCover(optionId)}
+              description={
+                <span role="status">
+                  {cover && `${copy.submitted} · ${portraits.find(({ id }) => id === cover)?.label}`}
+                </span>
+              }
+            />
+          ),
+        },
+      ]}
+    />
+  )
+}
+
+function Batch() {
   const { locale } = useLimoLocale()
   const copy = messages[locale]
   // The canonical prompt determines identity; translate presentation without losing answers.

@@ -5,7 +5,7 @@ import { LanguageControl, useLocale } from "../i18n"
 import { CodeText, CopyButton } from "../CodeBlock"
 import type { available, Implementation, Project } from "./registry"
 import { ComponentLinks } from "./ComponentLinks"
-import type { CaseLocale } from "./projects"
+import { projectName, type CaseLocale } from "./projects"
 import "./source.css"
 
 type CaseEntry = (typeof available)[number]
@@ -236,6 +236,7 @@ export function CaseWorkspace({
       current = false
     }
   }, [entry])
+  const name = projectName(entry, locale)
   const Title = entry.id === "chatgpt" ? "span" : "h1"
   return (
     <div className="case-workspace">
@@ -243,7 +244,7 @@ export function CaseWorkspace({
         <a href="#/cases" aria-label={t("Cases")}>
           <ArrowLeft size={15} /> <span>{t("Cases")}</span>
         </a>
-        <Title>{entry.name}</Title>
+        <Title>{name}</Title>
         <button
           className="micro"
           aria-label={t(theme.dark ? "Switch to light theme" : "Switch to dark theme")}
@@ -260,8 +261,8 @@ export function CaseWorkspace({
           </button>
         )}
       </header>
-      <main aria-label={entry.name}>
-        <WorkspaceContent locale={locale} name={entry.name} implementation={implementation} />
+      <main aria-label={name}>
+        <WorkspaceContent locale={locale} name={name} implementation={implementation} />
       </main>
     </div>
   )

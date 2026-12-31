@@ -15,6 +15,7 @@ import { catalog } from "../site/catalog"
 it("enables exactly the reviewed workspaces and public helpers", () => {
   expect(available.map(({ url }) => url)).toEqual([
     "#/cases/linear",
+    "#/cases/tide",
     "#/cases/stack-ai",
     "#/cases/chatgpt",
     "#/cases/perplexity",
@@ -81,6 +82,13 @@ it.each(available)(
         const specifier = node.moduleSpecifier.text
         if (specifier.startsWith("./")) {
           const local = specifier.slice(2)
+          // Embedded swatches are binary assets. Only expose their import statements in Source.
+          if (/^[\w-]+\.webp\?inline$/.test(local)) {
+            const bytes = readFileSync("site/cases/" + id + "/" + local.split("?")[0])
+            expect(bytes.toString("ascii", 0, 4)).toBe("RIFF")
+            expect(bytes.toString("ascii", 8, 12)).toBe("WEBP")
+            continue
+          }
           expect(
             paths.some((item) => item === local || item === local + ".tsx" || item === local + ".ts"),
             local,

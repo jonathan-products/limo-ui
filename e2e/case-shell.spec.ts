@@ -35,6 +35,7 @@ test("returning to Cases restores keyboard position on the launch card", async (
     "ElevenLabs",
     "Granola",
     "Raycast",
+    "Tide",
   ]) {
     const card = page.getByRole("link", { name, exact: true })
     await card.press("Enter")
@@ -109,6 +110,7 @@ test.describe("compact shell", () => {
     "ElevenLabs",
     "Granola",
     "Raycast",
+    "Tide",
   ]
   test("keeps fifteen rows above the fold and every launch and reference reachable by touch", async ({
     page,

@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test"
+
+test("Home → Cases → Tide keeps the prompt in both languages", async ({ page }) => {
+  await page.goto("/?lang=en")
+  await page.locator(".home-cases-header a").first().click()
+  const link = page.locator('a[href="#/cases/tide"]').first()
+  await expect(link).toHaveCount(1)
+  await link.click()
+  const input = page.locator(".tide-case textarea")
+  await input.fill("Sea glass")
+  await page.locator(".case-toolbar select").first().selectOption("zh-CN")
+  await expect(input).toHaveValue("Sea glass")
+  await input.press("Enter")
+  await page.getByRole("radio", { name: "流光" }).check()
+  await page.locator(".tide-case form button").click()
+  await expect(page.getByRole("slider", { name: "浪高" })).toHaveValue("28")
+})
+
+test("Tidal Field gallery redraws a paused frame at a different wave height", async ({ page }) => {
+  await page.goto("/?lang=en#/components/TidalField")
+  const example = page.locator('.preview[data-component="TidalField"]').first()
+  await example.getByRole("button", { name: "Pause" }).click()
+  const canvas = example.locator("canvas")
+  const frame = () => canvas.evaluate((node) => (node as HTMLCanvasElement).toDataURL())
+  const first = await frame()
+  await example.getByRole("slider").press("End")
+  await expect(example.getByRole("slider")).toHaveValue("100")
+  await expect.poll(async () => (await frame()) !== first).toBe(true)
+  await example.getByRole("button", { name: "Ink" }).click()
+  await page
+    .locator("select")
+    .filter({ has: page.locator('option[value="zh-CN"]') })
+    .first()
+    .selectOption("zh-CN")
+  await expect(example.getByRole("button", { name: "水墨" })).toHaveAttribute("aria-pressed", "true")
+  await expect(example.getByRole("slider", { name: "浪高" })).toHaveValue("100")
+  await example.getByRole("button", { name: "继续" }).click()
+})

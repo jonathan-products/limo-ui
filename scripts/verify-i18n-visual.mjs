@@ -19,6 +19,7 @@ const siteRoutes = [
   ["installation", "#/docs/installation"],
   ["cases", "#/cases"],
   ["linear", "#/cases/linear"],
+  ["tide", "#/cases/tide"],
   ["stack-ai", "#/cases/stack-ai"],
   ["chatgpt", "#/cases/chatgpt"],
   ["perplexity", "#/cases/perplexity"],

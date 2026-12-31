@@ -17,6 +17,7 @@ import {
   LockKeyhole,
   Search,
   Table2,
+  Waves,
   Waypoints,
   Users,
   GitBranch,
@@ -44,7 +45,7 @@ import {
   Sparkles,
   TextCursorInput,
 } from "lucide-react"
-import { Ride, Deck, Soundtrack, Minutes, Launcher } from "./CreativeArt"
+import { Tide, Ride, Deck, Soundtrack, Minutes, Launcher } from "./CreativeArt"
 import { Appointment, Brief, CoverThread } from "./TeamArt"
 import { Incident, Conversion, Editorial } from "./WorkspaceArt"
 import type { Project } from "./registry"
@@ -678,6 +679,7 @@ function Policies() {
 }
 
 const art = {
+  tide: Tide,
   figma: Ride,
   gamma: Deck,
   elevenlabs: Soundtrack,
@@ -706,6 +708,7 @@ const art = {
   codex: Patch,
 }
 const compact = {
+  tide: Waves,
   figma: PenTool,
   gamma: Presentation,
   elevenlabs: AudioWaveform,

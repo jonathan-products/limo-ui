@@ -76,6 +76,7 @@ test("the directory loads implementation references on demand and unknown cases 
     "ElevenLabsCase.tsx",
     "GranolaCase.tsx",
     "RaycastCase.tsx",
+    "TideCase.tsx",
   ]) {
     expect(
       (await Promise.all(assets)).some((text) => text.includes(entry)),
@@ -118,7 +119,7 @@ test.describe("touch search", () => {
     await expect(launch(page, "Waveform Player")).toBeVisible()
     await search(page).press("Escape")
     await expect(search(page)).toBeFocused()
-    await expect(page.locator(".case-card")).toHaveCount(26)
+    await expect(page.locator(".case-card")).toHaveCount(27)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   })
 

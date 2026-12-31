@@ -12,6 +12,16 @@ export const projects = [
     summaryZh: "整理问题、分配负责人，跟进讨论进展。",
   },
   {
+    id: "tide",
+    group: "creation",
+    name: "Tide",
+    nameZh: "潮汐",
+    category: "Motion poster",
+    categoryZh: "动态海报",
+    summary: "Pick a texture and tune the waves on a moving poster.",
+    summaryZh: "选择海浪质感，调节浪高，预览动态海报。",
+  },
+  {
     id: "stack-ai",
     group: "workflow",
     name: "Stack AI",
@@ -240,6 +250,7 @@ export const projects = [
   id: string
   group: Group
   name: string
+  nameZh?: string
   category: string
   categoryZh: string
   summaryZh: string
@@ -247,6 +258,11 @@ export const projects = [
 }[]
 
 export type CaseLocale = Locale
+
+export function projectName(project: (typeof projects)[number], locale: CaseLocale) {
+  return locale === "zh-CN" && "nameZh" in project ? project.nameZh : project.name
+}
+
 const en = {
   title: "Featured cases",
   browse: "Browse case gallery",

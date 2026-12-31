@@ -4,7 +4,7 @@ import { catalog, type Category } from "./catalog"
 import { useLocale } from "./i18n"
 import ScaledPreview from "./ScaledPreview"
 import { Illustration } from "./cases/Illustration"
-import { projects, featuredCopy, type CaseLocale } from "./cases/projects"
+import { projects, featuredCopy, projectName, type CaseLocale } from "./cases/projects"
 import "./home-cases.css"
 
 const highlights = [
@@ -44,25 +44,28 @@ function FeaturedCases({ locale }: { locale: CaseLocale }) {
       </div>
       <p>{copy.caption}</p>
       <div ref={gallery} className="home-case-list" role="region" aria-label={copy.browse} tabIndex={0}>
-        {projects.map(({ id, name, category, summary, categoryZh, summaryZh }) => (
-          <article key={id}>
-            <Illustration id={id} />
-            <div>
-              <small>{locale === "en" ? category : categoryZh}</small>
-              <h3 id={"home-case-" + id}>
-                {name}
-                <ArrowRight size={15} aria-hidden />
-              </h3>
-              <p id={"home-task-" + id}>{locale === "en" ? summary : summaryZh}</p>
-            </div>
-            <a
-              href={"#/cases/" + id}
-              id={"home-launch-" + id}
-              aria-labelledby={"home-case-" + id}
-              aria-describedby={"home-task-" + id}
-            />
-          </article>
-        ))}
+        {projects.map((project) => {
+          const { id, category, summary, categoryZh, summaryZh } = project
+          return (
+            <article key={id}>
+              <Illustration id={id} />
+              <div>
+                <small>{locale === "en" ? category : categoryZh}</small>
+                <h3 id={"home-case-" + id}>
+                  {projectName(project, locale)}
+                  <ArrowRight size={15} aria-hidden />
+                </h3>
+                <p id={"home-task-" + id}>{locale === "en" ? summary : summaryZh}</p>
+              </div>
+              <a
+                href={"#/cases/" + id}
+                id={"home-launch-" + id}
+                aria-labelledby={"home-case-" + id}
+                aria-describedby={"home-task-" + id}
+              />
+            </article>
+          )
+        })}
       </div>
     </section>
   )

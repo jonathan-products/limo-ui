@@ -41,9 +41,10 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
     const links = main
       .getAllByRole<HTMLAnchorElement>("link")
       .filter((link) => link.hash.startsWith("#/components/"))
-    expect(links).toHaveLength(52)
+    expect(links).toHaveLength(54)
     for (const [group, names] of Object.entries({
       "Creation & productivity": [
+        "Tide",
         "ChatGPT",
         "v0",
         "Calendly",
@@ -65,8 +66,14 @@ it.each(["#/cases", "#/cases/constructor", "#/cases/linear/unrelated"])(
     for (const link of links) {
       expect(catalog.find((item) => item.url === link.hash)?.title).toEqual(link.textContent)
     }
+    // Index the collection once instead of re-scanning every card for every heading.
+    const cards = new Map(
+      main.getAllByRole("article").map((card) => [within(card).getByRole("heading").textContent, card]),
+    )
+    expect(cards.size).toBe(projects.length)
     for (const { id, name, summary } of projects) {
-      const card = main.getByRole("heading", { name }).closest("article")!
+      const card = cards.get(name)!
+      expect(within(card).getByRole("heading", { name })).toBeVisible()
       expect(available.some((entry) => entry.id === id)).toBe(true)
       expect(within(card).getByRole("link", { name })).toHaveAttribute("href", "#/cases/" + id)
       expect(within(card).getByRole("link", { name })).toHaveAccessibleDescription(summary)
@@ -80,8 +87,8 @@ it("falls back to the full directory without dead roadmap controls for unknown r
   render(<App />)
   await screen.findByRole("link", { name: "Raycast" })
   const main = screen.getByRole("main")
-  expect(main.querySelectorAll('a[href^="#/cases/"]')).toHaveLength(26)
+  expect(main.querySelectorAll('a[href^="#/cases/"]')).toHaveLength(27)
   expect(within(main).queryByRole("region", { name: "Case roadmap" })).toBeNull()
   expect(within(main).queryByText(/upcoming/)).toBeNull()
-  expect(within(main).getByText("26 live")).toBeVisible()
+  expect(within(main).getByText("27 live")).toBeVisible()
 })

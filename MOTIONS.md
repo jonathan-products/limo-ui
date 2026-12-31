@@ -168,3 +168,15 @@ Measure the start, an intermediate frame, the end and a mid-flight reverse.
 Confirm there is no clipping, ghosting, lost focus or second bounce. Recheck
 narrow viewports, light and dark themes, long labels, RTL, forced colors,
 touch and reduced motion. Distinguish browser emulation from a real device.
+
+
+## From a selected sample to a live preview
+
+For a transition such as [Tide](site/cases/tide/README.md), measure the chosen
+sample at submission. Start at its center and size even after a resize or a
+change of direction. Keep the brush, track or other input outside the camera
+transform. Compare held, dragged and released positions in a real browser.
+Test a reversal while the image resolves and a second one during the final
+mask. Neither a late image callback nor an old timer may replace the new view.
+Pause time independently of input. An edit to still artwork must repaint it,
+including with reduced motion. Check actual pixels and the accessible value.

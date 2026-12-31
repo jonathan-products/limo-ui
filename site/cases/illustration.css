@@ -1,3 +1,6 @@
+.case-art[data-project="tide"] {
+  color: light-dark(#154bf0, #8dc9ff);
+}
 .case-art[data-project="perplexity"] {
   color: light-dark(#0e7486, #67cdd6);
 }

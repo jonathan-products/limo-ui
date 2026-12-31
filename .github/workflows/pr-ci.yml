@@ -47,9 +47,9 @@ jobs:
         working-directory: skills/limo-loop
         run: PYTHONPATH=scripts python3 -B -m unittest discover -s tests
       - run: npm run coverage -- --maxWorkers=2
-      - name: Enforce coverage for the twenty-three case-local Vitest suites
+      - name: Enforce coverage for the twenty-four case-local Vitest suites
         run: |
-          for case_dir in perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable notion slack calendly figma gamma elevenlabs granola raycast; do
+          for case_dir in perplexity v0 codex multica orca langfuse opencode cursor n8n dify openrouter supabase sentry posthog airtable notion slack calendly figma gamma elevenlabs granola raycast tide; do
             npm run coverage -- --config "site/cases/$case_dir/vitest.config.ts" --maxWorkers=2 || exit 1
           done
       - name: Verify the generated roadmap
@@ -102,7 +102,7 @@ jobs:
     timeout-minutes: 25
     outputs: *candidate-outputs
     env:
-      CASE_DIRS: opencode cursor n8n dify openrouter supabase sentry posthog
+      CASE_DIRS: opencode cursor n8n dify openrouter supabase sentry posthog tide
       OPENCODE_INTEGRATED: "1"
       OPENCODE_PORT: "24928"
       PARCEL_PORT: "24929"

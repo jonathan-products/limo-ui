@@ -287,6 +287,7 @@ export const roadmap: RoadmapGroup[] = [
       "Generated Image Gallery",
       "Generated Image Reveal",
       "Pixel Reveal",
+      "Tidal Field",
     ],
   },
   {

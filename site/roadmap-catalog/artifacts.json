@@ -47,5 +47,12 @@
     "AI",
     "Turn a generation placeholder into an image with a pixel mosaic.",
     "src, alt, status, previousSrc, pixelSize, resolve, aspectRatio, labels, retry, onLoad, onError"
+  ],
+  [
+    "TidalField",
+    "Tidal Field",
+    "AI",
+    "Shape a moving field of waves with material, height and playback controls.",
+    "material, level, paused, label, className"
   ]
 ]

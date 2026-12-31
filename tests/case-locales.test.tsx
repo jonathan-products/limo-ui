@@ -43,6 +43,7 @@ it("localizes featured scenarios in place without replacing the focused project"
   switchLanguage("zh-CN")
   const area = within(screen.getByRole("region", { name: "精选案例" }))
   expect(area.getByRole("link", { name: "Linear" })).toBe(link)
+  expect(area.getByRole("link", { name: "潮汐" })).toHaveAttribute("href", "#/cases/tide")
   expect(link).toHaveFocus()
   expect(link.closest("article")).toHaveTextContent("问题跟踪")
   expect(link.closest("article")).toHaveTextContent(projects[0].summaryZh)
@@ -75,6 +76,7 @@ it("keeps group, query, results and native focus while switching case languages"
   expect(screen.queryByRole("heading", { name: "案例路线图" })).toBeNull()
   await user.selectOptions(filter, "creation")
   expect(screen.getByRole("link", { name: "Calendly" })).toHaveAttribute("href", "#/cases/calendly")
+  expect(screen.getByRole("link", { name: "潮汐" })).toHaveAttribute("href", "#/cases/tide")
   for (const name of ["Figma", "Gamma", "ElevenLabs", "Granola", "Raycast"]) {
     expect(screen.getByRole("link", { name })).toHaveAttribute("href", "#/cases/" + name.toLowerCase())
   }
@@ -107,4 +109,25 @@ it.each([
   switchLanguage("en")
   expect(screen.getByLabelText(en)).toBe(input)
   expect(input).toHaveValue("TD")
+})
+
+it("finds Tide by its Chinese title and keeps the matching component visible across locales", async () => {
+  history.replaceState(null, "", "/?lang=en#/cases")
+  render(<App />)
+  const input = await screen.findByRole("searchbox", { name: "Search cases" })
+  await userEvent.setup().type(input, "潮汐 pixel-reveal")
+  const link = screen.getByRole("link", { name: "Tide" })
+  expect(link).toHaveAttribute("href", "#/cases/tide")
+  const card = within(link.closest("article")!)
+  expect(card.getByRole("link", { name: "Pixel Reveal" })).toHaveAttribute(
+    "href",
+    "#/components/PixelReveal",
+  )
+  expect(card.getByText("Motion poster")).toBeVisible()
+  switchLanguage("zh-CN")
+  expect(input).toHaveFocus()
+  expect(card.getByText("动态海报")).toBeVisible()
+  expect(link).toHaveAccessibleName("潮汐")
+  expect(link).toHaveAccessibleDescription(/浪高/)
+  expect(screen.getByText("1 个可体验")).toBeVisible()
 })
