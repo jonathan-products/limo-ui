@@ -12,7 +12,7 @@ const en = {
   label: "Moving waves",
   level: "Wave height",
   ink: "Ink",
-  light: "Light",
+  light: "Glow",
   film: "Film",
   pause: "Pause",
   resume: "Resume",

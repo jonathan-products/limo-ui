@@ -1,7 +1,20 @@
 // The film's travelling height field, rasterized back to front. A bounded
 // backing store keeps the cost independent of zoom and device pixel ratio.
-export const width = 432
-export const height = 576
+// The view is always centered on the original 3:4 artwork. Render only a
+// central band in landscape, leaving a little overscan for object-fit: cover.
+// Fixed tiers keep resizing and animated entrances below 500k samples.
+type Frame = { width: number; height: number }
+export const portrait = { width: 432, height: 576 }
+const square = { width: 648, height: 648 }
+const wide = { width: 864, height: 540 }
+const panorama = { width: 960, height: 480 }
+
+export function coverFrame(width: number, height: number): Frame {
+  if (width < square.width || height <= 0 || width < height) return portrait
+  if (width >= panorama.width && width >= 2 * height) return panorama
+  if (width >= wide.width && width >= 1.6 * height) return wide
+  return square
+}
 export type TidalMaterial = "ink" | "light" | "film"
 
 const { abs, sin, cos, exp, min, max } = Math
@@ -20,11 +33,11 @@ function smooth(x: number) {
   return u * u * (3 - 2 * u)
 }
 
-function sky() {
+function sky({ width, height }: Frame, fullHeight: number, top: number) {
   const background = new Float32Array(width * height * 3)
   const grain = new Float32Array(width * height)
   for (let y = 0; y < height; y++) {
-    const v = y / height
+    const v = (top + y) / fullHeight
     const blue = 0.5 * bell((v - 0.55) / 0.25)
     const glow = 0.16 * bell((v - 0.46) / 0.17)
     const haze = 0.23 * bell((v - 0.47) / 0.2)
@@ -52,9 +65,18 @@ function displacement(u: number, z: number, t: number, frequency: number) {
   )
 }
 
-function surface(pixels: Float32Array, previous: Float32Array, t: number, amplitude: number) {
+function surface(
+  pixels: Float32Array,
+  previous: Float32Array,
+  t: number,
+  amplitude: number,
+  { width, height }: Frame,
+  fullHeight: number,
+  top: number,
+) {
   const count = 280
-  const stride = 6
+  const scale = width / portrait.width
+  const stride = Math.round(6 * scale)
   previous.fill(0)
   for (let i = 0; i <= count; i++) {
     const z = i / count
@@ -77,12 +99,12 @@ function surface(pixels: Float32Array, previous: Float32Array, t: number, amplit
       if (x % stride === 0) {
         delta = (displacement((x + stride) / width - 0.5, z, t, frequency) - offset) / stride
       }
-      const y = (depth + offset * wave) * height
+      const y = (depth + offset * wave) * fullHeight - top
       const old = previous[x]
       previous[x] = y
-      if (y > height + 3 && old >= height) continue
-      const slope = delta * wave * height
-      const fresnel = 1 / (1 + (y - old) ** 2 * 0.29)
+      if ((y > height + 3 && old >= height) || y < -3) continue
+      const slope = delta * wave * fullHeight
+      const fresnel = 1 / (1 + ((y - old) / scale) ** 2 * 0.29)
       const spec = bell((slope - shine) / 0.23)
       const crest = clamp(0.06 - offset)
       const rim = crest * crest * crest
@@ -115,7 +137,14 @@ function surface(pixels: Float32Array, previous: Float32Array, t: number, amplit
   }
 }
 
-function spray(pixels: Float32Array, t: number, amplitude: number) {
+function spray(
+  pixels: Float32Array,
+  t: number,
+  amplitude: number,
+  { width, height }: Frame,
+  fullHeight: number,
+  top: number,
+) {
   for (let i = 0; i < 1600; i++) {
     const z = noise(i + 331) * 0.19
     const q = noise(i + 7829)
@@ -127,8 +156,8 @@ function spray(pixels: Float32Array, t: number, amplitude: number) {
       wave * displacement(u, z, t, 3.4 + 1.5 * cos(5 * z + t * 0.26)) -
       0.2 * q * q * (0.7 + 0.25 * sin(t + i))
     const px = (u + 0.5) * width
-    const py = v * height
-    const radius = 0.25 + 0.75 * noise(i + 6141) ** 9
+    const py = v * fullHeight - top
+    const radius = (0.25 + 0.75 * noise(i + 6141) ** 9) * Math.sqrt(width / portrait.width)
     const power = (1 + sin(2 * t + i)) * 0.55 * (1.1 - q) * smooth((v - 0.23) / 0.2)
     for (let y = max(0, Math.ceil(py - 2)); y <= min(height - 1, py + 2); y++) {
       for (let x = max(0, Math.ceil(px - 2)); x <= min(width - 1, px + 2); x++) {
@@ -145,8 +174,11 @@ function spray(pixels: Float32Array, t: number, amplitude: number) {
 
 const highlight = (x: number) => (x > 190 ? 255 - 65 * exp((190 - x) / 65) : x)
 
-export function createField(context: CanvasRenderingContext2D) {
-  const { background, grain } = sky()
+export function createField(context: CanvasRenderingContext2D, frame: Frame = portrait) {
+  const { width, height } = frame
+  const fullHeight = (width * 4) / 3
+  const top = (fullHeight - height) / 2
+  const { background, grain } = sky(frame, fullHeight, top)
   const pixels = new Float32Array(background.length)
   const previous = new Float32Array(width)
   const image = context.createImageData(width, height)
@@ -154,10 +186,10 @@ export function createField(context: CanvasRenderingContext2D) {
   return (time: number, level: number, material: TidalMaterial) => {
     const amplitude = 0.105 + 0.196 * clamp(level / 100)
     pixels.set(background)
-    surface(pixels, previous, time, amplitude)
-    spray(pixels, time, amplitude)
+    surface(pixels, previous, time, amplitude, frame, fullHeight, top)
+    spray(pixels, time, amplitude, frame, fullHeight, top)
     for (let y = 0; y < height; y++) {
-      const shade = material === "ink" ? 1 : 0.5 + 0.5 * smooth((1 - y / height) / 0.28)
+      const shade = material === "ink" ? 1 : 0.5 + 0.5 * smooth((1 - (y + top) / fullHeight) / 0.28)
       for (let x = 0; x < width; x++) {
         const i = y * width + x
         let r = pixels[3 * i],

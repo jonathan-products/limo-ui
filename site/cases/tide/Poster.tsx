@@ -134,7 +134,7 @@ export function Poster({
               role="img"
               aria-label={t.art + " · " + t[material] + " · " + level + "%"}
             >
-              <TidalField material={material} level={level} paused={!finale && paused} />
+              <TidalField expanded={finale} material={material} level={level} paused={!finale && paused} />
               {textures.map((file, index) => (
                 <Texture key={index} file={file} />
               ))}

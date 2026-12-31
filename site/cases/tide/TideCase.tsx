@@ -31,7 +31,8 @@ export function TideCase({ locale = "en" }: { locale?: LimoLocale }) {
   const [scene, setScene] = useState<Scene>("compose")
   const [reduced, setReduced] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches)
   const [draft, setDraft] = useState<string>()
-  const [prompt, setPrompt] = useState("")
+  // Only user-authored text survives a locale change verbatim.
+  const [prompt, setPrompt] = useState<string>()
   const [attachments, setAttachments] = useState<readonly File[]>([])
   const [material, setMaterial] = useState<TidalMaterial>()
   const [level, setLevel] = useState(28)
@@ -86,6 +87,7 @@ export function TideCase({ locale = "en" }: { locale?: LimoLocale }) {
 
   function toPrompt() {
     setDraft(prompt)
+    setCount(Math.max(copy.en.prompt.length, copy["zh-CN"].prompt.length))
     setScene("compose")
   }
   function back() {
@@ -109,7 +111,6 @@ export function TideCase({ locale = "en" }: { locale?: LimoLocale }) {
   }
   const composing = scene === "compose"
   const selecting = scene === "choose" || scene === "thinking"
-  const caption = !prompt || prompt === copy.en.prompt || prompt === copy["zh-CN"].prompt ? "潮 汐" : prompt
   const sample = reduced ? t.prompt : t.prompt.slice(0, count)
   return (
     <div
@@ -136,7 +137,7 @@ export function TideCase({ locale = "en" }: { locale?: LimoLocale }) {
           <div className="tide-compose">
             <BorderBeam palette="accent" duration={2100} radius={29} intensity={0.87}>
               <ChatComposer
-                value={composing ? (draft ?? sample) : prompt}
+                value={composing ? (draft ?? sample) : (prompt ?? t.prompt)}
                 onValueChange={setDraft}
                 placeholder={t.prompt}
                 label={t.label}
@@ -149,7 +150,7 @@ export function TideCase({ locale = "en" }: { locale?: LimoLocale }) {
                   </span>
                 }
                 onSend={(value, files) => {
-                  setPrompt(draft === undefined ? t.prompt : value)
+                  setPrompt(draft === undefined ? undefined : value)
                   setAttachments(files.filter((f) => f.type.startsWith("image/")))
                   setScene("thinking")
                 }}
@@ -207,7 +208,7 @@ export function TideCase({ locale = "en" }: { locale?: LimoLocale }) {
           paused={paused}
           reduced={reduced}
           toggle={() => setPaused(!paused)}
-          caption={caption}
+          caption={prompt || t.caption}
           textures={attachments}
           image={materials[material]}
           change={back}
@@ -215,7 +216,8 @@ export function TideCase({ locale = "en" }: { locale?: LimoLocale }) {
           restart={() => {
             setDraft(undefined)
             setCount(0)
-            setPrompt("")
+            setPrompt(undefined)
+            setOrigin({})
             setMaterial(undefined)
             setLevel(28)
             setAttachments([])

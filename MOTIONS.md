@@ -180,3 +180,7 @@ Test a reversal while the image resolves and a second one during the final
 mask. Neither a late image callback nor an old timer may replace the new view.
 Pause time independently of input. An edit to still artwork must repaint it,
 including with reduced motion. Check actual pixels and the accessible value.
+Capture a reveal after the first pixels match the source and before the last
+tiles disappear. For a cover transition, compare the same points on the
+surface before and after cropping. Check frame intervals on the same device
+and viewport. Resizing should reuse the buffer within a sampling tier.

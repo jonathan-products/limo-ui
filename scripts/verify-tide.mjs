@@ -12,6 +12,7 @@ const browser = await chromium.launch()
 try {
   for (const [width, locale, theme, material] of [
     [390, "zh-CN", "light", "light"],
+    [390, "en", "light", "light"],
     [1440, "en", "dark", "light"],
     [390, "en", "dark", "ink"],
     [1440, "zh-CN", "light", "film"],
@@ -50,18 +51,54 @@ try {
     await page.keyboard.press("Escape")
     await input.press("Enter")
     const swatch = root.locator("fieldset label").nth(["ink", "light", "film"].indexOf(material))
+    assert.equal(
+      (await swatch.innerText()).trim(),
+      (zh ? { ink: "水墨", light: "流光", film: "胶片" } : { ink: "Ink", light: "Glow", film: "Film" })[
+        material
+      ],
+    )
     await swatch.click()
     await page.waitForTimeout(320)
     await shot("choice")
     await root.locator("form button").click()
     if (width !== 320) {
       await root.locator(".tide-exposure").waitFor()
-      await page.waitForTimeout(2000)
+      await page.waitForTimeout(1850)
       await shot("develop")
+      // Wait for the actual sweep. Compare the two ends of its diagonal
+      // with the loaded field, accounting for the moving frame's size.
+      await page.waitForFunction(
+        () => {
+          const frame = document.querySelector('.tide-exposure figure[aria-busy="false"]')
+          const canvas = frame?.querySelector("canvas[data-painted]:not([data-complete])")
+          const photo = frame?.querySelector("img")
+          if (!canvas || !photo?.naturalWidth) return false
+          const { width, height } = canvas
+          const reference = document.createElement("canvas")
+          reference.width = width
+          reference.height = height
+          const ctx = reference.getContext("2d")
+          ctx.drawImage(photo, 0, 0, width, height)
+          const differs = (fraction) => {
+            const x = Math.floor(width * fraction)
+            const y = Math.floor(height * fraction)
+            const sample = ctx.getImageData(x, y, 1, 1).data
+            const actual = canvas.getContext("2d").getImageData(x, y, 1, 1).data
+            return Math.max(...actual.map((value, i) => Math.abs(value - sample[i])))
+          }
+          return differs(0.32) < 6 && differs(0.88) > 12
+        },
+        null,
+        { timeout: 3000 },
+      )
+      await shot("sweep")
+      assert.equal(await root.locator(".tide-exposure canvas[data-painted]").count(), 1)
     }
     const slider = root.getByRole("slider")
     await slider.waitFor()
     await page.waitForTimeout(880)
+    assert.equal(await slider.inputValue(), "28")
+    assert.equal(await root.locator(".tide-base b").innerText(), zh ? "潮 汐" : "Swell")
     await shot("poster")
     const thumb = await root.locator(".limo-slider-thumb").boundingBox()
     const track = await root.locator(".limo-slider-track").boundingBox()
@@ -78,12 +115,31 @@ try {
     if (width !== 320) {
       await page.waitForTimeout(1030)
       await shot("full")
-      await page.waitForTimeout(1440)
+      const resolution = await root.locator(".limo-tidal-field").evaluate((c) => c.width)
+      assert.ok(width === 1440 ? resolution > 432 : resolution === 432)
+      await page.waitForTimeout(520)
+      await shot("sea")
+      await page.waitForTimeout(840)
       await shot("mark")
     }
     await root.locator(".tide-restart").waitFor()
     await page.waitForTimeout(800)
     await shot("finish")
+    await root.locator(".tide-restart").click()
+    await page.waitForFunction(
+      (expected) => document.querySelector(".tide-case textarea")?.value === expected,
+      zh ? "把海浪做成动态海报" : "Turn waves into a motion poster",
+    )
+    await input.press("Enter")
+    await swatch.waitFor()
+    assert.equal(await root.getByRole("radio", { checked: true }).count(), 0)
+    assert.ok(await root.locator("form button").isDisabled())
+    await shot("reset")
+    await swatch.click()
+    await root.locator("form button").click()
+    await slider.waitFor()
+    assert.equal(await slider.inputValue(), "28")
+    assert.equal(await root.locator(".tide-base b").innerText(), zh ? "潮 汐" : "Swell")
     assert.deepEqual(errors, [])
     console.log("Verified", locale, width, theme, material)
     await page.close()

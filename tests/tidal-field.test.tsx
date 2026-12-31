@@ -108,3 +108,60 @@ it("leaves a named image in browsers without a canvas context", () => {
   render(<TidalField label="Sea" />)
   expect(screen.getByRole("img", { name: "Sea" })).toBeInTheDocument()
 })
+
+it("samples the middle of a landscape cover, reusing the buffer until its size tier changes", () => {
+  const callbacks: ResizeObserverCallback[] = []
+  const observer = { observe: vi.fn(), disconnect: vi.fn() }
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: ResizeObserverCallback) {
+        callbacks.push(callback)
+        return observer
+      }
+    },
+  )
+  const { next, pixels, putImageData } = capture()
+  const view = render(<TidalField paused />)
+  const canvas = view.container.querySelector("canvas")!
+  const portrait = pixels()
+  view.rerender(<TidalField paused expanded />)
+  const resize = (width: number, height: number) => {
+    callbacks[0](
+      [{ contentRect: { width, height } } as ResizeObserverEntry],
+      observer as unknown as ResizeObserver,
+    )
+  }
+  resize(1440, 858)
+  expect(canvas.width).toBeGreaterThan(800)
+  expect(canvas.width * canvas.height).toBeLessThanOrEqual(500000)
+  const buffer = putImageData.mock.lastCall![0]
+  const landscape = pixels()
+  // The same points in world space should keep their color after cropping.
+  let difference = 0
+  let samples = 0
+  for (let y = 160; y < 416; y += 4) {
+    const row = Math.round(canvas.height / 2 + ((y - 288) * canvas.width) / 432)
+    for (let x = 0; x < 432; x += 4) {
+      const col = Math.round((x * canvas.width) / 432)
+      difference += Math.abs(
+        landscape[(row * canvas.width + col) * 4 + 1] - portrait[(y * 432 + x) * 4 + 1],
+      )
+      samples++
+    }
+  }
+  expect(difference / samples).toBeLessThan(15)
+  resize(1430, 850)
+  view.rerender(<TidalField paused expanded level={70} />)
+  expect(putImageData.mock.lastCall![0]).toBe(buffer)
+  resize(390, 800)
+  expect(canvas.width).toBe(432)
+  expect(canvas.height).toBe(576)
+  resize(1920, 830)
+  expect(canvas.width).toBeGreaterThan(800)
+  view.rerender(<TidalField paused />)
+  expect(canvas.width).toBe(432)
+  expect(next).not.toHaveBeenCalled()
+  view.unmount()
+  expect(observer.disconnect).toHaveBeenCalled()
+})

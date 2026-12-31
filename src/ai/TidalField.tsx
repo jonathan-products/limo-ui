@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useRef } from "react"
-import { createField, height, width, type TidalMaterial } from "./tidal-renderer.js"
+import { createField, coverFrame, portrait, type TidalMaterial } from "./tidal-renderer.js"
 
 export type { TidalMaterial }
 
@@ -12,6 +12,8 @@ export type TidalFieldProps = {
   paused?: boolean
   /** Omit when the canvas is decorative. */
   label?: string
+  /** Cover a sized container, sampling more detail in wide layouts. */
+  expanded?: boolean
   className?: string
 }
 
@@ -20,7 +22,9 @@ function start(canvas: HTMLCanvasElement) {
   const view = doc.defaultView
   const context = canvas.getContext("2d", { alpha: false })
   if (!view || !context) return
-  const draw = createField(context)
+  let size = portrait
+  let draw = createField(context)
+  let expanded = false
   const motion = view.matchMedia?.("(prefers-reduced-motion: reduce)")
   let phase = 0
   let last: number | undefined
@@ -60,6 +64,21 @@ function start(canvas: HTMLCanvasElement) {
     sync()
   }
 
+  function resize(width: number, height: number) {
+    const next = expanded ? coverFrame(width, height) : portrait
+    if (stopped || next === size) return
+    size = next
+    canvas.width = size.width
+    canvas.height = size.height
+    draw = createField(context!, size)
+    paint()
+  }
+  const resizeObserver =
+    view.ResizeObserver &&
+    new view.ResizeObserver(([entry]) => {
+      resize(entry.contentRect.width, entry.contentRect.height)
+    })
+
   const observer =
     view.IntersectionObserver &&
     new view.IntersectionObserver(([entry]) => {
@@ -71,19 +90,26 @@ function start(canvas: HTMLCanvasElement) {
   motion?.addEventListener("change", sync)
 
   return {
-    update(nextLevel: number, nextMaterial: TidalMaterial, nextPaused: boolean) {
+    update(nextLevel: number, nextMaterial: TidalMaterial, nextPaused: boolean, nextExpanded: boolean) {
       level = nextLevel
       material = nextMaterial
       paused = nextPaused
       // Coalesce slider events with the next paint while the loop is active.
       dirty = true
-      if (frame === undefined) paint()
+      if (expanded !== nextExpanded) {
+        expanded = nextExpanded
+        if (expanded) resizeObserver?.observe(canvas)
+        else resizeObserver?.disconnect()
+        resize(canvas.clientWidth, canvas.clientHeight)
+      }
+      if (dirty && frame === undefined) paint()
       sync()
     },
     stop() {
       stopped = true
       sync()
       observer?.disconnect()
+      resizeObserver?.disconnect()
       motion?.removeEventListener("change", sync)
       doc.removeEventListener("visibilitychange", sync)
     },
@@ -94,6 +120,7 @@ export function TidalField({
   level = 28,
   material = "light",
   paused = false,
+  expanded = false,
   label,
   className,
 }: TidalFieldProps) {
@@ -104,14 +131,19 @@ export function TidalField({
     return () => field.current?.stop()
   }, [])
   useEffect(() => {
-    field.current?.update(Number.isFinite(level) ? level : 28, material, paused)
-  }, [level, material, paused])
+    field.current?.update(Number.isFinite(level) ? level : 28, material, paused, expanded)
+  }, [level, material, paused, expanded])
   return (
     <canvas
       ref={canvas}
-      width={width}
-      height={height}
-      style={{ display: "block", width: "100%", height: "auto" }}
+      width={portrait.width}
+      height={portrait.height}
+      style={{
+        display: "block",
+        width: "100%",
+        height: expanded ? "100%" : "auto",
+        objectFit: expanded ? "cover" : undefined,
+      }}
       className={className ? "limo-tidal-field " + className : "limo-tidal-field"}
       role={label ? "img" : undefined}
       aria-label={label || undefined}
