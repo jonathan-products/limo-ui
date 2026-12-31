@@ -2,15 +2,20 @@ import { build } from "vite"
 import { readFileSync } from "node:fs"
 import { mkdir, writeFile } from "node:fs/promises"
 
+const logo = uri("limo.svg", "image/svg+xml")
+const githubMark = uri("github-mark.svg", "image/svg+xml")
 const result = await build({
   mode: "offline",
   plugins: [
     {
-      name: "limo-local-photos",
+      name: "limo-local-assets",
       enforce: "pre",
       transform(source, id) {
-        if (!id.endsWith(".tsx") || !id.includes("/site/examples/")) return
-        return source
+        // Keep ?raw source drawer imports intact, including paths inside example code.
+        if (!id.endsWith(".tsx") || !id.includes("/site/")) return
+        const embedded = source.replaceAll("./limo.svg", logo).replaceAll("./github-mark.svg", githubMark)
+        if (!id.includes("/site/examples/")) return embedded
+        return embedded
           .replace(/\.\/(photos\/[\w.-]+\.jpg)/g, (_, path) => uri(path, "image/jpeg"))
           .replace(/\.\/(media\/roadmap-chime\.mp3)/g, (_, path) => uri(path, "audio/mpeg"))
       },
@@ -27,12 +32,7 @@ if (!html || !css || !code || code.imports.length || code.dynamicImports.length)
 function uri(path, type) {
   return "data:" + type + ";base64," + readFileSync("public/" + path).toString("base64")
 }
-const logo = uri("limo.svg", "image/svg+xml")
-const githubMark = uri("github-mark.svg", "image/svg+xml")
-const script = code.code
-  .replaceAll("./limo.svg", logo)
-  .replaceAll("./github-mark.svg", githubMark)
-  .replace(/<\/script/gi, "<\\/script")
+const script = code.code.replace(/<\/script/gi, "<\\/script")
 const page = String(html.source)
   .replaceAll("./limo.svg", logo)
   .replace(/<script type="module"[^>]+><\/script>/, "")

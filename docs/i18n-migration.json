@@ -2,6 +2,10 @@
   "legacyEnglishExampleIds": [],
   "fullyLocalizedExamples": [
     {
+      "id": "TidalField",
+      "evidence": "e2e/tide.spec.ts covers both languages, material changes, pause and keyboard wave height. tests/tidal-field.test.tsx checks the renderer."
+    },
+    {
       "id": "NavigationStack",
       "evidence": "e2e/navigation-stack.spec.ts and tests/navigation-stack.test.tsx exercise bilingual controls, keyboard navigation and preserved state."
     },

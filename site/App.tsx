@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react"
 import { MotionConfig } from "motion/react"
 import { Search, Sun, Moon, Menu } from "lucide-react"
 import { CommandPalette, Drawer } from "@limo-ui/react"
-import { featuredCopy, projects } from "./cases/projects"
+import { featuredCopy, projectName, projects } from "./cases/projects"
 import { CaseRoute } from "./cases/Route"
 import { catalog } from "./catalog"
 import { Gallery, Detail, useGallery } from "./Gallery"
@@ -95,8 +95,15 @@ const searchItems = [
   ...projects.map((entry) => ({
     id: "#/cases/" + entry.id,
     label: entry.name,
+    labelZh: projectName(entry, "zh-CN"),
     group: "Cases",
-    keywords: [entry.category, entry.categoryZh, entry.summary, entry.summaryZh],
+    keywords: [
+      projectName(entry, "zh-CN"),
+      entry.category,
+      entry.categoryZh,
+      entry.summary,
+      entry.summaryZh,
+    ],
   })),
   ...catalog.map((c) => ({
     id: c.url,
@@ -117,7 +124,10 @@ function SiteApp() {
   const { locale, t, text } = useLocale()
   const localizedSearchItems = searchItems.map((item) => ({
     ...item,
-    label: text(item.label),
+    label:
+      locale === "zh-CN" && "labelZh" in item && typeof item.labelZh === "string"
+        ? item.labelZh
+        : text(item.label),
     group: text(item.group),
     keywords: [...item.keywords, item.label, ...item.keywords.map(text)],
   }))
@@ -165,7 +175,7 @@ function SiteApp() {
   }, [activeCase])
   useEffect(() => {
     document.title =
-      (activeCase?.name ??
+      ((activeCase && projectName(activeCase, locale)) ??
         (route === "cases" ? featuredCopy[locale].cases : document.querySelector("h1")?.textContent) ??
         t("Playground")) + " · Limo UI"
     document

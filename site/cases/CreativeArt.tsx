@@ -1,3 +1,4 @@
+import { useId } from "react"
 import {
   AudioWaveform,
   ClipboardList,
@@ -8,9 +9,58 @@ import {
   Presentation,
   Search,
   Sparkles,
+  Waves,
 } from "lucide-react"
 
-// Static sketches only. Home and the directory never need the five workspace modules.
+// Static sketches only. Home and the directory never need the workspace modules.
+export function Tide() {
+  const id = useId()
+  return (
+    <>
+      <defs>
+        <linearGradient id={id} x2="0" y2="1">
+          <stop stopColor="#040923" />
+          <stop offset=".65" stopColor="#163ea6" />
+          <stop offset="1" stopColor="#061035" />
+        </linearGradient>
+        <linearGradient id={id + "-crest"} x2="0" y2="1">
+          <stop stopColor="#97efff" />
+          <stop offset=".35" stopColor="#2455e3" />
+          <stop offset="1" stopColor="#061643" />
+        </linearGradient>
+      </defs>
+      <rect x="18" y="19" width="284" height="162" rx="11" fill={`url(#${id})`} />
+      <text x="34" y="77" fontSize="56" fontWeight="530" letterSpacing="-5" style={{ fill: "white" }}>
+        Tide
+      </text>
+      <path d="M140 39h12m-6-6v12m-4-10 8 8m0-8-8 8" stroke="white" />
+      {["M18 121C103 137 166 7 302 104", "M18 86C118 64 152 180 302 84"].map((wave) => (
+        <g key={wave}>
+          <path d={wave + "V167H18Z"} fill={`url(#${id}-crest)`} />
+          {Array.from({ length: 14 }, (_, i) => (
+            <path
+              key={i}
+              d={wave}
+              transform={`translate(0 ${i * 1.5})`}
+              fill="none"
+              stroke="#b6f5ff"
+              strokeOpacity={0.72 / (i + 1)}
+            />
+          ))}
+        </g>
+      ))}
+      <rect className="sheet" x="58" y="132" width="204" height="35" rx="10" />
+      <Waves x={70} y={142} width={16} height={16} />
+      <path d="M98 150h107" stroke="var(--limo-border)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M98 150h83" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="181" cy="150" r="6" className="sheet" />
+      <text x="218" y="154" fontSize="12" fontWeight="600">
+        78%
+      </text>
+    </>
+  )
+}
+
 export function Ride() {
   return (
     <>

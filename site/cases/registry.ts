@@ -18,6 +18,9 @@ const sources = import.meta.glob<string>(
     "./linear/issues.ts",
     "./linear/locale.tsx",
     "./linear/{linear,relay-actions}.css",
+    "./tide/{TideCase,Poster}.tsx",
+    "./tide/copy.ts",
+    "./tide/tide.css",
     "./stack-ai/{StackAICase,Canvas,Inspector}.tsx",
     "./stack-ai/workflow.ts",
     "./stack-ai/locale.tsx",
@@ -111,6 +114,21 @@ function files(id: Project["id"], entry: string): Implementation["files"] {
 }
 
 const implementations: Record<Project["id"], Implementation> = {
+  tide: {
+    loadView: async () => (await import("./tide/TideCase")).TideCase,
+    files: files("tide", "TideCase.tsx"),
+    components: [
+      "TidalField",
+      "PixelReveal",
+      "ChatComposer",
+      "AIOrb",
+      "ThinkingOrb",
+      "BorderBeam",
+      "ClarificationRequest",
+      "Slider",
+      "Button",
+    ],
+  },
   figma: {
     loadView: async () => (await import("./figma/FigmaCase")).FigmaCase,
     files: files("figma", "FigmaCase.tsx"),

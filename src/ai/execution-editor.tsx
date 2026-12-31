@@ -4,6 +4,7 @@ import { useLimoLocale, type LimoLocale } from "../locale.js"
 
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
 import { ReorderList } from "../ReorderList.js"
+import { useRowSelection } from "../useRowSelection.js"
 import { clsx } from "clsx"
 import { ArrowDown, ArrowUp } from "lucide-react"
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
@@ -283,6 +284,8 @@ export function AgentPlanEditor({
 export interface ClarificationOption {
   id: string
   label: string
+  /** Optional image URL for single-question cards. The label remains the accessible name. */
+  image?: string
   disabled?: boolean
 }
 
@@ -293,6 +296,10 @@ export interface ClarificationAnswer {
 
 export interface ClarificationRequestProps {
   question: string
+  /** Localized presentation of a stable question. Changing question resets the draft. */
+  displayQuestion?: ReactNode
+  /** Initially selected, enabled option ID. New defaults apply to new questions. */
+  defaultOptionId?: string
   description?: ReactNode
   options?: readonly ClarificationOption[]
   allowNote?: boolean
@@ -323,6 +330,8 @@ export function ClarificationRequest(props: ClarificationRequestProps | Clarific
 
 function ClarificationForm({
   question,
+  displayQuestion,
+  defaultOptionId,
   description,
   options = [],
   allowNote = options.length === 0,
@@ -334,7 +343,12 @@ function ClarificationForm({
 }: ClarificationRequestProps) {
   const { locale } = useLimoLocale()
   const m = messages[locale]
-  const [choice, setChoice] = useState<string>()
+  const [choice, setChoice] = useState(
+    () => options.find(({ id, disabled }) => id === defaultOptionId && !disabled)?.id,
+  )
+  const swatches = options.some((option) => option.image)
+  const list = useRef<HTMLFieldSetElement>(null)
+  useRowSelection(list, "label[data-selected]", choice, options, "item")
   const [note, setNote] = useState("")
   const questionId = useId()
   const noteId = useId()
@@ -351,7 +365,7 @@ function ClarificationForm({
       }}
     >
       <Heading level={3} size="sm" id={questionId}>
-        {question}
+        {displayQuestion ?? question}
       </Heading>
       {description != null && (
         <Text size="sm" tone="muted">
@@ -359,9 +373,19 @@ function ClarificationForm({
         </Text>
       )}
       {options.length > 0 && (
-        <fieldset disabled={busy || answered} aria-label={m.answerOptions}>
+        <fieldset
+          ref={list}
+          className={swatches ? "limo-clarification-swatches" : undefined}
+          disabled={busy || answered}
+          aria-label={m.answerOptions}
+        >
           {options.map((item) => (
-            <label key={item.id}>
+            <label
+              key={item.id}
+              className={swatches ? "limo-selectable-card" : undefined}
+              data-selected={(swatches && choice === item.id) || undefined}
+            >
+              {item.image && <img src={item.image} alt="" draggable={false} />}
               <input
                 type="radio"
                 name={questionId}

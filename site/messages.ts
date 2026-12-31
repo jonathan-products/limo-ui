@@ -372,6 +372,7 @@ const zh = {
     "从本地提供的缩略图中选择图片并查看预览。",
   "Reveal an image after loading inside a stable frame with reduced motion support.":
     "在稳定的画框中显示加载后的图片，并支持减弱动效。",
+  "Shape a moving field of waves with material, height and playback controls.": "切换材质、调整浪高，播放或暂停动态海面。",
   "Turn a generation placeholder into an image with a pixel mosaic.":
     "使用像素马赛克效果将生成占位符转换成图像。",
   "Edit text directly and format selected ranges as structured bold, italic, or underlined runs.":

@@ -4,7 +4,7 @@ import Home from "../site/Home"
 import { projects } from "../site/cases/projects"
 
 it("features registered cases with a product, workflow and direct launch destination", async () => {
-  expect(projects).toHaveLength(26)
+  expect(projects).toHaveLength(27)
   render(<Home />)
   const featured = within(await screen.findByRole("region", { name: "Featured cases" }))
   expect(featured.getAllByRole("link")).toHaveLength(projects.length + 1)

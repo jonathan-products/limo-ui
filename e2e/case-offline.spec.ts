@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 const workspaces = [
   ["linear", "button", "New issue"],
+  ["tide", "textbox", "Poster prompt"],
   ["stack-ai", "button", "Run workflow"],
   ["chatgpt", "textbox", "Message"],
   ["perplexity", "textbox", "Research question"],

@@ -5,7 +5,7 @@ import { catalog } from "../catalog"
 import { ComponentLinks } from "./ComponentLinks"
 import { Illustration } from "./Illustration"
 import { available } from "./registry"
-import { featuredCopy, type CaseLocale } from "./projects"
+import { featuredCopy, projectName, type CaseLocale } from "./projects"
 import { directoryCopy, groups, roadmap, type Proposal } from "./roadmap"
 import "./directory.css"
 
@@ -24,7 +24,7 @@ function CaseCard({ project, query, locale }: { project: CaseEntry; query: strin
         <div className="case-meta">{locale === "en" ? project.category : project.categoryZh}</div>
         <h3>
           <a id={"launch-" + project.id} href={project.url} aria-describedby={"scenario-" + project.id}>
-            {project.name}
+            {projectName(project, locale)}
             <ArrowRight size={17} aria-hidden />
           </a>
         </h3>
@@ -51,6 +51,7 @@ const live = available.map((project) => ({
   terms: normalize(
     [
       project.name,
+      projectName(project, "zh-CN"),
       project.category,
       project.categoryZh,
       project.summary,
