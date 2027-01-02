@@ -5,6 +5,7 @@ import {
   Button,
   DropdownMenu,
   type ChatMessage,
+  type QueuedFollowUp,
   useLimoLocale,
   type LimoLocale,
 } from "@limo-ui/react"
@@ -18,6 +19,8 @@ const en = {
   load: "Load sample conversation",
   stream: "Stream sample reply",
   showJump: "Show jump button",
+  simulate: "Simulate a running reply",
+  steered: "Steered the running turn with",
   received: "Local preview received your message. Try Rewrite or Summarize for a text transformation.",
   rewrite: (text: string) => "Could you help me with " + text.toLowerCase().replace(/[.?!]+$/, "") + "?",
   q1: "What changed in the project brief?",
@@ -41,6 +44,8 @@ const messagesByLocale = {
     load: "加载示例对话",
     stream: "流式生成示例回复",
     showJump: "显示跳转按钮",
+    simulate: "模拟正在回复",
+    steered: "已用以下内容引导当前回复：",
     received: "本地预览已收到你的消息。选择改写或摘要可以体验文本转换。",
     rewrite: (text: string) => "可以帮我处理" + text.replace(/[。？！.?!]+$/, "") + "吗？",
     q1: "项目简报有哪些变化？",
@@ -126,6 +131,9 @@ export default function Example() {
   const [sample, setSample] = useState(false)
   const [showScrollToBottom, setShowScrollToBottom] = useState(true)
   const [updates, setUpdates] = useState(0)
+  const [queued, setQueued] = useState<QueuedFollowUp[]>([])
+  const [autoSendNext, setAutoSendNext] = useState(false)
+  const [steered, setSteered] = useState("")
   const sampleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(
@@ -150,10 +158,37 @@ export default function Example() {
       setLoading(false)
     }, 1200)
   }
+  function simulateRun() {
+    setLoading(true)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setLoading(false), 5000)
+  }
   return (
     <sampleUpdates.Provider value={updates}>
+      <div style={{ display: "grid", gap: 8, width: "100%", minWidth: 0 }}>
+      {steered ? (
+        <p role="status" style={{ margin: 0, color: "var(--limo-muted)", fontSize: 13 }}>
+          {copy.steered} {steered}
+        </p>
+      ) : null}
+      <Button size="sm" variant={loading ? "secondary" : "ghost"} onClick={simulateRun}>
+        {copy.simulate}
+      </Button>
       <AIChat
         messages={messages}
+        queuedMessages={queued}
+        autoSendNext={autoSendNext}
+        onAutoSendNextChange={setAutoSendNext}
+        onQueueMessage={(text) =>
+          setQueued((current) => [...current, { id: "follow-" + String(current.length + 1), text }])
+        }
+        onSteerQueued={(id) => {
+          const item = queued.find((entry) => entry.id === id)
+          if (item) setSteered(item.text)
+          setQueued((current) => current.filter((entry) => entry.id !== id))
+        }}
+        onEditQueued={(id) => setQueued((current) => current.filter((entry) => entry.id !== id))}
+        onRemoveQueued={(id) => setQueued((current) => current.filter((entry) => entry.id !== id))}
         emptyState={
           <>
             <AIOrb />
@@ -213,6 +248,7 @@ export default function Example() {
           </>
         }
       />
+      </div>
     </sampleUpdates.Provider>
   )
 }

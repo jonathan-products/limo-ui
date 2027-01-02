@@ -143,8 +143,8 @@ const zh = {
     "对比两个时段，追踪客户在哪些环节流失或回归。",
   "Find a time across time zones, reschedule a meeting and review its history.":
     "跨时区寻找合适时间、重新安排会议并查看历史记录。",
-  "Build a conversation with a custom empty state, attachments, cancellation and retry. This local demo supports simple text transformations.":
-    "构建带自定义空状态、附件、取消和重试功能的对话。此本地示例支持简单的文本转换。",
+  "Build a conversation with a custom empty state, attachments, cancellation, retry and queued follow-ups. This local demo supports simple text transformations.":
+    "构建带自定义空状态、附件、取消、重试和排队后续消息的对话。此本地示例支持简单的文本转换。",
   "Keep field values across steps, validate input and receive the finished form as FormData.":
     "跨步骤保留字段值、验证输入，并以 FormData 接收完整表单。",
   "Invite teammates and edit their roles. Keep role permissions and persistence in your application.":
@@ -165,8 +165,8 @@ const zh = {
   "Toggle a single preference and show its current state.": "切换单项偏好并展示当前状态。",
   "Find grouped commands by label, category or keyword, then select with Enter.":
     "按标签、类别或关键词查找分组命令，再按 Enter 键选择。",
-  "Paste files or edit long notes without replacing the draft. Enter sends and Shift + Enter inserts a new line.":
-    "粘贴文件或单独编辑长笔记，保留当前草稿。Enter 发送，Shift + Enter 插入换行。",
+  "Paste files or edit long notes without replacing the draft. While a reply runs, Enter queues a follow-up you can steer, edit or remove.":
+    "粘贴文件或单独编辑长笔记，保留当前草稿。回复进行中时，Enter 会排队后续消息，并可立即引导、编辑或移除。",
   "Switch between related panels using arrow keys.": "使用方向键在相关面板间切换。",
   "Select a single option from a keyboard-navigable popup.": "通过支持键盘导航的弹窗选择单个选项。",
   "Focus on one action in a modal surface with automatic focus return.":
@@ -689,7 +689,8 @@ const zh = {
   "Tighter spacing, slim borders and a quick settle.": "紧凑间距、纤细边框和快速反馈。",
   "Rounder shapes, roomy controls and a deeper bounce.": "更圆润的形态、宽松控件与更深的弹性。",
   Preferences: "偏好设置",
-  "Type two lines, attach a file or stop a reply.": "输入两行消息、附加文件或停止回复。",
+  "Send a message, queue two follow-ups, then steer, edit or remove one.":
+    "发送一条消息，再排队两条后续内容，然后立即引导、编辑或移除其中一条。",
   "Toggle alerts to resize the panel. Try switching back mid-animation.":
     "切换通知调整面板大小，试试在动效中途反向操作。",
   "Move back and forth. Try submitting an empty workspace name.": "前后切换步骤，试试提交空白工作区名称。",

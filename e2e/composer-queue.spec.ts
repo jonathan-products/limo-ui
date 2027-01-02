@@ -1,0 +1,20 @@
+import { expect, test } from "@playwright/test"
+
+test("queues follow-ups while a simulated reply is running", async ({ page }) => {
+  await page.goto("/#/components/ChatComposer")
+  await page.getByRole("button", { name: "Simulate a running reply" }).click()
+  const box = page.locator(".limo-composer textarea")
+  await box.fill("Tighten the citations")
+  await box.press("Enter")
+  await box.fill("Compare both drafts")
+  await box.press("Enter")
+  const list = page.getByRole("list", { name: "Queued follow-ups" })
+  await expect(list).toBeVisible()
+  await expect(list.getByRole("listitem")).toHaveCount(2)
+  await expect(page.getByRole("button", { name: "Steer now: Tighten the citations" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Edit follow-up: Compare both drafts" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Remove follow-up: Tighten the citations" })).toBeVisible()
+  await page.getByRole("button", { name: "Remove follow-up: Compare both drafts" }).click()
+  await expect(list.getByRole("listitem")).toHaveCount(1)
+  await expect(list.getByRole("listitem", { name: "Tighten the citations" })).toBeFocused()
+})

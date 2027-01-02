@@ -105,6 +105,95 @@
   flex-direction: column;
   gap: var(--limo-space-2);
 }
+.limo-queue {
+  display: grid;
+  gap: var(--limo-space-2);
+  min-width: 0;
+}
+.limo-queue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--limo-space-2);
+  min-width: 0;
+}
+.limo-queue-head .limo-check-label {
+  min-width: 0;
+}
+.limo-queue-live {
+  font-size: 12px;
+  color: var(--limo-muted);
+  min-width: 0;
+}
+.limo-queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--limo-space-2);
+  min-width: 0;
+}
+.limo-queue-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--limo-space-2);
+  min-width: 0;
+  padding: var(--limo-space-2);
+  border: 1px solid var(--limo-border);
+  border-radius: var(--limo-radius-md);
+  background: var(--limo-subtle);
+}
+.limo-queue-text {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.limo-queue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--limo-space-1);
+  margin-inline-start: auto;
+}
+.limo-queue-action {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex: none;
+  border: 1px solid var(--limo-border);
+  background: var(--limo-surface);
+}
+.limo-queue-item:focus-visible,
+.limo-queue-action:focus-visible {
+  outline: 2px solid var(--limo-ring);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .limo-queue-action {
+    width: var(--limo-touch-target);
+    height: var(--limo-touch-target);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .limo-queue-list:not([data-limo-motion="reduce"]) .limo-queue-item {
+    transition:
+      opacity var(--limo-duration) var(--limo-ease),
+      transform var(--limo-duration) var(--limo-ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .limo-queue-list,
+  .limo-queue-item {
+    transition: none;
+    transform: none;
+  }
+}
 .limo-composer textarea {
   padding: 3px var(--limo-space-1);
   font: inherit;

@@ -2,8 +2,17 @@
 
 import { useComposerAttachments } from "./ComposerAttachments.js"
 import { AdaptiveHeight } from "../AdaptiveHeight.js"
-import { useRef, useState, type ClipboardEvent, type ReactNode } from "react"
-import { ArrowUp, Plus, Square } from "lucide-react"
+import { Switch } from "../controls/choices.js"
+import { LiveRegion } from "../foundations/content.js"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react"
+import { ArrowUp, Navigation, Pencil, Plus, Square, X } from "lucide-react"
 import { clsx } from "clsx"
 import { ChatMessageList, type ChatMessageListHandle } from "./ChatMessageList.js"
 import { useLimoLocale, type LimoLocale } from "../locale.js"
@@ -16,6 +25,12 @@ const en = {
   stop: "Stop response",
   send: "Send message",
   retry: "Retry",
+  queuedFollowUps: "Queued follow-ups",
+  autoSendNext: "Auto-send next",
+  steer: (text: string) => "Steer now: " + text,
+  edit: (text: string) => "Edit follow-up: " + text,
+  remove: (text: string) => "Remove follow-up: " + text,
+  queueCount: (count: number) => (count === 1 ? "1 follow-up queued" : `${count} follow-ups queued`),
 }
 const messagesByLocale = {
   en,
@@ -27,8 +42,19 @@ const messagesByLocale = {
     stop: "停止回复",
     send: "发送消息",
     retry: "重试",
+    queuedFollowUps: "排队的后续消息",
+    autoSendNext: "自动发送下一条",
+    steer: (text: string) => "立即引导：" + text,
+    edit: (text: string) => "编辑后续消息：" + text,
+    remove: (text: string) => "移除后续消息：" + text,
+    queueCount: (count: number) => `${count} 条后续消息已排队`,
   },
-} satisfies Record<LimoLocale, Record<keyof typeof en, string>>
+} satisfies Record<LimoLocale, Record<keyof typeof en, (typeof en)[keyof typeof en]>>
+
+export interface QueuedFollowUp {
+  id: string
+  text: string
+}
 
 export interface ChatComposerProps {
   onSend: (message: string, files: readonly File[]) => void
@@ -48,6 +74,39 @@ export interface ChatComposerProps {
   onPaste?: (event: ClipboardEvent<HTMLTextAreaElement>) => void
   actions?: ReactNode
   className?: string
+  queuedMessages?: readonly QueuedFollowUp[]
+  defaultQueuedMessages?: readonly QueuedFollowUp[]
+  onQueueMessage?: (message: string) => void
+  onSteerQueued?: (id: string) => void
+  onEditQueued?: (id: string) => void
+  onRemoveQueued?: (id: string) => void
+  autoSendNext?: boolean
+  defaultAutoSendNext?: boolean
+  onAutoSendNextChange?: (enabled: boolean) => void
+}
+
+function queueingEnabled({
+  queuedMessages,
+  defaultQueuedMessages,
+  onQueueMessage,
+  onSteerQueued,
+  onEditQueued,
+  onRemoveQueued,
+  autoSendNext,
+  defaultAutoSendNext,
+  onAutoSendNextChange,
+}: ChatComposerProps) {
+  return (
+    queuedMessages !== undefined ||
+    defaultQueuedMessages !== undefined ||
+    onQueueMessage != null ||
+    onSteerQueued != null ||
+    onEditQueued != null ||
+    onRemoveQueued != null ||
+    autoSendNext !== undefined ||
+    defaultAutoSendNext !== undefined ||
+    onAutoSendNextChange != null
+  )
 }
 
 export function ChatComposer({
@@ -66,13 +125,50 @@ export function ChatComposer({
   onPaste,
   actions,
   className,
+  queuedMessages,
+  defaultQueuedMessages,
+  onQueueMessage,
+  onSteerQueued,
+  onEditQueued,
+  onRemoveQueued,
+  autoSendNext,
+  defaultAutoSendNext,
+  onAutoSendNextChange,
 }: ChatComposerProps) {
   const { locale } = useLimoLocale()
   const copy = messagesByLocale[locale]
   const [draft, setDraft] = useState(defaultValue)
+  const [innerQueue, setInnerQueue] = useState<QueuedFollowUp[]>(() => [...(defaultQueuedMessages ?? [])])
+  const [innerAutoSend, setInnerAutoSend] = useState(Boolean(defaultAutoSendNext))
+  const [reduceMotion, setReduceMotion] = useState(false)
   const picker = useRef<HTMLInputElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
+  const itemRefs = useRef(new Map<string, HTMLLIElement>())
+  const ids = useRef(0)
+  const pendingFocus = useRef<string | "composer" | null>(null)
+  const wasLoading = useRef(Boolean(loading))
   const text = value ?? draft
+  const queueEnabled = queueingEnabled({
+    onSend,
+    queuedMessages,
+    defaultQueuedMessages,
+    onQueueMessage,
+    onSteerQueued,
+    onEditQueued,
+    onRemoveQueued,
+    autoSendNext,
+    defaultAutoSendNext,
+    onAutoSendNextChange,
+  })
+  const controlledQueue = queuedMessages !== undefined
+  const queue = controlledQueue ? queuedMessages : innerQueue
+  const autoSendOn = autoSendNext ?? innerAutoSend
+  const queueRef = useRef(queue)
+  const autoSendRef = useRef(autoSendOn)
+  const sendRef = useRef(onSend)
+  queueRef.current = queue
+  autoSendRef.current = autoSendOn
+  sendRef.current = onSend
   const intake = useComposerAttachments({
     input,
     disabled,
@@ -94,6 +190,87 @@ export function ChatComposer({
     intake.clear()
     input.current?.focus()
   }
+  function setItemNode(id: string, node: HTMLLIElement | null) {
+    if (node) itemRefs.current.set(id, node)
+    else itemRefs.current.delete(id)
+  }
+  function withdraw(id: string, reason: "steer" | "edit" | "remove" | "auto") {
+    const index = queue.findIndex((item) => item.id === id)
+    if (index < 0) return
+    const remaining = queue.filter((item) => item.id !== id)
+    if (reason === "edit") pendingFocus.current = "composer"
+    else if (reason !== "auto") pendingFocus.current = remaining[index]?.id ?? remaining[index - 1]?.id ?? "composer"
+    if (!controlledQueue) setInnerQueue(remaining)
+    if (reason === "steer") onSteerQueued?.(id)
+    else if (reason === "edit") onEditQueued?.(id)
+    else onRemoveQueued?.(id)
+    if (reason !== "auto") {
+      queueMicrotask(() => {
+        const token = pendingFocus.current
+        if (!token) return
+        pendingFocus.current = null
+        if (token === "composer") input.current?.focus()
+        else itemRefs.current.get(token)?.focus()
+      })
+    }
+  }
+  function queueDraft() {
+    const next = text.trim()
+    if (disabled || !next) return
+    if (!controlledQueue) {
+      ids.current += 1
+      setInnerQueue((current) => [...current, { id: `queued-${ids.current}`, text: next }])
+    }
+    onQueueMessage?.(next)
+    edit("")
+  }
+  function onComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (event.key === "ArrowUp" && text === "" && queue.length > 0) {
+      event.preventDefault()
+      itemRefs.current.get(queue[queue.length - 1]!.id)?.focus()
+      return
+    }
+    if (event.key !== "Enter" || event.shiftKey) return
+    event.preventDefault()
+    if (loading && queueEnabled) queueDraft()
+    else send()
+  }
+  function onQueueKeyDown(event: KeyboardEvent<HTMLUListElement>) {
+    if (event.key === "Escape") {
+      event.preventDefault()
+      input.current?.focus()
+      return
+    }
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return
+    const index = queue.findIndex((item) => {
+      const node = itemRefs.current.get(item.id)
+      return node === event.target || Boolean(node?.contains(event.target as Node))
+    })
+    if (index < 0) return
+    event.preventDefault()
+    if (event.key === "ArrowUp") itemRefs.current.get(queue[Math.max(0, index - 1)]!.id)?.focus()
+    else if (index === queue.length - 1) input.current?.focus()
+    else itemRefs.current.get(queue[index + 1]!.id)?.focus()
+  }
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+    if (!media) return
+    const sync = () => setReduceMotion(media.matches)
+    sync()
+    media.addEventListener?.("change", sync)
+    return () => media.removeEventListener?.("change", sync)
+  }, [])
+  useEffect(() => {
+    const previously = wasLoading.current
+    wasLoading.current = Boolean(loading)
+    if (!previously || loading || !autoSendRef.current) return
+    const next = queueRef.current[0]
+    if (!next) return
+    withdraw(next.id, "auto")
+    sendRef.current(next.text, [])
+  }, [loading])
+  const showQueue = queueEnabled && (Boolean(loading) || queue.length > 0)
   return (
     <div
       className={clsx("limo-composer", className)}
@@ -103,6 +280,81 @@ export function ChatComposer({
       }}
     >
       <AdaptiveHeight contentClassName="limo-draft-content">
+        {showQueue && (
+          <div className="limo-queue">
+            <div className="limo-queue-head">
+              <LiveRegion role="status" className="limo-queue-live">
+                {copy.queueCount(queue.length)}
+              </LiveRegion>
+              <Switch
+                label={copy.autoSendNext}
+                labelPosition="start"
+                checked={autoSendOn}
+                disabled={disabled}
+                onCheckedChange={(checked) => {
+                  const enabled = Boolean(checked)
+                  if (autoSendNext === undefined) setInnerAutoSend(enabled)
+                  onAutoSendNextChange?.(enabled)
+                }}
+              />
+            </div>
+            {queue.length > 0 && (
+              <AdaptiveHeight>
+                <ul
+                  className="limo-queue-list"
+                  aria-label={copy.queuedFollowUps}
+                  data-limo-motion={reduceMotion ? "reduce" : undefined}
+                  onKeyDown={onQueueKeyDown}
+                >
+                  {queue.map((item) => (
+                    <li
+                      key={item.id}
+                      ref={(node) => setItemNode(item.id, node)}
+                      className="limo-queue-item"
+                      tabIndex={0}
+                      aria-label={item.text}
+                    >
+                      <p className="limo-queue-text">{item.text}</p>
+                      <div className="limo-queue-actions">
+                        <button
+                          type="button"
+                          className="limo-queue-action"
+                          disabled={disabled || !loading}
+                          aria-label={copy.steer(item.text)}
+                          onClick={() => withdraw(item.id, "steer")}
+                        >
+                          <Navigation size={14} aria-hidden />
+                        </button>
+                        <button
+                          type="button"
+                          className="limo-queue-action"
+                          disabled={disabled}
+                          aria-label={copy.edit(item.text)}
+                          onClick={() => {
+                            edit(item.text)
+                            pendingFocus.current = "composer"
+                            withdraw(item.id, "edit")
+                          }}
+                        >
+                          <Pencil size={14} aria-hidden />
+                        </button>
+                        <button
+                          type="button"
+                          className="limo-queue-action"
+                          disabled={disabled}
+                          aria-label={copy.remove(item.text)}
+                          onClick={() => withdraw(item.id, "remove")}
+                        >
+                          <X size={14} aria-hidden />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </AdaptiveHeight>
+            )}
+          </div>
+        )}
         {intake.attachments}
         <textarea
           onPaste={intake.paste}
@@ -113,11 +365,7 @@ export function ChatComposer({
           disabled={disabled}
           value={text}
           onChange={(e) => edit(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
-            e.preventDefault()
-            send()
-          }}
+          onKeyDown={onComposerKeyDown}
         />
         <div className="limo-composer-row">
           {allowAttachments && (

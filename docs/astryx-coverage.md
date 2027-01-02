@@ -23,7 +23,7 @@ for the design decisions.
 | --- | --- | --- |
 | `PowerSearch` | `PowerSearch`, `FilterBuilder` | **Changed** · [Edit a condition and cancel](../e2e/power-search.spec.ts) without deleting other predicates. The editor stays in the search surface. |
 | `CommentPin` | `CommentPin`, `CommentThread` | **Changed** · [Switch between overlapping discussions](../e2e/comment-pin.spec.ts). Keep each unsent reply with its thread. The host supplies image coordinates. |
-| `Chat` | `ChatComposer`, `ChatMessageList`, `AIChat` | **Changed** · [Edit a long paste](../e2e/composer-clips.spec.ts) independently of the prompt. [Read older messages](../e2e/chat-message-list.spec.ts) as a new reply arrives. Dictation and rich inline tokens remain separate work. |
+| `Chat` | `ChatComposer`, `ChatMessageList`, `AIChat` | **Changed** · [Edit a long paste](../e2e/composer-clips.spec.ts) independently of the prompt. [Queue follow-ups while a reply is running](../e2e/composer-queue.spec.ts), then steer, edit or remove them. [Read older messages](../e2e/chat-message-list.spec.ts) as a new reply arrives. Dictation and rich inline tokens remain separate work. |
 | `Table` | `Table`, `DataGrid`, `VirtualList` | **Changed** · [Filter children, sort siblings and select visible rows](../e2e/grid-hierarchy.spec.ts). Windowing and pinned columns remain gaps in the grid. |
 | `ListInput` | `RepeatingFields` | **Changed** · [Change contact priority](../e2e/repeating-order.spec.ts) with a grip or keyboard. Check focus, values and cancellation by record ID. |
 | `NavigationStack` | `NavigationStack` | **Changed** · [Save a nested setting and go back](../e2e/navigation-stack.spec.ts). Retain the parent draft and restore the opener. Edge swipe remains open. |
