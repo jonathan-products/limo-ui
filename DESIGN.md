@@ -47,6 +47,15 @@ connector.
   overflow and overlapping pills. Check 320 px and 390 px as well as the
   224–364 px Playground preview widths in
   [docs/design-review.md](docs/design-review.md).
+- In a compact card, stretch `SegmentedControl` to the available inline size
+  (`inline-size: 100%`) and share remaining space across segments. Do not
+  leave unused width beside a `fit-content` group while a longer label wraps.
+  Beat `.limo-radio-group.limo-segmented` (`inline-size: fit-content`) with a
+  more specific host rule. Keep default labels on one line at the 382 px
+  Playground preview and 390 px phone width; a leading check that only the
+  selected segment reserves can force that wrap, so keep selection visible
+  through fill and border in that density. Wrap only when the container is
+  too narrow; never clip or overflow.
 - Landscape and portrait media must fill their containers with an intentional
   aspect ratio and no awkward dead whitespace. Reuse `AspectRatio` or the
   existing `object-fit: cover` frames. `GeneratedImageReveal` and

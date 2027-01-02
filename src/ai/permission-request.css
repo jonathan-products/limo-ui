@@ -1,6 +1,7 @@
 .limo-permission-request {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
   inline-size: 100%;
   max-inline-size: 32rem;
   min-inline-size: 0;
@@ -223,8 +224,29 @@
   min-inline-size: 0;
 }
 
-.limo-permission-scopes .limo-segmented {
+.limo-permission-scopes .limo-radio-group.limo-segmented {
+  inline-size: 100%;
   max-inline-size: 100%;
+}
+
+.limo-permission-scopes .limo-segmented > .limo-check-label {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding-inline: var(--limo-space-1);
+}
+
+.limo-permission-scopes .limo-segmented-check {
+  display: none;
+}
+
+.limo-permission-scopes .limo-segmented-label > :last-child {
+  text-align: center;
+}
+
+@container (min-width: 20rem) {
+  .limo-permission-scopes .limo-segmented-label > :last-child {
+    white-space: nowrap;
+  }
 }
 
 .limo-permission-grant {
