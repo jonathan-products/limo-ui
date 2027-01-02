@@ -51,7 +51,7 @@ export const presets = [
   },
 ] as const
 const demos = [
-  { name: "AI Chat", id: "AIChat", hint: "Type two lines, attach a file or stop a reply." },
+  { name: "AI Chat", id: "AIChat", hint: "Send a message, queue two follow-ups, then steer, edit or remove one." },
   {
     name: "Preferences",
     id: "Preferences",

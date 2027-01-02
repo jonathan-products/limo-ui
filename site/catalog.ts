@@ -29,8 +29,8 @@ export const originalCatalog = [
     "AIChat",
     "AI Chat",
     "AI",
-    "Build a conversation with a custom empty state, attachments, cancellation and retry. This local demo supports simple text transformations.",
-    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, showScrollToBottom, scrollToBottomLabel, newOutputLabel, virtualized, messageListRef",
+    "Build a conversation with a custom empty state, attachments, cancellation, retry and queued follow-ups. This local demo supports simple text transformations.",
+    "messages, onSend, loading, onStop, error, onRetry, emptyState, actions, queuedMessages, onQueueMessage, onSteerQueued, onEditQueued, onRemoveQueued, autoSendNext, showScrollToBottom, scrollToBottomLabel, newOutputLabel, virtualized, messageListRef",
   ),
   entry(
     "MultiStepForm",
@@ -113,8 +113,8 @@ export const originalCatalog = [
     "ChatComposer",
     "Chat Composer",
     "AI",
-    "Paste files or edit long notes without replacing the draft. Enter sends and Shift + Enter inserts a new line.",
-    "onSend, value, onValueChange, allowAttachments, accept, pasteTextThreshold, onPaste, actions",
+    "Paste files or edit long notes without replacing the draft. While a reply runs, Enter queues a follow-up you can steer, edit or remove.",
+    "onSend, value, onValueChange, allowAttachments, accept, pasteTextThreshold, onPaste, actions, queuedMessages, onQueueMessage, onSteerQueued, onEditQueued, onRemoveQueued, autoSendNext",
   ),
   entry(
     "Tabs",

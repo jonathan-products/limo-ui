@@ -72,7 +72,10 @@ Design and test the states that apply to the control:
 | Error + retry | `ErrorState` or an inline alert keeps Retry available and does not steal an unrelated draft |
 
 `AIChat` already exposes `loading`, `onStop`, `emptyState`, `error` and
-`onRetry`. `AITask` exposes `paused`, `onPause`, `onResume` and `onRetry`.
+`onRetry`. Optional `queuedMessages` with `onQueueMessage`, `onSteerQueued`,
+`onEditQueued` and `onRemoveQueued` add a compact follow-up rail above the
+composer while a turn is running. Omit those props to keep historical
+Enter-to-send behavior. `AITask` exposes `paused`, `onPause`, `onResume` and `onRetry`.
 These are controlled presentation callbacks: the host owns execution and confirms
 its state. A click or an accepted request is not proof of a durable pause or
 cancellation. If completion races a request, display completion and retain the

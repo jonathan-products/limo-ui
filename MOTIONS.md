@@ -152,6 +152,13 @@ Restore focus only if the removed content held it. A locale change or
 window recycling must never announce a reply. At the live edge, continue
 following the newest output.
 
+When a queued follow-up leaves a live composer list (steer, edit or remove),
+hand focus to the next remaining item at that index, otherwise the previous
+item, otherwise the composer textarea. Edit always returns the withdrawn
+text to the textarea. Do not leave focus on `document.body`. Height and
+list travel follow `AdaptiveHeight`; under `prefers-reduced-motion: reduce`
+skip the slide and settle the rail immediately.
+
 On drill-down, use the inline axis and the active page's natural height.
 On return, restore the opener before motion finishes. Inactive pages leave
 the hit test, accessibility and form trees immediately. Switching reduced

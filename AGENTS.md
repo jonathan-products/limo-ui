@@ -144,6 +144,9 @@ do next?
    separates selection, keyboard focus and expansion. Run Trace updates the
    row and its details together. In One-time Code, a single focus ring follows
    the native caret through backspace, paste, replacement and selection changes.
+   ChatComposer keeps each queued follow-up's identity in the rail. Steering,
+   editing or removing it restores focus to the next remaining item or the
+   composer textarea in the same turn — never to `document.body`.
 3. **Let space follow content.** Animate content-driven height changes in both
    directions for menu switches, disclosure, line wrapping, filters that yield
    no results, load completion, errors, file additions and removals, and
