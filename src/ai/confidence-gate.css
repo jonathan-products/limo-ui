@@ -1,12 +1,19 @@
 .limo-confidence-gate {
   container-type: inline-size;
   display: grid;
-  gap: var(--limo-space-3);
+  grid-template-columns: minmax(0, 1fr);
   inline-size: 100%;
   min-inline-size: 0;
   color: var(--limo-fg);
   font: 400 0.875rem / 1.45 var(--limo-font);
   font-variant-numeric: tabular-nums;
+}
+
+.limo-confidence-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--limo-space-3);
+  padding: var(--limo-space-1);
 }
 
 .limo-confidence-gate[data-disabled] {
@@ -63,10 +70,19 @@
 
 .limo-confidence-zones {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--limo-space-2);
+  align-items: baseline;
+  column-gap: var(--limo-space-3);
+  row-gap: var(--limo-space-1);
   color: var(--limo-muted);
   font-size: 0.75rem;
+}
+
+.limo-confidence-zones > span {
+  flex: 0 0 auto;
+  min-inline-size: 0;
+  white-space: nowrap;
 }
 
 .limo-confidence-plot {

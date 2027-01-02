@@ -35,6 +35,8 @@ it("points the agent harness at the design and motion contracts", () => {
   expect(docs["MOTIONS.md"]).toContain("prefers-reduced-motion")
   expect(docs["MOTIONS.md"]).toContain("--limo-duration")
   expect(docs["MOTIONS.md"]).toContain("NumericTicker")
+  expect(docs["DESIGN.md"]).toMatch(/AdaptiveHeight[\s\S]{0,800}inner wrapper/)
+  expect(docs["AGENTS.md"]).toMatch(/AdaptiveHeight[\s\S]{0,500}inner wrapper/)
 
   for (const file of files) {
     const dir = file.includes("/") ? file.slice(0, file.lastIndexOf("/")) : "."

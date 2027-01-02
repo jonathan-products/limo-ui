@@ -423,4 +423,21 @@ describe("ConfidenceGate", () => {
     await user.click(screen.getByRole("button", { name: /Password reset/ }))
     expect(screen.getByRole("status", { name: "Selected decision" })).toHaveTextContent("Password reset")
   })
+
+  it("stacks AdaptiveHeight content in an inner layout wrapper, not on the host", () => {
+    const { container } = render(<ConfidenceGate decisions={decisions} rejectAt={0.4} />)
+    const host = container.querySelector(".limo-confidence-gate")
+    const layout = host?.querySelector(":scope > .limo-adaptive > .limo-natural.limo-confidence-layout")
+    expect(layout).not.toBeNull()
+    expect(layout!.querySelector(":scope > .limo-confidence-heading")).not.toBeNull()
+    expect(layout!.querySelector(":scope > .limo-confidence-zones")).not.toBeNull()
+    expect(layout!.querySelector(":scope > .limo-confidence-plot")).not.toBeNull()
+    expect(layout!.querySelector(":scope > .limo-confidence-legend")).not.toBeNull()
+    expect(host!.querySelector(":scope > .limo-confidence-plot")).toBeNull()
+    expect([...container.querySelectorAll(".limo-confidence-zones > span")].map((span) => span.textContent)).toEqual([
+      "Rejected",
+      "Human review",
+      "Auto-run",
+    ])
+  })
 })

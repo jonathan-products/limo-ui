@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
 
 test("calibrates the confidence split across themes, widths and input modes", async ({ page }) => {
   await page.goto("/#/components/ConfidenceGate")
@@ -70,6 +70,94 @@ test("keeps calibration and focused marker details across English and Chinese", 
   await gate.getByRole("button", { name: "重试" }).click()
   await expect(gate.getByRole("alert")).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(364)
+})
+
+function boxesOverlap(a: { left: number; right: number; top: number; bottom: number }, b: typeof a, gap = 0) {
+  return a.left < b.right - gap && a.right > b.left + gap && a.top < b.bottom - gap && a.bottom > b.top + gap
+}
+
+async function measureGateLayout(gate: Locator) {
+  return gate.evaluate((element) => {
+    const layout = element.querySelector(".limo-confidence-layout")
+    const zones = element.querySelector(".limo-confidence-zones")
+    const plot = element.querySelector(".limo-confidence-plot")
+    const legend = element.querySelector(".limo-confidence-legend")
+    if (!layout || !zones || !plot || !legend) {
+      throw new Error("ConfidenceGate layout, zones, plot or legend is missing")
+    }
+    const zoneBox = zones.getBoundingClientRect()
+    const plotBox = plot.getBoundingClientRect()
+    const legendBox = legend.getBoundingClientRect()
+    const style = getComputedStyle(plot)
+    const ring = (parseFloat(style.outlineWidth) || 0) + (parseFloat(style.outlineOffset) || 0)
+    const labels = [...zones.querySelectorAll(":scope > span")].map((span) => {
+      const box = span.getBoundingClientRect()
+      return { text: span.textContent ?? "", left: box.left, right: box.right, top: box.top, bottom: box.bottom }
+    })
+    return {
+      layoutClass: layout.className,
+      layoutGap: getComputedStyle(layout).rowGap || getComputedStyle(layout).gap,
+      zoneWrap: getComputedStyle(zones).flexWrap,
+      gapAbove: plotBox.top - zoneBox.bottom,
+      gapBelow: legendBox.top - plotBox.bottom,
+      ring,
+      plot: { left: plotBox.left, right: plotBox.right, top: plotBox.top, bottom: plotBox.bottom },
+      labels,
+    }
+  })
+}
+
+test("keeps AdaptiveHeight stack spacing, focus-ring clearance and 390px zone labels", async ({ page }) => {
+  await page.goto("/?lang=en#/components/ConfidenceGate")
+  const gate = page.locator(".limo-confidence-gate")
+  const slider = gate.getByRole("slider", { name: "Confidence threshold" })
+  const preview = page.locator(".detail-stage > .preview")
+  await expect(preview).toHaveCSS("width", "382px")
+  await slider.focus()
+  await expect(gate.locator(".limo-confidence-plot")).toHaveCSS("outline-style", "solid")
+
+  const desktop = await measureGateLayout(gate)
+  expect(desktop.layoutClass).toContain("limo-confidence-layout")
+  expect(desktop.layoutGap).toBe("12px")
+  expect(desktop.gapAbove).toBeGreaterThanOrEqual(8)
+  expect(desktop.gapBelow).toBeGreaterThanOrEqual(8)
+  expect(desktop.ring).toBe(4)
+  expect(desktop.gapAbove).toBeGreaterThanOrEqual(desktop.ring)
+  expect(desktop.gapBelow).toBeGreaterThanOrEqual(desktop.ring)
+
+  await page.getByRole("radio", { name: "Extraction" }).click()
+  await expect(gate.getByRole("heading", { name: "Field extraction" })).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 900 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect(gate.locator(".limo-confidence-handle")).toHaveCSS("transition-duration", "0s")
+  await expect(gate.locator(".limo-confidence-bands > span").first()).toHaveCSS("transition-duration", "0s")
+
+  for (const value of ["0", "0.5", "0.75", "1"]) {
+    await slider.focus()
+    if (value === "0") await slider.press("Home")
+    else if (value === "1") await slider.press("End")
+    else await slider.fill(value)
+    await expect(slider).toHaveValue(value)
+    const layout = await measureGateLayout(gate)
+    expect(layout.zoneWrap, `threshold ${value}`).toBe("wrap")
+    expect(layout.labels).toHaveLength(3)
+    expect(layout.gapAbove, `threshold ${value} gap above plot`).toBeGreaterThanOrEqual(layout.ring)
+    expect(layout.gapBelow, `threshold ${value} gap below plot`).toBeGreaterThanOrEqual(layout.ring)
+    for (let index = 0; index < layout.labels.length; index += 1) {
+      for (let other = index + 1; other < layout.labels.length; other += 1) {
+        expect(
+          boxesOverlap(layout.labels[index], layout.labels[other], 4),
+          `${layout.labels[index].text} collides with ${layout.labels[other].text} at ${value}`,
+        ).toBe(false)
+      }
+    }
+  }
+
+  await page.getByRole("radio", { name: "Support" }).click()
+  await slider.focus()
+  const twoZone = await measureGateLayout(gate)
+  expect(twoZone.labels.map(({ text }) => text)).toEqual(["Human review", "Auto-run"])
+  expect(boxesOverlap(twoZone.labels[0], twoZone.labels[1], 4)).toBe(false)
 })
 
 test("plots markers and the auto-run boundary on the same scale", async ({ page }) => {

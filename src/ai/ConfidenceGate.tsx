@@ -305,7 +305,7 @@ export function ConfidenceGate({
       data-loading={loading || undefined}
       data-empty={!loading && prepared.length === 0 ? "" : undefined}
     >
-      <AdaptiveHeight>
+      <AdaptiveHeight contentClassName="limo-confidence-layout">
         <div className="limo-confidence-heading">
           <h2 id={id + "-title"}>{heading}</h2>
           <p className="limo-confidence-readout">
