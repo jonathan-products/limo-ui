@@ -177,10 +177,12 @@ do next?
   scaling text to simulate layout. Real height changes may trigger layout.
   Measure only the smallest necessary region. Reuse `src/AdaptiveHeight.tsx`
   or existing native or Base UI height support. Observe the natural content
-  and resize the wrapper. Interpolate nested height changes only once. Ensure
-  readability and usability on first paint, during SSR, after revealing hidden
-  content and without an observer. Respect user control of fixed viewports,
-  scroll areas and direct dragging.
+  and resize the wrapper. Interpolate nested height changes only once. Put
+  the vertical stack on an inner wrapper inside `AdaptiveHeight`; never
+  rely on host `gap` alone. See the AdaptiveHeight inner-layout rule in
+  [DESIGN.md](DESIGN.md). Keep first paint, SSR, restore-from-hidden and
+  environments without an observer readable and usable. Respect user control
+  of fixed viewports, scroll areas and direct dragging.
 - Support pointer, keyboard and touch. Enable hover movement only for a fine
   pointer with hover support. Keep focus outlines independent of selection
   and give states a cue beyond color. With `prefers-reduced-motion: reduce`,

@@ -47,6 +47,14 @@ connector.
   overflow and overlapping pills. Check 320 px and 390 px as well as the
   224–364 px Playground preview widths in
   [docs/design-review.md](docs/design-review.md).
+- When a component wraps its body in `AdaptiveHeight`, do not rely on
+  `display: grid; gap` on the outer host. The measured box is the only
+  direct child, so host gap never spaces the real sections. Put the
+  vertical stack or grid, and any focus-ring clearance padding, on an
+  inner wrapper via `contentClassName` (see `PermissionRequest` and
+  `ConfidenceGate`). Keep a 2 px outline plus 2 px offset inside that
+  padding so AdaptiveHeight overflow cannot clip the ring or let it cut
+  through neighbors.
 - Landscape and portrait media must fill their containers with an intentional
   aspect ratio and no awkward dead whitespace. Reuse `AspectRatio` or the
   existing `object-fit: cover` frames. `GeneratedImageReveal` and
